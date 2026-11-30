@@ -154,3 +154,54 @@ Get-Content -Raw -Encoding UTF8 graph/migrations/001_read_projection.cypher |
 ```
 
 A próxima fase conecta a projeção à fonte por outbox, sincroniza exclusões e mede a consistência do backfill com o PostgreSQL.
+
+## Fase 2 · Sincronização
+
+A projeção de “Quem seguir” recebe `User`, `Post`, `Answer`, `Language` e as nove relações sociais desta leitura. A migration PostgreSQL instala nove triggers `AFTER`, com `UPDATE OF` restrito aos campos projetados. Cada evento registra chaves e metadados da fila. A comparação de atividades ocorre em janelas de 15 minutos UTC e captura a primeira atividade ou uma mudança de janela. Alterações de perfil e texto ficam fora da fila. A tabela tem RLS sem policies e privilégios revogados dos papéis da API. O teste local confirmou a captura de uma atualização por `service_role` sem conceder leitura da fila. [Proteção da Data API do Supabase](https://supabase.com/docs/guides/api/securing-your-api).
+
+O worker reclama lotes com `FOR UPDATE SKIP LOCKED`. Um lock transacional PostgreSQL coordena o worker e o backfill. Antes da escrita em lote no Neo4j, o worker reúne as chaves pelo maior ID do lote e lê o estado vigente no PostgreSQL. Assim, reentregar um evento antigo reavalia o estado atual da chave, inclusive quando a relação já foi apagada. Uma revisão monotônica no Neo4j rejeita uma transação antiga que sobreviva à perda do lock PostgreSQL. As cascatas geram seus próprios eventos, então um `DETACH DELETE` do nó raiz e os eventos dos dependentes removem o conjunto exato apagado na fonte. Uma alteração de bloqueio reconcilia os dois sentidos de follow. [Transações do driver Neo4j](https://neo4j.com/docs/javascript-manual/current/transactions/).
+
+A fila confirma os eventos após o commit do Neo4j. Erros de dados usam backoff exponencial, isolamento em sublotes e dead letter após cinco tentativas. Falhas de conexão adiam os eventos mantendo o orçamento de tentativas intacto. A limpeza apaga lotes de eventos processados há mais de sete dias. O cron mantém um orçamento de 42 segundos dentro da duração máxima de 60 segundos. Ele roda diariamente para ser compatível com o plano Hobby do Vercel. Uma leitura ativada na Fase 3 precisaria de um worker contínuo ou um cron mais frequente com um plano compatível. [Frequência de cron por plano](https://vercel.com/i/event-driven-architecture).
+
+O backfill grava a marca d'água e o cursor no PostgreSQL, pagina por chave e conclui os nós antes das relações. Se for interrompido, o próximo comando retoma o cursor. Ao terminar, o worker consome os eventos pendentes de ambos os lados da marca d'água. Isso inclui transações que alocaram um ID menor antes da marca, mas só fizeram commit durante a cópia. O teste parou e retomou o backfill com escritas no intervalo e durante a cópia. Dois backfills consecutivos convergiram para o mesmo grafo.
+
+### Medições Docker locais
+
+O backfill do fixture da Fase 0 levou **47,6 s**, com lotes de até 1.000 linhas. A projeção tinha **124.009 nós de domínio e 564.287 relações**. O diretório do banco ocupou **41 MiB** após parada ordenada, mais **258 MiB** no diretório de logs transacionais. Durante a parada real do Neo4j, uma inserção no PostgreSQL confirmou normalmente e deixou seu evento pendente. Os testes no Docker também verificaram que a fila volta a aplicar eventos depois da recuperação.
+
+A comparação de latência usa transações SQL confirmadas no mesmo fixture, sem HTTP. Foram quatro rodadas em ordem desligado, ligado, ligado, desligado, com 30 aquecimentos e 230 amostras por operação em cada rodada. A tabela usa a mediana dos dois p95 de cada configuração. O comando é `npm run graph:write-benchmark`.
+
+| Operação                                          | p95 sem triggers | p95 com triggers | Variação |
+| ------------------------------------------------- | ---------------: | ---------------: | -------: |
+| Inserir follow após verificar bloqueio            |          5,43 ms |          6,05 ms |   +11,5% |
+| Inserir voto e atualizar total                    |          5,70 ms |          5,87 ms |    +3,0% |
+| Inserir reação e atualizar XP de usuário e trilha |          6,73 ms |          6,74 ms |    +0,3% |
+
+Seguir adiciona uma inserção na outbox, incluindo serial, índice e WAL, a uma transação curta. A diferença observada foi de 0,62 ms no p95, com variação entre rodadas. Se o custo se sustentar em uma carga representativa, uma alternativa a medir é captura por decodificação lógica do PostgreSQL para follow, preservando ordem de commit e replay. Na primeira rodada, reagir subiu 13,3% no p95. A versão final usa `UPDATE OF` para pular a trigger quando a operação atualiza somente o XP de `User` ou o total de votos de `Post`. Mudanças de XP da trilha continuam gerando evento.
+
+| Lote                                                        | Eventos |           Vazão | Atraso p50 | Atraso p95 |
+| ----------------------------------------------------------- | ------: | --------------: | ---------: | ---------: |
+| Criação de usuários, posts, respostas, follows e interações |   2.400 |   673 eventos/s |   2.901 ms |   3.558 ms |
+| Edições, bloqueios, votos revertidos e exclusões            |   1.534 | 1.488 eventos/s |     812 ms |   1.005 ms |
+
+O atraso vai de `created_at` na outbox até a confirmação no PostgreSQL depois do commit Neo4j. A drenagem começou logo após cada rodada de escritas. A espera pelo agendamento do cron fica fora desses números.
+
+`graph-verify` retornou zero divergências, órfãos, eventos pendentes e dead letters após o backfill e após a rodada mista. Os conjuntos de follows, bloqueios e linguagens coincidiram para `u1`, `u2` e `u3`, com 254, 73 e 20 follows. A rodada mista terminou com 80.987 follows, 2.050 bloqueios e 100 vínculos `ON_POST` nos dois bancos. O verificador compara chaves e propriedades em lotes e detecta votos não positivos, follows bloqueados, respostas sem raiz e identidades órfãs.
+
+### Reprodução local
+
+Use o PostgreSQL 15 Docker e o Neo4j 5 Docker. Para o Neo4j do Compose, execute `docker compose --profile graph up -d neo4j` e aplique os arquivos em `graph/migrations/` em ordem com o Cypher Shell. Configure `DATABASE_URL`, `NEO4J_URI`, `NEO4J_USERNAME` e `NEO4J_PASSWORD` no processo dos scripts. URLs remotas exigem `--allow-remote`.
+
+O histórico Prisma em branco continua falhando em `20260901011818_duel_automatic_judge`. A validação aplicou `prisma db push` num schema descartável local e, em seguida, executou `prisma/migrations/20261130210000_graph_outbox/migration.sql` com `psql -1 -v ON_ERROR_STOP=1`. A migration instala também as triggers e os índices parciais que o `db push` não configura.
+
+```powershell
+npm run graph:backfill
+npm run graph:sync -- --once
+npm run graph:verify
+npm run graph:sync-benchmark
+npm run graph:verify
+```
+
+O benchmark de sincronização grava apenas no fixture local `stacklyst_graph_bench`. Os testes de integração rodam com `GRAPH_TEST_DATABASE_URL`, `GRAPH_TEST_NEO4J_URI` e `GRAPH_TEST_NEO4J_PASSWORD`, em dois bancos Docker dedicados. Para monitoramento local contínuo, use `npm run graph:sync`.
+
+Antes da Fase 3, a ativação precisa considerar idade da fila, dead letters, cadência do worker e custo de follow. O backfill usa MERGE e conserva o checkpoint. Uma reconstrução após `TRUNCATE`, perda de eventos ou restauração isolada de um banco exige reprojetar em um Neo4j limpo e conferir os dois lados com `graph-verify`. As leituras da aplicação seguem no PostgreSQL.
