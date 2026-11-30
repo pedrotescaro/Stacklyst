@@ -1,76 +1,91 @@
-/**
- * Lightweight in-memory cache with TTL support.
- *
- * Used for hot paths like daily quiz, leaderboard, and user profiles.
- * Falls back gracefully when Redis is not configured.
- *
- * For production with high traffic, swap the Map for Upstash Redis GET/SET
- * with TTL — the interface stays the same.
- */
+import 'server-only';
 
-interface CacheEntry<T> {
-  value: T;
-  expiresAt: number;
+import { deserialize, serialize } from 'node:v8';
+import { Redis } from '@upstash/redis';
+import { logger } from '@/lib/logger';
+
+const CACHE_NAMESPACE = 'stacklyst:cache:v1:';
+const CACHE_TIMEOUT_MS = 250;
+const SCAN_BATCH_SIZE = 100;
+
+let client: Redis | undefined;
+
+function getRedis() {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!url || !token) return undefined;
+  return (client ??= new Redis({
+    url,
+    token,
+    automaticDeserialization: false,
+    retry: false,
+    signal: () => AbortSignal.timeout(CACHE_TIMEOUT_MS),
+  }));
 }
 
-const store = new Map<string, CacheEntry<any>>();
-
-/**
- * Get a cached value by key. Returns null if expired or missing.
- */
-export function cacheGet<T>(key: string): T | null {
-  const entry = store.get(key);
-  if (!entry) return null;
-  if (Date.now() > entry.expiresAt) {
-    store.delete(key);
+/** Get a cached value by key. Missing, expired and unavailable entries are misses. */
+export async function cacheGet<T>(key: string): Promise<T | null> {
+  try {
+    const value = await getRedis()?.get<string>(CACHE_NAMESPACE + key);
+    return value == null ? null : (deserialize(Buffer.from(value, 'base64')) as T);
+  } catch {
+    logger.warn('Redis cache read failed');
     return null;
   }
-  return entry.value as T;
 }
 
-/**
- * Set a cached value with a TTL in seconds.
- */
-export function cacheSet<T>(key: string, value: T, ttlSeconds: number): void {
-  store.set(key, {
-    value,
-    expiresAt: Date.now() + ttlSeconds * 1000,
-  });
-}
-
-/**
- * Invalidate a specific cache key.
- */
-export function cacheDelete(key: string): void {
-  store.delete(key);
-}
-
-/**
- * Invalidate all keys matching a prefix.
- * Useful for "invalidate all user profile caches" patterns.
- */
-export function cacheDeleteByPrefix(prefix: string): void {
-  for (const key of store.keys()) {
-    if (key.startsWith(prefix)) {
-      store.delete(key);
-    }
+/** Set a cached value with a TTL in seconds, preserving values such as Date. */
+export async function cacheSet<T>(key: string, value: T, ttlSeconds: number): Promise<void> {
+  if (ttlSeconds <= 0) return cacheDelete(key);
+  try {
+    await getRedis()?.set(CACHE_NAMESPACE + key, serialize(value).toString('base64'), {
+      px: Math.ceil(ttlSeconds * 1_000),
+    });
+  } catch {
+    logger.warn('Redis cache write failed');
   }
 }
 
-/**
- * Wrap an async function with caching.
- * If the key has a valid cache hit, returns cached value.
- * Otherwise calls the function, caches the result, and returns it.
- */
+/** Invalidate one key across application instances. */
+export async function cacheDelete(key: string): Promise<void> {
+  try {
+    await getRedis()?.del(CACHE_NAMESPACE + key);
+  } catch {
+    logger.warn('Redis cache delete failed');
+  }
+}
+
+/** Invalidate keys that start with a literal prefix within the application namespace. */
+export async function cacheDeleteByPrefix(prefix: string): Promise<void> {
+  try {
+    const redis = getRedis();
+    if (!redis) return;
+    const literal = prefix.replace(/[\\*?[\]]/g, '\\$&');
+    let cursor = '0';
+    do {
+      const [nextCursor, keys] = await redis.scan(cursor, {
+        match: CACHE_NAMESPACE + literal + '*',
+        count: SCAN_BATCH_SIZE,
+      });
+      cursor = nextCursor;
+      for (let start = 0; start < keys.length; start += SCAN_BATCH_SIZE) {
+        await redis.del(...keys.slice(start, start + SCAN_BATCH_SIZE));
+      }
+    } while (cursor !== '0');
+  } catch {
+    logger.warn('Redis cache prefix delete failed');
+  }
+}
+
 export async function withCache<T>(
   key: string,
   ttlSeconds: number,
   fn: () => Promise<T>
 ): Promise<T> {
-  const cached = cacheGet<T>(key);
+  const cached = await cacheGet<T>(key);
   if (cached !== null) return cached;
 
   const value = await fn();
-  cacheSet(key, value, ttlSeconds);
+  await cacheSet(key, value, ttlSeconds);
   return value;
 }

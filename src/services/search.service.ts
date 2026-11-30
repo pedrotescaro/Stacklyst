@@ -1,9 +1,36 @@
+import { Prisma, type Post } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { visibleUserWhere } from './block.service';
 import { ValidationError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
 import { getAuthorDisplayName } from '@/lib/profile-style';
 import { getFollowProfileIdentity } from '@/lib/follow-recommendations';
+
+type SearchPostRow = Pick<
+  Post,
+  | 'id'
+  | 'author_id'
+  | 'title'
+  | 'body'
+  | 'language'
+  | 'code_snippet'
+  | 'image_url'
+  | 'audience'
+  | 'attachments'
+  | 'music'
+  | 'is_pinned'
+  | 'created_at'
+  | 'view_count'
+  | 'upvotes'
+> & {
+  author_username: string;
+  author_avatar_url: string | null;
+  author_avatar_config: Prisma.JsonValue;
+  author_total_xp: number;
+  answers_count: number;
+  excerpt: string;
+  rank: number;
+};
 
 export const SearchService = {
   async searchPosts(query: string, cursor?: string, limit = 10, viewerId: string | null = null) {
@@ -44,73 +71,51 @@ export const SearchService = {
     }
 
     const limitVal = limit + 1;
-    let posts: any[] = [];
+    const boundary =
+      cursorRank !== null && cursorTime !== null && cursorId !== null
+        ? Prisma.sql`WHERE (rank, created_at, id) < (${cursorRank}, ${cursorTime}, ${cursorId})`
+        : Prisma.empty;
     const startTime = Date.now();
-
-    if (cursorRank !== null && cursorTime !== null && cursorId !== null) {
-      posts = await prisma.$queryRaw`
-        WITH search_results AS (
-          SELECT p.id, p.author_id, p.title, p.body, p.language, p.code_snippet, p.image_url, p.audience, p.attachments, p.music, p.is_pinned, p.created_at, p.view_count, p.upvotes,
-                 u.username as "author_username", 
-                 u.avatar_url as "author_avatar_url",
-                 u.avatar_config as "author_avatar_config",
-                 u.total_xp as "author_total_xp",
-                 (SELECT COUNT(*)::int FROM "Answer" WHERE post_id = p.id) as "answers_count",
-                 ts_headline('portuguese', p.title || ' ' || COALESCE(p.body, ''),
-                   plainto_tsquery('portuguese', ${sanitized}),
-                   'MaxWords=10, MinWords=5, StartSel=<mark>, StopSel=</mark>'
-                 ) as excerpt,
-                 ts_rank(to_tsvector('portuguese', p.title || ' ' || COALESCE(p.body, '')),
-                   plainto_tsquery('portuguese', ${sanitized})
-                 )::float as rank
-          FROM "Post" p
-          JOIN "User" u ON p.author_id = u.id
-          WHERE (p.audience = 'everyone' OR p.author_id = ${viewerId} OR
-            (p.audience = 'followers' AND EXISTS (SELECT 1 FROM "Follow" f WHERE f."followerId" = ${viewerId} AND f."followingId" = p.author_id)))
+    // Match Post_fts_idx exactly. Both title and body are NOT NULL.
+    const document = Prisma.sql`to_tsvector('portuguese', p.title || ' ' || p.body)`;
+    const term = Prisma.sql`plainto_tsquery('portuguese', ${sanitized})`;
+    const posts = await prisma.$queryRaw<SearchPostRow[]>`
+      WITH ranked AS MATERIALIZED (
+        SELECT p.id, p.created_at, ts_rank(${document}, ${term})::float AS rank
+        FROM "Post" p
+        WHERE ${document} @@ ${term}
+          AND (
+            p.audience = 'everyone' OR p.author_id = ${viewerId} OR
+            (p.audience = 'followers' AND EXISTS (
+              SELECT 1 FROM "Follow" f WHERE f."followerId" = ${viewerId} AND f."followingId" = p.author_id
+            ))
+          )
           AND NOT EXISTS (
             SELECT 1 FROM "user_blocks" b
             WHERE (b."blockerId" = ${viewerId} AND b."blockedId" = p.author_id)
                OR (b."blockedId" = ${viewerId} AND b."blockerId" = p.author_id)
-          ) AND to_tsvector('portuguese', p.title || ' ' || COALESCE(p.body, '')) @@ plainto_tsquery('portuguese', ${sanitized})
-        )
-        SELECT *
-        FROM search_results
-        WHERE (rank < ${cursorRank} OR (rank = ${cursorRank} AND created_at < ${cursorTime}) OR (rank = ${cursorRank} AND created_at = ${cursorTime} AND id < ${cursorId}))
+          )
+      ), page AS (
+        SELECT id, created_at, rank
+        FROM ranked
+        ${boundary}
         ORDER BY rank DESC, created_at DESC, id DESC
         LIMIT ${limitVal}
-      `;
-    } else {
-      posts = await prisma.$queryRaw`
-        WITH search_results AS (
-          SELECT p.id, p.author_id, p.title, p.body, p.language, p.code_snippet, p.image_url, p.audience, p.attachments, p.music, p.is_pinned, p.created_at, p.view_count, p.upvotes,
-                 u.username as "author_username", 
-                 u.avatar_url as "author_avatar_url",
-                 u.avatar_config as "author_avatar_config",
-                 u.total_xp as "author_total_xp",
-                 (SELECT COUNT(*)::int FROM "Answer" WHERE post_id = p.id) as "answers_count",
-                 ts_headline('portuguese', p.title || ' ' || COALESCE(p.body, ''),
-                   plainto_tsquery('portuguese', ${sanitized}),
-                   'MaxWords=10, MinWords=5, StartSel=<mark>, StopSel=</mark>'
-                 ) as excerpt,
-                 ts_rank(to_tsvector('portuguese', p.title || ' ' || COALESCE(p.body, '')),
-                   plainto_tsquery('portuguese', ${sanitized})
-                 )::float as rank
-          FROM "Post" p
-          JOIN "User" u ON p.author_id = u.id
-          WHERE (p.audience = 'everyone' OR p.author_id = ${viewerId} OR
-            (p.audience = 'followers' AND EXISTS (SELECT 1 FROM "Follow" f WHERE f."followerId" = ${viewerId} AND f."followingId" = p.author_id)))
-          AND NOT EXISTS (
-            SELECT 1 FROM "user_blocks" b
-            WHERE (b."blockerId" = ${viewerId} AND b."blockedId" = p.author_id)
-               OR (b."blockedId" = ${viewerId} AND b."blockerId" = p.author_id)
-          ) AND to_tsvector('portuguese', p.title || ' ' || COALESCE(p.body, '')) @@ plainto_tsquery('portuguese', ${sanitized})
-        )
-        SELECT *
-        FROM search_results
-        ORDER BY rank DESC, created_at DESC, id DESC
-        LIMIT ${limitVal}
-      `;
-    }
+      )
+      SELECT p.id, p.author_id, p.title, p.body, p.language, p.code_snippet, p.image_url,
+             p.audience, p.attachments, p.music, p.is_pinned, p.created_at, p.view_count, p.upvotes,
+             u.username AS author_username, u.avatar_url AS author_avatar_url,
+             u.avatar_config AS author_avatar_config, u.total_xp AS author_total_xp,
+             (SELECT COUNT(*)::int FROM "Answer" WHERE post_id = p.id) AS answers_count,
+             ts_headline('portuguese', p.title || ' ' || p.body, ${term},
+               'MaxWords=10, MinWords=5, StartSel=<mark>, StopSel=</mark>'
+             ) AS excerpt,
+             page.rank
+      FROM page
+      JOIN "Post" p ON p.id = page.id
+      JOIN "User" u ON u.id = p.author_id
+      ORDER BY page.rank DESC, page.created_at DESC, page.id DESC
+    `;
 
     const duration = Date.now() - startTime;
     const hasNext = posts.length > limit;

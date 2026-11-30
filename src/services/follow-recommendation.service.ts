@@ -11,17 +11,11 @@ import {
 import { visibleUserWhere } from './block.service';
 import { visiblePostWhere } from './post-access.service';
 
-export async function getFollowRecommendations(
-  viewerId: string,
-  limit = 5,
-  db: Pick<Prisma.TransactionClient, 'user' | 'follow' | 'post'> = prisma,
-  options: { exclude?: readonly string[] } = {}
-): Promise<FollowRecommendation[]> {
-  const excludedIds = normalizeFollowRecommendationExclusions(options.exclude);
-  const excluded = new Set([viewerId, ...excludedIds]);
-  const now = Date.now();
-  const visiblePosts = visiblePostWhere(viewerId);
-  const eligible: Prisma.UserWhereInput = {
+type RecommendationDb = Pick<Prisma.TransactionClient, 'user' | 'follow' | 'post'>;
+type Interaction = { author_id: string; language: Language | null };
+
+function eligibleUsers(viewerId: string, excludedIds: string[]): Prisma.UserWhereInput {
+  return {
     AND: [
       visibleUserWhere(viewerId),
       {
@@ -30,6 +24,36 @@ export async function getFollowRecommendations(
       },
     ],
   };
+}
+
+export function followRecommendationSignals(
+  studies: readonly Language[],
+  interactions: readonly Interaction[]
+) {
+  const interestCounts = new Map<Language, number>();
+  for (const language of studies) interestCounts.set(language, 3);
+  const authorInteractions = new Map<string, number>();
+  for (const post of interactions) {
+    authorInteractions.set(post.author_id, (authorInteractions.get(post.author_id) ?? 0) + 1);
+    if (post.language)
+      interestCounts.set(post.language, (interestCounts.get(post.language) ?? 0) + 1);
+  }
+  const interests = [...interestCounts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([language]) => language);
+  return { interests, authorInteractions };
+}
+
+export async function getFollowRecommendations(
+  viewerId: string,
+  limit = 5,
+  db: RecommendationDb = prisma,
+  options: { exclude?: readonly string[] } = {}
+): Promise<FollowRecommendation[]> {
+  const excludedIds = normalizeFollowRecommendationExclusions(options.exclude);
+  const now = Date.now();
+  const visiblePosts = visiblePostWhere(viewerId);
+  const eligible = eligibleUsers(viewerId, excludedIds);
   // Bounded reads: no loading the social graph or all posts into application memory.
   const [viewer, connections, interactions] = await Promise.all([
     db.user.findUnique({
@@ -45,7 +69,7 @@ export async function getFollowRecommendations(
     db.follow.findMany({
       where: { followerId: viewerId, following: visibleUserWhere(viewerId) },
       select: { followingId: true },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { followingId: 'asc' }],
       take: 500,
     }),
     db.post.findMany({
@@ -67,17 +91,10 @@ export async function getFollowRecommendations(
     }),
   ]);
   if (!viewer) return [];
-  const interestCounts = new Map<Language, number>();
-  for (const trail of viewer.trails) interestCounts.set(trail.language, 3);
-  const authorInteractions = new Map<string, number>();
-  for (const post of interactions) {
-    authorInteractions.set(post.author_id, (authorInteractions.get(post.author_id) ?? 0) + 1);
-    if (post.language)
-      interestCounts.set(post.language, (interestCounts.get(post.language) ?? 0) + 1);
-  }
-  const interests = [...interestCounts]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([language]) => language);
+  const { interests, authorInteractions } = followRecommendationSignals(
+    viewer.trails.map((trail) => trail.language),
+    interactions
+  );
   const orderBy: Prisma.UserOrderByWithRelationInput[] = [
     { last_active_at: { sort: 'desc', nulls: 'last' } },
     { created_at: 'desc' },
@@ -114,13 +131,10 @@ export async function getFollowRecommendations(
                   {
                     posts: {
                       some: {
-                        AND: [
-                          visiblePosts,
-                          {
-                            language: { in: interests },
-                            created_at: { gte: new Date(now - 90 * 86400000) },
-                          },
-                        ],
+                        // Eligible authors are visible and neither the viewer nor followed.
+                        audience: 'everyone',
+                        language: { in: interests },
+                        created_at: { gte: new Date(now - 90 * 86400000) },
                       },
                     },
                   },
@@ -136,18 +150,40 @@ export async function getFollowRecommendations(
     db.user.findMany({ where: eligible, select: { id: true }, orderBy, take: 40 }),
   ]);
   const mutuals = new Map(network.map((row) => [row.followingId, row._count.followingId]));
-  const candidateIds = [
-    ...new Set([
+  return hydrateFollowRecommendations(viewerId, limit, excludedIds, db, {
+    now,
+    interests,
+    authorInteractions,
+    mutuals,
+    ids: [
       ...network.map((row) => row.followingId),
       ...related.map((row) => row.id),
       ...authorInteractions.keys(),
       ...discovery.map((row) => row.id),
-    ]),
-  ].filter((id) => !excluded.has(id));
+    ],
+  });
+}
+
+export async function hydrateFollowRecommendations(
+  viewerId: string,
+  limit: number,
+  excludedIds: string[],
+  db: Pick<RecommendationDb, 'user'>,
+  signals: {
+    now: number;
+    interests: Language[];
+    authorInteractions: ReadonlyMap<string, number>;
+    mutuals: ReadonlyMap<string, number>;
+    ids: string[];
+  }
+): Promise<FollowRecommendation[]> {
+  const { now, interests, authorInteractions, mutuals, ids } = signals;
+  const excluded = new Set([viewerId, ...excludedIds]);
+  const candidateIds = [...new Set(ids)].filter((id) => !excluded.has(id));
   if (!candidateIds.length) return [];
   // Reapply visibility/follow exclusions after building the candidate pool, including races.
   const candidates = await db.user.findMany({
-    where: { AND: [eligible, { id: { in: candidateIds } }] },
+    where: { AND: [eligibleUsers(viewerId, excludedIds), { id: { in: candidateIds } }] },
     select: {
       id: true,
       username: true,
@@ -167,12 +203,14 @@ export async function getFollowRecommendations(
         take: 9,
       },
       posts: {
-        where: visiblePosts,
+        where: { audience: 'everyone' },
         select: { language: true, created_at: true },
         orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
         take: 5,
       },
-      _count: { select: { followers: true } },
+      _count: {
+        select: { followers: { where: { followingId: { in: candidateIds } } } },
+      },
     },
     take: 280,
   });

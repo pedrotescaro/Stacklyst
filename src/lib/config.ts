@@ -265,3 +265,18 @@ export const JWT_COOKIE_OPTIONS = {
   path: '/',
   maxAge: jwtExpirationToSeconds(JWT_EXPIRES_IN),
 };
+
+/** Read at job startup so builds and requests can run without graph credentials. */
+export function getNeo4jConfig() {
+  const uri = process.env.NEO4J_URI?.trim();
+  const username = process.env.NEO4J_USERNAME?.trim();
+  const password = process.env.NEO4J_PASSWORD;
+  return uri && username && password ? { uri, username, password } : null;
+}
+
+/** Percentage of authenticated suggestion responses measured in the background. */
+export function getGraphFollowShadowRate() {
+  if (process.env.GRAPH_FOLLOW_RECS !== 'true') return 0;
+  const rate = process.env.GRAPH_FOLLOW_RECS_SAMPLE_RATE ?? '1';
+  return /^(?:100|[1-9]?\d)$/.test(rate) ? Number(rate) : 0;
+}

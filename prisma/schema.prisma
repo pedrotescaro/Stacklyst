@@ -840,6 +840,8 @@ model Answer {
   bookmarks AnswerBookmark[]
 
   @@index([parent_id])
+  @@index([post_id])
+  @@index([author_id, post_id])
 }
 
 model Quiz {
@@ -857,6 +859,7 @@ model Quiz {
 
   @@index([is_daily, created_at])
   @@index([scheduled_for])
+  @@index([post_id])
 }
 
 model QuizAttempt {
@@ -1089,6 +1092,7 @@ model PostVote {
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([post_id, user_id])
+  @@index([user_id, value, post_id])
 }
 
 model AnswerVote {
@@ -1277,6 +1281,7 @@ model Reaction {
 
   @@unique([post_id, user_id])
   @@index([post_id])
+  @@index([user_id, post_id])
 }
 
 model QuizLibrary {
@@ -1445,4 +1450,32 @@ model EnadeDailyActivity {
 
   @@id([user_id, day])
   @@map("enade_daily_activity")
+}
+
+model GraphOutbox {
+  id             BigInt    @id @default(autoincrement())
+  entity         String
+  op             String
+  key            Json
+  created_at     DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  available_at   DateTime  @default(now()) @db.Timestamptz(3)
+  processed_at   DateTime? @db.Timestamptz(3)
+  attempts       Int       @default(0)
+  last_error     String?
+  dead_letter_at DateTime? @db.Timestamptz(3)
+
+  @@map("graph_outbox")
+}
+
+model GraphBackfill {
+  id               Int       @id
+  run_id           String
+  watermark        BigInt
+  step             Int
+  cursor           Json?
+  copied           BigInt    @default(0)
+  finished_at      DateTime? @db.Timestamptz(3)
+  applied_revision BigInt?
+
+  @@map("graph_backfill")
 }

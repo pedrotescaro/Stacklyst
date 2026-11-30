@@ -270,9 +270,6 @@ export const PostService = {
             total_xp: true,
           },
         },
-        _count: {
-          select: { answers: true },
-        },
         quizzes: {
           include: {
             attempts: userId ? { where: { user_id: userId } } : { where: { id: 'none' } },
@@ -298,22 +295,35 @@ export const PostService = {
         : encodeCursor(lastItem.created_at, lastItem.id);
     }
 
-    const followedAuthors =
+    const [answerCounts, followedAuthors] = await Promise.all([
+      items.length
+        ? prisma.answer.groupBy({
+            by: ['post_id'],
+            where: { post_id: { in: items.map((post) => post.id) } },
+            _count: { _all: true },
+          })
+        : [],
       userId && personalized && items.length > 1
-        ? await prisma.follow.findMany({
+        ? prisma.follow.findMany({
             where: {
               followerId: userId,
               followingId: { in: [...new Set(items.map((post) => post.author_id))] },
             },
             select: { followingId: true },
           })
-        : [];
+        : [],
+    ]);
+    const countsByPost = new Map(answerCounts.map((row) => [row.post_id, row._count._all]));
+    const postsWithCounts = items.map((post) => ({
+      ...post,
+      _count: { answers: countsByPost.get(post.id) ?? 0 },
+    }));
     const orderedItems = personalized
-      ? rankRecentFeedPage(items, {
+      ? rankRecentFeedPage(postsWithCounts, {
           languages,
           followingIds: new Set(followedAuthors.map((follow) => follow.followingId)),
         })
-      : items;
+      : postsWithCounts;
 
     return {
       items: orderedItems.map((post) => ({

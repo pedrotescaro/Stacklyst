@@ -13,21 +13,36 @@ import type {
 } from '@/lib/learning/types';
 
 export async function getKnowledgeMapForUser(userId: string): Promise<KnowledgeMapData> {
-  const completions = await prisma.exerciseSubmission.findMany({
-    where: { user_id: userId, first_completion: true },
-    select: { exercise_id: true },
-  });
-  const completedExerciseIds = new Set(completions.map((row) => row.exercise_id));
-  const [databaseNodes, databasePaths, databaseProgress] = await Promise.all([
+  const [completions, databaseNodes, databasePaths, databaseProgress] = await Promise.all([
+    prisma.exerciseSubmission.findMany({
+      where: { user_id: userId, first_completion: true },
+      select: { exercise_id: true },
+    }),
     prisma.knowledgeNode.findMany({
       where: { is_published: true },
       orderBy: [{ position_y: 'asc' }, { position_x: 'asc' }],
-      include: {
-        outgoing_edges: true,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        type: true,
+        category: true,
+        language: true,
+        difficulty: true,
+        xp_reward: true,
+        estimated_minutes: true,
+        position_x: true,
+        position_y: true,
+        outgoing_edges: {
+          select: { id: true, source_node_id: true, target_node_id: true, relation: true },
+        },
         incoming_edges: {
-          include: {
+          select: {
+            source_node_id: true,
+            relation: true,
             source_node: {
-              select: { id: true, title: true },
+              select: { title: true },
             },
           },
         },
@@ -50,7 +65,14 @@ export async function getKnowledgeMapForUser(userId: string): Promise<KnowledgeM
     prisma.learningPath.findMany({
       where: { is_published: true },
       orderBy: [{ is_featured: 'desc' }, { title: 'asc' }],
-      include: {
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        accent_color: true,
+        estimated_minutes: true,
+        is_featured: true,
         nodes: {
           orderBy: { position: 'asc' },
           select: { knowledge_node_id: true },
@@ -63,10 +85,10 @@ export async function getKnowledgeMapForUser(userId: string): Promise<KnowledgeM
         knowledge_node_id: true,
         status: true,
         mastery: true,
-        completed_exercises: true,
       },
     }),
   ]);
+  const completedExerciseIds = new Set(completions.map((row) => row.exercise_id));
 
   const progressByNode = new Map(
     databaseProgress.map((progress) => [progress.knowledge_node_id, progress] as const)

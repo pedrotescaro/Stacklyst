@@ -18,6 +18,7 @@ export const FollowService = {
       // 1. Verify target user exists
       const targetUser = await tx.user.findUnique({
         where: { id: followingId },
+        select: { id: true },
       });
 
       if (!targetUser) {

@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { BlockService, visibleUserWhere } from '../block.service';
 import { PostService } from '../post.service';
 import { SearchService } from '../search.service';
+import { HashtagService } from '../hashtag.service';
 
 vi.mock('@/lib/prisma', async () => {
   const connectionString = process.env.STACKLYST_TEST_DATABASE_URL;
@@ -39,7 +40,11 @@ describe.skipIf(!process.env.STACKLYST_TEST_DATABASE_URL)('blocking with Postgre
       })),
     });
     const post = await prisma.post.create({
-      data: { author_id: other, title: suffix, body: 'programming database blocksearch' },
+      data: {
+        author_id: other,
+        title: `#BlockTag ${suffix}`,
+        body: 'programming database blocksearch #blocktag #Café /#fragment &#123; word#embedded #a',
+      },
     });
     postId = post.id;
     await prisma.follow.createMany({
@@ -94,6 +99,20 @@ describe.skipIf(!process.env.STACKLYST_TEST_DATABASE_URL)('blocking with Postgre
     ).toBe(true);
     expect(await prisma.user.count({ where: { id: other, ...visibleUserWhere(me) } })).toBe(0);
     expect(await prisma.user.count({ where: { id: me, ...visibleUserWhere(other) } })).toBe(0);
+  });
+
+  it('counts each visible public post once per hashtag and ignores fragments and inline hashes', async () => {
+    const tags = await HashtagService.popular(third);
+    expect(tags).toEqual(
+      expect.arrayContaining([
+        { tag: 'blocktag', count: 1 },
+        { tag: 'café', count: 1 },
+      ])
+    );
+    expect(tags.map((item) => item.tag)).not.toContain('fragment');
+    expect(tags.map((item) => item.tag)).not.toContain('embedded');
+    expect(tags.map((item) => item.tag)).not.toContain('a');
+    expect((await HashtagService.popular(me)).map((item) => item.tag)).not.toContain('blocktag');
   });
 
   it('keeps the other account’s block when one account unblocks and never restores follows', async () => {
