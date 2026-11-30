@@ -840,6 +840,8 @@ model Answer {
   bookmarks AnswerBookmark[]
 
   @@index([parent_id])
+  @@index([post_id])
+  @@index([author_id, post_id])
 }
 
 model Quiz {
@@ -857,6 +859,7 @@ model Quiz {
 
   @@index([is_daily, created_at])
   @@index([scheduled_for])
+  @@index([post_id])
 }
 
 model QuizAttempt {
@@ -1089,6 +1092,7 @@ model PostVote {
   user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([post_id, user_id])
+  @@index([user_id, value, post_id])
 }
 
 model AnswerVote {
@@ -1277,6 +1281,7 @@ model Reaction {
 
   @@unique([post_id, user_id])
   @@index([post_id])
+  @@index([user_id, post_id])
 }
 
 model QuizLibrary {

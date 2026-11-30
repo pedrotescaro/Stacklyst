@@ -114,13 +114,10 @@ export async function getFollowRecommendations(
                   {
                     posts: {
                       some: {
-                        AND: [
-                          visiblePosts,
-                          {
-                            language: { in: interests },
-                            created_at: { gte: new Date(now - 90 * 86400000) },
-                          },
-                        ],
+                        // Eligible authors are visible and neither the viewer nor followed.
+                        audience: 'everyone',
+                        language: { in: interests },
+                        created_at: { gte: new Date(now - 90 * 86400000) },
                       },
                     },
                   },
@@ -167,12 +164,14 @@ export async function getFollowRecommendations(
         take: 9,
       },
       posts: {
-        where: visiblePosts,
+        where: { audience: 'everyone' },
         select: { language: true, created_at: true },
         orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
         take: 5,
       },
-      _count: { select: { followers: true } },
+      _count: {
+        select: { followers: { where: { followingId: { in: candidateIds } } } },
+      },
     },
     take: 280,
   });

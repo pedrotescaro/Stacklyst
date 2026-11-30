@@ -10,17 +10,17 @@ export interface PopularHashtag {
  * HTML entities like `&#123;` are ignored), begins with a letter, and is at most
  * 50 characters. Accented letters are included through the POSIX classes.
  */
-const HASHTAG_PATTERN = '(^|[^[:alnum:]_&/])#([[:alpha:]][[:alnum:]_]{1,49})';
+const HASHTAG_PATTERN = '(?<![[:alnum:]_&/])#([[:alpha:]][[:alnum:]_]{1,49})';
 
 export const HashtagService = {
   /** Most used hashtags in public posts the viewer is allowed to see. */
   async popular(viewerId: string | null, limit = 12): Promise<PopularHashtag[]> {
     const take = Math.min(Math.max(Math.floor(limit), 1), 30);
     const rows = await prisma.$queryRaw<Array<{ tag: string; count: number }>>`
-      SELECT lower(m[2]) AS tag, COUNT(DISTINCT p.id)::int AS count
+      SELECT lower(m[1]) AS tag, COUNT(DISTINCT p.id)::int AS count
       FROM "Post" p
       CROSS JOIN LATERAL regexp_matches(
-        COALESCE(p.title, '') || ' ' || COALESCE(p.body, ''),
+        p.title || ' ' || p.body,
         ${HASHTAG_PATTERN},
         'g'
       ) AS m

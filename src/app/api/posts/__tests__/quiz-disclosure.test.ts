@@ -4,7 +4,10 @@ import { PostService } from '@/services/post.service';
 import { prisma } from '@/lib/prisma';
 vi.mock('@/lib/auth', () => ({ getAuthUser: vi.fn(async () => null) }));
 vi.mock('@/lib/prisma', () => ({
-  prisma: { post: { update: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() } },
+  prisma: {
+    post: { update: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
+    answer: { groupBy: vi.fn(async () => []) },
+  },
 }));
 const post = {
   id: 'p',

@@ -5,11 +5,13 @@ const mocks = vi.hoisted(() => ({
   count: vi.fn(),
   following: vi.fn(),
   state: vi.fn(),
+  answerCounts: vi.fn(),
 }));
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     post: mocks,
     follow: { findMany: mocks.following },
+    answer: { groupBy: mocks.answerCounts },
     mobileState: { findUnique: mocks.state },
   },
 }));
@@ -22,6 +24,7 @@ beforeEach(() => {
   mocks.findMany.mockResolvedValue([]);
   mocks.count.mockResolvedValue(0);
   mocks.following.mockResolvedValue([]);
+  mocks.answerCounts.mockResolvedValue([]);
 });
 describe('Feed relevance and freshness', () => {
   it('loads custom filters only from the viewer and applies identical exclusions before paging and counting', async () => {
@@ -84,8 +87,15 @@ describe('Feed relevance and freshness', () => {
       poll: null,
     }));
     mocks.findMany.mockResolvedValueOnce(posts);
+    mocks.answerCounts.mockResolvedValueOnce([{ post_id: 'interest', _count: { _all: 3 } }]);
     const result = await PostService.getFeed('user', { languages: ['TS'], limit: 3 });
     expect(result.items.map((post) => post.id)).toEqual(['fresh', 'interest', 'unrelated']);
+    expect(result.items.map((post) => post._count.answers)).toEqual([0, 3, 0]);
+    expect(mocks.answerCounts).toHaveBeenCalledWith({
+      by: ['post_id'],
+      where: { post_id: { in: ['fresh', 'unrelated', 'interest'] } },
+      _count: { _all: true },
+    });
     expect(decodeCursor(result.nextCursor!)).toEqual({
       t: posts[2].created_at.toISOString(),
       i: 'interest',
