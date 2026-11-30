@@ -56,7 +56,7 @@ export async function backfillGraph(db: Pool, driver: Driver, options: BackfillO
           `INSERT INTO public.graph_backfill (id, run_id, watermark, step)
            VALUES (1, $1, (SELECT coalesce(max(id), 0) FROM public.graph_outbox), 0)
            ON CONFLICT (id) DO UPDATE SET run_id = excluded.run_id,
-             watermark = excluded.watermark, step = 0, cursor = NULL, copied = 0, finished_at = NULL
+             watermark = excluded.watermark, step = 0, cursor = NULL, copied = 0, finished_at = NULL, applied_revision = NULL
            RETURNING *`,
           [randomUUID()]
         );
@@ -68,8 +68,8 @@ export async function backfillGraph(db: Pool, driver: Driver, options: BackfillO
 
       const step = steps[checkpoint.step];
       const rows = await sourcePage(tx, step.entity, checkpoint.cursor, batchSize);
-      if (rows.length) {
-        const revision = await allocateProjectionRevision(tx);
+      const revision = rows.length ? await allocateProjectionRevision(tx) : null;
+      if (revision) {
         await writeProjection(driver, revision, [{ ...step, upserts: rows }]);
       }
       const advance = rows.length < batchSize;
@@ -78,9 +78,10 @@ export async function backfillGraph(db: Pool, driver: Driver, options: BackfillO
       const saved = await tx.query<Checkpoint>(
         `UPDATE public.graph_backfill
          SET cursor = $1, step = $2, copied = copied + $3,
-             finished_at = CASE WHEN $4 THEN clock_timestamp() END
+             finished_at = CASE WHEN $4 THEN clock_timestamp() END,
+             applied_revision = coalesce($5::bigint, applied_revision)
          WHERE id = 1 RETURNING *`,
-        [cursor, nextStep, rows.length, nextStep === steps.length]
+        [cursor, nextStep, rows.length, nextStep === steps.length, revision]
       );
       return {
         checkpoint: saved.rows[0],

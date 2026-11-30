@@ -164,7 +164,11 @@ export async function processGraphBatch(db: Pool, driver: Driver, options: Batch
       await tx.query('SAVEPOINT graph_attempt');
       try {
         const changes = await reconcileBatch(tx, batch);
-        await writeProjection(driver, await allocateProjectionRevision(tx), changes);
+        const revision = await allocateProjectionRevision(tx);
+        await writeProjection(driver, revision, changes);
+        await tx.query('UPDATE public.graph_backfill SET applied_revision = $1 WHERE id = 1', [
+          revision,
+        ]);
       } catch (error) {
         await tx.query('ROLLBACK TO SAVEPOINT graph_attempt');
         await tx.query('RELEASE SAVEPOINT graph_attempt');
