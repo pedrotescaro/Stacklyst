@@ -230,15 +230,22 @@ export async function purgeGraphOutbox(db: Pool) {
 export async function runGraphWorker(db: Pool, driver: Driver, budgetMs = 42_000) {
   const deadline = Date.now() + budgetMs;
   const summary = { processed: 0, failed: 0, deadLetters: 0, deleted: 0, state: 'idle' };
+  const lagMs: number[] = [];
   while (Date.now() < deadline) {
     const batch = await processGraphBatch(db, driver, { deadline });
     summary.processed += batch.processed;
     summary.failed += batch.failed;
     summary.deadLetters += batch.deadLetters;
     summary.state = batch.state;
+    lagMs.push(...batch.lagMs);
     if (batch.state !== 'progress') break;
   }
   if (deadline - Date.now() > 10_000) summary.deleted = await purgeGraphOutbox(db);
   if (summary.deadLetters) logger.warn('Graph outbox dead letters', { count: summary.deadLetters });
-  return summary;
+  lagMs.sort((a, b) => a - b);
+  return {
+    ...summary,
+    lagP50Ms: lagMs[Math.ceil(lagMs.length * 0.5) - 1] ?? null,
+    lagP95Ms: lagMs[Math.ceil(lagMs.length * 0.95) - 1] ?? null,
+  };
 }

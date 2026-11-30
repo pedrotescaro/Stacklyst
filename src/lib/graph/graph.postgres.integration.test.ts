@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { backfillGraph } from './backfill';
 import { createGraphDriver } from './client';
 import { createGraphDatabase } from './database';
-import { processGraphBatch, purgeGraphOutbox } from './outbox-worker';
+import { processGraphBatch, purgeGraphOutbox, runGraphWorker } from './outbox-worker';
 import { verifyGraph } from './verify';
 import { graphFollowQuery, readGraphFollowCandidates } from './follow-candidates';
 import { getFollowRecommendations } from '@/services/follow-recommendation.service';
@@ -285,7 +285,15 @@ describe.skipIf(!pgUrl || !bolt || !password)('Docker PostgreSQL → Neo4j proje
     expect(await graphCount(pair)).toBe(0);
     expect(await graphCount('MATCH ()-[:BLOCKS]->() RETURN count(*) AS total')).toBe(1);
     await db.query(`DELETE FROM user_blocks WHERE "blockerId"='g2-a' AND "blockedId"='g2-b'`);
-    await drain();
+    const report = await runGraphWorker(db, driver);
+    expect(report).toMatchObject({ state: 'idle', processed: 1, deadLetters: 0, failed: 0 });
+    expect(report.lagP50Ms).toBeGreaterThanOrEqual(0);
+    expect(report.lagP95Ms).toBe(report.lagP50Ms);
+    expect(await runGraphWorker(db, driver)).toMatchObject({
+      processed: 0,
+      lagP50Ms: null,
+      lagP95Ms: null,
+    });
     expect(await graphCount(pair)).toBe(1);
   });
 

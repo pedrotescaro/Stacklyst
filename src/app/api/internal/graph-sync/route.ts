@@ -12,20 +12,30 @@ function digest(value: string) {
 }
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  const expected = digest('Bearer ' + (secret ?? ''));
   const provided = digest(request.headers.get('authorization') ?? '');
-  if (!timingSafeEqual(provided, expected) || !secret) {
-    return Response.json({ error: 'Não autorizado.' }, { status: 401 });
+  const allowed = [process.env.CRON_SECRET, process.env.GRAPH_SYNC_SECRET].map((secret) => {
+    const matches = timingSafeEqual(provided, digest('Bearer ' + (secret ?? '')));
+    return Boolean(secret) && matches;
+  });
+  const headers = { 'Cache-Control': 'no-store' };
+  if (!allowed.includes(true)) {
+    return Response.json({ error: 'Não autorizado.' }, { status: 401, headers });
+  }
+  if (process.env.GRAPH_SYNC_ENABLED !== 'true') {
+    return Response.json({ state: 'disabled' }, { headers });
   }
 
   try {
     const driver = getGraphDriver();
-    if (!driver) return Response.json({ state: 'unconfigured' });
+    if (!driver) {
+      logger.warn('graph_sync_unconfigured');
+      return Response.json({ state: 'unconfigured' }, { status: 503, headers });
+    }
     const result = await runGraphWorker(getGraphDatabase(), driver);
-    return Response.json(result, { status: result.state === 'unavailable' ? 503 : 200 });
+    logger.info('graph_sync_run', result);
+    return Response.json(result, { status: result.state === 'unavailable' ? 503 : 200, headers });
   } catch {
     logger.error('Graph worker invocation failed');
-    return Response.json({ state: 'unavailable' }, { status: 503 });
+    return Response.json({ state: 'unavailable' }, { status: 503, headers });
   }
 }
