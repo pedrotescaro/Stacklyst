@@ -44,14 +44,15 @@ function classify(error: unknown): FallbackReason {
   return error instanceof ZodError ? 'invalid' : 'unavailable';
 }
 
-async function tryGraphFollowRecommendations(
+/** Measure the hybrid path without another PostgreSQL ranking run on failure. */
+export async function probeGraphFollowRecommendations(
   viewerId: string,
   limit: number,
-  exclude: string[],
-  db: GraphReader,
-  driver?: Driver | null
+  options: { exclude?: readonly string[]; db?: GraphReader; driver?: Driver | null } = {}
 ): Promise<GraphAttempt> {
   try {
+    const { db = prisma, driver } = options;
+    const exclude = normalizeFollowRecommendationExclusions(options.exclude);
     const client = driver === undefined ? getGraphDriver() : driver;
     if (!client) return { source: 'fallback', reason: 'unconfigured' };
 
@@ -92,9 +93,8 @@ export async function getFollowRecommendationsWithGraph(
   limit = 5,
   options: { exclude?: readonly string[]; db?: GraphReader; driver?: Driver | null } = {}
 ) {
-  const { db = prisma, driver } = options;
-  const exclude = normalizeFollowRecommendationExclusions(options.exclude);
-  const outcome = await tryGraphFollowRecommendations(viewerId, limit, exclude, db, driver);
+  const { db = prisma, exclude } = options;
+  const outcome = await probeGraphFollowRecommendations(viewerId, limit, options);
 
   if (outcome.source === 'graph') return outcome;
   const recommendations = await getFollowRecommendations(viewerId, limit, db, { exclude });

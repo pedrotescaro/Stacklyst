@@ -273,3 +273,10 @@ export function getNeo4jConfig() {
   const password = process.env.NEO4J_PASSWORD;
   return uri && username && password ? { uri, username, password } : null;
 }
+
+/** Percentage of authenticated suggestion responses measured in the background. */
+export function getGraphFollowShadowRate() {
+  if (process.env.GRAPH_FOLLOW_RECS !== 'true') return 0;
+  const rate = process.env.GRAPH_FOLLOW_RECS_SAMPLE_RATE ?? '1';
+  return /^(?:100|[1-9]?\d)$/.test(rate) ? Number(rate) : 0;
+}

@@ -237,3 +237,64 @@ Aplique `prisma/migrations/20261130220000_graph_read_checkpoint/migration.sql` c
 npm run graph:verify
 npx.cmd vitest run scripts/graph-follow-benchmark.test.ts
 ```
+
+## Fase 4 · Modo sombra e Vercel
+
+A API de “Quem seguir” retorna os resultados do PostgreSQL. Com `GRAPH_FOLLOW_RECS=true`, uma amostra das requisições autenticadas executa a comparação no `after()` do Next.js. O percentual inteiro vem de `GRAPH_FOLLOW_RECS_SAMPLE_RATE` e começa em 1%. O valor `0` desliga a coleta. A execução usa os mesmos filtros e mede o tempo desde a checagem de revisão até a hidratação. Quando o grafo está indisponível ou atrasado, o resultado PostgreSQL da requisição já está pronto e o serviço registra o motivo. Os logs contêm tempos, contagens e indicadores de igualdade, sem IDs, perfis, filtros ou conteúdo de posts. [Next.js after](https://nextjs.org/docs/app/api-reference/functions/after).
+
+### Estado do projeto
+
+Em 30/11/2026, a consulta de metadados confirmou o projeto `stacklyst` no Vercel Hobby, com branch de produção `main`. O deploy ativo estava em `4f3b4be2`, com apenas o cron existente de duelos. Os nomes `DATABASE_URL` e `DIRECT_URL` estavam presentes em produção. As credenciais do grafo, as flags e `CRON_SECRET` ainda estavam ausentes. A conferência foi somente de leitura. No Hobby, o cron nativo roda no máximo uma vez ao dia, dentro da hora agendada. O cron do grafo em `vercel.json` mantém a frequência diária. [Vercel Cron · limites por plano](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing).
+
+### Preparar ambiente e projeção
+
+1. Valide primeiro um Preview com PostgreSQL e AuraDB dedicados à homologação. Configure o Aura com o URI TLS `neo4j+s://` fornecido pelo console. A aplicação está configurada para `gru1`. Escolha São Paulo no Aura se o plano escolhido oferecer a região e compare a latência com o Supabase existente. [Regiões do Aura](https://neo4j.com/docs/aura/managing-instances/regions/). [Conexão ao Aura](https://neo4j.com/docs/aura/getting-started/connect-instance/).
+2. Confirme o histórico com `npx prisma migrate status` num ambiente administrativo com `DIRECT_URL` direto ou Supavisor em modo sessão. Se houver migration anterior quebrada ou divergência, resolva o histórico antes de aplicar as migrations pendentes com `npx prisma migrate deploy` da versão 7 travada no repositório. A ordem esperada inclui índices sociais, outbox e revisão da projeção. Execute as migrations numa janela acompanhada, pois a criação dos índices e das triggers pode aguardar locks de escritas. Preserve `DATABASE_URL` de runtime no pooler de transações. A role SQL que verifica a fila e executa o worker precisa das permissões de acesso às tabelas e sequência internas com RLS. Confirme isso usando a própria credencial de runtime, mantendo a fila restrita aos papéis SQL autorizados. [Supabase e Prisma](https://supabase.com/docs/guides/database/prisma). [Prisma ORM 7 · migrate deploy](https://www.prisma.io/docs/orm/coming-from-prisma-orm-7#commands).
+3. Aplique os arquivos de `graph/migrations/` em ordem no AuraDB usando o Cypher Shell. Com as credenciais injetadas no ambiente administrativo e os destinos conferidos, rode `npm run graph:backfill -- --allow-remote`, `npm run graph:sync -- --once --allow-remote` até esvaziar a fila e `npm run graph:verify -- --allow-remote`. Registre o resultado em uma janela de baixa atividade, pois o verificador detecta escritas concorrentes durante a comparação. Faça o backfill fora da Vercel para poder retomar o cursor se ultrapassar o tempo de uma função.
+4. Para a publicação aprovada, integre a branch da arquitetura pelo fluxo de revisão para `main`. Em **Settings → Environment Variables**, adicione `NEO4J_URI`, `NEO4J_USERNAME` e `NEO4J_PASSWORD` no ambiente correto. Mantenha `GRAPH_FOLLOW_RECS=false` no primeiro deploy. Para testar o worker HTTP, use `GRAPH_SYNC_ENABLED=true` e configure `GRAPH_SYNC_SECRET` somente para o grafo. `CRON_SECRET` também autentica a rota e permite o cron nativo do Vercel. Se for cadastrado pela primeira vez, confira também a execução do cron de duelos, que usa a mesma variável. As alterações nas variáveis entram no próximo deploy. [Variáveis por ambiente no Vercel](https://vercel.com/docs/environment-variables).
+
+### Sincronizar no Hobby
+
+Faça um GET autenticado em `/api/internal/graph-sync` no deployment homologado. Sem bearer, a rota responde `401`. Com bearer válido, `disabled` indica a flag desligada, `unconfigured` indica credenciais ausentes e `503` indica configuração incompleta ou falha de backend. Uma execução saudável retorna `200` com o estado e as contagens. No Preview, use chamada manual autorizada, pois o cron nativo dispara somente no deploy de produção. [Operação do Vercel Cron](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs).
+
+Para experimentar sem mudar de plano Vercel, o QStash pode chamar o worker a cada dois minutos. Isso representa 720 entregas agendadas por dia, dentro de 1.000 mensagens/dia do plano gratuito se a conta tiver essa capacidade disponível. O Redis e o QStash têm limites próprios. O comando abaixo usa a URL regional e o token do QStash, o domínio estável do Vercel e o segredo exclusivo do grafo, todos já carregados no ambiente administrativo. O ID torna a configuração repetível e a redação oculta o header nos logs do QStash. [Preços do QStash](https://upstash.com/pricing/qstash). [API de agendamentos e redação](https://upstash.com/docs/qstash/api-reference/schedules/create-a-schedule).
+
+```powershell
+$destination = "$env:STACKLYST_DEPLOY_URL/api/internal/graph-sync"
+$headers = @{
+  Authorization = "Bearer $env:QSTASH_TOKEN"
+  'Upstash-Cron' = '*/2 * * * *'
+  'Upstash-Schedule-Id' = 'stacklyst-production-graph-sync'
+  'Upstash-Method' = 'GET'
+  'Upstash-Timeout' = '65s'
+  'Upstash-Retries' = '0'
+  'Upstash-Forward-Authorization' = "Bearer $env:GRAPH_SYNC_SECRET"
+  'Upstash-Redact-Fields' = 'header[Authorization]'
+}
+Invoke-RestMethod -Method Post -Uri "$env:QSTASH_URL/v2/schedules/$destination" -Headers $headers
+```
+
+Use HTTPS e um domínio que entregue a rota sem redirecionar. O worker tem orçamento de 42 segundos e duração máxima de 60 segundos. Se a cadência de dois minutos deixar muitas leituras em `stale`, a alternativa é rodar `npm run graph:sync -- --allow-remote` em um processo contínuo e supervisionado. Em Vercel Pro, um cron nativo a cada minuto também é possível após ajustar o agendamento do grafo no `vercel.json`.
+
+### Medir, decidir e reverter
+
+- Após confirmar o backfill e a drenagem, publique com `GRAPH_FOLLOW_RECS=true` e `GRAPH_FOLLOW_RECS_SAMPLE_RATE=1`. Use janelas representativas com perfis e volumes diferentes. A execução em segundo plano consome recursos mesmo depois da resposta, então acompanhe também latência e erros da rota e conexões do Supabase.
+- Filtre `graph_follow_shadow` em **Runtime Logs** para obter os pares com `outcome=compared`. Calcule p50 e p95 das colunas `postgresMs` e `graphMs` sobre os mesmos pares. Conte separadamente `sameOrder=false`, `samePayload=false`, estados de fallback e falhas da tarefa. Registre o total de tentativas e a taxa de comparações válidas, incluindo as ocorrências de `stale`. Exporte janelas em UTC antes que expirem. O Hobby conserva uma hora de logs. [Retenção de logs](https://vercel.com/docs/logs/runtime). [Vercel CLI · logs JSON](https://vercel.com/docs/cli/logs).
+
+  ```powershell
+  vercel logs --environment production --since 30m --query graph_follow_shadow --limit 1000 --json
+  vercel logs --environment production --since 30m --query graph_sync_run --limit 1000 --json
+  ```
+
+- `graph_sync_run` informa estado, contagens, dead letters novas e atraso p50/p95 dos eventos confirmados naquela execução. No PostgreSQL, confira o estoque de eventos com a consulta abaixo. A revisão só serve para a comparação com o backfill completo e a fila sem pendências e dead letters.
+
+  ```sql
+  SELECT count(*) FILTER (WHERE dead_letter_at IS NULL) AS pending,
+         count(*) FILTER (WHERE dead_letter_at IS NOT NULL) AS dead_letters,
+         clock_timestamp() - min(created_at) FILTER (WHERE dead_letter_at IS NULL) AS oldest_pending
+  FROM public.graph_outbox
+  WHERE processed_at IS NULL;
+  ```
+
+- O critério para considerar uma mudança de leitura continua sendo redução de pelo menos 30% no p95, com paridade de conteúdo e ordem e fallbacks medidos. As diferenças podem incluir escritas ocorridas entre o PostgreSQL e o `after()`, além do recorte de atividade de 15 minutos. A amostra local da Fase 3 ficou em 0,06% de redução no p95. A flag desta fase só coleta métricas e qualquer promoção da leitura exige outra mudança.
+- Para interromper a comparação, publique com `GRAPH_FOLLOW_RECS=false`. Se precisar interromper o consumo, pause o agendamento externo e publique com `GRAPH_SYNC_ENABLED=false`. As triggers continuam preenchendo a outbox. Monitore idade e tamanho da fila enquanto estiver pausada e confira a projeção com `graph:verify` quando voltar a consumir. Um rollback de deployment restaura as variáveis da revisão anterior, inclusive segredos do cron. [Rollback e cron](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs#rollbacks-and-promotions-with-cron-jobs).
