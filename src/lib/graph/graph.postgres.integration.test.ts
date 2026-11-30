@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 import type { Driver } from 'neo4j-driver';
 import type { Pool, PoolClient } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -7,6 +9,9 @@ import { createGraphDriver } from './client';
 import { createGraphDatabase } from './database';
 import { processGraphBatch, purgeGraphOutbox } from './outbox-worker';
 import { verifyGraph } from './verify';
+import { graphFollowQuery, readGraphFollowCandidates } from './follow-candidates';
+import { getFollowRecommendations } from '@/services/follow-recommendation.service';
+import { getFollowRecommendationsWithGraph } from '@/services/graph-follow-recommendation.service';
 
 const pgUrl = process.env.GRAPH_TEST_DATABASE_URL;
 const bolt = process.env.GRAPH_TEST_NEO4J_URI;
@@ -389,4 +394,118 @@ describe.skipIf(!pgUrl || !bolt || !password)('Docker PostgreSQL → Neo4j proje
       await session.close();
     }
   });
+
+  it('matches PostgreSQL while excluding both directions of blocks, even on graph intermediaries', async () => {
+    await db.query(`
+      INSERT INTO "User" (id, username, email)
+      SELECT 'g2-read-' || name, 'g2-read-' || name, name || '@example.invalid'
+      FROM unnest(ARRAY['viewer','friend','mutual','hidden','private','out','in','ghost']) AS name;
+      INSERT INTO "Follow" ("followerId", "followingId") VALUES
+        ('g2-read-viewer','g2-read-friend'),
+        ('g2-read-friend','g2-read-mutual'),
+        ('g2-read-friend','g2-read-out'), ('g2-read-friend','g2-read-in'),
+        ('g2-read-in','g2-read-ghost'), ('g2-read-out','g2-read-ghost');
+      INSERT INTO user_blocks ("blockerId", "blockedId") VALUES
+        ('g2-read-viewer','g2-read-out'), ('g2-read-in','g2-read-viewer');
+      INSERT INTO "LanguageTrail"(id,user_id,language,xp) VALUES
+        ('g2-read-study','g2-read-viewer','TS',4);
+      INSERT INTO "Post" (id, author_id, title, body, audience, language) VALUES
+        ('g2-read-public','g2-read-mutual','title','body','everyone','JAVA'),
+        ('g2-read-restricted','g2-read-private','title','body','followers','RUST'),
+        ('g2-read-followed-only','g2-read-friend','title','body','followers','PYTHON'),
+        ('g2-read-out-post','g2-read-out','title','body','everyone','CPP'),
+        ('g2-read-in-post','g2-read-in','title','body','everyone','GO');
+      INSERT INTO "PostVote"(id,post_id,user_id,value) VALUES
+        ('g2-read-public-vote','g2-read-public','g2-read-viewer',1),
+        ('g2-read-private-vote','g2-read-restricted','g2-read-viewer',1),
+        ('g2-read-followed-vote','g2-read-followed-only','g2-read-viewer',1),
+        ('g2-read-out-vote','g2-read-out-post','g2-read-viewer',1),
+        ('g2-read-in-vote','g2-read-in-post','g2-read-viewer',1);
+      INSERT INTO "Reaction"(id,post_id,user_id,type) VALUES
+        ('g2-read-react','g2-read-public','g2-read-viewer','HEART');
+      INSERT INTO "Answer"(id,author_id,post_id,parent_id,body)
+      VALUES ('g2-read-parent','g2-read-mutual','g2-read-public',NULL,'body'),
+             ('g2-read-nested','g2-read-viewer','g2-read-public','g2-read-parent','body');
+    `);
+    await drain();
+
+    const client = new PrismaClient({ adapter: new PrismaPg(db) });
+    const viewerId = 'g2-read-viewer';
+    const exclude = ['g2-read-hidden'];
+    const {
+      rows: [revision],
+    } = await db.query(
+      'SELECT applied_revision::text AS revision FROM graph_backfill WHERE id = 1'
+    );
+    const session = driver.session();
+    // Deliberate synthetic projection drift checks the query's own two-way block guards.
+    await session.run(
+      `MATCH (viewer:User {id:$viewerId}), (blocked:User)
+      WHERE blocked.id IN $blocked
+      MERGE (viewer)-[:FOLLOWS {createdAt:1}]->(blocked)`,
+      { viewerId, blocked: ['g2-read-in', 'g2-read-out'] }
+    );
+    try {
+      const args = {
+        viewerId,
+        exclude,
+        revision: revision.revision,
+        recentSince: Date.now() - 90 * 86400000,
+      };
+      const { cypher, params } = graphFollowQuery(args);
+      await session.run(cypher, params, { timeout: 8000 });
+      const candidates = await readGraphFollowCandidates(driver, args);
+      expect(candidates).toMatchObject({
+        studies: ['TS'],
+        network: [{ id: 'g2-read-mutual', count: 1 }],
+      });
+      expect(candidates?.interactions).toHaveLength(2);
+      expect(candidates?.interactions).toEqual(
+        expect.arrayContaining([
+          { author_id: 'g2-read-mutual', language: 'JAVA' },
+          { author_id: 'g2-read-friend', language: 'PYTHON' },
+        ])
+      );
+      expect(candidates?.related).not.toContain('g2-read-private');
+
+      // Unused sequence values (including jumps after recovery) do not change the published revision.
+      await db.query("SELECT nextval('public.graph_projection_revision_seq')");
+      const postgres = await getFollowRecommendations(viewerId, 10, client, { exclude });
+      const experiment = await getFollowRecommendationsWithGraph(viewerId, 10, {
+        driver,
+        db: client,
+        exclude,
+      });
+      expect(experiment).toEqual({ source: 'graph', recommendations: postgres });
+      for (const id of [
+        'g2-read-out',
+        'g2-read-in',
+        'g2-read-hidden',
+        'g2-read-friend',
+        viewerId,
+      ]) {
+        expect(experiment.recommendations?.map((item) => item.id)).not.toContain(id);
+      }
+
+      await db.query('INSERT INTO user_blocks ("blockerId", "blockedId") VALUES ($1, $2)', [
+        'g2-read-mutual',
+        viewerId,
+      ]);
+      const fresh = await getFollowRecommendationsWithGraph(viewerId, 10, {
+        driver,
+        db: client,
+        exclude,
+      });
+      expect(fresh).toMatchObject({ source: 'postgres', reason: 'stale' });
+      expect(fresh.recommendations?.map((item) => item.id)).not.toContain('g2-read-mutual');
+    } finally {
+      await session.run(
+        `MATCH (viewer:User {id:$viewerId})-[r:FOLLOWS]->(blocked:User)
+        WHERE blocked.id IN $blocked DELETE r`,
+        { viewerId, blocked: ['g2-read-in', 'g2-read-out'] }
+      );
+      await session.close();
+      await client.$disconnect();
+    }
+  }, 20_000);
 });

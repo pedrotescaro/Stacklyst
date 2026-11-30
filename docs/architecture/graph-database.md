@@ -205,3 +205,35 @@ npm run graph:verify
 O benchmark de sincronização grava apenas no fixture local `stacklyst_graph_bench`. Os testes de integração rodam com `GRAPH_TEST_DATABASE_URL`, `GRAPH_TEST_NEO4J_URI` e `GRAPH_TEST_NEO4J_PASSWORD`, em dois bancos Docker dedicados. Para monitoramento local contínuo, use `npm run graph:sync`.
 
 Antes da Fase 3, a ativação precisa considerar idade da fila, dead letters, cadência do worker e custo de follow. O backfill usa MERGE e conserva o checkpoint. Uma reconstrução após `TRUNCATE`, perda de eventos ou restauração isolada de um banco exige reprojetar em um Neo4j limpo e conferir os dois lados com `graph-verify`. As leituras da aplicação seguem no PostgreSQL.
+
+## Fase 3 · Recomendações e comparação
+
+“Quem seguir” foi o único fluxo comparado. O serviço experimental seleciona candidatos por conexões em comum, linguagens estudadas, interações dos últimos 90 dias e atividade recente. A consulta Cypher usa parâmetros validados com Zod, percursos de até três saltos e limites por grupo. Aplica audiência, exclusões, follows existentes e bloqueio nas duas direções. Quando um conjunto de follows ou bloqueios do viewer excede 5.000 entradas, o serviço volta ao PostgreSQL. Um único `User.findMany` hidrata os IDs no PostgreSQL e reaplica as regras de acesso vigentes. O cálculo da pontuação é compartilhado pelos dois caminhos. Para o recorte de até 500 seguidos recentes, empates na data são resolvidos pelo ID da conta seguida. [Subconsultas no Neo4j 5](https://neo4j.com/docs/cypher-manual/5/subqueries/call-subquery/).
+
+O PostgreSQL publica o número da revisão na mesma transação que confirma a outbox ou avança o cursor do backfill. Após reiniciar o Docker, a sequência havia avançado sem uma escrita correspondente no Neo4j. A leitura usa a revisão publicada em `graph_backfill.applied_revision`, que permanece válida mesmo com lacunas na sequência. O serviço verifica antes da consulta e depois da hidratação se o backfill terminou, se a outbox está sem pendências e dead letters, e se a revisão publicada continua a mesma. A consulta Cypher também compara a sua revisão com a do Neo4j. O serviço experimental usa o PostgreSQL em caso de atraso, ausência de configuração, erro, resposta inválida ou limite de 300 ms no Neo4j, incluindo a espera do cliente por conexão. [Transações e timeout no driver Neo4j](https://neo4j.com/docs/javascript-manual/current/transactions/).
+
+### Medições Docker locais
+
+O benchmark executou 90 pares, com 30 pares por conta e ordem PostgreSQL/Neo4j alternada, após aquecimento. Usou PostgreSQL 15 e Neo4j Community 5.26.34 com o fixture de 4.000 usuários e 80.287 follows. A medição inclui seleção, checagem da revisão, hidratação, acesso e ranking quando aplicável. O tempo de HTTP e autenticação fica fora da medição, como na Fase 0.
+
+| Conta (follows) | PostgreSQL p50 / p95 | Neo4j com hidratação p50 / p95 |
+| --------------- | -------------------: | -----------------------------: |
+| Todas           |     64,00 / 70,20 ms |               54,54 / 70,16 ms |
+| u1 (254)        |     65,67 / 72,76 ms |               52,89 / 58,70 ms |
+| u2 (73)         |     62,96 / 69,99 ms |               65,94 / 70,92 ms |
+| u3 (20)         |     62,51 / 69,51 ms |               52,48 / 57,25 ms |
+
+Após o backfill, `graph-verify` confirmou zero divergências, órfãos, pendências ou dead letters. Foram 11 consultas SQL por execução no PostgreSQL e 6 SQL mais 1 Cypher no caminho híbrido. As 90 respostas coincidiram em conteúdo e ordem, com zero fallbacks no benchmark. Os testes de integração cobriram bloqueios recebidos e enviados, interações privadas, respostas aninhadas e fallback após uma escrita ainda pendente. Os testes unitários cobriram estouro do tempo, indisponibilidade e projeção inválida.
+
+A primeira versão atingiu p95 de 234,72 ms. O `PROFILE` da conta com 254 follows caiu de 535.920 para 75.889 acessos ao pré-carregar os follows e bloqueios do viewer e expandir afinidades a partir dos candidatos. Após o ajuste, o ganho agregado foi de cerca de 0,06% no p95. Para atingir os 30% exigidos nesta rodada, o híbrido teria de ficar em até 49,14 ms no p95. O p95 também ficou acima dos 51,14 ms calculados na Fase 0.
+
+A rota pública de “Quem seguir” continua usando PostgreSQL. Feed, seguidores em comum e aprendizado continuam no PostgreSQL. O experimento fica disponível para novas medições locais. Uma eventual ativação depende de atingir o limite de p95 e medir paridade com uma carga que inclua mais variedade de atividade e interações. A projeção de `lastActiveAt` avança em janelas de 15 minutos, e o cron atual pode deixar a fila pendente até a execução diária.
+
+### Reprodução local
+
+Aplique `prisma/migrations/20261130220000_graph_read_checkpoint/migration.sql` com `psql -1 -v ON_ERROR_STOP=1` após a migration da outbox. A migration foi validada no fixture e no banco de integração Docker. Em um fixture já sincronizado, execute um novo backfill bem-sucedido para publicar a revisão inicial antes do benchmark. Use `GRAPH_BENCH_DATABASE_URL`, `GRAPH_BENCH_NEO4J_URI` e `GRAPH_BENCH_NEO4J_PASSWORD` apontando para os contêineres locais. O benchmark executa somente leituras. Os pares brutos e percentis ficam em `results.json` no diretório indicado por `GRAPH_BENCH_OUTPUT`, cujo padrão é `.tmp/graph-follow-benchmark`.
+
+```powershell
+npm run graph:verify
+npx.cmd vitest run scripts/graph-follow-benchmark.test.ts
+```
