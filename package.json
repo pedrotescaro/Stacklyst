@@ -20,7 +20,12 @@
     "mobile:install": "npm --prefix apps/mobile ci",
     "mobile:start": "npm --prefix apps/mobile run start",
     "mobile:typecheck": "npm --prefix apps/mobile run typecheck",
-    "community:seed": "ts-node --project prisma/tsconfig.seed.json -r tsconfig-paths/register scripts/publish-demo-community.ts"
+    "community:seed": "ts-node --project prisma/tsconfig.seed.json -r tsconfig-paths/register scripts/publish-demo-community.ts",
+    "graph:backfill": "ts-node --project prisma/tsconfig.seed.json -r tsconfig-paths/register scripts/graph-backfill.ts",
+    "graph:sync": "ts-node --project prisma/tsconfig.seed.json -r tsconfig-paths/register scripts/graph-sync.ts",
+    "graph:verify": "ts-node --project prisma/tsconfig.seed.json -r tsconfig-paths/register scripts/graph-verify.ts",
+    "graph:write-benchmark": "ts-node --project prisma/tsconfig.seed.json -r tsconfig-paths/register scripts/graph-write-benchmark.ts",
+    "graph:sync-benchmark": "ts-node --project prisma/tsconfig.seed.json -r tsconfig-paths/register scripts/graph-sync-benchmark.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -69,6 +74,7 @@
     "katex": "^0.16.22",
     "lucide-react": "^1.20.0",
     "motion": "^12.43.0",
+    "neo4j-driver": "5.28.3",
     "next": "^16.4.6",
     "ogl": "^1.0.11",
     "pdf-lib": "1.17.1",

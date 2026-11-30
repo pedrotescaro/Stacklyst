@@ -5,6 +5,8 @@ import { AppError } from '@/lib/errors';
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  // This internal job authenticates the Vercel cron token in its own handler.
+  if (pathname === '/api/internal/graph-sync') return NextResponse.next();
   if (
     pathname === '/api/auth/callback' &&
     (request.nextUrl.searchParams.get('client') === 'mobile' ||

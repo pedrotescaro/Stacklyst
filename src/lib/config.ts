@@ -265,3 +265,11 @@ export const JWT_COOKIE_OPTIONS = {
   path: '/',
   maxAge: jwtExpirationToSeconds(JWT_EXPIRES_IN),
 };
+
+/** Read at job startup so builds and requests can run without graph credentials. */
+export function getNeo4jConfig() {
+  const uri = process.env.NEO4J_URI?.trim();
+  const username = process.env.NEO4J_USERNAME?.trim();
+  const password = process.env.NEO4J_PASSWORD;
+  return uri && username && password ? { uri, username, password } : null;
+}

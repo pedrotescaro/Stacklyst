@@ -20,14 +20,34 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres_stacklyst_2024}
       POSTGRES_DB: stacklyst
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d stacklyst"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d stacklyst']
       interval: 5s
       timeout: 5s
       retries: 10
+
+  neo4j:
+    image: neo4j:5
+    profiles: ['graph']
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-stacklyst_local_graph}
+    ports:
+      - '127.0.0.1:7474:7474'
+      - '127.0.0.1:7687:7687'
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'cypher-shell -a bolt://127.0.0.1:7687 -u neo4j -p "$${NEO4J_AUTH#*/}" "RETURN 1" >/dev/null'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   web:
     image: node:20-alpine
@@ -35,7 +55,7 @@ services:
     working_dir: /app
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - '3000:3000'
     env_file:
       - .env.docker
     environment:
@@ -61,3 +81,4 @@ services:
 
 volumes:
   postgres_data:
+  neo4j_data:
