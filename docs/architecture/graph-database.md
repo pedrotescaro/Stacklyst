@@ -107,3 +107,50 @@ npx.cmd vitest run scripts/graph-benchmark.test.ts
 ### Cache compartilhado
 
 `src/lib/cache.ts` usa o SDK Upstash existente para TTL, exclusão por chave e invalidação por prefixo com `SCAN`. As operações diretas agora retornam promessas por dependerem da rede. O consumidor atual continua chamando `withCache(key, ttl, fn)` e mantém a validação de acesso ao post do quiz após a leitura. Credenciais ausentes ou erros de Redis levam à fonte original. O benchmark mede os serviços sociais e de aprendizagem, e o cache compartilhado foi verificado com testes do cliente simulado. [Referência do SDK Redis para SCAN](https://upstash.com/docs/redis/sdks/ts/commands/generic/scan).
+
+## Fase 1 · Modelo Neo4j
+
+A migration `graph/migrations/001_read_projection.cypher` define oito constraints de unicidade para sete labels e dois índices de faixa. Ela usa sintaxe Neo4j 5 compatível com o Community local e pode ser reaplicada. As constraints também criam índices para as chaves de identidade. Os índices adicionais cobrem descoberta por atividade recente e a chave cronológica do post. O desempenho dessas leituras será medido com a projeção preenchida. [Constraints do Neo4j 5](https://neo4j.com/docs/cypher-manual/5/constraints/create-constraints/). [Índices de faixa](https://neo4j.com/docs/cypher-manual/5/indexes/performance-indexes/create-indexes/).
+
+| Nó              | Chave                  | Propriedades adicionais                                                                                     |
+| --------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `User`          | `id`                   | `createdAt` e `lastActiveAt` opcional, para ordenar a descoberta. Contas sem atividade continuam elegíveis. |
+| `Post`          | `id`                   | `createdAt` e `audience`. A linguagem vem de `IN_LANGUAGE`.                                                 |
+| `Answer`        | `id`                   | —                                                                                                           |
+| `Hashtag`       | `name`                 | —                                                                                                           |
+| `Language`      | `code`                 | —                                                                                                           |
+| `KnowledgeNode` | `id`, com `slug` único | `type` e `published`.                                                                                       |
+| `LearningPath`  | `id`                   | `published` e `featured`.                                                                                   |
+
+IDs conservam o valor original do PostgreSQL. Datas de criação e atividade usam milissegundos desde o Unix epoch, a mesma precisão dos cursores do aplicativo. Hashtags usam o nome normalizado pela extração atual. Linguagem, tipo de tópico e status de progresso usam os valores do schema Prisma. Texto, perfil, avatar, mensagens e notificações são lidos do PostgreSQL.
+
+| Relação                                                       | Origem → destino                                        | Propriedades e regra                                                                                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `FOLLOWS`, `BLOCKS`                                           | `User` → `User`                                         | `FOLLOWS.createdAt` preserva o recorte de seguidos recentes. Qualquer direção de `BLOCKS` impede a exposição no contexto do viewer.   |
+| `AUTHORED`                                                    | `User` → `Post` ou `Answer`                             | A autoria segue a chave estrangeira.                                                                                                  |
+| `REPLIES_TO`, `ON_POST`                                       | `Answer` → `Post` ou `Answer`                           | `REPLIES_TO` aponta para o pai direto. Respostas aninhadas têm também `ON_POST` para o post raiz.                                     |
+| `UPVOTED`                                                     | `User` → `Post` ou `Answer`                             | Existe enquanto o voto vale `1`.                                                                                                      |
+| `REACTED`                                                     | `User` → `Post`                                         | `type` guarda a reação atual.                                                                                                         |
+| `BOOKMARKED`                                                  | `User` → `Post` ou `Answer`                             | Sinal privado. A projeção só precisa populá-lo se uma leitura aprovada o usar.                                                        |
+| `TAGGED`, `MENTIONS`, `IN_LANGUAGE`                           | `Post` → `Hashtag`, `User`, `Language`, respectivamente | Menções carregam somente o ID resolvido. Posts sem linguagem ficam sem `IN_LANGUAGE`.                                                 |
+| `STUDIES`, `PROGRESS`                                         | `User` → `Language` e `KnowledgeNode`, respectivamente  | `STUDIES.xp` representa trilhas com XP positivo ou atividade registrada. `PROGRESS.status` usa o progresso persistido.                |
+| `REQUIRED`, `RECOMMENDED`, `RELATED`, `BUILDS_ON`, `COMBINES` | `KnowledgeNode` → `KnowledgeNode`                       | Direção e tipo vêm de `KnowledgeEdge`. O estado de publicação permite distinguir pré-requisitos de tópicos disponíveis para exibição. |
+| `HAS_NODE`                                                    | `LearningPath` → `KnowledgeNode`                        | `position` reproduz a ordem de `LearningPathNode`.                                                                                    |
+
+O vínculo `ON_POST` reproduz `Answer.post_id` para respostas aninhadas. Ele permite contar a interação com o autor do post em até três saltos, mesmo em threads profundas. O experimento de recomendações usa também rede a dois saltos, afinidade de linguagem e atividade recente. A hidratação em lote no PostgreSQL reaplica audiência, exclusões e bloqueios atuais antes de expor os dados.
+
+As constraints verificam unicidade das propriedades presentes. O sincronizador deve exigir chaves, tipos e endpoints válidos e aplicar `MERGE` pela identidade da entidade ou pelo par de endpoints e tipo da relação. A remoção de uma conta ou post precisa refletir também a exclusão dos nós dependentes do PostgreSQL, além das arestas ligadas ao nó removido.
+
+### Validação local do modelo
+
+Em 30/11/2026, a migration rodou duas vezes no mesmo banco Neo4j Community 5.26.34 em Docker. A inspeção confirmou oito constraints e dez índices `ONLINE`, incluindo os oito índices criados pelas constraints. Oito tentativas de inserir chaves duplicadas foram rejeitadas. Em uma transação revertida, uma travessia de segundo grau retornou apenas o candidato elegível com bloqueios nos dois sentidos presentes, e a travessia de uma resposta aninhada até o autor do post levou três saltos. O banco ficou com zero nós após o teste.
+
+No contêiner local `stacklyst-graph-schema`, iniciado com `NEO4J_AUTH`, a migration pode ser reaplicada assim. [Referência do Cypher Shell](https://neo4j.com/docs/operations-manual/current/cypher-shell/).
+
+```powershell
+$localShell = 'exec cypher-shell -a bolt://127.0.0.1:7687 -u neo4j -p "${NEO4J_AUTH#*/}" -d neo4j --non-interactive --fail-fast'
+Get-Content -Raw -Encoding UTF8 graph/migrations/001_read_projection.cypher |
+  docker exec -i stacklyst-graph-schema sh -c $localShell
+```
+
+A próxima fase conecta a projeção à fonte por outbox, sincroniza exclusões e mede a consistência do backfill com o PostgreSQL.
