@@ -12,13 +12,17 @@ import { Quiz } from '@/components/home/Quiz';
 import { Sheet } from '@/components/home/Sheet';
 import styles from '@/components/home/Home.module.css';
 import SiteEntryLoader from '@/components/landing/SiteEntryLoader';
+import { hasPlayedEntry, markEntryPlayed } from '@/lib/site-entry';
 
 interface HomeClientProps {
   initialUser: { id: string } | null;
+  playEntry?: boolean;
 }
 
-export default function HomeClient({ initialUser }: HomeClientProps) {
-  const [showEntryLoader, setShowEntryLoader] = useState(true);
+export default function HomeClient({ initialUser, playEntry = true }: HomeClientProps) {
+  const [showEntryLoader, setShowEntryLoader] = useState(() => playEntry && !hasPlayedEntry());
+
+  useEffect(markEntryPlayed, []);
 
   useEffect(() => {
     document.documentElement.classList.add('lp-landing-page');

@@ -834,16 +834,6 @@ Dependências locais declaradas: `./RippleDistortion.css`.
 
 Integrações/imports externos: `react`, `ogl`.
 
-## src/components/RouteLoadingScreen.tsx
-
-Fonte: [src/components/RouteLoadingScreen.tsx](../../../src/components/RouteLoadingScreen.tsx)
-
-Componente de interface; símbolos e dependências abaixo mostram sua composição.
-
-Símbolos localizados: `RouteLoadingScreen`.
-
-Dependências locais declaradas: `@/components/Loader`, `@/i18n/useLocalizedText`.
-
 ## src/components/ScreenshotCarousel.tsx
 
 Fonte: [src/components/ScreenshotCarousel.tsx](../../../src/components/ScreenshotCarousel.tsx)

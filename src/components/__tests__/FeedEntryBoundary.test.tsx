@@ -6,6 +6,7 @@ import {
   SITE_ENTRY_DURATION_MS as ENTRY,
   SITE_ENTRY_EXIT_FALLBACK_MS as EXIT,
 } from '@/components/landing/SiteEntryLoader';
+import { SITE_ENTRY_COOKIE } from '@/lib/site-entry';
 
 vi.mock('@/app/error', () => ({
   default: ({ reset }: { reset: () => void }) => <button onClick={reset}>Tentar novamente</button>,
@@ -21,6 +22,7 @@ function advance(milliseconds: number) {
 }
 
 beforeEach(() => {
+  document.cookie = `${SITE_ENTRY_COOKIE}=; Path=/; Max-Age=0`;
   vi.useFakeTimers();
   vi.stubGlobal(
     'matchMedia',
@@ -76,7 +78,7 @@ describe('Feed entry', () => {
     expect(screen.getByRole('button', { name: 'Publicar no feed' })).toBeInTheDocument();
   });
 
-  it('shows the sequence again on a fresh document mount', () => {
+  it('does not repeat the sequence when coming back, even with a stale cached layout', () => {
     const first = render(
       <FeedEntryBoundary>
         <ReadyFeed />
@@ -87,11 +89,25 @@ describe('Feed entry', () => {
     first.unmount();
 
     render(
-      <FeedEntryBoundary>
+      <FeedEntryBoundary playEntry>
         <ReadyFeed />
       </FeedEntryBoundary>
     );
-    expect(screen.getByTestId('site-entry-loader')).toBeInTheDocument();
+    expect(screen.queryByTestId('site-entry-loader')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publicar no feed' })).toBeInTheDocument();
+  });
+
+  it('opens the feed directly when the server saw an earlier visit', () => {
+    render(
+      <FeedEntryBoundary playEntry={false}>
+        <ReadyFeed />
+      </FeedEntryBoundary>
+    );
+    expect(screen.queryByTestId('site-entry-loader')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Publicar no feed' }).parentElement
+    ).not.toHaveAttribute('inert');
+    expect(document.body.style.overflow).toBe('');
   });
 
   it('reveals recovery actions when loading the feed fails', () => {
