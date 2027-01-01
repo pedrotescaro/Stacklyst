@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import SiteEntryLoader from '@/components/landing/SiteEntryLoader';
+import { hasPlayedEntry, markEntryPlayed } from '@/lib/site-entry';
 
 const FeedEntryReadyContext = createContext<(() => void) | null>(null);
 
@@ -13,12 +14,22 @@ export function useFeedEntryReady() {
   }, [markReady]);
 }
 
-/** One logo sequence per feed entry, including full document reloads. */
-export function FeedEntryBoundary({ children }: { children: React.ReactNode }) {
-  const [visible, setVisible] = useState(true);
+/** Plays the logo sequence only the first time this browser opens the feed. */
+export function FeedEntryBoundary({
+  children,
+  playEntry = true,
+}: {
+  children: React.ReactNode;
+  playEntry?: boolean;
+}) {
+  // The router may replay a cached layout that still says playEntry, so check again here.
+  const [visible, setVisible] = useState(() => playEntry && !hasPlayedEntry());
   const [ready, setReady] = useState(false);
   const markReady = useCallback(() => setReady(true), []);
   const revealFeed = useCallback(() => setVisible(false), []);
+
+  // Runs on every visit to renew the cookie's expiry.
+  useEffect(markEntryPlayed, []);
 
   useEffect(() => {
     if (!visible) return;

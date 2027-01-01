@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Check, ArrowRight, Users, Compass } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import SiteEntryLoader from '@/components/landing/SiteEntryLoader';
+import { markEntryPlayed } from '@/lib/site-entry';
 import {
   TrailLanguageLogo,
   TRAIL_LANGUAGE_CODES,
@@ -68,6 +69,8 @@ export function OnboardingForm({
     return (
       <SiteEntryLoader
         onComplete={() => {
+          // The opening just played here; the feed must not repeat it.
+          markEntryPlayed();
           router.push('/feed');
           router.refresh();
         }}

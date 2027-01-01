@@ -13,5 +13,6 @@ function readRouteLoadingSource(relativePath: string) {
 describe.each(['loading.tsx', 'feed/loading.tsx'])('fallback de rota %s', (relativePath) => {
   it('não reutiliza o splash de entrada durante a navegação interna', () => {
     expect(readRouteLoadingSource(relativePath)).not.toContain('SiteEntryLoader');
+    expect(readRouteLoadingSource(relativePath)).not.toContain('RouteLoadingScreen');
   });
 });
