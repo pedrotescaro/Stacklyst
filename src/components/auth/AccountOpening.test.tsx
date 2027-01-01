@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const mocks = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), fetch: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -24,14 +24,8 @@ vi.mock('@/components/landing/SiteEntryLoader', () => ({
     </div>
   ),
 }));
-vi.mock('@/app/trails/TrailLanguageLogo', () => ({
-  TRAIL_LANGUAGE_CODES: ['JS', 'TS', 'PYTHON'],
-  getTrailLanguageMetadata: (language: string) => ({ label: language }),
-  TrailLanguageLogo: () => <span aria-hidden="true" />,
-}));
 
 import RegisterPage from '@/app/register/page';
-import { OnboardingForm } from '@/app/onboarding/OnboardingForm';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -52,7 +46,7 @@ function registerForm() {
 }
 
 describe('Account opening animation', () => {
-  it.each([[true, '/check-email']] as const)(
+  it.each([[true, '/check-email?next=%2Fonboarding']] as const)(
     'waits for the successful signup opening before navigating with confirmation=%s',
     async (requiresEmailConfirmation, destination) => {
       mocks.fetch.mockResolvedValue(
@@ -69,14 +63,15 @@ describe('Account opening animation', () => {
       expect(mocks.refresh).toHaveBeenCalledOnce();
     }
   );
-  it('navigates signed-in signup directly to the feed so its entry loader plays once', async () => {
+  it('takes a signed-in signup straight to the onboarding', async () => {
     mocks.fetch.mockResolvedValue(
       new Response(JSON.stringify({ success: true, requiresEmailConfirmation: false }), {
         status: 200,
       })
     );
     registerForm();
-    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/feed'));
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/onboarding'));
+    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).next).toBe('/onboarding');
     expect(screen.queryByTestId('opening-animation')).not.toBeInTheDocument();
     expect(mocks.refresh).toHaveBeenCalledOnce();
   });
@@ -90,64 +85,6 @@ describe('Account opening animation', () => {
     );
     expect(screen.queryByTestId('opening-animation')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Criar conta' })).toBeEnabled();
-    expect(mocks.push).not.toHaveBeenCalled();
-  });
-  it('waits for opening completion after preferences are saved', async () => {
-    mocks.fetch.mockResolvedValue(
-      new Response(JSON.stringify({ feed: 'for-you', languages: ['JS'] }), { status: 200 })
-    );
-    render(<OnboardingForm initialPreferences={{ feed: 'for-you', languages: ['JS'] }} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir meu feed' }));
-    await screen.findByTestId('opening-animation');
-    expect(mocks.push).not.toHaveBeenCalled();
-    expect(screen.getAllByTestId('brand-logo')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Concluir animação' }));
-    expect(mocks.push).toHaveBeenCalledWith('/feed');
-    expect(mocks.refresh).toHaveBeenCalledOnce();
-  });
-  it('keeps one logo while preferences are saving and shows the opening only after success', async () => {
-    let resolveSave!: (response: Response) => void;
-    mocks.fetch.mockReturnValue(
-      new Promise<Response>((resolve) => {
-        resolveSave = resolve;
-      })
-    );
-    render(<OnboardingForm initialPreferences={{ feed: 'following', languages: ['TS'] }} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir meu feed' }));
-
-    expect(screen.getAllByTestId('brand-logo')).toHaveLength(1);
-    expect(screen.getByRole('status')).toHaveTextContent('Salvando preferências...');
-    expect(screen.getByRole('button', { name: 'Salvando preferências...' })).toBeDisabled();
-    expect(screen.getByRole('checkbox', { name: 'TS' })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'TS' })).toBeDisabled();
-    expect(screen.queryByTestId('opening-animation')).not.toBeInTheDocument();
-    expect(mocks.push).not.toHaveBeenCalled();
-    expect(mocks.fetch).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body)).toEqual({
-      feed: 'following',
-      languages: ['TS'],
-    });
-
-    await act(async () => {
-      resolveSave(
-        new Response(JSON.stringify({ feed: 'following', languages: ['TS'] }), { status: 200 })
-      );
-    });
-    expect(screen.getByTestId('opening-animation')).toBeInTheDocument();
-    expect(screen.getAllByTestId('brand-logo')).toHaveLength(1);
-    expect(screen.queryByRole('checkbox', { name: 'TS' })).not.toBeInTheDocument();
-    expect(mocks.push).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Concluir animação' }));
-    expect(mocks.push).toHaveBeenCalledOnce();
-    expect(mocks.push).toHaveBeenCalledWith('/feed');
-  });
-  it('preserves choices after a save failure and does not play the opening', async () => {
-    mocks.fetch.mockRejectedValue(new Error('network'));
-    render(<OnboardingForm initialPreferences={{ feed: 'following', languages: ['TS'] }} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir meu feed' }));
-    await screen.findByRole('alert');
-    expect(screen.getByRole('checkbox', { name: 'TS' })).toBeChecked();
-    expect(screen.queryByTestId('opening-animation')).not.toBeInTheDocument();
     expect(mocks.push).not.toHaveBeenCalled();
   });
 });

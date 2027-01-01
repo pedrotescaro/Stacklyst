@@ -151,6 +151,10 @@ export default function RegisterPage() {
     }
   };
 
+  // A new account meets the robot first. Links that brought someone here still win, and
+  // the social buttons keep `returnPath`, since people who already have an account use them.
+  const afterSignup = returnPath === '/feed' ? '/onboarding' : returnPath;
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -178,7 +182,7 @@ export default function RegisterPage() {
           username: trimmedUsername,
           email: trimmedEmail,
           password,
-          next: returnPath,
+          next: afterSignup,
         }),
       });
 
@@ -197,15 +201,11 @@ export default function RegisterPage() {
         } catch {
           /* The confirmation page also accepts manual entry. */
         }
-        setSuccessDestination(
-          returnPath === '/feed'
-            ? '/check-email'
-            : `/check-email?${new URLSearchParams({ next: returnPath })}`
-        );
+        setSuccessDestination(`/check-email?${new URLSearchParams({ next: afterSignup })}`);
         return;
       }
 
-      router.push(returnPath);
+      router.push(afterSignup);
       router.refresh();
     } catch (err) {
       console.error(err);

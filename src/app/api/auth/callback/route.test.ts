@@ -103,35 +103,35 @@ describe('Native OAuth code delivery', () => {
 });
 
 describe('OAuth redirect destination', () => {
-  it.each(['/feed', '/jobs?search=ts#list'])(
-    'opens %s after provisioning a first OAuth login without forcing onboarding',
-    async (next) => {
-      vi.mocked(hasDatabaseConnection).mockReturnValueOnce(true);
-      vi.mocked(createClient).mockResolvedValueOnce({
-        auth: {
-          exchangeCodeForSession: vi.fn(async () => ({
-            data: {
-              user: { id: 'new-oauth-user', email: 'developer@example.com', user_metadata: {} },
-              session: { access_token: 'private' },
-            },
-            error: null,
-          })),
-        },
-      } as never);
-      vi.mocked(prisma.user.findUnique).mockResolvedValueOnce(null);
-      vi.mocked(prisma.user.findFirst).mockResolvedValueOnce(null);
-      vi.mocked(prisma.user.create).mockResolvedValueOnce({ id: 'new-oauth-user' } as never);
-      const response = await GET(
-        new Request(
-          `https://stacklyst.test/api/auth/callback?${new URLSearchParams({ code: 'new-user-code', next })}`
-        )
-      );
-      expect(response.headers.get('location')).toBe(`https://stacklyst.test${next}`);
-      expect(prisma.user.create).toHaveBeenCalledOnce();
-      expect(prisma.languageTrail.createMany).toHaveBeenCalledOnce();
-      expect(setJwtCookie).toHaveBeenCalledOnce();
-    }
-  );
+  it.each([
+    ['/feed', '/onboarding'],
+    ['/jobs?search=ts#list', '/jobs?search=ts#list'],
+  ])('takes a first OAuth login that asked for %s to %s', async (next, destination) => {
+    vi.mocked(hasDatabaseConnection).mockReturnValueOnce(true);
+    vi.mocked(createClient).mockResolvedValueOnce({
+      auth: {
+        exchangeCodeForSession: vi.fn(async () => ({
+          data: {
+            user: { id: 'new-oauth-user', email: 'developer@example.com', user_metadata: {} },
+            session: { access_token: 'private' },
+          },
+          error: null,
+        })),
+      },
+    } as never);
+    vi.mocked(prisma.user.findUnique).mockResolvedValueOnce(null);
+    vi.mocked(prisma.user.findFirst).mockResolvedValueOnce(null);
+    vi.mocked(prisma.user.create).mockResolvedValueOnce({ id: 'new-oauth-user' } as never);
+    const response = await GET(
+      new Request(
+        `https://stacklyst.test/api/auth/callback?${new URLSearchParams({ code: 'new-user-code', next })}`
+      )
+    );
+    expect(response.headers.get('location')).toBe(`https://stacklyst.test${destination}`);
+    expect(prisma.user.create).toHaveBeenCalledOnce();
+    expect(prisma.languageTrail.createMany).toHaveBeenCalledOnce();
+    expect(setJwtCookie).toHaveBeenCalledOnce();
+  });
   it('keeps the web callback database guard when a native client is not requested', async () => {
     const response = await GET(
       new Request('https://stacklyst.test/api/auth/callback?code=web-code')

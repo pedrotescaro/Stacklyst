@@ -1,0 +1,1143 @@
+/* One colour per screen, the same four as the landing page. */
+.page {
+  --bot-phones: #0083fe;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color 360ms ease;
+}
+.page[data-tone='blue'] {
+  --bg: #0083fe;
+  --fg: #fff;
+  --soft: #07142e;
+  --card: #fff;
+  --card-fg: #07142e;
+  --card-soft: #46556f;
+  --on: #07142e;
+  --on-fg: #fff;
+  --on-soft: #8fd3ff;
+  --mark: #07142e;
+  --cta: #07142e;
+  --cta-fg: #fff;
+  --bot-phones: #07142e;
+}
+.page[data-tone='black'] {
+  --bg: #000;
+  --fg: #fff;
+  --soft: #c9d1dc;
+  --card: #16181c;
+  --card-fg: #fff;
+  --card-soft: #a3adba;
+  --on: #8fd3ff;
+  --on-fg: #07142e;
+  --on-soft: #1c3a63;
+  --mark: #0083fe;
+  --cta: #fff;
+  --cta-fg: #000;
+}
+.page[data-tone='sky'] {
+  --bg: #8fd3ff;
+  --fg: #07142e;
+  --soft: #1c3a63;
+  --card: #fff;
+  --card-fg: #07142e;
+  --card-soft: #46556f;
+  --on: #07142e;
+  --on-fg: #fff;
+  --on-soft: #8fd3ff;
+  --mark: #fff;
+  --cta: #07142e;
+  --cta-fg: #fff;
+}
+.page[data-tone='ink'] {
+  --bg: #07142e;
+  --fg: #fff;
+  --soft: #c4d6ee;
+  --card: #14264a;
+  --card-fg: #fff;
+  --card-soft: #a9bddb;
+  --on: #fff;
+  --on-fg: #07142e;
+  --on-soft: #46556f;
+  --mark: #0083fe;
+  --cta: #fff;
+  --cta-fg: #07142e;
+}
+.page :is(a, button, label:has(:focus-visible)):focus-visible,
+.option:has(:focus-visible) {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* ── Top ── */
+.top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: none;
+  min-height: 76px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px 4px;
+}
+.spacer {
+  flex: 1;
+}
+.back {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--card-fg);
+  cursor: pointer;
+  transition: transform 140ms ease-out;
+}
+.back:active {
+  transform: scale(0.95);
+}
+.progress {
+  min-width: 0;
+  flex: 1;
+  max-width: 400px;
+  margin-right: auto;
+}
+.progress p {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.progress div {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+.progress i {
+  position: relative;
+  height: 6px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 24%, transparent);
+}
+.progress i::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fg);
+  content: '';
+  transform: translateX(-101%);
+  transition: transform 340ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.progress i[data-on]::after {
+  transform: none;
+}
+.skip {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* ── Stage ── */
+.scroller {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.stage {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+}
+.robot {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.screen {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  padding: 10px 20px 0;
+}
+.form {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  flex-direction: column;
+  gap: 14px;
+  margin-inline: auto;
+}
+.enter {
+  animation: enter 420ms cubic-bezier(0.23, 1, 0.32, 1) calc(70ms + var(--i, 0) * 45ms) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--from, 1) * 30px));
+  }
+}
+.title {
+  font-size: clamp(2.125rem, 9.4vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  outline: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.mark {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  padding: 0 0.16em 0.04em;
+  margin-inline: -0.04em;
+  background: none;
+  color: inherit;
+}
+/* Dragged over like a selection, once the title has stopped. */
+.mark::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.04em 0 -0.02em;
+  border-radius: 0.2em;
+  background: var(--mark);
+  content: '';
+  transform-origin: left;
+  animation: select 380ms cubic-bezier(0.77, 0, 0.175, 1) 400ms both;
+}
+@keyframes select {
+  from {
+    transform: scaleX(0);
+  }
+}
+.support {
+  color: var(--soft);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ── Options ── */
+.list,
+.grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 15px;
+}
+.optionPlace {
+  position: relative;
+}
+.grid .optionPlace:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.option {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 20px;
+  background: var(--card);
+  padding: 11px 16px;
+  color: var(--card-fg);
+  cursor: pointer;
+  transition:
+    transform 140ms ease-out,
+    background-color 220ms ease,
+    color 220ms ease;
+}
+.option:active {
+  transform: scale(0.98);
+}
+.option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.option:has(:checked) {
+  background: var(--on);
+  color: var(--on-fg);
+}
+.optionText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+.optionTitle {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.optionNote,
+.optionReply {
+  color: var(--card-soft);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.option:has(:checked) :is(.optionNote, .optionReply) {
+  color: var(--on-soft);
+}
+.optionReply {
+  display: none;
+}
+.optionText[data-reply] .optionNote {
+  display: none;
+}
+.optionText[data-reply] .optionReply {
+  display: block;
+}
+.optionCheck {
+  flex: none;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 160ms ease-out,
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.option:has(:checked) .optionCheck {
+  opacity: 1;
+  transform: none;
+}
+.grid .optionCheck {
+  position: absolute;
+  right: 12px;
+}
+.grid .option:has(:checked) .optionText {
+  padding-right: 20px;
+}
+.grid .optionTitle {
+  font-size: 1rem;
+}
+.logo {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.tag {
+  position: absolute;
+  top: -14px;
+  left: 14px;
+  border-radius: 8px;
+  background: #0083fe;
+  padding: 2px 9px 3px;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  pointer-events: none;
+  rotate: -2deg;
+  animation: pop 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+/* Where the robot sits on top of something. */
+.perch {
+  position: absolute;
+  right: 22px;
+  bottom: calc(100% - 7px);
+  width: 74px;
+  height: 1px;
+}
+
+/* ── Cards ── */
+.card {
+  border-radius: 24px;
+  background: var(--card);
+  padding: 18px;
+  color: var(--card-fg);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stepper div {
+  flex: 1;
+}
+.stepperLabel {
+  display: block;
+  color: var(--card-soft);
+  font-size: 0.9375rem;
+}
+.stepperValue {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.stepper button {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: #8fd3ff;
+  color: #07142e;
+  cursor: pointer;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    transform 140ms ease-out,
+    opacity 160ms ease-out;
+}
+.stepper button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.stepper button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.weekTotal {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.weekHint {
+  color: var(--card-soft);
+  font-size: 0.9375rem;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+.week button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+/* The same blocks that fall next to the robot. */
+.week b {
+  display: grid;
+  width: 100%;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  background: #0a63c4;
+  box-shadow: 0 5px 0 #05428a;
+  color: #fff;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.week button[aria-pressed='false'] b {
+  background: #dfe9f5;
+  box-shadow: 0 0 0 #dfe9f5;
+  transform: translateY(5px);
+}
+
+/* ── Challenge ── */
+.editor {
+  position: relative;
+  margin-top: 54px;
+  border-radius: 24px;
+  background: var(--card);
+  padding: 18px;
+}
+.editor pre {
+  overflow-x: auto;
+  color: #e8f1fb;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: clamp(0.875rem, 3.9vw, 1rem);
+  font-variant-ligatures: none;
+  line-height: 1.6;
+}
+.answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.answers button {
+  min-height: 52px;
+  border-radius: 16px;
+  background: #2b3038;
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 1.125rem;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.answers button:active {
+  transform: scale(0.97);
+}
+.answers button[data-result='right'] {
+  background: #8fd3ff;
+  color: #07142e;
+}
+.answers button[data-result='wrong'] {
+  background: #ffd3da;
+  color: #5b0a1a;
+}
+.feedback {
+  min-height: 1.45em;
+  margin-top: 12px;
+  color: #c9d1dc;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.feedback[data-right='true'] {
+  color: #8fd3ff;
+  font-weight: 600;
+}
+/* Keeps its place from the start, so a right answer does not move the card. */
+.proof {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity 260ms ease-out 240ms;
+  visibility: hidden;
+}
+.proof[data-on] {
+  opacity: 1;
+  visibility: visible;
+}
+.proof a {
+  color: #8fd3ff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+/* ── Plan ── */
+.course {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.course .logo {
+  width: 42px;
+  height: 42px;
+}
+.course div {
+  display: grid;
+}
+.course strong {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.course span {
+  color: var(--card-soft);
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 16px;
+}
+.days span {
+  border-radius: 10px;
+  background: #dfe9f5;
+  padding: 7px 0;
+  color: #46556f;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+.days span[data-on] {
+  background: #0a63c4;
+  color: #fff;
+}
+.estimate {
+  margin-top: 14px;
+  line-height: 1.45;
+}
+.solutions {
+  display: grid;
+  gap: 10px;
+}
+.solutions li {
+  display: grid;
+  gap: 3px;
+  border-radius: 20px;
+  background: var(--on);
+  padding: 13px 18px 14px;
+}
+.solutions span {
+  color: #8fd3ff;
+  font-size: 0.9375rem;
+}
+.solutions strong {
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.learners {
+  color: var(--soft);
+  font-weight: 600;
+}
+.alert {
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px 18px;
+  color: #8a1029;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* ── Robot and its speech. On phones they share the row above the button. ── */
+.talk {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  flex: 1;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-inline: auto;
+  padding: 16px 0 14px;
+}
+.home {
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+.bubblePlace {
+  min-width: 0;
+  flex: 1;
+  padding-bottom: 32px;
+}
+.bubble {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 20px;
+  background: var(--card);
+  padding: 12px 16px;
+  color: var(--card-fg);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  animation: speak 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.bubble[data-code] {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.8125rem;
+  font-variant-ligatures: none;
+}
+@keyframes speak {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+.bubble::after {
+  position: absolute;
+  bottom: 14px;
+  left: -7px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: inherit;
+  content: '';
+  rotate: 45deg;
+}
+.hold {
+  position: relative;
+  z-index: 3;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.page[data-at='hello'] .talk,
+.page[data-at='play'] .talk {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 0;
+}
+.page[data-at='hello'] .bubblePlace,
+.page[data-at='play'] .bubblePlace {
+  flex: none;
+  padding: 0;
+}
+.page[data-at='hello'] .home,
+.page[data-at='play'] .home {
+  width: min(76vw, 42svh, 340px);
+  height: min(76vw, 42svh, 340px);
+}
+/* The chin goes under the edge of the button bar, as in the logo. */
+.page[data-at='hello'] .home {
+  margin-bottom: -30px;
+}
+.page[data-at='play'] .home {
+  margin-bottom: 14px;
+  width: min(62vw, 36svh, 300px);
+  height: min(62vw, 36svh, 300px);
+}
+.page[data-at='play'] .bubble::after {
+  bottom: -6px;
+  left: calc(50% - 8px);
+}
+
+/* ── Blocks from the landing page ── */
+.floor {
+  --w: 62px;
+  --bot: min(62vw, 36svh, 300px);
+  --h: calc(var(--w) * 0.4);
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+.page[data-at='play'] .floor {
+  opacity: 1;
+}
+.falling {
+  position: absolute;
+  bottom: 20px;
+  width: var(--w);
+  opacity: 0;
+  transform: translateY(-90vh) rotate(-60deg);
+  transition: opacity 160ms ease-out;
+}
+.falling[data-side='left'] {
+  left: calc(50% - var(--bot) * 0.5 - var(--w) * 0.86);
+}
+.falling[data-side='right'] {
+  right: calc(50% - var(--bot) * 0.5 - var(--w) * 0.86);
+}
+.falling[data-level='1'] {
+  bottom: calc(20px + var(--h) + 7px);
+}
+/* Speeds up like a real fall and settles with one small bounce. */
+.falling[data-on] {
+  opacity: 1;
+  transform: rotate(-2deg);
+  transition: transform 620ms
+    linear(0, 0.06 15%, 0.25 30%, 0.56 45%, 1 60%, 0.97 70%, 0.955 78%, 0.97 87%, 1);
+}
+.falling[data-on][data-side='right'] {
+  transform: rotate(2deg);
+}
+.falling[data-cheer] .block {
+  animation: cheer 620ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.falling[data-level='1'][data-cheer] .block {
+  animation-delay: 60ms;
+}
+@keyframes cheer {
+  35% {
+    transform: translateY(calc(var(--h) * -1.5)) rotate(-9deg);
+  }
+  70% {
+    transform: translateY(3px);
+  }
+}
+.block {
+  composes: block from '../../components/home/Close.module.css';
+}
+
+/* ── Bottom ── */
+.bottom {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  flex: none;
+  gap: 2px;
+  background: var(--bg);
+  padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+  transition: background-color 360ms ease;
+}
+.next {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: var(--cta);
+  color: var(--cta-fg);
+  cursor: pointer;
+  font-size: 1.125rem;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    opacity 200ms ease-out,
+    background-color 360ms ease,
+    color 200ms ease;
+}
+.next:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.next:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.other {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-self: center;
+  border-radius: 999px;
+  padding: 0 18px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:not(:has(:checked)):hover {
+    background: color-mix(in srgb, var(--card) 88%, var(--card-fg));
+  }
+  .answers button:not([data-result]):hover {
+    background: #3a414c;
+  }
+  :is(.skip, .other):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Room for the robot above the first option, and for the check next to a logo. */
+@media (max-width: 899px) {
+  :is([data-step='goal'], [data-step='level']) .support {
+    padding-right: 92px;
+  }
+  .list {
+    margin-top: 16px;
+  }
+  .option:has(.logo) {
+    gap: 9px;
+    padding-inline: 12px 9px;
+  }
+  .option .logo {
+    width: 26px;
+    height: 26px;
+  }
+  .option:has(.logo) .optionCheck {
+    right: 8px;
+    width: 18px;
+  }
+}
+@media (max-width: 379px) {
+  .option:has(.logo) .optionCheck {
+    display: none;
+  }
+  .grid .option:has(.logo) .optionText {
+    padding-right: 0;
+  }
+}
+
+/* On phones the row empties once the robot sits somewhere else. */
+@media (max-width: 899px) {
+  .talk[data-away] {
+    display: none;
+  }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .screen {
+    padding-top: 2px;
+  }
+  .form {
+    gap: 10px;
+  }
+  .title {
+    font-size: 1.875rem;
+  }
+  .support {
+    font-size: 1rem;
+  }
+  .list,
+  .grid {
+    gap: 8px;
+  }
+  .option {
+    min-height: 56px;
+    padding-block: 8px;
+  }
+  .grid {
+    row-gap: 13px;
+  }
+  .grid .option {
+    min-height: 52px;
+  }
+  .talk {
+    padding-block: 8px;
+  }
+  .bubblePlace {
+    padding-bottom: 18px;
+  }
+  .home {
+    width: 76px;
+    height: 76px;
+  }
+  .card {
+    padding: 14px;
+  }
+}
+
+/* ── Wide screens: questions on the left, robot on the right, as on the sign-up page ── */
+@media (min-width: 900px) {
+  .page {
+    --grown: min(450px, 31vw, 52vh);
+  }
+  .top {
+    padding: 22px 40px 0;
+  }
+  .progress {
+    max-width: 408px;
+  }
+  .top {
+    padding-left: max(40px, calc(25vw - 230px));
+  }
+  .scroller {
+    overflow: clip;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+  }
+  .screen {
+    display: grid;
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 0;
+  }
+  .form {
+    max-width: none;
+    height: 100%;
+    justify-content: safe center;
+    gap: 16px;
+    margin: 0;
+    overflow: hidden auto;
+    padding: 24px max(40px, calc(25vw - 230px)) 122px;
+    scrollbar-width: none;
+  }
+  .title {
+    font-size: clamp(2.5rem, 3.7vw, 3.5rem);
+    line-height: 1.04;
+  }
+  .page[data-at='hello'] .title,
+  .page[data-at='play'] .title {
+    font-size: clamp(3rem, 5vw, 5rem);
+  }
+  .support {
+    font-size: 1.125rem;
+  }
+  .perch {
+    display: none;
+  }
+  .optionText[data-reply] .optionNote {
+    display: block;
+  }
+  .optionText[data-reply] .optionReply {
+    display: none;
+  }
+  .editor {
+    margin-top: 6px;
+  }
+
+  .talk,
+  .page[data-at='hello'] .talk,
+  .page[data-at='play'] .talk {
+    max-width: none;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 34px;
+    margin: 0;
+    padding: 0 32px;
+  }
+  .bubblePlace,
+  .page[data-at='hello'] .bubblePlace,
+  .page[data-at='play'] .bubblePlace {
+    flex: none;
+    padding: 0;
+  }
+  .bubble {
+    max-width: 24ch;
+    border-radius: 28px;
+    padding: 20px 28px;
+    font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .bubble[data-code] {
+    max-width: none;
+    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  }
+  .bubble::after,
+  .page[data-at='play'] .bubble::after {
+    bottom: -9px;
+    left: calc(50% - 12px);
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+  .home,
+  .page[data-at='hello'] .home,
+  .page[data-at='play'] .home {
+    width: min(400px, 27vw, 46vh);
+    height: min(400px, 27vw, 46vh);
+    margin-bottom: -2.2vw;
+  }
+  .page[data-at='hello'] .home {
+    width: min(540px, 38vw, 66vh);
+    height: min(540px, 38vw, 66vh);
+  }
+  .page[data-at='play'] .home {
+    width: var(--grown);
+    height: var(--grown);
+  }
+
+  .floor {
+    --bot: min(400px, 27vw, 46vh);
+    --w: clamp(84px, 9vw, 150px);
+    --h: calc(var(--w) * 0.34);
+    left: 50%;
+    opacity: 1;
+  }
+  .page[data-at='hello'] .floor {
+    opacity: 0;
+  }
+  .falling {
+    bottom: 14px;
+    transition:
+      translate 320ms cubic-bezier(0.23, 1, 0.32, 1) 300ms,
+      opacity 160ms ease-out;
+  }
+  .falling[data-on] {
+    transition:
+      translate 320ms cubic-bezier(0.23, 1, 0.32, 1) 300ms,
+      transform 620ms
+        linear(0, 0.06 15%, 0.25 30%, 0.56 45%, 1 60%, 0.97 70%, 0.955 78%, 0.97 87%, 1);
+  }
+  /* The robot comes back bigger for the last screen and pushes them aside. */
+  .page[data-at='play'] .falling[data-side='left'] {
+    translate: calc((var(--bot) - var(--grown)) / 2);
+  }
+  .page[data-at='play'] .falling[data-side='right'] {
+    translate: calc((var(--grown) - var(--bot)) / 2);
+  }
+  .falling[data-level='1'] {
+    bottom: calc(14px + var(--h) + 9px);
+  }
+  .falling[data-side='left'] {
+    left: calc(50% - var(--bot) * 0.5 - var(--w) * 1.02);
+  }
+  .falling[data-side='right'] {
+    right: calc(50% - var(--bot) * 0.5 - var(--w) * 1.02);
+  }
+
+  .bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    width: 50%;
+    align-items: center;
+    gap: 10px;
+    padding: 18px max(40px, calc(25vw - 230px)) 32px;
+  }
+  .next {
+    max-width: none;
+    flex: 1;
+    margin: 0;
+  }
+  .other {
+    flex: none;
+  }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .form {
+    gap: 11px;
+    padding-bottom: 104px;
+  }
+  .title {
+    font-size: 2.25rem;
+  }
+  .list,
+  .grid {
+    gap: 8px;
+  }
+  .option {
+    min-height: 56px;
+    padding-block: 8px;
+  }
+  .bottom {
+    padding-bottom: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .bubble,
+  .tag {
+    animation: fade 160ms ease-out both;
+  }
+  .mark::before,
+  .falling[data-cheer] .block {
+    animation: none;
+  }
+  .falling,
+  .falling[data-on] {
+    transform: none;
+    transition: opacity 160ms ease-out;
+  }
+  .progress i::after {
+    transition: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+/* This screen never scrolls the document, so the colour reaches the edge. */
+html:has(.page) {
+  scrollbar-gutter: auto;
+}

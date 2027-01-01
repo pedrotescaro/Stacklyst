@@ -147,6 +147,8 @@ export async function GET(request: Request) {
         let finalUsername = username;
 
         if (!existingUser) {
+          // First visit: the robot introduces the platform, unless a link asked for a page.
+          if (destination.pathname === '/feed') destination.pathname = '/onboarding';
           // Garantir que o username é único no banco
           const userWithSameName = await prisma.user.findFirst({
             where: { username: { equals: finalUsername, mode: 'insensitive' } },

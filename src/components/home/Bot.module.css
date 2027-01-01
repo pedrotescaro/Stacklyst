@@ -16,11 +16,16 @@
 .screen {
   fill: var(--bot-screen);
 }
+/* `--bot-eyes` comes from outside, when the face takes the colour of something else. */
 .glyph {
-  stroke: var(--bot-glyph);
+  stroke: var(--bot-eyes, var(--bot-glyph));
+  transition: stroke 240ms ease-out;
 }
 .mouth {
-  fill: var(--bot-glyph);
+  fill: var(--bot-eyes, var(--bot-glyph));
+  transition:
+    stroke 240ms ease-out,
+    fill 240ms ease-out;
 }
 /* Inherited, so a section can adjust the colours to its own background. */
 .phones {
