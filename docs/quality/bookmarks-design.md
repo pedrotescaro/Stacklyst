@@ -1,13 +1,13 @@
-# Itens salvos
+# Bookmarks
 
-A página usa `PlatformPageShell`, compartilhando a largura da coluna principal e o rail direito com Notificações e Títulos. O cabeçalho acompanha a toolbar dessas páginas: título de 20 px/750 no desktop, voltar e busca com alvos de 44 px, contador e filtros com sublinhado azul. A lista tem borda única e divisórias internas, sem o card tracejado anterior no estado vazio. Menus dos posts não são recortados pelo contêiner.
+The page uses `PlatformPageShell`, sharing the width of the main column and the right rail with Notifications and Titles. The header follows the toolbar of those pages: a 20 px/750 title on desktop, back and search with 44 px targets, a counter and filters with a blue underline. The list has a single border and internal dividers, without the earlier dashed card in the empty state. Post menus are not clipped by the container.
 
-Os filtros Todos, Código e Mídia usam o conteúdo real de cada publicação. A busca inclui texto, autor, linguagem e metadados musicais. Busca vazia ou filtros sem resultado oferecem uma ação para retornar à coleção. A ordem de salvamento é preservada.
+The Todos (All), Código (Code) and Mídia (Media) filters use the real content of each post. Search includes text, author, language and music metadata. An empty search or filters without results offer an action to return to the collection. The saving order is preserved.
 
-`PostCard` é o único responsável pelo POST de bookmark nesta página. O callback apenas esconde ou restaura o item, mantendo sua posição e edições locais. A ação bloqueia cliques concorrentes enquanto há um pedido em andamento; o botão reflete o estado confirmado ou restaurado pelo componente pai. Isso evita a chamada duplicada que alternava o mesmo bookmark duas vezes.
+`PostCard` is the only one responsible for the bookmark POST on this page. The callback only hides or restores the item, keeping its position and local edits. The action blocks concurrent clicks while a request is in progress; the button reflects the state confirmed or restored by the parent component. This avoids the duplicate call that toggled the same bookmark twice.
 
-Foram aprovados 35 testes de Itens salvos, PostCard, barra de ações, Notificações e Títulos. A regressão verifica uma única requisição ao remover, restauração da ordem após falha, recuperação visual do marcador, filtros, busca, foco e coleção vazia.
+35 tests of Bookmarks, PostCard, the action bar, Notifications and Titles passed. The regression checks a single request when removing, restoring the order after a failure, visual recovery of the marker, filters, search, focus and an empty collection.
 
-A conferência local no Chrome incluiu 1920 e 1440 px no desktop e 390 e 320 px em telas pequenas, nos temas claro e escuro. As referências reais de Notificações e Títulos foram renderizadas na mesma fixture para comparar largura e cabeçalho. Não houve rolagem horizontal ou vão após a sidebar. As respostas das APIs usadas na fixture foram controladas, incluindo falha e nova tentativa de remoção. A análise de acessibilidade dos controles novos não identificou violações; permanecem avisos dos componentes de conteúdo existentes sobre contraste e foco no código rolável.
+The local check in Chrome included 1920 and 1440 px on desktop and 390 and 320 px on small screens, in the light and dark themes. The real references of Notifications and Titles were rendered in the same fixture to compare width and header. There was no horizontal scrolling or gap after the sidebar. The API responses used in the fixture were controlled, including a failure and a new attempt to remove. The accessibility analysis of the new controls identified no violations; warnings of the existing content components about contrast and focus in scrollable code remain.
 
-A fixture temporária é removida antes do build e da publicação. Nenhuma alteração no layout global ou no aplicativo nativo faz parte desta revisão.
+The temporary fixture is removed before the build and the release. No change to the global layout or to the native app is part of this revision.

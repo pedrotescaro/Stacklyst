@@ -1,66 +1,66 @@
-# Avaliação de código, duelos e avaliadores
+# Code evaluation, duels and evaluators
 
-## Três contratos diferentes
+## Three different contracts
 
-| Contexto          | Decisão                                    | Fontes                                                              |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------------- |
-| Lição/exercício   | Resposta da etapa ou função contra testes  | `learning/assessment.ts`, `exercises/evaluator.ts`                  |
-| Duelo competitivo | Correção e comparação ordenada de soluções | `duels/judge.ts`, `duels/resolution-policy.ts`                      |
-| Mundinho          | Traço no cenário e estruturas exigidas     | `mundinho/codeChallenges.ts`, `mundinho/codeChallengeStructures.ts` |
+| Context          | Decision                                        | Sources                                                             |
+| ---------------- | ----------------------------------------------- | ------------------------------------------------------------------- |
+| Lesson/exercise  | Step answer or function against tests           | `learning/assessment.ts`, `exercises/evaluator.ts`                  |
+| Competitive duel | Correctness and ordered comparison of solutions | `duels/judge.ts`, `duels/resolution-policy.ts`                      |
+| Mundinho         | Trace in the scenario and required structures   | `mundinho/codeChallenges.ts`, `mundinho/codeChallengeStructures.ts` |
 
-Não existe uma única nota usada igualmente em todo o produto. Cada atividade define seu contrato.
+There is no single grade used equally across the product. Each activity defines its contract.
 
-## Execução
+## Execution
 
-`code-execution/server.ts` seleciona execução por linguagem/configuração. `javascript-sandbox.ts` usa QuickJS; TypeScript envolve transformação. Outros caminhos dependem dos provedores configurados. Linguagens que o usuário resolve e linguagens usadas para construir o site não são a mesma lista.
+`code-execution/server.ts` selects execution by language/configuration. `javascript-sandbox.ts` uses QuickJS; TypeScript involves transformation. Other paths depend on the configured providers. The languages a user solves problems in and the languages used to build the site are not the same list.
 
-Código do usuário não deve executar via `eval`/`new Function` na página. O harness envolve a solução com invocações e coleta resultados. Compilação, limites, saída e indisponibilidade precisam ser diferenciados. Serviço indisponível não comprova erro pedagógico.
+User code must not run through `eval`/`new Function` on the page. The harness wraps the solution with invocations and collects results. Compilation, limits, output and unavailability need to be told apart. An unavailable service does not prove a learning mistake.
 
-## Exercícios
+## Exercises
 
-Casos declaram entrada, resultado esperado, posição e sigilo. O avaliador agrega resultados identificados por marcador. `run` usa a prévia pública; `submit` confere os casos necessários à conclusão. A camada de persistência decide XP e primeira conclusão. Não devolver respostas ou detalhes de testes ocultos na serialização pública.
+Cases declare input, expected result, position and secrecy. The evaluator aggregates results identified by a marker. `run` uses the public preview; `submit` checks the cases needed for completion. The persistence layer decides XP and first completion. Do not return answers or details of hidden tests in the public serialization.
 
-Teste solução correta, retorno incorreto, exceção, saída extra e executor indisponível. Para depurar, separe contrato, harness, linguagem/provedor, execução, leitura do resultado e commit.
+Test a correct solution, a wrong return value, an exception, extra output and an unavailable executor. To debug, separate contract, harness, language/provider, execution, reading the result and commit.
 
-## Duelo competitivo: ciclo
+## Competitive duel: cycle
 
-Convite direto dura 72 horas, com publicação opcional após expirar; quando autorizada, a espera pública dura 24 horas. Aceitar assume compromisso; a partida tem duas horas para envio. Recusar/ignorar convite não é abandono.
+A direct invitation lasts 72 hours, with optional publishing after it expires; when authorized, the public wait lasts 24 hours. Accepting is a commitment; the match has two hours for submissions. Declining/ignoring an invitation is not abandonment.
 
-`duel.service.ts` coordena casos de uso; `duels/invitations.ts` mantém convites; `lifecycle.ts` e `resolution.ts` tratam prazos e fechamento. Rotas de execução e solução distinguem testar de submeter.
+`duel.service.ts` coordinates use cases; `duels/invitations.ts` maintains invitations; `lifecycle.ts` and `resolution.ts` handle deadlines and closing. The run and solution routes distinguish testing from submitting.
 
-## Ordem do julgamento
+## Judging order
 
-1. Correção nos testes públicos e ocultos.
-2. Igualdade de sintaxe normalizada entre códigos aceitos.
-3. Complexidade estimada, quando comparável.
-4. Linhas úteis/instruções sintáticas.
-5. Empate automático quando códigos diferentes continuam empatados.
+1. Correctness on public and hidden tests.
+2. Equality of normalized syntax between accepted solutions.
+3. Estimated complexity, when comparable.
+4. Useful lines/syntactic statements.
+5. Automatic tie when different solutions are still level.
 
-Somente a igualdade normalizada encaminha a revisão humana na política atual. Não é prova de plágio. Big-O é estimativa estática; runtime isolado não prova superioridade entre ambientes. Consulte a [política completa](../quality/duel-judging-policy.md), que prevalece sobre o resumo histórico de “empate técnico” em `docs/RULES.md`.
+In the current policy, only normalized equality leads to human review. It is not proof of plagiarism. Big-O is a static estimate; an isolated runtime does not prove superiority across environments. See the [full policy](../quality/duel-judging-policy.md), which prevails over the historical summary of a “technical tie” in `docs/RULES.md`.
 
-Vitória concede 50 XP uma única vez; derrota não remove XP. Ausência de solução depois do aceite pode contar abandono. Três abandonos consecutivos geram cooldown de 24 horas; envio zera a sequência. Indisponibilidade do juiz não deve gerar penalidade de abandono.
+A win grants 50 XP once; a loss does not remove XP. Not submitting a solution after accepting can count as abandonment. Three abandonments in a row produce a 24-hour cooldown; a submission resets the streak. Judge unavailability must not produce an abandonment penalty.
 
-## Revisão humana
+## Human review
 
-Candidatura exige uma trilha integral ou 1.000 XP, motivação mínima de 80 caracteres e tecnologias elegíveis. Administrador analisa com justificativa; editar papel genericamente não substitui candidatura aprovada.
+An application requires a full trail or 1,000 XP, a motivation of at least 80 characters and eligible technologies. An administrator reviews it with a justification; editing a role generically does not replace an approved application.
 
-Antes do parecer, o serviço confere papel, status, tecnologia e conflito de interesse. Participante não revisa o próprio duelo. Revisão concluída concede 10 XP ao avaliador conforme o serviço. Reputação inicial é 100; progressão, advertências, observação e suspensão estão nas [regras de avaliadores](../RULES.md).
+Before the verdict, the service checks role, status, technology and conflict of interest. A participant does not review their own duel. A completed review grants the evaluator 10 XP according to the service. The initial reputation is 100; progression, warnings, observation and suspension are in the [evaluator rules](../RULES.md).
 
-O parecer humano é um registro autorizado, não uma execução do sandbox. Campos de nota precisam respeitar o contrato da API.
+The human verdict is an authorized record, not a sandbox run. Score fields have to respect the API contract.
 
-## Atomicidade e notificações
+## Atomicity and notifications
 
-O fechamento usa atualização condicional de estado para proteger resultado, XP e notificações contra concorrência. Push acontece fora do commit. Recuperar notificações ausentes não reabre resultado encerrado nem significa revisão concluída.
+Closing uses a conditional state update to protect the result, XP and notifications from concurrency. Push happens outside the commit. Recovering missing notifications does not reopen a closed result or mean that a review was completed.
 
-## Onde alterar
+## Where to change it
 
-| Mudança                 | Arquivo/área                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| Testes e correção       | `duels/judge.ts`                                                              |
-| Igualdade e linhas      | `duels/source-analysis.ts`                                                    |
-| Big-O                   | `duels/complexity.ts`                                                         |
-| Ordem de comparação     | `duels/resolution-policy.ts`                                                  |
-| Gravação e recuperação  | `duels/resolution.ts`                                                         |
-| Elegibilidade e parecer | `services/evaluator.service.ts`                                               |
-| Destinatários           | `lib/evaluators/notifications.ts`                                             |
-| Interface               | Páginas `/duels`, `/evaluations`, `/evaluators/apply` e componentes de duelos |
+| Change                  | File/area                                                               |
+| ----------------------- | ----------------------------------------------------------------------- |
+| Tests and correctness   | `duels/judge.ts`                                                        |
+| Equality and lines      | `duels/source-analysis.ts`                                              |
+| Big-O                   | `duels/complexity.ts`                                                   |
+| Comparison order        | `duels/resolution-policy.ts`                                            |
+| Writing and recovery    | `duels/resolution.ts`                                                   |
+| Eligibility and verdict | `services/evaluator.service.ts`                                         |
+| Recipients              | `lib/evaluators/notifications.ts`                                       |
+| Interface               | Pages `/duels`, `/evaluations`, `/evaluators/apply` and duel components |

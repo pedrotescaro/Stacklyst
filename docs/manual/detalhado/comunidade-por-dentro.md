@@ -1,123 +1,123 @@
-# Comunidade, identidade e recursos pessoais
+# Community, identity and personal features
 
-## Página inicial e feed
+## Home page and feed
 
-A raiz pública e o feed autenticado são superfícies diferentes. `src/app/page.tsx` resolve identidade inicial para `HomeClient`. A área de feed reúne publicações e filtros. A escolha de uma tela pelo cliente não substitui acesso autenticado onde ele é exigido.
+The public root and the authenticated feed are different surfaces. `src/app/page.tsx` resolves the initial identity for `HomeClient`. The feed area brings together posts and filters. The client's choice of a screen does not replace authenticated access where it is required.
 
-[PostService](../../../src/services/post.service.ts) organiza criação e consultas. Na criação, a combinação autor/`client_id` permite reconhecer um pedido repetido. Recursos de mídia são conferidos contra registros do proprietário: uma URL arbitrária não deve equivaler a upload autorizado.
+[PostService](../../../src/services/post.service.ts) organizes creation and queries. On creation, the author/`client_id` combination makes it possible to recognize a repeated request. Media assets are checked against the owner's records: an arbitrary URL must not be equivalent to an authorized upload.
 
-O serviço cria o post e seus efeitos de banco; a interface deve tratar espera, erro e resposta confirmada. Salvar a prévia de uma imagem no estado React não significa que o arquivo terminou de ser enviado ou está disponível para publicação.
+The service creates the post and its database effects; the interface must handle waiting, error and confirmed response. Saving the preview of an image in React state does not mean that the file finished uploading or is available for posting.
 
-## Consultas e personalização
+## Queries and personalization
 
-`getFeed` aceita busca, linguagem, autor, filtro de seguidos, ordenação, cursor e consultas por interações. O filtro de seguidos usa relações do usuário atual; usuário sem sessão não recebe uma lista fictícia de pessoas seguidas. `visiblePostWhere` aplica audiência e visibilidade do autor antes de entregar o conteúdo.
+`getFeed` accepts search, language, author, a filter for followed people, ordering, a cursor and queries by interaction. The followed filter uses the current user's relations; a user without a session does not receive a fictional list of followed people. `visiblePostWhere` applies the audience and the author's visibility before delivering the content.
 
-O feed geral recente pode reordenar a página consultada por afinidade de linguagens e relações seguidas. Isso não significa carregar a base inteira para decidir o ranking. Ordenação popular no conjunto de seguidos possui cursor próprio. Não misture os cursores de diferentes critérios como se representassem a mesma posição.
+The general recent feed can reorder the queried page by language affinity and followed relations. That does not mean loading the whole database to decide the ranking. Popular ordering in the followed set has its own cursor. Do not mix the cursors of different criteria as if they represented the same position.
 
-Para um post ausente, examine: registro existente → audiência → bloqueios → filtros → cursor → ordenação da página. Remover autorização para “fazer aparecer” é um erro de manutenção.
+For a missing post, examine: existing record → audience → blocks → filters → cursor → ordering of the page. Removing authorization to “make it show up” is a maintenance mistake.
 
-## Respostas e threads
+## Replies and threads
 
-`Answer` aponta ao post, ao autor e opcionalmente a uma resposta-pai. O campo `parent_id` produz o encadeamento. A página consulta respostas de raiz e inclui replies em níveis determinados; a interface limita a indentação e apresenta respostas conforme sua posição.
+`Answer` points to the post, to the author and optionally to a parent reply. The `parent_id` field produces the threading. The page queries root replies and includes replies at certain levels; the interface limits indentation and presents replies according to their position.
 
-Uma thread editorial usa post `(1/N)`, resposta `(2/N)` e continuações ligadas à anterior. A ordem visual depende também de `created_at`. Numerar mensagens sem configurar os vínculos não produz o mesmo encadeamento.
+An editorial thread uses post `(1/N)`, reply `(2/N)` and continuations linked to the previous one. The visual order also depends on `created_at`. Numbering messages without setting up the links does not produce the same threading.
 
-O aceite de uma resposta e os votos têm contratos próprios. Responder não concede o direito de editar o post original. O autor da mensagem, o autor do post e o moderador são papéis diferentes na operação.
+Accepting an answer and voting have their own contracts. Replying does not grant the right to edit the original post. The author of the message, the author of the post and the moderator are different roles in the operation.
 
-## Reações, votos e enquetes
+## Reactions, votes and polls
 
-O catálogo de reações de post aceita `FIRE`, `HEART`, `LAUGH`, `CLAP` e `BULB`. A associação usuário/post é única. Selecionar o mesmo tipo não cria outra linha; trocar tipo atualiza a reação; remover trata a reversão conforme a recompensa daquele fluxo.
+The catalog of post reactions accepts `FIRE`, `HEART`, `LAUGH`, `CLAP` and `BULB`. The user/post association is unique. Selecting the same type does not create another row; switching the type updates the reaction; removing it handles the reversal according to that flow's reward.
 
-O serviço de reação serializa a transição com alterações de XP do usuário. Na reversão observada, o decréscimo é limitado para não tornar XP negativo, e a movimentação de período e linguagem é mantida coerente.
+The reaction service serializes the transition with changes to the user's XP. In the reversal observed, the decrease is limited so XP does not become negative, and the period and language movements are kept consistent.
 
-Voto em post, reação e voto em opção de enquete são dados diferentes. Uma porcentagem da enquete deve derivar das opções e votos autorizados, não da quantidade de reações do post. Reações em mensagens também possuem tabela e endpoints próprios.
+A vote on a post, a reaction and a vote on a poll option are different data. A poll percentage must derive from the authorized options and votes, not from the number of reactions on the post. Message reactions also have their own table and endpoints.
 
-## Mídia e música
+## Media and music
 
-O editor reúne texto, código e anexos conforme contrato. O domínio valida propriedade dos anexos e compatibilidade de tipo. As apresentações de fotos/vídeos/áudio/GIF e música usam componentes específicos; um post com música não exige ser uma submissão de código.
+The editor brings together text, code and attachments according to the contract. The domain validates ownership of the attachments and type compatibility. The presentations of photos/videos/audio/GIF and music use specific components; a post with music does not have to be a code submission.
 
-Integrações de música dependem de disponibilidade e configuração do provedor. Consultar uma busca ou resolver um link não representa licença de reprodução irrestrita. O manual descreve o caminho implementado, sem afirmar disponibilidade permanente do serviço externo.
+Music integrations depend on the provider's availability and configuration. Running a search or resolving a link does not represent an unrestricted playback license. The manual describes the implemented path, without claiming permanent availability of the external service.
 
-## Perfil e identidade visual
+## Profile and visual identity
 
-O perfil combina conta, nome de exibição, bio, informações opcionais e preferências. `username` é identificador de URL; nome de exibição é apresentação e pode ter espaços, símbolos e estilo. Não utilize nome de exibição como chave única de autorização.
+The profile combines account, display name, bio, optional information and preferences. `username` is a URL identifier; the display name is presentation and can have spaces, symbols and style. Do not use the display name as a unique authorization key.
 
-[profile-style.ts](../../../src/lib/profile-style.ts) normaliza identidade compartilhada por avatar, nome e título. [profile-customization.ts](../../../src/lib/profile-customization.ts) declara schemas e catálogo; o [serviço de personalização](../../../src/services/profile-customization.service.ts) confere dados, disponibilidade de itens, versão e persistência.
+[profile-style.ts](../../../src/lib/profile-style.ts) normalizes the identity shared by avatar, name and title. [profile-customization.ts](../../../src/lib/profile-customization.ts) declares schemas and the catalog; the [personalization service](../../../src/services/profile-customization.service.ts) checks data, item availability, version and persistence.
 
-| Personalização  | Representação e cuidado                                                   |
-| --------------- | ------------------------------------------------------------------------- |
-| Moldura         | ID do catálogo, decoração e cor; não aceitar estrutura privilegiada livre |
-| Nome            | Cor, negrito, itálico e sublinhado conforme schema                        |
-| Banner          | Modo, cores, imagem e posição validados                                   |
-| Aparência       | Tokens de cor do perfil, não CSS arbitrário irrestrito                    |
-| Bandeiras       | Identificadores conhecidos e quantidade limitada                          |
-| Tags            | Lista e cores associadas conforme contrato                                |
-| Estudos         | Assuntos e detalhes declarados; não são prova de conclusão                |
-| Redes sociais   | Links/campos opcionais validados; não autorizam por si integração         |
-| Título equipado | Depende de catálogo e disponibilização ao usuário                         |
+| Personalization (Personalização) | Representation and care                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------- |
+| Frame                            | Catalog ID, decoration and color; do not accept a free privileged structure         |
+| Name                             | Color, bold, italic and underline according to the schema                           |
+| Banner                           | Validated mode, colors, image and position                                          |
+| Appearance                       | Color tokens of the profile, not unrestricted arbitrary CSS                         |
+| Flags                            | Known identifiers and a limited quantity                                            |
+| Tags                             | List and associated colors according to the contract                                |
+| Studies                          | Declared subjects and details; they are not proof of completion                     |
+| Social networks                  | Validated optional links/fields; they do not authorize an integration by themselves |
+| Equipped title                   | Depends on the catalog and on being made available to the user                      |
 
-Preferências privadas de conversa ficam separadas da apresentação pública. Atualizações versionadas ajudam a detectar edição concorrente; uma tela aberta há muito tempo não deve sobrescrever silenciosamente uma versão mais nova.
+Private conversation preferences are kept separate from the public presentation. Versioned updates help detect concurrent editing; a screen that has been open for a long time must not silently overwrite a newer version.
 
-## Conquistas, títulos, badges e certificados
+## Achievements, titles, badges and certificates
 
-O serviço reúne métricas como posts, comentários, pessoas ajudadas, seguidores, atividades pedagógicas e condições de eventos. O catálogo declara requisito e raridade. A reconciliação compara métricas e persiste conquistas elegíveis, em vez de confiar em uma flag enviada pelo navegador.
+The service gathers metrics such as posts, comments, people helped, followers, learning activities and event conditions. The catalog declares the requirement and the rarity. Reconciliation compares metrics and persists eligible achievements, instead of trusting a flag sent by the browser.
 
-Título é elemento exibido no perfil. Badge histórico é outra associação do schema. Credencial pedagógica verifica requisitos de aprendizagem e integridade. Não trate os três como sinônimos, nem use posse de cosmético RPG como prova acadêmica.
+A title is an element shown on the profile. The historical badge is another association of the schema. A learning credential checks learning requirements and integrity. Do not treat the three as synonyms, and do not use ownership of an RPG cosmetic as academic proof.
 
-## Relações sociais e descoberta
+## Social relations and discovery
 
-[FollowService](../../../src/services/follow.service.ts) coordena a relação direcional. O [serviço de recomendações](../../../src/services/follow-recommendation.service.ts) seleciona sugestões conforme fontes e filtros disponíveis; sugerir não equivale a seguir automaticamente.
+[FollowService](../../../src/services/follow.service.ts) coordinates the directional relation. The [recommendation service](../../../src/services/follow-recommendation.service.ts) selects suggestions according to the available sources and filters; suggesting is not equivalent to following automatically.
 
-[BlockService](../../../src/services/block.service.ts) impede interações e participa de filtros de consulta. Um teste adequado confere as duas direções e o efeito no conteúdo, chat e convites. Bloqueio não deve ser apenas uma lista decorativa em configurações.
+[BlockService](../../../src/services/block.service.ts) prevents interactions and takes part in query filters. An adequate test checks both directions and the effect on content, chat and invitations. Blocking must not be just a decorative list in settings.
 
 ## Ranking
 
-O sistema distingue total, período e linguagem. O ranking geral tem desempate por username e ID após XP. Rank de semana/mês precisa usar movimentações do período; não deve ser calculado por uma fração inventada do total.
+The system distinguishes total, period and language. The general ranking breaks ties by username and ID after XP. The week/month rank has to use the movements of the period; it must not be calculated as an invented fraction of the total.
 
-Reações podem ter reversão de XP; importar personagens editoriais pode criar XP ilustrativo inicial sem equivaler a atividade pedagógica real. Isso reforça a necessidade de usar a fonte correta para cada painel e credencial.
+Reactions can have XP reversed; importing editorial characters can create initial illustrative XP that is not equivalent to real learning activity. This reinforces the need to use the right source for each panel and credential.
 
-## Notificações
+## Notifications
 
-[NotificationService](../../../src/services/notification.service.ts) cria registros por destinatário e trata consulta/estado de leitura. Lista, contador de não lidas e entrega push são etapas diferentes. Uma notificação pode continuar armazenada mesmo que o push falhe.
+[NotificationService](../../../src/services/notification.service.ts) creates records per recipient and handles queries/read state. List, unread counter and push delivery are different steps. A notification can remain stored even if the push fails.
 
-O registro inclui tipo, recurso e contexto para navegação. Abrir o destino volta a aplicar autorização; uma notificação não é um token de acesso a candidaturas ou conversas. Quando o recurso já mudou de estado, a interface precisa lidar com esse destino sem reexecutar automaticamente a ação original.
+The record includes type, resource and context for navigation. Opening the destination applies authorization again; a notification is not an access token for applications or conversations. When the resource has already changed state, the interface has to handle that destination without automatically running the original action again.
 
-## Bate-papo
+## Chat
 
-A [API de mensagens](../../../src/app/api/messages/route.ts) resolve o usuário, confere destinatário e bloqueios. Na implementação observada, envio é limitado a 30 pedidos por minuto nesse fluxo. Após gravar, tenta criar a notificação; uma falha dessa tentativa é registrada separadamente.
+The [messages API](../../../src/app/api/messages/route.ts) resolves the user and checks the recipient and blocks. In the implementation observed, sending is limited to 30 requests per minute in this flow. After writing, it tries to create the notification; a failure of that attempt is recorded separately.
 
-Histórico seleciona mensagens enviadas nas duas direções entre usuário atual e destinatário. Busca 101 linhas para construir página de até 100, devolve em ordem de apresentação e informa o próximo cursor em header. `Cache-Control: private, no-store` evita tratar conversa como resposta pública cacheável.
+The history selects messages sent in both directions between the current user and the recipient. It fetches 101 rows to build a page of up to 100, returns them in presentation order and reports the next cursor in a header. `Cache-Control: private, no-store` avoids treating a conversation as a cacheable public response.
 
-A rota também contém compatibilidade de criação/verificação da tabela de reações e fallback de consulta sem reações. Isso é um comportamento técnico existente, não uma recomendação para substituir migrations por DDL durante requisições.
+The route also contains compatibility code that creates/checks the reactions table and a fallback query without reactions. That is an existing technical behavior, not a recommendation to replace migrations with DDL during requests.
 
-## Itens salvos
+## Bookmarks
 
-O salvamento liga usuário e publicação. A lista deve continuar respeitando audiência/bloqueios e existência do conteúdo. Não é um arquivo independente do post: excluir ou restringir a publicação pode afetar sua disponibilidade para quem a salvou.
+Saving links a user and a post. The list must keep respecting the audience/blocks and the existence of the content. It is not a file independent of the post: deleting or restricting the post can affect its availability for those who saved it.
 
-`client/post-bookmarks.ts` coordena a atualização do cliente entre superfícies. Esse estado compartilhado evita divergências visuais, mas o banco e a API permanecem a confirmação do salvamento.
+`client/post-bookmarks.ts` coordinates the client update across surfaces. This shared state avoids visual divergence, but the database and the API remain the confirmation of the bookmark.
 
-## Configurações e administração
+## Settings and administration
 
-Configurações agrupam conta, aparência, sons, idioma, bloqueados e operações de conta. Alguns efeitos são locais ou sincronizados por preferências; alterações persistentes exigem a API correspondente. Alterar tema não muda permissões.
+Settings group account, appearance, sounds, language, blocked users and account operations. Some effects are local or synchronized through preferences; persistent changes require the corresponding API. Changing the theme does not change permissions.
 
-Administração usa fontes e rotas específicas, com auditoria de ações sensíveis. Alterar papel de avaliador genericamente não substitui candidatura aprovada. Gestão de recrutador não elimina propriedade da empresa. Os registros de auditoria devem permitir identificar ator, ação e recurso sem registrar senhas ou tokens.
+Administration uses specific sources and routes, with auditing of sensitive actions. Changing the evaluator role generically does not replace an approved application. Recruiter management does not remove company ownership. Audit records must make it possible to identify actor, action and resource without recording passwords or tokens.
 
-## Quiz diário
+## Daily quiz
 
-[generateDailyQuiz](../../../src/services/daily-quiz.service.ts) normaliza a data para o início do dia UTC e usa unicidade por `scheduled_for`. Se já existe questão, retorna a existente. Seleciona entre até 100 posts públicos recentes no intervalo previsto e usa uma questão revisada relacionada ao conteúdo; a função declara explicitamente geração sem IA.
+[generateDailyQuiz](../../../src/services/daily-quiz.service.ts) normalizes the date to the start of the UTC day and uses uniqueness by `scheduled_for`. If a question already exists, it returns the existing one. It selects among up to 100 recent public posts in the planned interval and uses a reviewed question related to the content; the function explicitly declares generation without AI.
 
-Não havendo conteúdo elegível, pode retornar `null`. Isso não é o mesmo que inventar uma pergunta para preencher obrigatoriamente a interface. O dia UTC dessa seleção é diferente do dia civil de São Paulo usado no baú RPG. `QuizService.validateQuizAnswer` confere origem, audiência e IDs reservados antes de tratar uma tentativa como quiz comum.
+When there is no eligible content, it can return `null`. That is not the same as inventing a question to fill the interface. The UTC day of this selection is different from the São Paulo civil day used for the RPG chest. `QuizService.validateQuizAnswer` checks origin, audience and reserved IDs before treating an attempt as a regular quiz.
 
-## Denúncias
+## Reports
 
-Denúncias de conteúdo são registros para consulta e ação administrativa. A pessoa que denuncia não recebe por isso poder de exclusão ou acesso ao painel. O fluxo de moderação usa domínio e auditoria próprios.
+Content reports are records for administrative review and action. The person who reports does not gain the power to delete or access to the panel because of it. The moderation flow uses its own domain and auditing.
 
-## Upload de imagens
+## Image upload
 
-A [rota genérica de upload](../../../src/app/api/upload/route.ts) exige usuário, recebe multipart, limita o arquivo a 5 MiB e aceita raster JPEG, PNG, GIF e WebP. Confere bytes de assinatura, não apenas o MIME informado, e usa processamento/armazenamento do fluxo. Outros endpoints de mídia podem ter contratos diferentes; não aplique esse limite automaticamente a áudio/vídeo.
+The [generic upload route](../../../src/app/api/upload/route.ts) requires a user, receives multipart, limits the file to 5 MiB and accepts raster JPEG, PNG, GIF and WebP. It checks the signature bytes, not only the MIME type informed, and uses the flow's processing/storage. Other media endpoints can have different contracts; do not automatically apply this limit to audio/video.
 
-## Comunidade editorial
+## Editorial community
 
-A coleção de novembro contém perfis fictícios identificados como demonstração, com vozes e estilos próprios. Usa catálogo compartilhado, IDs estáveis e importação incremental. Não fabrica curtidas, visualizações ou seguidores e não envia mensagens a membros reais para simular engajamento.
+The November collection contains fictional profiles identified as a demonstration, with their own voices and styles. It uses a shared catalog, stable IDs and an incremental import. It does not fabricate likes, views or followers and does not send messages to real members to simulate engagement.
 
-O comando `community:seed` sem argumentos mostra o plano. `--apply` altera apenas identidades reservadas e conteúdo gerenciado. É diferente de `prisma db seed`, que limpa dados no seed de desenvolvimento. Consulte [a documentação da coleção](../../DEMO_COMMUNITY.md).
+The `community:seed` command without arguments shows the plan. `--apply` changes only reserved identities and managed content. It is different from `prisma db seed`, which clears data in the development seed. See [the collection's documentation](../../DEMO_COMMUNITY.md).

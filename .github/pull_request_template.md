@@ -1,30 +1,30 @@
-## Descrição do Pull Request
+## Description
 
-Descreva detalhadamente o que este Pull Request faz, qual problema resolve e os principais arquivos modificados.
+Describe what this pull request does, which problem it solves and the main files it changes.
 
-## Tipo de Alteração
+## Type of change
 
-- [ ] Correção de bug (bug fix)
-- [ ] Nova funcionalidade (new feature)
-- [ ] Mudança na documentação ou arquivos auxiliares
-- [ ] Alteração de estilização / Gamefeel
-- [ ] Refatoração / Melhoria de infraestrutura
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Documentation or supporting files
+- [ ] Styling / game feel
+- [ ] Refactoring / infrastructure
 
-## Como isso foi testado?
+## How was it tested?
 
-Descreva os testes executados para validar suas alterações.
+Describe the tests you ran to validate the change.
 
-- [ ] Testes unitários (`npm test`)
-- [ ] Verificação estática (`npm run typecheck` e `npm run lint`)
-- [ ] Testado manualmente em ambiente local
+- [ ] Unit tests (`npm test`)
+- [ ] Static checks (`npm run typecheck` and `npm run lint`)
+- [ ] Tested by hand in a local environment
 
 ## Checklist
 
-- [ ] Meu código segue os padrões deste repositório (ESLint + Prettier).
-- [ ] Adicionei testes apropriados para minhas modificações.
-- [ ] Minhas modificações não expõem credenciais ou segredos em arquivos versionados.
-- [ ] Atualizei a documentação relevante se necessário.
+- [ ] My code follows the standards of this repository (ESLint + Prettier).
+- [ ] I added suitable tests for my changes.
+- [ ] My changes do not expose credentials or secrets in versioned files.
+- [ ] I updated the relevant documentation where needed.
 
-## Capturas de Tela / GIFs (opcional)
+## Screenshots / GIFs (optional)
 
-Insira capturas de tela demonstrando o funcionamento visual das alterações (se aplicável).
+Add screenshots that show the visual result, if there is one.

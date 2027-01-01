@@ -30,29 +30,17 @@ Create your environment variables on Vercel. Ensure to supply:
 | `CRON_SECRET`                          | Authorization token for optional protected admin cron endpoints | `super-secret-guid`                                    |
 | `SEED_DEFAULT_PASSWORD`                | Fallback user password for database seeding                     | `ChangeMe123!`                                         |
 
-Legacy projects can use `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
-`SUPABASE_SERVICE_ROLE_KEY` instead. Never expose the secret/service-role key
-with a `NEXT_PUBLIC_` prefix.
+Legacy projects can use `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` instead. Never expose the secret/service-role key with a `NEXT_PUBLIC_` prefix.
 
-The runtime reads `DATABASE_URL` first, while Prisma CLI commands read
-`DIRECT_URL` first. On Vercel, do not point `DATABASE_URL` at Supavisor session
-mode (port 5432): serverless instances can exhaust its client limit. Use the
-transaction pooler on port 6543 and keep `DATABASE_POOL_MAX=1` unless capacity
-testing justifies a larger value.
+The runtime reads `DATABASE_URL` first, while Prisma CLI commands read `DIRECT_URL` first. On Vercel, do not point `DATABASE_URL` at Supavisor session mode (port 5432): serverless instances can exhaust its client limit. Use the transaction pooler on port 6543 and keep `DATABASE_POOL_MAX=1` unless capacity testing justifies a larger value.
 
-Configure Upstash in production to enforce shared request limits across all
-serverless instances. Without it, the application falls back to an in-memory
-limiter that only protects each running instance.
+Configure Upstash in production to enforce shared request limits across all serverless instances. Without it, the application falls back to an in-memory limiter that only protects each running instance.
 
 ---
 
 ## 3. Deployment Steps
 
-The repository includes `vercel.json` with Fluid Compute enabled and the
-single Hobby function region set to `gru1` (Sao Paulo). Keep the Supabase
-project in `sa-east-1` so authenticated requests do not cross continents
-between the application and the database. Static assets remain globally
-distributed by Vercel's CDN.
+The repository includes `vercel.json` with Fluid Compute enabled and the single Hobby function region set to `gru1` (Sao Paulo). Keep the Supabase project in `sa-east-1` so authenticated requests do not cross continents between the application and the database. Static assets remain globally distributed by Vercel's CDN.
 
 ### Step 1: Initialize Database Schema
 
@@ -75,13 +63,10 @@ npx prisma db seed
 ### Step 3: Deploy to Vercel
 
 1. Link the repository to the canonical Vercel project, `stacklyst`.
-2. Keep the framework preset as **Next.js** and the Node.js runtime on 22 or
-   newer. The current project uses Node.js 24.
-3. Keep the default build command, `npm run build`. The `postinstall` script
-   already runs `prisma generate` before the build.
+2. Keep the framework preset as **Next.js** and the Node.js runtime on 22 or newer. The current project uses Node.js 24.
+3. Keep the default build command, `npm run build`. The `postinstall` script already runs `prisma generate` before the build.
 4. Set the Environment Variables for Production and Preview.
-5. Deploy the `main` branch to Production. The canonical Hobby URL is
-   `https://stacklyst.vercel.app`.
+5. Deploy the `main` branch to Production. The canonical Hobby URL is `https://stacklyst.vercel.app`.
 
 ---
 

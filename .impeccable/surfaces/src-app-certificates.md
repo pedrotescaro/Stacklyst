@@ -2,25 +2,31 @@
 version: 1
 slug: "src-app-certificates"
 primary_target: "src/app/certificates"
-related_targets: ["src/components/credentials","src/app/profile/[username]/ProfileContent.tsx","src/app/profile/[username]/page.tsx","src/lib/credentials"]
+related_targets:
+  [
+    "src/components/credentials",
+    "src/app/profile/[username]/ProfileContent.tsx",
+    "src/app/profile/[username]/page.tsx",
+    "src/lib/credentials",
+  ]
 ---
 
-# Badges e certificados verificáveis
+# Verifiable badges and certificates
 
-Modo: Operate. Extensão da plataforma existente, sem criar uma nova identidade visual.
+Mode: Operate. Extension of the existing platform, without creating a new visual identity.
 
-Escopo: coleção na aba Certificados do perfil (/profile/[username]?tab=certificates), registro público /certificates/[id] e PDF. /certificates redireciona para a aba do perfil autenticado. Relacionados: componentes de credenciais e integração do perfil. A identidade permanece em DESIGN.md; propósito e restrições duráveis permanecem em PRODUCT.md.
+Scope: collection in the Certificates tab of the profile (/profile/[username]?tab=certificates), public record /certificates/[id] and PDF. /certificates redirects to the tab of the signed-in profile. Related: credential components and profile integration. Identity stays in DESIGN.md; purpose and lasting constraints stay in PRODUCT.md.
 
-Referências confirmadas no brief: badges de curso profissional do tipo BadgeCert/Cisco, com escudo, aro e fita, desenhadas em vetor. Preservar Inter/Sora, preto e branco, Electric Blue #0083FE, coluna principal de até 720 px e sidebar adjacente do shell existente. Por solicitação do proprietário, o acesso Certificados fica nas abas do perfil, após Estatísticas, sem entrada na sidebar ou no menu móvel.
+References confirmed in the brief: professional course badges in the BadgeCert/Cisco style, with shield, ring and ribbon, drawn as vectors. Preserve Inter/Sora, black and white, Electric Blue #0083FE, a main column of up to 720 px and the adjacent sidebar of the existing shell. At the owner's request, Certificates is reached from the profile tabs, after Statistics, with no entry in the sidebar or the mobile menu.
 
-Composição: lista de conquistas com badge, título, descrição, estado textual, progresso, critérios em details e ações de continuar, verificar ou baixar. Busca e filtros por linguagem/conquistadas; estado vazio com recuperação. Mobile empilha ferramentas e ações sem overflow. O próprio perfil reutiliza a coleção completa; outros perfis exibem somente as credenciais verificadas daquele titular. As estatísticas agrupam resumo, aprendizagem, semana e progresso por linguagem em uma aba separada, sem badges de exemplo.
+Composition: list of achievements with badge, title, description, text state, progress, criteria in details and actions to continue, verify or download. Search and filters by language/earned; empty state with recovery. Mobile stacks tools and actions without overflow. The person's own profile reuses the full collection; other profiles show only that holder's verified credentials. Statistics group summary, learning, week and progress by language in a separate tab, with no sample badges.
 
-Arte das badges: logos vetoriais originais de Python, JavaScript, TypeScript, Rust, Go e Java do Devicon 2.17.0, com fallback para o monograma Stacklyst. O medalhão claro central destaca o logo, cercado por aro fino, escudo e louros discretos; a fita nomeia o marco real. Check de conquista e cadeado de pendência ficam separados do logo. Vetores locais e IDs próprios por instância permitem compartilhar a mesma arte entre a web e o selo do PDF, sem rede ou fontes de ícones.
+Badge art: original vector logos of Python, JavaScript, TypeScript, Rust, Go and Java from Devicon 2.17.0, with the Stacklyst monogram as a fallback. The light central medallion highlights the logo, surrounded by a thin ring, a shield and discreet laurels; the ribbon names the real milestone. The achievement check and the pending padlock stay separate from the logo. Local vectors and per-instance IDs let the web and the PDF seal share the same art, with no network or icon fonts.
 
-Conteúdo: marcos vinculados a progresso avaliado real — primeira lição, seções, curso do zero e práticas — para JavaScript, TypeScript, Python, Rust, Go e Java. Desenho atenuado com cadeado quando pendente; desenho da linguagem e confirmação quando conquistado. Sem emojis, caixas genéricas ou níveis inventados.
+Content: milestones tied to real graded progress (first lesson, sections, course from scratch and practice) for JavaScript, TypeScript, Python, Rust, Go and Java. Dimmed drawing with a padlock when pending; language drawing and confirmation when earned. No emojis, generic boxes or invented levels.
 
-Registro público: titular e curso reais do registro, requisitos, data, carga explicitamente estimada, ID e hash SHA-256. Revogação ou integridade inválida impedem apresentação como certificado válido e o download correspondente. O molde anterior do PDF branco horizontal foi preservado, com composição centralizada, badge pequena no canto superior direito e marca, assinatura visual fornecida pelo proprietário e QR para a URL pública nas posições anteriores. A revisão altera somente a arte da badge. Não descrever assinatura visual ou hash como assinatura criptográfica.
+Public record: real holder and course from the record, requirements, date, explicitly estimated workload, ID and SHA-256 hash. Revocation or invalid integrity prevents it from being presented as a valid certificate and blocks the corresponding download. The previous white horizontal PDF layout was preserved, with a centered composition, a small badge in the top right corner, and brand, visual signature provided by the owner and QR code to the public URL in their previous positions. The revision changes only the badge art. Do not describe the visual signature or the hash as a cryptographic signature.
 
-Evidência de revisão: capturas da build de produção em 1440/1280/390/320 px, temas claro e escuro, coleção e registro público, em .tmp/quality/certificates; prévias example.png e long-text.png para o PDF. Fixture sintética e APIs laterais controladas exercitam componentes reais; isso não comprova autenticação ou emissão em produção. Veredicto independente: ship.
+Review evidence: captures of the production build at 1440/1280/390/320 px, light and dark themes, collection and public record, in .tmp/quality/certificates; previews example.png and long-text.png for the PDF. A synthetic fixture and controlled side APIs exercise real components; this does not prove authentication or issuance in production. Independent verdict: ship.
 
-Evidência da atualização de arte: .tmp/credential-logo-qa/report.json registra badges, coleção e certificado com fixtures sintéticas, temas claro/escuro e larguras de 1440/390/320 px, incluindo textos longos, revogação e falha de integridade. .tmp/credential-logo-qa/baseline-comparison.json compara os PDFs normal e longo com o molde anterior a 150 dpi: zero pixels diferentes fora da área da badge e QR preservado. Build e 53 testes direcionados passaram; revisão independente final: ship. Essa verificação local não comprova autenticação ou emissão em produção.
+Evidence of the art update: .tmp/credential-logo-qa/report.json records badges, collection and certificate with synthetic fixtures, light/dark themes and widths of 1440/390/320 px, including long texts, revocation and integrity failure. .tmp/credential-logo-qa/baseline-comparison.json compares the normal and long PDFs with the previous layout at 150 dpi: zero different pixels outside the badge area, and the QR code preserved. Build and 53 targeted tests passed; final independent review: ship. This local check does not prove authentication or issuance in production.

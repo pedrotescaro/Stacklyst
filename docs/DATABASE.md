@@ -63,8 +63,7 @@ erDiagram
 
 1. **Foreign Key Indexes:** Created automatically by Prisma on all relation references (`post_id`, `user_id`, `author_id`) to accelerate `JOIN` queries.
 2. **Reactions Unique Index:** `@@unique([post_id, user_id])` prevents duplicate reactions from a single user on any given post.
-3. **Full-Text Search GIN Index:**
-   To provide fast full-text searches inside the feed without expensive `LIKE %term%` queries, we use a GIN (Generalized Inverted Index) on a Portuguese language vector:
+3. **Full-Text Search GIN Index:** To provide fast full-text searches inside the feed without expensive `LIKE %term%` queries, we use a GIN (Generalized Inverted Index) on a Portuguese language vector:
    ```sql
    CREATE INDEX IF NOT EXISTS "Post_fts_idx" ON "Post" USING gin(to_tsvector('portuguese', "title" || ' ' || "body"));
    ```

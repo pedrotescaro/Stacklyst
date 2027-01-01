@@ -1,46 +1,46 @@
-# Mundinho: diálogo, percurso e progressão de código
+# Mundinho: dialogue, path and code progression
 
-Os detalhes de diálogo, retrato e seleção do combate usam branco e neutros. Moedas, recompensas e cores de vida mantêm seus significados.
+The details of dialogue, portrait and combat selection use white and neutrals. Coins, rewards and life colors keep their meanings.
 
-O cenário da batalha é um PNG original de 480 × 200 pixels com três camadas editáveis no LibreSprite: campo claro, faixas horizontais e plataformas. A composição segue a referência de batalha de RPG portátil fornecida pelo proprietário: oponente acima à direita e jogador abaixo à esquerda. O gerador é `scripts/build-mundinho-battle-background.mjs`; a fonte está em `artifacts/mundinho/libresprite/battle/battle-background.ase`.
+The battle scenery is an original 480 × 200 pixel PNG with three layers editable in LibreSprite: light field, horizontal bands and platforms. The composition follows the portable RPG battle reference supplied by the owner: opponent at the top right and player at the bottom left. The generator is `scripts/build-mundinho-battle-background.mjs`; the source is in `artifacts/mundinho/libresprite/battle/battle-background.ase`.
 
-## Caminhos
+## Paths
 
-Dois frames foram acrescentados ao atlas de objetos: caminho curto com uma pedra e longo com duas. Os 15 frames anteriores foram comparados e preservados pixel por pixel. O manifesto compartilhado `src/lib/mundinho/challenge-sprites.json` mantém os índices da exportação e do componente sincronizados.
+Two frames were added to the object atlas: a short path with one stone and a long one with two. The 15 earlier frames were compared and preserved pixel by pixel. The shared manifest `src/lib/mundinho/challenge-sprites.json` keeps the indexes of the export and of the component synchronized.
 
-`codePathInfo` mede a distância entre objetivos e o início. Um trecho com uma casa vazia entre dois objetivos exige dois movimentos; duas casas vazias exigem três. A informação visual e acessível descreve o trecho completo, sem atribuir custo oculto à casa. O replay e a avaliação continuam usando um índice por movimento.
+`codePathInfo` measures the distance between objectives and the start. A stretch with one empty square between two objectives requires two moves; two empty squares require three. The visual and accessible information describes the whole stretch, without assigning a hidden cost to the square. The replay and the evaluation still use one index per move.
 
-## Progressão
+## Progression
 
-| Nível da criatura | Requisitos dos novos desafios                                           |
-| ----------------- | ----------------------------------------------------------------------- |
-| 1                 | Sequência de movimentos e ações                                         |
-| 2                 | `if` com sensor do mundo e um `else` final                              |
-| 3                 | Condicional e laço com ações em pelo menos duas iterações do mesmo laço |
+| Creature level | Requirements of the new challenges                                            |
+| -------------- | ----------------------------------------------------------------------------- |
+| 1              | Sequence of moves and actions                                                 |
+| 2              | `if` with a world sensor and a final `else`                                   |
+| 3              | Conditional and loop with actions in at least two iterations of the same loop |
 
-Os sensores consultam o tabuleiro real da execução: `tem_objeto`, `precisa_<ação>` e `pode_andar_direita`/`pode_andar_esquerda`. As seis linguagens usam sua sintaxe própria; Go utiliza `for`, e Rust aceita `for`, `while` ou `loop`. HTML/CSS continuam usando JavaScript com aviso explícito.
+The sensors query the real board of the run: `tem_objeto` (has object), `precisa_<ação>` (needs action) and `pode_andar_direita`/`pode_andar_esquerda` (can walk right/left). The six languages use their own syntax; Go uses `for`, and Rust accepts `for`, `while` or `loop`. HTML/CSS still use JavaScript with an explicit notice.
 
-O servidor analisa o código antes da execução isolada. Parsers existentes atendem JavaScript, TypeScript, Python, Rust e Java; a análise de Go exclui comentários, strings comuns, raw strings e runes antes de identificar estruturas. A instrumentação registra condições alcançadas e iterações por laço. Marcadores internos são removidos da animação e sua invocação explícita é recusada. Isso verifica a atividade pedagógica; o isolamento do código permanece responsabilidade do executor existente.
+The server analyzes the code before the isolated run. Existing parsers serve JavaScript, TypeScript, Python, Rust and Java; the Go analysis excludes comments, regular strings, raw strings and runes before identifying structures. The instrumentation records conditions reached and iterations per loop. Internal markers are removed from the animation and invoking them explicitly is refused. This checks the learning activity; isolating the code is still the responsibility of the existing executor.
 
-O nível vem da criatura da batalha persistida, não do cliente. Novos IDs `code-l2-*` e `code-l3-*` mantêm a exigência ao retomar o turno. IDs anteriores e o desafio legado de cristais permanecem respondíveis com suas regras originais. Testar continua sem consumir turno ou causar dano; confirmar usa o resultado calculado no servidor.
+The level comes from the creature of the persisted battle, not from the client. New IDs `code-l2-*` and `code-l3-*` keep the requirement when the turn is resumed. Earlier IDs and the legacy crystals challenge can still be answered with their original rules. Testing still does not consume a turn or cause damage; confirming uses the result calculated on the server.
 
-## Verificação
+## Check
 
-### Sorte, equipamentos e recuperação de turnos
+### Luck, equipment and turn recovery
 
-Uma escolha de habilidade sorteia no servidor um número inteiro uniforme de 0 a 99. Sem equipamento, 0–49 aplica o golpe imediatamente e 50–99 atribui um exercício. O exercício atribuído e a habilidade ficam persistidos; repetir a seleção não refaz o sorteio. Golpes diretos usam dano, cura, desgaste e contra-ataque normais, sem incrementar o contador de respostas corretas das missões. O limite existente de três recompensas diárias de vitória, de 15 moedas e 30 XP cada, permanece.
+Choosing a skill draws on the server a uniform integer from 0 to 99. Without equipment, 0–49 applies the blow immediately and 50–99 assigns an exercise. The assigned exercise and the skill are persisted; repeating the selection does not redo the draw. Direct blows use normal damage, healing, wear and counterattack, without incrementing the counter of correct answers of the quests. The existing limit of three daily victory rewards, of 15 coins and 30 XP each, remains.
 
-O inventário e os espaços equipados usam o JSON já existente em `RpgPlayer`, sem migração. Só itens pertencentes ao jogador, presentes no catálogo e no espaço correto contribuem para os atributos. Cada espaço aceita um item: amuletos dão +5/+10/+15 pontos percentuais de sorte, proteções reduzem o contra-ataque em 2/4/6 pontos, e relíquias acrescentam 10/20/30 PV. A cura respeita a vida máxima, e a proteção não elimina todo o dano. Trocas de equipamentos defensivos continuam bloqueadas durante uma batalha ativa; o título Caça-bugs pode ser equipado mesmo dentro de um exercício de código já aberto. A ação de pular (`battle-skip`) é validada no servidor, dispensa o exercício aplicando o golpe direto, não conta como acerto em missões e não repete o turno caso o pedido chegue duplicado.
+The inventory and the equipped slots use the JSON that already exists in `RpgPlayer`, without a migration. Only items that belong to the player, are in the catalog and in the correct slot contribute to the attributes. Each slot accepts one item: amulets give +5/+10/+15 percentage points of luck, protections reduce the counterattack by 2/4/6 points, and relics add 10/20/30 HP. Healing respects the maximum life, and protection does not eliminate all damage. Changing defensive equipment is still blocked during an active battle; the title Caça-bugs (Bug Hunter) can be equipped even inside an already open code exercise. The skip action (`battle-skip`) is validated on the server, skips the exercise by applying the direct blow, does not count as a correct answer in quests and does not repeat the turn if the request arrives twice.
 
-Cada vitória tem chance base de 50% de drop, acrescida da sorte equipada. Criaturas de nível 1 fornecem itens comuns; nível 2 acrescenta raros; nível 3 acrescenta épicos. Cada item tem peso 6/3/1, respectivamente. Um item novo é armazenado automaticamente, e um repetido vira cinco moedas adicionais. O sorteio e a entrega são registrados na mesma transação da vitória, com trava da linha do jogador e chaves únicas, inclusive quando nenhum equipamento cai. Repetir pedidos não altera o resultado nem duplica recompensas.
+Each victory has a base drop chance of 50%, increased by the equipped luck. Level 1 creatures provide common items; level 2 adds rare ones; level 3 adds epic ones. Each item has weight 6/3/1, respectively. A new item is stored automatically, and a repeated one becomes five additional coins. The draw and the delivery are recorded in the same transaction as the victory, with a lock on the player's row and unique keys, including when no equipment drops. Repeating requests does not change the result or duplicate rewards.
 
-Pedidos de turnos antigos ou batalhas encerradas retornam o estado atual com um aviso. Erros de compilação e falhas do executor retornam `codeRun.retryable`, com feedback no console e sem consumir o turno; não são erros HTTP 400 de jogabilidade. O código é executado fora da transação e o turno é conferido novamente sob a trava antes de aplicar o resultado. Requisições inválidas continuam sujeitas à validação da API.
+Requests for old turns or ended battles return the current state with a notice. Compilation errors and executor failures return `codeRun.retryable`, with feedback in the console and without consuming the turn; they are not HTTP 400 gameplay errors. The code runs outside the transaction and the turn is checked again under the lock before the result is applied. Invalid requests are still subject to the API's validation.
 
-O atlas de equipamentos (`equipment.png`) contém nove frames de 32 × 32 px, com nomes e ordem compartilhados em `equipment-sprites.json`. `scripts/build-mundinho-equipment.mjs` produz a fonte `.ase` editável e chama o LibreSprite para exportar o PNG usado na web e no pacote offline do app.
+The equipment atlas (`equipment.png`) contains nine frames of 32 × 32 px, with names and order shared in `equipment-sprites.json`. `scripts/build-mundinho-equipment.mjs` produces the editable `.ase` source and calls LibreSprite to export the PNG used on the web and in the app's offline package.
 
-A revisão de sorte/equipamentos passou em 141 testes do Mundinho, incluindo a rota HTTP real com autenticação, executor e banco simulados, repetição de pedidos, corrida durante a execução, propriedade dos itens e bônus. Build de produção, lint sem erros e typechecks web/mobile passaram. As capturas locais cobrem inventário completo/vazio/bloqueado, chances base e drop em 1280/820/390/320 px nos dois temas, com interação de equipar/desequipar. A revisão encontrou e corrigiu o contraste do resultado no tema claro; a conferência final do console e o axe não registraram falhas nos casos exercitados. Isso não representa teste autenticado em produção nem em aparelho físico.
+The luck/equipment revision passed 141 Mundinho tests, including the real HTTP route with simulated authentication, executor and database, repeated requests, a race during the run, item ownership and bonuses. The production build, lint without errors and web/mobile typechecks passed. The local captures cover the full/empty/locked inventory, base chances and drop at 1280/820/390/320 px in both themes, with the equip/unequip interaction. The review found and fixed the contrast of the result in the light theme; the final console check and axe recorded no failures in the cases exercised. This does not represent an authenticated test in production or on a physical device.
 
-- Testes do domínio e componentes cobrem os 22 cenários, níveis, sensores, retomada, código sem estruturas, palavras em comentários/strings, código inativo e laços distintos executados apenas uma vez.
-- Soluções foram executadas com JavaScript/TypeScript isolados, Python e Rust locais. Go 1.27.3 portátil e OpenJDK 21 do Android Studio compilaram e executaram quatro rotas representativas nos dois níveis avançados: 16 casos. O serviço externo estava indisponível nessa conferência; não foi usado como prova de execução.
-- O atlas preserva a anatomia original e as roupas/personagens anteriores. O conteúdo do Mundinho para WebView móvel é regenerado pelo builder existente com os novos assets offline.
-- As capturas locais em `.tmp/mundinho-learning-qa` usam componentes reais com dados sintéticos, em 1280/820/390/320 pixels, temas claro/escuro. O replay visual usa transporte simulado; a execução e os requisitos são verificados separadamente pelos testes do domínio. Isso não comprova sessão autenticada em produção ou uso em aparelho físico.
+- Domain and component tests cover the 22 scenarios, levels, sensors, resuming, code without structures, words in comments/strings, inactive code and distinct loops run only once.
+- Solutions were run with isolated JavaScript/TypeScript and local Python and Rust. Portable Go 1.27.3 and Android Studio's OpenJDK 21 compiled and ran four representative routes at the two advanced levels: 16 cases. The external service was unavailable in this check; it was not used as proof of execution.
+- The atlas preserves the original anatomy and the earlier clothes/characters. The Mundinho content for the mobile WebView is regenerated by the existing builder with the new offline assets.
+- The local captures in `.tmp/mundinho-learning-qa` use real components with synthetic data, at 1280/820/390/320 pixels, light/dark themes. The visual replay uses a simulated transport; the run and the requirements are checked separately by the domain tests. This does not prove an authenticated production session or use on a physical device.

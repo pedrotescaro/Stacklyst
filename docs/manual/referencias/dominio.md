@@ -1,69 +1,86 @@
-# Código: dominio
+# Code: domain
 
-[Índice](README.md) · [Manual](../README.md)
+[Index](README.md) · [Manual](../README.md)
 
 ## src/lib/answer-threads.ts
 
-Fonte: [src/lib/answer-threads.ts](../../../src/lib/answer-threads.ts)
+Source: [src/lib/answer-threads.ts](../../../src/lib/answer-threads.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `buildAnswerThreads`, `AnswerThread`.
+Symbols found: `buildAnswerThreads`, `findAnswerPath`, `AnswerThread`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Assemble every reply while leaving visual indentation to the client.
 
-Testes associados pelo nome: [src/lib/**tests**/answer-threads.test.ts](../../../src/lib/__tests__/answer-threads.test.ts). Outros testes de integração podem cobrir este módulo.
+> Finds the chain `[rootReply, ..., parentReply, targetReply]` inside a thread
+> tree, returning `null` when the target answer is absent.
+
+Tests associated by name: [src/lib/**tests**/answer-threads.test.ts](../../../src/lib/__tests__/answer-threads.test.ts). Other integration tests may cover this module.
 
 ## src/lib/api-handler.ts
 
-Fonte: [src/lib/api-handler.ts](../../../src/lib/api-handler.ts)
+Source: [src/lib/api-handler.ts](../../../src/lib/api-handler.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `apiHandler`, `RateLimitStore`, `rateLimitStorage`, `ApiContext`.
+Symbols found: `apiHandler`, `RateLimitStore`, `rateLimitStorage`, `ApiContext`.
 
-Dependências locais declaradas: `./errors`, `./logger`, `./auth`.
+Declared local dependencies: `./errors`, `./logger`, `./auth`.
 
-Integrações/imports externos: `next/server`, `node:async_hooks`, `zod`.
+External integrations/imports: `next/server`, `node:async_hooks`, `zod`.
 
-Testes associados pelo nome: [src/lib/**tests**/api-handler.test.ts](../../../src/lib/__tests__/api-handler.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/api-handler.test.ts](../../../src/lib/__tests__/api-handler.test.ts). Other integration tests may cover this module.
+
+## src/lib/auth-redirect.ts
+
+Source: [src/lib/auth-redirect.ts](../../../src/lib/auth-redirect.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `getAuthReturnPath`, `RECOVERY_LOGIN_EMAIL_KEY`.
+
+Contract comments in the source:
+
+> Keep post-auth navigation on this site, including deep-link queries/fragments.
+
+Tests associated by name: [src/lib/**tests**/auth-redirect.test.ts](../../../src/lib/__tests__/auth-redirect.test.ts). Other integration tests may cover this module.
 
 ## src/lib/auth-session.ts
 
-Fonte: [src/lib/auth-session.ts](../../../src/lib/auth-session.ts)
+Source: [src/lib/auth-session.ts](../../../src/lib/auth-session.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `getAuthUserId`, `getAuthIdentity`.
+Symbols found: `getAuthUserId`, `getAuthIdentity`.
 
-Dependências locais declaradas: `@/lib/supabase/bearer`, `@/lib/supabase/server`, `@/lib/errors`, `@/lib/jwt`, `@/lib/logger`, `@/lib/connection-errors`, `@/lib/supabase/auth-errors`, `@/lib/supabase/env`.
+Declared local dependencies: `@/lib/supabase/bearer`, `@/lib/supabase/server`, `@/lib/errors`, `@/lib/jwt`, `@/lib/logger`, `@/lib/connection-errors`, `@/lib/supabase/auth-errors`, `@/lib/supabase/env`.
 
-Integrações/imports externos: `react`, `next/headers`.
+External integrations/imports: `react`, `next/headers`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Resolve a verified Supabase user ID without loading application data.
 
 > The public landing page only needs to know whether a session exists. Auth or
 > database outages must not make the marketing page unavailable.
 
-Testes associados pelo nome: [src/lib/**tests**/auth-session.test.ts](../../../src/lib/__tests__/auth-session.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/auth-session.test.ts](../../../src/lib/__tests__/auth-session.test.ts). Other integration tests may cover this module.
 
 ## src/lib/auth.ts
 
-Fonte: [src/lib/auth.ts](../../../src/lib/auth.ts)
+Source: [src/lib/auth.ts](../../../src/lib/auth.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `fetchUserViaPrisma`, `fetchUserViaRest`, `findUserWithFallback`, `syncUserStreaks`, `requireAuth`, `requireOwnership`, `requireRole`, `requireAdmin`, `requireEvaluator`, `requireRecruiter`, `getAuthUser`.
+Symbols found: `fetchUserViaPrisma`, `fetchUserViaRest`, `findUserWithFallback`, `syncUserStreaks`, `requireAuth`, `requireOwnership`, `requireRole`, `requireAdmin`, `requireEvaluator`, `requireRecruiter`, `getAuthUser`.
 
-Dependências locais declaradas: `@/lib/auth-session`, `@/lib/prisma`, `@/lib/supabase/admin`, `@/lib/errors`, `@/lib/logger`, `@/lib/connection-errors`, `@/lib/streak`.
+Declared local dependencies: `@/lib/auth-session`, `@/lib/prisma`, `@/lib/supabase/admin`, `@/lib/errors`, `@/lib/logger`, `@/lib/connection-errors`, `@/lib/streak`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Fetch a user through the direct PostgreSQL connection.
 
@@ -73,171 +90,280 @@ Comentários de contrato presentes na fonte:
 > Try PostgreSQL first and fail over to HTTPS only for transient errors.
 
 > Resolve the authenticated application user.
-
-Supabase verified claims remain authoritative and keep refresh-token rotation
-working. The secondary JWT is accepted only for a temporary Auth/network
-failure, never for an invalid, missing, expired or revoked session.
+>
+> Supabase verified claims remain authoritative and keep refresh-token rotation
+> working. The secondary JWT is accepted only for a temporary Auth/network
+> failure, never for an invalid, missing, expired or revoked session.
 
 > Keep aggregate streak fields synchronized without blocking the request.
 
 ## src/lib/avatar.ts
 
-Fonte: [src/lib/avatar.ts](../../../src/lib/avatar.ts)
+Source: [src/lib/avatar.ts](../../../src/lib/avatar.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `hashUsername`, `getDefaultAvatarConfig`, `normalizeAvatarConfig`, `SKIN_TONES`, `HAIR_COLORS`, `OUTFIT_COLORS`, `AVATAR_BACKGROUNDS`, `avatarConfigSchema`, `AvatarConfig`.
+Symbols found: `hashUsername`, `getDefaultAvatarConfig`, `normalizeAvatarConfig`, `SKIN_TONES`, `HAIR_COLORS`, `OUTFIT_COLORS`, `AVATAR_BACKGROUNDS`, `avatarConfigSchema`, `AvatarConfig`.
 
-Integrações/imports externos: `zod`.
+External integrations/imports: `zod`.
 
-Testes associados pelo nome: [src/lib/**tests**/avatar.test.ts](../../../src/lib/__tests__/avatar.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/avatar.test.ts](../../../src/lib/__tests__/avatar.test.ts). Other integration tests may cover this module.
 
 ## src/lib/brand-geometry.ts
 
-Fonte: [src/lib/brand-geometry.ts](../../../src/lib/brand-geometry.ts)
+Source: [src/lib/brand-geometry.ts](../../../src/lib/brand-geometry.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `brandGeometry`.
+Symbols found: `BrandMarkPart`, `brandMark`, `brandGeometry`.
+
+Contract comments in the source:
+
+> The mark: the mascot's face, winking. Parts are drawn in order.
+
+> Both eyes open, drawn like the "wink" part.
+
+> Box shared by the mark and by `path`, its one-colour version.
+
+## src/lib/brand-wordmark-paths.ts
+
+Source: [src/lib/brand-wordmark-paths.ts](../../../src/lib/brand-wordmark-paths.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `brandWordmarkPaths`.
+
+Contract comments in the source:
+
+> The full logo is the mark, in the square box on the left, plus these letters.
+
+## src/lib/brand-wordmark.ts
+
+Source: [src/lib/brand-wordmark.ts](../../../src/lib/brand-wordmark.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `brandWordmark`, `WORDMARK_HEIGHT_RATIO`, `WORDMARK_WIDTH_RATIO`.
+
+Declared local dependencies: `./brand-wordmark-paths`.
+
+Contract comments in the source:
+
+> The full Stacklyst logo: the winking robot plus the name, drawn as vectors by
+> `scripts/build-brand-logo.mjs`. `path` is the name alone, placed next to the
+> mark; `file` is the whole logo rasterised for the certificate PDF.
+
+> Path on disk, for server-side use (PDF certificates).
+
+> Height of the robot's tile; sizes elsewhere are given as this height.
+
+> Wordmark height and width relative to the mark height.
 
 ## src/lib/cache.ts
 
-Fonte: [src/lib/cache.ts](../../../src/lib/cache.ts)
+Source: [src/lib/cache.ts](../../../src/lib/cache.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `cacheGet`, `cacheSet`, `cacheDelete`, `cacheDeleteByPrefix`, `with`, `withCache`.
+Symbols found: `getRedis`, `cacheGet`, `cacheSet`, `cacheDelete`, `cacheDeleteByPrefix`, `withCache`.
 
-Comentários de contrato presentes na fonte:
+Declared local dependencies: `@/lib/logger`.
 
-> Lightweight in-memory cache with TTL support.
+External integrations/imports: `server-only`, `node:v8`, `@upstash/redis`.
 
-Used for hot paths like daily quiz, leaderboard, and user profiles.
-Falls back gracefully when Redis is not configured.
+Contract comments in the source:
 
-For production with high traffic, swap the Map for Upstash Redis GET/SET
-with TTL — the interface stays the same.
+> Get a cached value by key. Missing, expired and unavailable entries are misses.
 
-> Get a cached value by key. Returns null if expired or missing.
+> Set a cached value with a TTL in seconds, preserving values such as Date.
 
-> Set a cached value with a TTL in seconds.
+> Invalidate one key across application instances.
 
-> Invalidate a specific cache key.
+> Invalidate keys that start with a literal prefix within the application namespace.
 
-> Invalidate all keys matching a prefix.
-> Useful for "invalidate all user profile caches" patterns.
-
-> Wrap an async function with caching.
-> If the key has a valid cache hit, returns cached value.
-> Otherwise calls the function, caches the result, and returns it.
-
-Testes associados pelo nome: [src/lib/**tests**/cache.test.ts](../../../src/lib/__tests__/cache.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/cache.test.ts](../../../src/lib/__tests__/cache.test.ts). Other integration tests may cover this module.
 
 ## src/lib/chat-conversations.ts
 
-Fonte: [src/lib/chat-conversations.ts](../../../src/lib/chat-conversations.ts)
+Source: [src/lib/chat-conversations.ts](../../../src/lib/chat-conversations.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `createConversation`, `resolveProfileConversation`, `ChatItem`.
+Symbols found: `createConversation`, `resolveProfileConversation`, `ChatItem`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
+
+> Frame, name style, flags and title, as on posts.
 
 > Resolve profile links without sending a message or creating a server record.
 
-Testes associados pelo nome: [src/lib/**tests**/chat-conversations.test.ts](../../../src/lib/__tests__/chat-conversations.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/chat-conversations.test.ts](../../../src/lib/__tests__/chat-conversations.test.ts). Other integration tests may cover this module.
+
+## src/lib/chat-privacy.ts
+
+Source: [src/lib/chat-privacy.ts](../../../src/lib/chat-privacy.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `chatAudience`, `ChatAudience`, `ChatPrivacy`, `defaultChatPrivacy`, `chatPrivacyChange`, `ChatPrivacyChange`.
+
+External integrations/imports: `zod`.
+
+Tests associated by name: [src/services/**tests**/chat-privacy.test.ts](../../../src/services/__tests__/chat-privacy.test.ts). Other integration tests may cover this module.
 
 ## src/lib/checkpointData.ts
 
-Fonte: [src/lib/checkpointData.ts](../../../src/lib/checkpointData.ts)
+Source: [src/lib/checkpointData.ts](../../../src/lib/checkpointData.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `filtrarMaiores`, `somarDobroPares`, `criarContador`, `contarFrequencia`, `parseJSONSeguro`, `identidade`, `ehNumero`, `obterPropriedade`, `formatarResposta`, `primeiroItem`, `CheckpointChallenge`, `CheckpointData`, `CHECKPOINTS_DATA`, `constructor`, `depositar`, `sacar`, `add`, `runAll`, `on`, `emit`.
+Symbols found: `filtrarMaiores`, `somarDobroPares`, `criarContador`, `contarFrequencia`, `parseJSONSeguro`, `identidade`, `ehNumero`, `obterPropriedade`, `formatarResposta`, `primeiroItem`, `CheckpointChallenge`, `CheckpointData`, `CHECKPOINTS_DATA`, `constructor`, `depositar`, `sacar`, `add`, `runAll`, `on`, `emit`.
 
-Integrações/imports externos: `errors`.
+External integrations/imports: `errors`.
 
 ## src/lib/client/current-user.ts
 
-Fonte: [src/lib/client/current-user.ts](../../../src/lib/client/current-user.ts)
+Source: [src/lib/client/current-user.ts](../../../src/lib/client/current-user.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `wait`, `reportConnectionState`, `browserSessionIsValid`, `requestCurrentUser`, `getCurrentUser`, `invalidateCurrentUser`.
+Symbols found: `wait`, `reportConnectionState`, `browserSessionIsValid`, `requestCurrentUser`, `getCurrentUser`, `invalidateCurrentUser`.
 
-Dependências locais declaradas: `@/lib/supabase/client`.
+Declared local dependencies: `@/lib/supabase/client`.
 
-Testes associados pelo nome: [src/lib/client/**tests**/current-user.test.ts](../../../src/lib/client/__tests__/current-user.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/client/**tests**/current-user.test.ts](../../../src/lib/client/__tests__/current-user.test.ts). Other integration tests may cover this module.
+
+## src/lib/client/page-cache.ts
+
+Source: [src/lib/client/page-cache.ts](../../../src/lib/client/page-cache.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `readCachedPage`, `writeCachedPage`, `patchCachedPage`, `upsertCachedPage`, `clearPageCache`, `fetchPage`, `prefetchPage`, `whenIdle`, `PAGE_CACHE_FRESH_MS`.
+
+Contract comments in the source:
+
+> Small in-memory cache for first pages of lists (feed filters, profile tabs).
+>
+> Switching back to a tab shows the last page instantly while a background
+> request refreshes it, and tabs can be prefetched before the user opens them.
+> It lives only for the current page session, so a reload always starts fresh.
+
+> Entries younger than this are shown without a background refresh.
+
+> Older entries are dropped instead of being shown.
+
+> Updates an entry in place without marking it as freshly fetched.
+
+> Patches an existing entry, or stores a new one when the key has never been cached.
+
+> Fetches JSON with `no-store` semantics, shares concurrent requests for the same
+> URL (a prefetch in flight is reused by the click), and caches the result.
+
+> Warms the cache in the background; failures are ignored.
+
+> Runs work when the browser is idle so prefetching never competes with the first paint.
 
 ## src/lib/client/post-bookmarks.ts
 
-Fonte: [src/lib/client/post-bookmarks.ts](../../../src/lib/client/post-bookmarks.ts)
+Source: [src/lib/client/post-bookmarks.ts](../../../src/lib/client/post-bookmarks.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `readPostBookmark`, `writePostBookmark`, `POST_BOOKMARK_CHANGED`, `PostBookmarkChange`.
+Symbols found: `readPostBookmark`, `writePostBookmark`, `readAnswerBookmark`, `writeAnswerBookmark`, `POST_BOOKMARK_CHANGED`, `PostBookmarkChange`, `ANSWER_BOOKMARK_CHANGED`, `AnswerBookmarkChange`.
+
+Contract comments in the source:
+
+> Replies are saved on their own, never through the thread's original post.
+
+## src/lib/client/post-pins.ts
+
+Source: [src/lib/client/post-pins.ts](../../../src/lib/client/post-pins.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `writePostPin`, `POST_PIN_CHANGED`, `PostPinChange`.
+
+Declared local dependencies: `./page-cache`.
+
+Contract comments in the source:
+
+> Persists whether a post is pinned as the author's main profile post.
+> Clears cached profile lists so navigating back shows the updated pin order.
+
+## src/lib/client/spotify-connection.ts
+
+Source: [src/lib/client/spotify-connection.ts](../../../src/lib/client/spotify-connection.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `fetchSpotifyConnection`, `getSpotifyAccessToken`, `forgetSpotifyAccessToken`, `disconnectSpotify`, `notifySpotifyConnectionChanged`, `SpotifyConnectionStatus`, `SPOTIFY_CONNECTION_EVENT`.
+
+Contract comments in the source:
+
+> Browser helpers for the per-user Spotify connection. Tokens stay in memory only.
 
 ## src/lib/cn.ts
 
-Fonte: [src/lib/cn.ts](../../../src/lib/cn.ts)
+Source: [src/lib/cn.ts](../../../src/lib/cn.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `cn`.
+Symbols found: `cn`.
 
 ## src/lib/code-execution/javascript-sandbox.ts
 
-Fonte: [src/lib/code-execution/javascript-sandbox.ts](../../../src/lib/code-execution/javascript-sandbox.ts)
+Source: [src/lib/code-execution/javascript-sandbox.ts](../../../src/lib/code-execution/javascript-sandbox.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `getQuickJsModule`, `formatOutputValue`, `appendOutput`, `exposeOutputApi`, `exposeTimerApi`, `executionError`, `disposeSafely`, `runJavaScriptInSandbox`.
+Symbols found: `getQuickJsModule`, `formatOutputValue`, `appendOutput`, `exposeOutputApi`, `exposeTimerApi`, `executionError`, `disposeSafely`, `runJavaScriptInSandbox`.
 
-Dependências locais declaradas: `@/lib/code-execution/server`, `@/lib/logger`.
+Declared local dependencies: `@/lib/code-execution/server`, `@/lib/logger`.
 
-Integrações/imports externos: `server-only`, `@jitl/quickjs-singlefile-browser-release-sync`, `quickjs-emscripten-core`.
+External integrations/imports: `server-only`, `@jitl/quickjs-singlefile-browser-release-sync`, `quickjs-emscripten-core`.
 
-Testes associados pelo nome: [src/lib/code-execution/javascript-sandbox.test.ts](../../../src/lib/code-execution/javascript-sandbox.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/code-execution/javascript-sandbox.test.ts](../../../src/lib/code-execution/javascript-sandbox.test.ts). Other integration tests may cover this module.
 
 ## src/lib/code-execution/server.ts
 
-Fonte: [src/lib/code-execution/server.ts](../../../src/lib/code-execution/server.ts)
+Source: [src/lib/code-execution/server.ts](../../../src/lib/code-execution/server.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `cleanJvmWarnings`, `indent`, `prepareCode`, `runOnJudge0`, `runOnWandbox`, `executeCode`, `ServerExecutionResult`.
+Symbols found: `cleanJvmWarnings`, `indent`, `prepareCode`, `runOnJudge0`, `runOnWandbox`, `executeCode`, `ServerExecutionResult`.
 
-Dependências locais declaradas: `@/lib/config`, `@/lib/code-execution/javascript-sandbox`.
+Declared local dependencies: `@/lib/config`, `@/lib/code-execution/javascript-sandbox`.
 
-Integrações/imports externos: `server-only`, `typescript`, `fmt`.
+External integrations/imports: `server-only`, `typescript`, `fmt`.
 
-Testes associados pelo nome: [src/lib/code-execution/server.test.ts](../../../src/lib/code-execution/server.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/code-execution/server.test.ts](../../../src/lib/code-execution/server.test.ts). Other integration tests may cover this module.
 
 ## src/lib/code-runner.ts
 
-Fonte: [src/lib/code-runner.ts](../../../src/lib/code-runner.ts)
+Source: [src/lib/code-runner.ts](../../../src/lib/code-runner.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `runCodeInSandbox`, `CodeRunResult`.
+Symbols found: `runCodeInSandbox`, `CodeRunResult`.
 
-Testes associados pelo nome: [src/lib/**tests**/code-runner.test.ts](../../../src/lib/__tests__/code-runner.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/code-runner.test.ts](../../../src/lib/__tests__/code-runner.test.ts). Other integration tests may cover this module.
 
 ## src/lib/config.ts
 
-Fonte: [src/lib/config.ts](../../../src/lib/config.ts)
+Source: [src/lib/config.ts](../../../src/lib/config.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `resolveJwtSecret`, `jwtExpirationToSeconds`, `AVATAR_API_URL`, `WANDBOX_API_URL`, `GITHUB_API_URL`, `XP_LEVEL_THRESHOLDS`, `XP_LEVEL_6_BASE`, `XP_LEVEL_6_INCREMENT`, `XP_LEVEL_INCREMENT_GROWTH`, `XP_QUIZ_CORRECT`, `XP_POST_QUESTION`, `XP_POST_ANSWER`, `XP_PER_LEVEL_DISPLAY`, `BADGE_STREAK_7_DAYS`, `BADGE_STREAK_30_DAYS`, `BADGE_ACCEPTED_ANSWERS`, `BADGE_QUIZ_MASTER_CORRECT`, `DEFAULT_LANGUAGE_TRAILS`, `WandboxLanguageConfig`, `WANDBOX_LANGUAGES`, `JUDGE0_API_URL`, `JUDGE0_LANGUAGES`, `WANDBOX_RUN_TIMEOUT_MS`, `RATE_LIMIT_REGISTER`, `RATE_LIMIT_CODE_RUN`, `RATE_LIMIT_POST_CREATE`, `RATE_LIMIT_AI_CHAT`, `RATE_LIMIT_AI_REPOSITORY`, `RATE_LIMIT_AI_GLOBAL`, `RATE_LIMIT_AI_REPOSITORY_GLOBAL`, `AI_CHAT_HISTORY_MESSAGES`, `AI_CHAT_MESSAGE_CHARACTERS`, `POST_CHAR_LIMIT`, `VIEW_COUNT_ABBREVIATION_THRESHOLD`, `CACHE_TTL_DAILY_QUIZ`, `CACHE_TTL_LEADERBOARD`, `CACHE_TTL_USER_PROFILE`, `FALLBACK_QUIZZES`, `HERO_CODE_IMAGES`, `HERO_AVATAR_IMAGES`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_COOKIE_NAME`, `JWT_COOKIE_OPTIONS`.
+Symbols found: `resolveJwtSecret`, `jwtExpirationToSeconds`, `getNeo4jConfig`, `getGraphFollowShadowRate`, `AVATAR_API_URL`, `WANDBOX_API_URL`, `GITHUB_API_URL`, `XP_LEVEL_THRESHOLDS`, `XP_LEVEL_6_BASE`, `XP_LEVEL_6_INCREMENT`, `XP_LEVEL_INCREMENT_GROWTH`, `XP_QUIZ_CORRECT`, `XP_POST_QUESTION`, `XP_POST_ANSWER`, `XP_PER_LEVEL_DISPLAY`, `BADGE_STREAK_7_DAYS`, `BADGE_STREAK_30_DAYS`, `BADGE_ACCEPTED_ANSWERS`, `BADGE_QUIZ_MASTER_CORRECT`, `DEFAULT_LANGUAGE_TRAILS`, `WandboxLanguageConfig`, `WANDBOX_LANGUAGES`, `JUDGE0_API_URL`, `JUDGE0_LANGUAGES`, `WANDBOX_RUN_TIMEOUT_MS`, `RATE_LIMIT_REGISTER`, `RATE_LIMIT_CODE_RUN`, `RATE_LIMIT_POST_CREATE`, `RATE_LIMIT_AI_CHAT`, `RATE_LIMIT_AI_REPOSITORY`, `RATE_LIMIT_AI_GLOBAL`, `RATE_LIMIT_AI_REPOSITORY_GLOBAL`, `AI_CHAT_HISTORY_MESSAGES`, `AI_CHAT_MESSAGE_CHARACTERS`, `POST_CHAR_LIMIT`, `VIEW_COUNT_ABBREVIATION_THRESHOLD`, `CACHE_TTL_DAILY_QUIZ`, `CACHE_TTL_LEADERBOARD`, `CACHE_TTL_USER_PROFILE`, `FALLBACK_QUIZZES`, `HERO_CODE_IMAGES`, `HERO_AVATAR_IMAGES`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_COOKIE_NAME`, `JWT_COOKIE_OPTIONS`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Centralized configuration for Stacklyst.
-
-All magic numbers, thresholds, URLs, and constants that were previously
-hardcoded are extracted here. Values can be overridden via environment
-variables when needed, with sensible defaults for development.
+>
+> All magic numbers, thresholds, URLs, and constants that were previously
+> hardcoded are extracted here. Values can be overridden via environment
+> variables when needed, with sensible defaults for development.
 
 > Increment per level beyond level 5. Starts at 600 and grows by 100 each level.
 
@@ -256,11 +382,11 @@ variables when needed, with sensible defaults for development.
 > View count threshold for abbreviated display (e.g., "1 mil").
 
 > Resolve the JWT secret key.
-
-- In production, MUST be set via JWT_SECRET env var (use `openssl rand -hex 32` to generate).
-- In development, falls back to a deterministic dev-only key.
-
-⚠️ Never run in production without setting this env var.
+>
+> - In production, MUST be set via JWT_SECRET env var (use `openssl rand -hex 32` to generate).
+> - In development, falls back to a deterministic dev-only key.
+>
+> ⚠️ Never run in production without setting this env var.
 
 > JWT token expiration time. Default: 7 days.
 
@@ -268,42 +394,52 @@ variables when needed, with sensible defaults for development.
 
 > Cookie configuration for the JWT token.
 
+> Read at job startup so builds and requests can run without graph credentials.
+
+> Percentage of authenticated suggestion responses measured in the background.
+
 ## src/lib/connection-errors.ts
 
-Fonte: [src/lib/connection-errors.ts](../../../src/lib/connection-errors.ts)
+Source: [src/lib/connection-errors.ts](../../../src/lib/connection-errors.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isTransientConnectionError`, `getErrorSummary`.
+Symbols found: `isTransientConnectionError`, `getErrorSummary`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Identifies infrastructure failures that may succeed on a retry or fallback.
 > Authentication/validation errors intentionally do not match this helper.
 
-Testes associados pelo nome: [src/lib/**tests**/connection-errors.test.ts](../../../src/lib/__tests__/connection-errors.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/connection-errors.test.ts](../../../src/lib/__tests__/connection-errors.test.ts). Other integration tests may cover this module.
 
 ## src/lib/copy.ts
 
-Fonte: [src/lib/copy.ts](../../../src/lib/copy.ts)
+Source: [src/lib/copy.ts](../../../src/lib/copy.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `COPY`.
+Symbols found: `COPY`.
 
 ## src/lib/credentials/badge-art.ts
 
-Fonte: [src/lib/credentials/badge-art.ts](../../../src/lib/credentials/badge-art.ts)
+Source: [src/lib/credentials/badge-art.ts](../../../src/lib/credentials/badge-art.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `credentialBadgePalette`, `credentialBadgeLabel`, `credentialBadgeIdPrefix`, `escapeXml`, `credentialBadgeTitle`, `renderCredentialBadgeContents`, `renderCredentialBadgeSvg`, `credentialBadgePaths`, `credentialLaurelLeaves`, `CredentialBadgeSvgOptions`.
+Symbols found: `rounded`, `seal`, `credentialBadgePalette`, `credentialBadgeLabel`, `credentialBadgeIdPrefix`, `escapeXml`, `credentialBadgeTitle`, `renderCredentialBadgeContents`, `renderCredentialBadgeSvg`, `credentialBadgeShapes`, `CredentialBadgeKind`, `CredentialBadgeSvgOptions`.
 
-Dependências locais declaradas: `./language-logos`.
+Declared local dependencies: `./language-logos`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
-> Shared vector paths for the credential badge and the printed certificate seal.
+> How far the piece stands out from the page, like the blocks of a trail.
+
+> Closed polygon whose corners are cut `radius` before each vertex and curved.
+
+> Wavy seal: the control points outside and inside the edge alternate.
+
+> JS and TS sit on their own colour, so the square of the logo becomes the piece.
 
 > Supply a distinct prefix when multiple SVG badges share a document.
 
@@ -311,184 +447,187 @@ Comentários de contrato presentes na fonte:
 
 > Pure standalone badge renderer shared by the browser and offline certificate/PDF output.
 
-Testes associados pelo nome: [src/lib/credentials/**tests**/badge-art.test.ts](../../../src/lib/credentials/__tests__/badge-art.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/**tests**/badge-art.test.ts](../../../src/lib/credentials/__tests__/badge-art.test.ts). Other integration tests may cover this module.
 
 ## src/lib/credentials/catalog.ts
 
-Fonte: [src/lib/credentials/catalog.ts](../../../src/lib/credentials/catalog.ts)
+Source: [src/lib/credentials/catalog.ts](../../../src/lib/credentials/catalog.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `lessonCheck`, `minutes`, `goal`, `buildCredentialCatalog`, `credentialGoalProgress`, `firstLessonGoal`, `CREDENTIAL_VERSION`, `CredentialCheck`, `CredentialGoal`, `CredentialExercise`, `CredentialPath`, `credentialLanguage`.
+Symbols found: `lessonCheck`, `minutes`, `goal`, `buildCredentialCatalog`, `credentialGoalProgress`, `firstLessonGoal`, `CREDENTIAL_VERSION`, `CredentialCheck`, `CredentialGoal`, `CredentialExercise`, `CredentialPath`, `credentialLanguage`.
 
-Dependências locais declaradas: `@/lib/learning/catalog`, `@/lib/lessons/registry`, `@/lib/lessons/types`, `@/app/trails/trailCurriculum`, `./types`.
+Declared local dependencies: `@/lib/learning/catalog`, `@/lib/lessons/registry`, `@/lib/lessons/types`, `@/app/trails/trailCurriculum`, `./types`.
 
-Integrações/imports externos: `server-only`.
+External integrations/imports: `server-only`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Every source is an exact catalog lookup. UI title inference and fallback paths never grant awards.
 
-Testes associados pelo nome: [src/lib/credentials/**tests**/catalog.test.ts](../../../src/lib/credentials/__tests__/catalog.test.ts), [src/lib/learning/**tests**/catalog.test.ts](../../../src/lib/learning/__tests__/catalog.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/**tests**/catalog.test.ts](../../../src/lib/credentials/__tests__/catalog.test.ts), [src/lib/learning/**tests**/catalog.test.ts](../../../src/lib/learning/__tests__/catalog.test.ts). Other integration tests may cover this module.
 
 ## src/lib/credentials/integrity.ts
 
-Fonte: [src/lib/credentials/integrity.ts](../../../src/lib/credentials/integrity.ts)
+Source: [src/lib/credentials/integrity.ts](../../../src/lib/credentials/integrity.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `canonicalCredentialJson`, `createCredentialHash`, `verifyCredentialIntegrity`.
+Symbols found: `canonicalCredentialJson`, `createCredentialHash`, `verifyCredentialIntegrity`.
 
-Dependências locais declaradas: `./types`.
+Declared local dependencies: `./types`.
 
-Integrações/imports externos: `node:crypto`.
+External integrations/imports: `node:crypto`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Stable object-key ordering; arrays retain their authored requirement order.
 
-Testes associados pelo nome: [src/lib/credentials/**tests**/integrity.test.ts](../../../src/lib/credentials/__tests__/integrity.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/**tests**/integrity.test.ts](../../../src/lib/credentials/__tests__/integrity.test.ts). Other integration tests may cover this module.
 
 ## src/lib/credentials/language-logos.ts
 
-Fonte: [src/lib/credentials/language-logos.ts](../../../src/lib/credentials/language-logos.ts)
+Source: [src/lib/credentials/language-logos.ts](../../../src/lib/credentials/language-logos.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `credentialLanguageLogo`, `credentialLanguageLogos`, `credentialFallbackLogo`.
+Symbols found: `credentialLanguageLogo`, `credentialLanguageLogos`, `credentialFallbackLogo`.
 
-Comentários de contrato presentes na fonte:
+Declared local dependencies: `@/lib/brand-geometry`.
+
+Contract comments in the source:
 
 > Trusted inline geometry copied from the installed Devicon 2.17.0 SVG assets.
 > Devicon: Copyright (c) 2015 konpa, MIT. Full notice: public/languages/LICENSE-devicon.
 > The Stacklyst fallback is the product's existing public/brand/monogram.svg.
+> JS and TS crop the empty part of their square (viewBox), so the letters end up centred.
 > Keep paths and original colors intact. IDs are namespaced when rendering each badge.
 
 ## src/lib/credentials/pdf.ts
 
-Fonte: [src/lib/credentials/pdf.ts](../../../src/lib/credentials/pdf.ts)
+Source: [src/lib/credentials/pdf.ts](../../../src/lib/credentials/pdf.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `color`, `loadAssets`, `cleanText`, `wrapText`, `fittedText`, `centerText`, `loadBadge`, `drawBadge`, `dateLabel`, `estimatedWorkload`, `renderCredentialPdf`.
+Symbols found: `color`, `loadAssets`, `cleanText`, `wrapText`, `fittedText`, `centerText`, `loadBadge`, `drawBadge`, `dateLabel`, `estimatedWorkload`, `renderCredentialPdf`.
 
-Dependências locais declaradas: `@/lib/brand-geometry`, `@/lib/credentials/types`, `@/lib/credentials/badge-art`.
+Declared local dependencies: `@/lib/brand-wordmark`, `@/lib/credentials/types`, `@/lib/credentials/badge-art`.
 
-Integrações/imports externos: `node:fs/promises`, `node:path`, `pdf-lib`, `@pdf-lib/fontkit`, `qrcode`, `sharp`.
+External integrations/imports: `node:fs/promises`, `node:path`, `pdf-lib`, `@pdf-lib/fontkit`, `qrcode`, `sharp`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > A visual issuer signature accompanies an independently verifiable credential record.
 
-Testes associados pelo nome: [src/lib/credentials/pdf.test.ts](../../../src/lib/credentials/pdf.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/pdf.test.ts](../../../src/lib/credentials/pdf.test.ts). Other integration tests may cover this module.
 
 ## src/lib/credentials/repository.ts
 
-Fonte: [src/lib/credentials/repository.ts](../../../src/lib/credentials/repository.ts)
+Source: [src/lib/credentials/repository.ts](../../../src/lib/credentials/repository.ts)
 
-Consultas e persistência do domínio; conferir transações e controle de acesso.
+Domain queries and persistence; check transactions and access control.
 
-Símbolos localizados: `publicRecord`, `reconcileCredentialsInTransaction`, `reconcileCredentials`, `getEarnedCredentials`, `getPublicCredential`, `getCredentialCollection`.
+Symbols found: `publicRecord`, `reconcileCredentialsInTransaction`, `reconcileCredentials`, `getEarnedCredentials`, `getPublicCredential`, `getCredentialCollection`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`, `@/lib/learning/transaction`, `./catalog`, `./types`, `./integrity`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `@/lib/learning/transaction`, `./catalog`, `./types`, `./integrity`.
 
-Integrações/imports externos: `server-only`, `node:crypto`, `@prisma/client`.
+External integrations/imports: `server-only`, `node:crypto`, `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > The caller holds learning:<userId>'s transaction lock when granting credentials.
 
 > Public profile reads never grant certificates or modify progress.
 
-Testes associados pelo nome: [src/lib/credentials/**tests**/repository.test.ts](../../../src/lib/credentials/__tests__/repository.test.ts), [src/lib/mundinho/**tests**/repository.test.ts](../../../src/lib/mundinho/__tests__/repository.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/**tests**/repository.test.ts](../../../src/lib/credentials/__tests__/repository.test.ts), [src/lib/mundinho/**tests**/repository.test.ts](../../../src/lib/mundinho/__tests__/repository.test.ts). Other integration tests may cover this module.
 
 ## src/lib/credentials/types.ts
 
-Fonte: [src/lib/credentials/types.ts](../../../src/lib/credentials/types.ts)
+Source: [src/lib/credentials/types.ts](../../../src/lib/credentials/types.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `CREDENTIAL_LANGUAGES`, `CredentialLanguage`, `CREDENTIAL_KINDS`, `CredentialKind`, `credentialRequirementSchema`, `credentialDefinitionSchema`, `CredentialRequirement`, `CredentialDefinition`, `credentialSnapshotSchema`, `CredentialSnapshot`, `CredentialRecord`, `CredentialCollection`.
+Symbols found: `CREDENTIAL_LANGUAGES`, `CredentialLanguage`, `CREDENTIAL_KINDS`, `CredentialKind`, `credentialRequirementSchema`, `credentialDefinitionSchema`, `CredentialRequirement`, `CredentialDefinition`, `credentialSnapshotSchema`, `CredentialSnapshot`, `CredentialRecord`, `CredentialCollection`.
 
-Integrações/imports externos: `zod`.
+External integrations/imports: `zod`.
 
 ## src/lib/credentials/urls.ts
 
-Fonte: [src/lib/credentials/urls.ts](../../../src/lib/credentials/urls.ts)
+Source: [src/lib/credentials/urls.ts](../../../src/lib/credentials/urls.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `credentialVerificationUrl`.
+Symbols found: `credentialVerificationUrl`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Use a trusted configured origin; certificate links must not trust a request Host header.
 
 ## src/lib/date.ts
 
-Fonte: [src/lib/date.ts](../../../src/lib/date.ts)
+Source: [src/lib/date.ts](../../../src/lib/date.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `toDate`, `formatAbsoluteDate`, `formatRelativeTime`, `DateInput`.
+Symbols found: `toDate`, `formatAbsoluteDate`, `pluralizeEnglish`, `formatRelativeTime`, `DateInput`, `DateLanguage`.
 
-Testes associados pelo nome: [src/lib/**tests**/date.test.ts](../../../src/lib/__tests__/date.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/date.test.ts](../../../src/lib/__tests__/date.test.ts). Other integration tests may cover this module.
 
 ## src/lib/duel-challenge-generator.ts
 
-Fonte: [src/lib/duel-challenge-generator.ts](../../../src/lib/duel-challenge-generator.ts)
+Source: [src/lib/duel-challenge-generator.ts](../../../src/lib/duel-challenge-generator.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isAnagram`, `factorial`, `sumDigits`, `findMax`, `isPrime`, `isValidParentheses`, `maxSubArray`, `binarySearch`, `compressString`, `mergeIntervals`, `lengthOfLongestSubstring`, `generateProceduralDuelProblem`, `ChallengeTemplate`, `CHALLENGE_LIBRARY`.
+Symbols found: `isAnagram`, `factorial`, `sumDigits`, `findMax`, `isPrime`, `isValidParentheses`, `maxSubArray`, `binarySearch`, `compressString`, `mergeIntervals`, `lengthOfLongestSubstring`, `generateProceduralDuelProblem`, `ChallengeTemplate`, `CHALLENGE_LIBRARY`.
 
-Dependências locais declaradas: `./duel-problems`, `./duel-extra-challenges`.
+Declared local dependencies: `./duel-problems`, `./duel-extra-challenges`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Procedural challenge generator when no external AI provider is configured
 > or when the AI provider times out/fails.
 
-Testes associados pelo nome: [src/lib/duel-challenge-generator.test.ts](../../../src/lib/duel-challenge-generator.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/duel-challenge-generator.test.ts](../../../src/lib/duel-challenge-generator.test.ts). Other integration tests may cover this module.
 
 ## src/lib/duel-extra-challenges.ts
 
-Fonte: [src/lib/duel-extra-challenges.ts](../../../src/lib/duel-extra-challenges.ts)
+Source: [src/lib/duel-extra-challenges.ts](../../../src/lib/duel-extra-challenges.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `template`, `EXTRA_DUEL_CHALLENGES`.
+Symbols found: `template`, `EXTRA_DUEL_CHALLENGES`.
 
-Dependências locais declaradas: `./duel-challenge-generator`.
+Declared local dependencies: `./duel-challenge-generator`.
 
 ## src/lib/duel-problems.ts
 
-Fonte: [src/lib/duel-problems.ts](../../../src/lib/duel-problems.ts)
+Source: [src/lib/duel-problems.ts](../../../src/lib/duel-problems.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `reverseString`, `twoSum`, `isPalindrome`, `fizzBuzz`, `countVowels`, `getDuelProblemById`, `getRandomDuelProblem`, `buildTestHarness`, `scope`, `parseProblemFromJson`, `DuelTestCase`, `DuelProblem`, `DUEL_PROBLEMS`, `DuelHarnessMarkers`.
+Symbols found: `reverseString`, `twoSum`, `isPalindrome`, `fizzBuzz`, `countVowels`, `getDuelProblemById`, `getRandomDuelProblem`, `buildTestHarness`, `scope`, `parseProblemFromJson`, `DuelTestCase`, `DuelProblem`, `DUEL_PROBLEMS`, `DuelHarnessMarkers`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Try to parse a `problem_body` string as a serialised DuelProblem.
 > Returns `null` when the string is not valid JSON or doesn't match the shape.
 
-Testes associados pelo nome: [src/lib/**tests**/duel-problems.test.ts](../../../src/lib/__tests__/duel-problems.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/duel-problems.test.ts](../../../src/lib/__tests__/duel-problems.test.ts). Other integration tests may cover this module.
 
 ## src/lib/duels/complexity.ts
 
-Fonte: [src/lib/duels/complexity.ts](../../../src/lib/duels/complexity.ts)
+Source: [src/lib/duels/complexity.ts](../../../src/lib/duels/complexity.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `complexityRank`, `estimateCodeComplexity`, `text`, `walk`, `scoreComplexity`, `ComplexityClass`, `ComplexityEstimate`.
+Symbols found: `complexityRank`, `estimateCodeComplexity`, `text`, `walk`, `scoreComplexity`, `ComplexityClass`, `ComplexityEstimate`.
 
-Dependências locais declaradas: `./source-analysis`.
+Declared local dependencies: `./source-analysis`.
 
-Integrações/imports externos: `@prisma/client`, `@lezer/common`.
+External integrations/imports: `@prisma/client`, `@lezer/common`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Structural upper-bound heuristic, never a formal Big-O proof. Parse real syntax
 > (including unbraced loops, comprehensions and strings containing comment signs).
@@ -496,129 +635,129 @@ Comentários de contrato presentes na fonte:
 
 > Legacy diagnostic field; no longer added to correctness or used as match score.
 
-Testes associados pelo nome: [src/lib/duels/**tests**/complexity.test.ts](../../../src/lib/duels/__tests__/complexity.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/duels/**tests**/complexity.test.ts](../../../src/lib/duels/__tests__/complexity.test.ts). Other integration tests may cover this module.
 
 ## src/lib/duels/constants.ts
 
-Fonte: [src/lib/duels/constants.ts](../../../src/lib/duels/constants.ts)
+Source: [src/lib/duels/constants.ts](../../../src/lib/duels/constants.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `DUEL_TIME_LIMIT_SECONDS`, `DUEL_REQUEST_TIMEOUT_SECONDS`, `PUBLIC_DUEL_MATCH_WINDOW_SECONDS`, `MAX_CONSECUTIVE_DUEL_ABANDONS`, `DUEL_ABANDON_COOLDOWN_HOURS`, `PENDING_DUEL_POLL_INTERVAL_MS`, `ACTIVE_DUEL_POLL_INTERVAL_MS`.
+Symbols found: `DUEL_TIME_LIMIT_SECONDS`, `DUEL_REQUEST_TIMEOUT_SECONDS`, `PUBLIC_DUEL_MATCH_WINDOW_SECONDS`, `MAX_CONSECUTIVE_DUEL_ABANDONS`, `DUEL_ABANDON_COOLDOWN_HOURS`, `PENDING_DUEL_POLL_INTERVAL_MS`, `ACTIVE_DUEL_POLL_INTERVAL_MS`.
 
 ## src/lib/duels/function-name.ts
 
-Fonte: [src/lib/duels/function-name.ts](../../../src/lib/duels/function-name.ts)
+Source: [src/lib/duels/function-name.ts](../../../src/lib/duels/function-name.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `toPythonFunctionName`, `escapeRegExp`, `findContestantFunctionName`, `adaptTestsToContestantFunction`, `DuelJudgeLanguage`.
+Symbols found: `toPythonFunctionName`, `escapeRegExp`, `findContestantFunctionName`, `adaptTestsToContestantFunction`, `DuelJudgeLanguage`.
 
-Dependências locais declaradas: `@/lib/duel-problems`.
+Declared local dependencies: `@/lib/duel-problems`.
 
-Integrações/imports externos: `typescript`.
+External integrations/imports: `typescript`.
 
-Testes associados pelo nome: [src/lib/duels/**tests**/function-name.test.ts](../../../src/lib/duels/__tests__/function-name.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/duels/**tests**/function-name.test.ts](../../../src/lib/duels/__tests__/function-name.test.ts). Other integration tests may cover this module.
 
 ## src/lib/duels/invitations.ts
 
-Fonte: [src/lib/duels/invitations.ts](../../../src/lib/duels/invitations.ts)
+Source: [src/lib/duels/invitations.ts](../../../src/lib/duels/invitations.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `expireDuelInvitations`, `ExpiredInvitationResult`.
+Symbols found: `expireDuelInvitations`, `ExpiredInvitationResult`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/duel-problems`, `@/lib/duels/problems`, `@/lib/duels/constants`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/duel-problems`, `@/lib/duels/problems`, `@/lib/duels/constants`.
 
-Integrações/imports externos: `server-only`.
+External integrations/imports: `server-only`.
 
 ## src/lib/duels/judge.ts
 
-Fonte: [src/lib/duels/judge.ts](../../../src/lib/duels/judge.ts)
+Source: [src/lib/duels/judge.ts](../../../src/lib/duels/judge.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `test`, `isSupportedDuelLanguage`, `executionLanguage`, `executableContestantCode`, `parseResults`, `failureStatus`, `judgeDuelCode`, `judgeDuelSubmission`, `unavailableResult`, `SUPPORTED_DUEL_LANGUAGES`, `PublicDuelTestResult`, `JudgedSubmission`.
+Symbols found: `test`, `isSupportedDuelLanguage`, `executionLanguage`, `executableContestantCode`, `parseResults`, `failureStatus`, `judgeDuelCode`, `judgeDuelSubmission`, `unavailableResult`, `SUPPORTED_DUEL_LANGUAGES`, `PublicDuelTestResult`, `JudgedSubmission`.
 
-Dependências locais declaradas: `@/lib/code-execution/server`, `@/lib/duel-problems`, `@/lib/duels/complexity`, `@/lib/duels/function-name`, `@/lib/duels/problems`.
+Declared local dependencies: `@/lib/code-execution/server`, `@/lib/duel-problems`, `@/lib/duels/complexity`, `@/lib/duels/function-name`, `@/lib/duels/problems`.
 
-Integrações/imports externos: `server-only`, `node:crypto`, `@prisma/client`, `typescript`.
+External integrations/imports: `server-only`, `node:crypto`, `@prisma/client`, `typescript`.
 
-Testes associados pelo nome: [src/lib/duels/**tests**/judge.test.ts](../../../src/lib/duels/__tests__/judge.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/duels/**tests**/judge.test.ts](../../../src/lib/duels/__tests__/judge.test.ts). Other integration tests may cover this module.
 
 ## src/lib/duels/lifecycle.ts
 
-Fonte: [src/lib/duels/lifecycle.ts](../../../src/lib/duels/lifecycle.ts)
+Source: [src/lib/duels/lifecycle.ts](../../../src/lib/duels/lifecycle.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `runDuelMaintenance`, `DuelMaintenanceResult`.
+Symbols found: `runDuelMaintenance`, `DuelMaintenanceResult`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/duels/resolution`, `@/lib/duels/constants`, `@/lib/duels/invitations`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/duels/resolution`, `@/lib/duels/constants`, `@/lib/duels/invitations`.
 
-Integrações/imports externos: `server-only`.
+External integrations/imports: `server-only`.
 
 ## src/lib/duels/listing.ts
 
-Fonte: [src/lib/duels/listing.ts](../../../src/lib/duels/listing.ts)
+Source: [src/lib/duels/listing.ts](../../../src/lib/duels/listing.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `getDuelListingWhere`, `isDuelVisibleInListing`, `getDuelListingExpiryAt`, `RECENTLY_FINISHED_DUEL_WINDOW_MS`, `OPEN_DUEL_STATUSES`.
+Symbols found: `getDuelListingWhere`, `isDuelVisibleInListing`, `getDuelListingExpiryAt`, `RECENTLY_FINISHED_DUEL_WINDOW_MS`, `OPEN_DUEL_STATUSES`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/duels/**tests**/listing.test.ts](../../../src/lib/duels/__tests__/listing.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/duels/**tests**/listing.test.ts](../../../src/lib/duels/__tests__/listing.test.ts). Other integration tests may cover this module.
 
 ## src/lib/duels/participation-policy.ts
 
-Fonte: [src/lib/duels/participation-policy.ts](../../../src/lib/duels/participation-policy.ts)
+Source: [src/lib/duels/participation-policy.ts](../../../src/lib/duels/participation-policy.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `getAbandonmentUpdate`, `getDuelCooldownMessage`.
+Symbols found: `getAbandonmentUpdate`, `getDuelCooldownMessage`.
 
-Dependências locais declaradas: `@/lib/duels/constants`.
+Declared local dependencies: `@/lib/duels/constants`.
 
 ## src/lib/duels/problems.ts
 
-Fonte: [src/lib/duels/problems.ts](../../../src/lib/duels/problems.ts)
+Source: [src/lib/duels/problems.ts](../../../src/lib/duels/problems.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `getTrustedDuelProblem`, `findTrustedDuelProblemByTitle`, `serializePublicDuelProblem`, `getTrustedDuelProblemIds`.
+Symbols found: `getTrustedDuelProblem`, `findTrustedDuelProblemByTitle`, `serializePublicDuelProblem`, `getTrustedDuelProblemIds`.
 
-Dependências locais declaradas: `@/lib/duel-challenge-generator`, `@/lib/duel-problems`.
+Declared local dependencies: `@/lib/duel-challenge-generator`, `@/lib/duel-problems`.
 
-Integrações/imports externos: `server-only`.
+External integrations/imports: `server-only`.
 
 ## src/lib/duels/resolution-policy.ts
 
-Fonte: [src/lib/duels/resolution-policy.ts](../../../src/lib/duels/resolution-policy.ts)
+Source: [src/lib/duels/resolution-policy.ts](../../../src/lib/duels/resolution-policy.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `metrics`, `valid`, `correctness`, `compareEfficiency`, `chooseBestDuelSubmission`, `decideDuelResolution`, `DUEL_POLICY_VERSION`, `ComparableSubmission`, `DuelResolutionDecision`.
+Symbols found: `metrics`, `valid`, `correctness`, `compareEfficiency`, `chooseBestDuelSubmission`, `decideDuelResolution`, `DUEL_POLICY_VERSION`, `ComparableSubmission`, `DuelResolutionDecision`.
 
-Dependências locais declaradas: `./complexity`, `./source-analysis`.
+Declared local dependencies: `./complexity`, `./source-analysis`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/duels/**tests**/resolution-policy.test.ts](../../../src/lib/duels/__tests__/resolution-policy.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/duels/**tests**/resolution-policy.test.ts](../../../src/lib/duels/__tests__/resolution-policy.test.ts). Other integration tests may cover this module.
 
 ## src/lib/duels/resolution.ts
 
-Fonte: [src/lib/duels/resolution.ts](../../../src/lib/duels/resolution.ts)
+Source: [src/lib/duels/resolution.ts](../../../src/lib/duels/resolution.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `resolveDuelIfReady`, `resolveDuelAtDeadline`, `reconcileDuelReview`, `persistResolution`, `awardDuelWinnerXP`.
+Symbols found: `resolveDuelIfReady`, `resolveDuelAtDeadline`, `reconcileDuelReview`, `persistResolution`, `awardDuelWinnerXP`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/xp`, `@/lib/duels/resolution-policy`, `@/lib/duels/participation-policy`, `@/lib/evaluators/notifications`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/xp`, `@/lib/duels/resolution-policy`, `@/lib/duels/participation-policy`, `@/lib/evaluators/notifications`.
 
-Integrações/imports externos: `server-only`, `@prisma/client`.
+External integrations/imports: `server-only`, `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Adopt the current policy for legacy pending ties only. Human decisions and
 > already closed results remain immutable. The status/reason CAS below permits
@@ -626,304 +765,927 @@ Comentários de contrato presentes na fonte:
 
 ## src/lib/duels/result-presentation.ts
 
-Fonte: [src/lib/duels/result-presentation.ts](../../../src/lib/duels/result-presentation.ts)
+Source: [src/lib/duels/result-presentation.ts](../../../src/lib/duels/result-presentation.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `duelResultExplanation`.
+Symbols found: `duelResultExplanation`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Public explanation only: no opponent source or hidden test inputs.
 
 ## src/lib/duels/source-analysis.ts
 
-Fonte: [src/lib/duels/source-analysis.ts](../../../src/lib/duels/source-analysis.ts)
+Source: [src/lib/duels/source-analysis.ts](../../../src/lib/duels/source-analysis.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `duelSourceTree`, `analyzeDuelSource`, `visit`.
+Symbols found: `duelSourceTree`, `analyzeDuelSource`, `visit`.
 
-Integrações/imports externos: `@codemirror/lang-javascript`, `@codemirror/lang-python`, `@lezer/common`.
+External integrations/imports: `@codemirror/lang-javascript`, `@codemirror/lang-python`, `@lezer/common`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Exact syntax comparison, not plagiarism detection. Preserve literals, names and
 > Python block structure; discard comments, whitespace and optional semicolons.
 
 ## src/lib/editor/extract-metadata.ts
 
-Fonte: [src/lib/editor/extract-metadata.ts](../../../src/lib/editor/extract-metadata.ts)
+Source: [src/lib/editor/extract-metadata.ts](../../../src/lib/editor/extract-metadata.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `extractPostMetadata`, `PostContentMetadata`.
+Symbols found: `extractPostMetadata`, `PostContentMetadata`.
 
-Dependências locais declaradas: `@/lib/editor/languages`.
+Declared local dependencies: `@/lib/editor/languages`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/**tests**/extract-metadata.test.ts](../../../src/lib/__tests__/extract-metadata.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/extract-metadata.test.ts](../../../src/lib/__tests__/extract-metadata.test.ts). Other integration tests may cover this module.
 
 ## src/lib/editor/languages.ts
 
-Fonte: [src/lib/editor/languages.ts](../../../src/lib/editor/languages.ts)
+Source: [src/lib/editor/languages.ts](../../../src/lib/editor/languages.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `editorLanguageToPrisma`, `prismaLanguageToEditor`, `isRunnableLanguage`, `codemirrorLanguageId`, `CodeLanguageOption`, `CODE_LANGUAGES`.
+Symbols found: `editorLanguageToPrisma`, `prismaLanguageToEditor`, `isRunnableLanguage`, `codemirrorLanguageId`, `CodeLanguageOption`, `CODE_LANGUAGES`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
 ## src/lib/editor/markdown.ts
 
-Fonte: [src/lib/editor/markdown.ts](../../../src/lib/editor/markdown.ts)
+Source: [src/lib/editor/markdown.ts](../../../src/lib/editor/markdown.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `serializeInline`, `serializeBlock`, `docToMarkdown`, `parseInline`, `parseBlock`, `markdownToDoc`.
+Symbols found: `serializeInline`, `serializeBlock`, `docToMarkdown`, `parseInline`, `parseBlock`, `markdownToDoc`.
 
-Dependências locais declaradas: `./text-colors`, `./safe-inline`.
+Declared local dependencies: `./text-colors`, `./safe-inline`.
 
-Integrações/imports externos: `@tiptap/core`, `mdast`, `unified`, `remark-parse`, `remark-stringify`, `remark-gfm`.
+External integrations/imports: `@tiptap/core`, `mdast`, `unified`, `remark-parse`, `remark-stringify`, `remark-gfm`.
 
-Testes associados pelo nome: [src/lib/editor/**tests**/markdown.test.ts](../../../src/lib/editor/__tests__/markdown.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/editor/**tests**/markdown.test.ts](../../../src/lib/editor/__tests__/markdown.test.ts). Other integration tests may cover this module.
 
 ## src/lib/editor/safe-inline.ts
 
-Fonte: [src/lib/editor/safe-inline.ts](../../../src/lib/editor/safe-inline.ts)
+Source: [src/lib/editor/safe-inline.ts](../../../src/lib/editor/safe-inline.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `openingTag`, `transformPostFormatting`, `remarkPostFormatting`, `RichMarkdownNode`.
+Symbols found: `openingTag`, `transformPostFormatting`, `remarkPostFormatting`, `RichMarkdownNode`.
 
-Dependências locais declaradas: `./text-colors`.
+Declared local dependencies: `./text-colors`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Recognize only our exact inline tags. Arbitrary HTML remains disabled.
 
 ## src/lib/editor/text-colors.ts
 
-Fonte: [src/lib/editor/text-colors.ts](../../../src/lib/editor/text-colors.ts)
+Source: [src/lib/editor/text-colors.ts](../../../src/lib/editor/text-colors.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isPostTextColor`, `POST_TEXT_COLORS`, `PostTextColor`.
+Symbols found: `isPostTextColor`, `POST_TEXT_COLORS`, `PostTextColor`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Semantic tokens keep saved posts readable in both application themes.
 
+## src/lib/enade/aids.server.ts
+
+Source: [src/lib/enade/aids.server.ts](../../../src/lib/enade/aids.server.ts)
+
+Server-only module; rules or infrastructure must not enter the browser bundle.
+
+Symbols found: `studyAids`.
+
+Declared local dependencies: `./insights`, `./simulator`, `./topics`, `./library/load`.
+
+External integrations/imports: `server-only`.
+
+Contract comments in the source:
+
+> Commentary, library links and similar official questions for each question.
+
+## src/lib/enade/attempts.server.ts
+
+Source: [src/lib/enade/attempts.server.ts](../../../src/lib/enade/attempts.server.ts)
+
+Server-only module; rules or infrastructure must not enter the browser bundle.
+
+Symbols found: `seed`, `attemptDto`, `createAttempt`, `getOwnedAttempt`, `lockEnadeUser`, `addDaily`, `toSchedule`, `recordAnswers`, `saveAttempt`, `keepsCheckedAnswers`, `persistSnapshot`, `abandonAttempt`, `isLegacyEnadeKey`, `legacySession`, `persistLegacy`, `importBrowserProgress`, `importLegacyProgress`, `CreateAttemptInput`, `AttemptDto`.
+
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `./simulator-schema`, `./simulator`, `./attempts`, `./srs`, `./stats`, `./types`.
+
+External integrations/imports: `server-only`, `@prisma/client`.
+
+Contract comments in the source:
+
+> Persists newly revealed answers once (idempotent per attempt and question),
+> then updates the error notebook and the daily history from those rows only.
+
+> Saves an autosave snapshot. Older snapshots never overwrite newer ones.
+
+> One-time import of progress saved before the history existed (one slot per
+> edition plus the custom workspace in MobileState). Original rows stay intact.
+
+> Users whose legacy import is known to be done in this server process. The marker
+> never goes away once written, so later page loads skip the extra database round trip.
+
+## src/lib/enade/attempts.ts
+
+Source: [src/lib/enade/attempts.ts](../../../src/lib/enade/attempts.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `focusedConfig`, `attemptTitle`, `buildSession`, `revealedAnswers`, `attemptCounters`, `sameStructure`, `sameOrder`, `restartAttempt`, `KIND_LABELS`, `RevealedAnswer`.
+
+Declared local dependencies: `./simulator`, `./topics`, `./stats`.
+
+Contract comments in the source:
+
+> Pure attempt rules shared by the API, the server pages and tests.
+
+> A focused set of questions (review, topic practice, a single question).
+
+> Answers that are final and visible to the learner: everything once the attempt
+> is finished, or each question checked in training mode. Annulled questions are
+> never graded. Discursive answers are recorded without automatic correction.
+
+> Structural fields that cannot change after an attempt is created.
+
+Tests associated by name: [src/lib/enade/attempts.test.ts](../../../src/lib/enade/attempts.test.ts). Other integration tests may cover this module.
+
+## src/lib/enade/discursive.ts
+
+Source: [src/lib/enade/discursive.ts](../../../src/lib/enade/discursive.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `isDiagram`, `parseDiscursive`, `serializeDiscursive`, `discursiveSummary`, `asksForDiagram`, `diagramTypeFor`, `NOTEBOOK_LINES`, `ANSWER_MAX_LENGTH`, `DiagramType`, `DiagramNodeKind`, `DiagramNode`, `DiagramEdgeKind`, `DiagramEdge`, `Diagram`, `DiscursiveAnswer`, `DIAGRAM_LIMITS`, `nodeKind`.
+
+Contract comments in the source:
+
+> A discursive answer is stored as one string (max 10 000 chars, see
+> simulator-schema). Plain text stays plain; when the student also draws a
+> diagram, both are kept in a small JSON envelope so older answers and the
+> server never need to change.
+
+> Missing on boxes saved before use cases existed: a class.
+
+> Only the system boundary is resizable.
+
+> Class attributes, one per line.
+
+> Class methods, one per line.
+
+> Multiplicity at the target end (associations).
+
+> Multiplicity at the source end (associations).
+
+> Human-readable answer for lists and results.
+
+> Diagram questions open the drawing board by default.
+
+> Which palette the board starts with for this statement.
+
+Tests associated by name: [src/lib/enade/**tests**/discursive.test.ts](../../../src/lib/enade/__tests__/discursive.test.ts). Other integration tests may cover this module.
+
+## src/lib/enade/economics.ts
+
+Source: [src/lib/enade/economics.ts](../../../src/lib/enade/economics.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `lorenzPoints`, `giniFromShares`, `roi`, `payback`.
+
+Contract comments in the source:
+
+> Lorenz curve from equal population groups (shares in %, poorest first).
+
+> Gini by the trapezoid (Brown) formula: G = 1 − Σ (Xk − Xk−1)(Yk + Yk−1).
+
+> Simple payback: periods until cumulative cash flow covers the investment.
+
+## src/lib/enade/feedback.ts
+
+Source: [src/lib/enade/feedback.ts](../../../src/lib/enade/feedback.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `explanationFor`, `questionPresentation`, `QuestionPresentation`.
+
+Declared local dependencies: `./explanations.json`, `./simulator`, `./types`.
+
+## src/lib/enade/flowgraph.ts
+
+Source: [src/lib/enade/flowgraph.ts](../../../src/lib/enade/flowgraph.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `cyclomatic`, `enumeratePaths`, `basisPaths`, `independent`, `complexityFromCode`, `FlowNode`, `FlowGraph`.
+
+Contract comments in the source:
+
+> Control-flow graphs for McCabe's cyclomatic complexity and basis paths.
+
+> Paths from start to end that never repeat an edge (so each loop runs at most once more).
+
+> A set of linearly independent paths (edge-incidence vectors), as many as V(G).
+
+> V(G) from source code: decision points + 1 (if, laços, case, operadores lógicos).
+
+## src/lib/enade/format.ts
+
+Source: [src/lib/enade/format.ts](../../../src/lib/enade/format.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `percent`, `studyTime`, `shortDate`, `dateTime`, `plural`.
+
+## src/lib/enade/hub.server.ts
+
+Source: [src/lib/enade/hub.server.ts](../../../src/lib/enade/hub.server.ts)
+
+Server-only module; rules or infrastructure must not enter the browser bundle.
+
+Symbols found: `requireEnadeUser`, `shellUser`, `libraryOutline`, `topicCategories`, `topicTitles`, `requireEnadeUserId`, `ShellUser`, `LibraryOutline`, `loadStudyState`, `loadHistory`, `loadReviewItems`.
+
+Declared local dependencies: `@/lib/auth`, `@/lib/auth-session`, `@/lib/prisma`, `./library/load`, `./library/catalog`, `./attempts.server`, `./stats`, `./simulator`, `./topics`.
+
+External integrations/imports: `server-only`, `next/navigation`, `react`.
+
+Contract comments in the source:
+
+> Only the verified user ID, without loading the profile. Pages need nothing else, so
+> their queries start right away while the layout loads the full user for the sidebar.
+
+> Navigation tree of the library (titles only, no article bodies).
+
+> The learner's complete private history, mapped to the analytics records.
+
+## src/lib/enade/insights.ts
+
+Source: [src/lib/enade/insights.ts](../../../src/lib/enade/insights.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `insightFor`, `insightIds`, `QuestionInsight`, `QuestionStudyAids`.
+
+Declared local dependencies: `./question-insights.json`.
+
+Contract comments in the source:
+
+> Versioned editorial commentary for official questions. The answer key always
+> comes from the official Inep gabarito
+> (exams.json); a commentary never changes it. Letters are the canonical ones
+> printed in the official booklet, mapped to the shuffled order on screen.
+
+## src/lib/enade/library/catalog.ts
+
+Source: [src/lib/enade/library/catalog.ts](../../../src/lib/enade/library/catalog.ts)
+
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
+
+Symbols found: `text`, `list`, `compileArticle`, `buildLibrary`, `articleMeta`, `searchLibrary`, `LibraryCategory`, `ArticleLevel`, `ArticleMeta`, `Article`, `Library`, `SearchHit`.
+
+Declared local dependencies: `./markdown`.
+
+Contract comments in the source:
+
+> Builds one article from its Markdown source. Throws on any authoring error.
+
+> Light projection sent to client components (no article bodies).
+
+> Ranked full-text search over titles, headings, tags and body text.
+
+Tests associated by name: [src/lib/credentials/**tests**/catalog.test.ts](../../../src/lib/credentials/__tests__/catalog.test.ts), [src/lib/learning/**tests**/catalog.test.ts](../../../src/lib/learning/__tests__/catalog.test.ts). Other integration tests may cover this module.
+
+## src/lib/enade/library/load.ts
+
+Source: [src/lib/enade/library/load.ts](../../../src/lib/enade/library/load.ts)
+
+Server-only module; rules or infrastructure must not enter the browser bundle.
+
+Symbols found: `loadLibrary`, `LIBRARY_ROOT`.
+
+Declared local dependencies: `./catalog`.
+
+External integrations/imports: `server-only`, `node:fs`, `node:path`.
+
+Contract comments in the source:
+
+> Reads the versioned library from `content/enade`. Production keeps the parsed
+> result in memory; development re-reads so edits show up on refresh.
+
+## src/lib/enade/library/markdown.ts
+
+Source: [src/lib/enade/library/markdown.ts](../../../src/lib/enade/library/markdown.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `parseFrontmatter`, `parseValue`, `unquote`, `parseAttributes`, `rejectLegacyDiagram`, `parseBlocks`, `parseQuiz`, `slugify`, `inlineText`, `tableOfContents`, `plainText`, `readingMinutes`, `summaryBlocks`, `CALLOUT_VARIANTS`, `CalloutVariant`, `QuizItem`, `ArticleBlock`, `TocEntry`, `Frontmatter`.
+
+Contract comments in the source:
+
+> Authoring format of the ENADE study library.
+>
+> Articles are Markdown (GFM + `$math$`) with a small set of block directives,
+> so maintainers can write rich pages without touching the interface:
+>
+> :::tip Título opcional callouts: tip, trap, enade, example, note,
+> texto em Markdown definition, mnemonic, warning, summary
+> :::
+> :::details Título collapsible block
+> :::quiz JSON array of authored questions
+> ::widget truth-table expr="p -> q"
+> ::figure{id="modelo-v"} authored SVG from the figure registry
+> ::question 2014-objective-24 card linking to an official INEP question
+>
+> Directive lines inside fenced code are ignored, so code samples can contain
+> anything. This module is pure: it is shared by the server loader and tests.
+
+> Attributes in `key=value` or `key="value with spaces"` form.
+
+> Inline Markdown reduced to readable text (links keep their label).
+
+> Searchable, readable text of an article: no code, markup or JSON.
+
+> Summary View: the article reduced to what is worth reviewing the night before
+> the exam: definitions, summaries, mnemonics, traps and comparison sections.
+
+Tests associated by name: [src/lib/editor/**tests**/markdown.test.ts](../../../src/lib/editor/__tests__/markdown.test.ts). Other integration tests may cover this module.
+
+## src/lib/enade/library/title.ts
+
+Source: [src/lib/enade/library/title.ts](../../../src/lib/enade/library/title.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `splitTitle`.
+
+Contract comments in the source:
+
+> Library titles follow "Subject — what it covers". Navigation and headings show the
+> subject on its own and the list of contents as a quieter second line.
+
+## src/lib/enade/library/widgets.ts
+
+Source: [src/lib/enade/library/widgets.ts](../../../src/lib/enade/library/widgets.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `WIDGET_NAMES`, `WidgetName`, `REQUIRED_SECTIONS`.
+
+Contract comments in the source:
+
+> Widget names authors can use with `::widget <name>` (rendered by biblioteca/widgets/Widget.tsx).
+
+> Methodology sections every article must contain (others are optional).
+
+## src/lib/enade/logic.ts
+
+Source: [src/lib/enade/logic.ts](../../../src/lib/enade/logic.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `tokenize`, `parseLogic`, `variables`, `evaluate`, `format`, `subformulas`, `truthTable`, `LogicNode`.
+
+Contract comments in the source:
+
+> Propositional logic for the truth-table simulator.
+> Accepts ¬ ~ ! ∧ & ^ ∨ | ⊕ xor → -> ↔ <-> and parentheses.
+> Variables are single lowercase letters (except v, reserved for "ou").
+
+> Sub-formulas in evaluation order (innermost first), without the bare variables.
+
+## src/lib/enade/recommendations.ts
+
+Source: [src/lib/enade/recommendations.ts](../../../src/lib/enade/recommendations.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `recommendStudy`, `Recommendation`.
+
+Declared local dependencies: `./stats`.
+
+Contract comments in the source:
+
+> Study recommendations derived only from evidence: the learner's own misses,
+> open notebook items, and how often a subject appeared in official editions.
+
+## src/lib/enade/scheduling.ts
+
+Source: [src/lib/enade/scheduling.ts](../../../src/lib/enade/scheduling.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `schedule`, `Job`, `Policy`.
+
+Contract comments in the source:
+
+> CPU scheduling simulation with a Gantt timeline (consecutive slots merged).
+
+## src/lib/enade/simulator-schema.ts
+
+Source: [src/lib/enade/simulator-schema.ts](../../../src/lib/enade/simulator-schema.ts)
+
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
+
+Symbols found: `enadeConfigSchema`, `enadeSessionSchema`, `enadeWorkspaceSchema`.
+
+Declared local dependencies: `./simulator`.
+
+External integrations/imports: `zod`.
+
+## src/lib/enade/simulator.ts
+
+Source: [src/lib/enade/simulator.ts](../../../src/lib/enade/simulator.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `availableQuestions`, `sectionTotals`, `configErrors`, `random`, `hash`, `shuffle`, `createSession`, `standardConfig`, `sessionFromLegacy`, `sessionQuestions`, `elapsedTime`, `remainingTime`, `checkpoint`, `finishSession`, `pauseSession`, `answerQuestion`, `navigateSession`, `toggleReview`, `checkDiscursive`, `randomUnanswered`, `displayLetter`, `gradeSession`, `repeatSession`, `formatDuration`, `EnadeSectionFilter`, `EnadeConfig`, `SessionQuestion`, `EnadeSession`, `EnadeWorkspace`, `WORKSPACE_KEY`, `ENADE_YEARS`, `QUESTION_BANK`, `QUESTION_BY_ID`, `EMPTY_WORKSPACE`, `DEFAULT_CONFIG`, `SECTION_LABELS`.
+
+Declared local dependencies: `./exams.json`, `./types`.
+
+Contract comments in the source:
+
+> Which part of the exam to practise: interpretation/general culture, the ADS/IT component, or both.
+
+> Pool size for each section choice, so the picker can show what every option offers.
+
+Tests associated by name: [src/lib/enade/simulator.test.ts](../../../src/lib/enade/simulator.test.ts). Other integration tests may cover this module.
+
+## src/lib/enade/srs.ts
+
+Source: [src/lib/enade/srs.ts](../../../src/lib/enade/srs.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `addDays`, `scheduleReview`, `isRecurring`, `ReviewSchedule`, `RECOVERY_STREAK`.
+
+Contract comments in the source:
+
+> Spaced repetition for the error notebook (an SM-2 variant).
+>
+> A miss opens (or reopens) the item and schedules it for the next day. Each
+> correct answer afterwards stretches the interval by the item's ease. Two
+> consecutive correct answers mark the concept as recovered; it stays in the
+> notebook with a long maintenance interval instead of disappearing.
+
+> Recurring errors: the same question missed more than once.
+
+## src/lib/enade/statistics.ts
+
+Source: [src/lib/enade/statistics.ts](../../../src/lib/enade/statistics.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `describe`.
+
+## src/lib/enade/stats.ts
+
+Source: [src/lib/enade/stats.ts](../../../src/lib/enade/stats.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `dayKey`, `shiftDay`, `weekKey`, `topicStats`, `latestPerQuestion`, `firstPerQuestion`, `isMastered`, `isStruggling`, `attemptPercent`, `computeStats`, `computeStreak`, `AttemptKind`, `AnswerRecord`, `AttemptRecord`, `DailyRecord`, `StatsPeriod`, `StatsActivity`, `StatsFilter`, `STUDY_TIME_ZONE`, `ACTIVITY_KINDS`, `SIMULATION_KINDS`, `TopicStat`, `EnadeStats`, `StudyCalendarDay`.
+
+Contract comments in the source:
+
+> Learning analytics computed from the learner's real history. Pure functions:
+> the server loads the rows and the pages render the result.
+>
+> Two different counts are always kept apart so nothing is inflated:
+>
+> - responses: every graded answer, including repeated attempts;
+> - unique questions: each official question counted once.
+
+> Attempts shown as "simulados" in history and averages (single-question practice is not).
+
+> A subject counts as mastered with ≥ 3 distinct questions and ≥ 80% on the latest answers.
+
+> A subject needs attention with ≥ 2 graded answers and < 60% of them correct.
+
+> Consecutive study days (reading or answering), ending today or yesterday.
+
+## src/lib/enade/topics.ts
+
+Source: [src/lib/enade/topics.ts](../../../src/lib/enade/topics.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `topicsFor`, `primaryTopic`, `questionsForTopic`, `topicFrequency`, `similarQuestions`, `questionLabel`.
+
+Declared local dependencies: `./question-topics.json`, `./simulator`.
+
+Contract comments in the source:
+
+> Every official question is tagged with the library articles it exercises,
+> primary subject first. The tags are curated content, versioned with the bank.
+
+> How often each subject appeared in the official editions (objective and discursive).
+
+> Other official questions that share the primary subject, nearest editions first.
+
+## src/lib/enade/types.ts
+
+Source: [src/lib/enade/types.ts](../../../src/lib/enade/types.ts)
+
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
+
+Symbols found: `gradeEnade`, `EnadeQuestion`, `EnadeExam`, `EnadeAttempt`, `EnadeQuestionImage`, `EnadeStatementBlock`, `EnadeQuestionContent`.
+
 ## src/lib/errors.ts
 
-Fonte: [src/lib/errors.ts](../../../src/lib/errors.ts)
+Source: [src/lib/errors.ts](../../../src/lib/errors.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `AppError`, `NotFoundError`, `ForbiddenError`, `RateLimitError`, `ValidationError`, `UnauthorizedError`, `ConnectionError`, `SessionExpiredError`, `constructor`.
+Symbols found: `AppError`, `NotFoundError`, `ForbiddenError`, `RateLimitError`, `ValidationError`, `UnauthorizedError`, `ConnectionError`, `SessionExpiredError`, `constructor`.
 
 ## src/lib/evaluators/notifications.ts
 
-Fonte: [src/lib/evaluators/notifications.ts](../../../src/lib/evaluators/notifications.ts)
+Source: [src/lib/evaluators/notifications.ts](../../../src/lib/evaluators/notifications.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `pushEvaluatorNotifications`, `findDuelReviewers`, `notifyEvaluatorApplication`, `notifyDuelReviewers`, `getEvaluatorNotificationPresentation`, `EvaluatorPushTarget`, `EVALUATOR_APPLICATION_RESOURCE`, `DUEL_REVIEW_RESOURCE`.
+Symbols found: `pushEvaluatorNotifications`, `findDuelReviewers`, `notifyEvaluatorApplication`, `notifyDuelReviewers`, `getEvaluatorNotificationPresentation`, `EvaluatorPushTarget`, `EVALUATOR_APPLICATION_RESOURCE`, `DUEL_REVIEW_RESOURCE`.
 
-Dependências locais declaradas: `./policy`, `@/lib/mobile/push`.
+Declared local dependencies: `./policy`, `@/lib/mobile/push`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Persist first, then call outside the transaction. Provider failure never loses inbox activity.
 
 > Resource types keep governance notices distinct from ordinary duel invitations.
 
-Testes associados pelo nome: [src/lib/evaluators/**tests**/notifications.test.ts](../../../src/lib/evaluators/__tests__/notifications.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/evaluators/**tests**/notifications.test.ts](../../../src/lib/evaluators/__tests__/notifications.test.ts). Other integration tests may cover this module.
 
 ## src/lib/evaluators/policy.ts
 
-Fonte: [src/lib/evaluators/policy.ts](../../../src/lib/evaluators/policy.ts)
+Source: [src/lib/evaluators/policy.ts](../../../src/lib/evaluators/policy.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `normalizedTechs`, `hasReviewableTechnology`, `evaluatorCanReviewLanguage`, `getReviewableLanguages`, `getEvaluatorStanding`, `getEvaluatorLevel`, `getApplicationRubric`, `EVALUATOR_MIN_XP`, `EVALUATOR_MIN_MOTIVATION_LENGTH`, `EVALUATOR_REVIEW_XP_REWARD`, `EVALUATOR_ACTIVE_REPUTATION`, `EVALUATOR_SUSPENSION_REPUTATION`.
+Symbols found: `normalizedTechs`, `hasReviewableTechnology`, `evaluatorCanReviewLanguage`, `getReviewableLanguages`, `getEvaluatorStanding`, `getEvaluatorLevel`, `getApplicationRubric`, `EVALUATOR_MIN_XP`, `EVALUATOR_MIN_MOTIVATION_LENGTH`, `EVALUATOR_REVIEW_XP_REWARD`, `EVALUATOR_ACTIVE_REPUTATION`, `EVALUATOR_SUSPENSION_REPUTATION`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/evaluators/**tests**/policy.test.ts](../../../src/lib/evaluators/__tests__/policy.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/evaluators/**tests**/policy.test.ts](../../../src/lib/evaluators/__tests__/policy.test.ts). Other integration tests may cover this module.
 
 ## src/lib/event-challenges.ts
 
-Fonte: [src/lib/event-challenges.ts](../../../src/lib/event-challenges.ts)
+Source: [src/lib/event-challenges.ts](../../../src/lib/event-challenges.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `MIN_EVENT_CHALLENGES`, `MAX_EVENT_CHALLENGES`, `MAX_EVENT_CHALLENGE_EXAMPLES`, `eventChallengeExampleSchema`, `eventChallengeSchema`, `eventChallengeSetSchema`, `EventChallengeInput`, `EventChallengeExample`.
+Symbols found: `MIN_EVENT_CHALLENGES`, `MAX_EVENT_CHALLENGES`, `MAX_EVENT_CHALLENGE_EXAMPLES`, `eventChallengeExampleSchema`, `eventChallengeSchema`, `eventChallengeSetSchema`, `EventChallengeInput`, `EventChallengeExample`.
 
-Integrações/imports externos: `@prisma/client`, `zod`.
+External integrations/imports: `@prisma/client`, `zod`.
 
-Testes associados pelo nome: [src/lib/**tests**/event-challenges.test.ts](../../../src/lib/__tests__/event-challenges.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/event-challenges.test.ts](../../../src/lib/__tests__/event-challenges.test.ts). Other integration tests may cover this module.
 
 ## src/lib/event-display.ts
 
-Fonte: [src/lib/event-display.ts](../../../src/lib/event-display.ts)
+Source: [src/lib/event-display.ts](../../../src/lib/event-display.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `formatEventDate`, `formatEventDuration`.
+Symbols found: `formatEventDate`, `formatEventDuration`.
 
 ## src/lib/event-status.ts
 
-Fonte: [src/lib/event-status.ts](../../../src/lib/event-status.ts)
+Source: [src/lib/event-status.ts](../../../src/lib/event-status.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `effectiveEventStatus`, `eventStatusWhere`.
+Symbols found: `effectiveEventStatus`, `eventStatusWhere`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/**tests**/event-status.test.ts](../../../src/lib/__tests__/event-status.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/event-status.test.ts](../../../src/lib/__tests__/event-status.test.ts). Other integration tests may cover this module.
 
 ## src/lib/exercises/evaluator.ts
 
-Fonte: [src/lib/exercises/evaluator.ts](../../../src/lib/exercises/evaluator.ts)
+Source: [src/lib/exercises/evaluator.ts](../../../src/lib/exercises/evaluator.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `buildInvocation`, `buildExerciseHarness`, `parseHarnessOutput`, `stripHarnessOutput`, `evaluateExerciseCode`, `EvaluatorTestCase`, `ExerciseTestResult`, `ExerciseEvaluation`.
+Symbols found: `buildInvocation`, `buildExerciseHarness`, `parseHarnessOutput`, `stripHarnessOutput`, `evaluateExerciseCode`, `EvaluatorTestCase`, `ExerciseTestResult`, `ExerciseEvaluation`.
 
-Dependências locais declaradas: `@/lib/code-execution/server`.
+Declared local dependencies: `@/lib/code-execution/server`.
 
-Integrações/imports externos: `server-only`, `node:crypto`.
+External integrations/imports: `server-only`, `node:crypto`.
 
-Testes associados pelo nome: [src/lib/exercises/**tests**/evaluator.test.ts](../../../src/lib/exercises/__tests__/evaluator.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/exercises/**tests**/evaluator.test.ts](../../../src/lib/exercises/__tests__/evaluator.test.ts). Other integration tests may cover this module.
 
 ## src/lib/exercises/progression.ts
 
-Fonte: [src/lib/exercises/progression.ts](../../../src/lib/exercises/progression.ts)
+Source: [src/lib/exercises/progression.ts](../../../src/lib/exercises/progression.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `calculateExerciseXp`, `calculateNodeMastery`, `deriveCompletedNodeStatus`.
+Symbols found: `calculateExerciseXp`, `calculateNodeMastery`, `deriveCompletedNodeStatus`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/exercises/**tests**/progression.test.ts](../../../src/lib/exercises/__tests__/progression.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/exercises/**tests**/progression.test.ts](../../../src/lib/exercises/__tests__/progression.test.ts). Other integration tests may cover this module.
 
 ## src/lib/exercises/repository.ts
 
-Fonte: [src/lib/exercises/repository.ts](../../../src/lib/exercises/repository.ts)
+Source: [src/lib/exercises/repository.ts](../../../src/lib/exercises/repository.ts)
 
-Consultas e persistência do domínio; conferir transações e controle de acesso.
+Domain queries and persistence; check transactions and access control.
 
-Símbolos localizados: `requireExerciseAccess`, `getExerciseForEvaluation`, `getExerciseWorkspaceForUser`, `recordExerciseRun`, `getExerciseRunCount`, `getSubmissionStatus`, `requireValidEvaluation`, `recordExerciseSubmission`, `recordAssistanceEvent`.
+Symbols found: `requireExerciseAccess`, `getExerciseForEvaluation`, `getExerciseWorkspaceForUser`, `recordExerciseRun`, `getExerciseRunCount`, `getSubmissionStatus`, `requireValidEvaluation`, `recordExerciseSubmission`, `recordAssistanceEvent`.
 
-Dependências locais declaradas: `@/lib/learning/xp-periods`, `@/lib/prisma`, `@/lib/exercises/evaluator`, `@/lib/exercises/progression`, `@/lib/gamification/gems`, `@/lib/exercises/types`, `@/lib/learning/types`, `@/lib/errors`, `@/lib/learning/transaction`, `@/lib/credentials/repository`.
+Declared local dependencies: `@/lib/learning/xp-periods`, `@/lib/prisma`, `@/lib/exercises/evaluator`, `@/lib/exercises/progression`, `@/lib/gamification/gems`, `@/lib/exercises/types`, `@/lib/learning/types`, `@/lib/errors`, `@/lib/learning/transaction`, `@/lib/credentials/repository`, `@/lib/recruitment-exercise-access`.
 
-Integrações/imports externos: `server-only`, `@prisma/client`.
+External integrations/imports: `server-only`, `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/credentials/**tests**/repository.test.ts](../../../src/lib/credentials/__tests__/repository.test.ts), [src/lib/mundinho/**tests**/repository.test.ts](../../../src/lib/mundinho/__tests__/repository.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/**tests**/repository.test.ts](../../../src/lib/credentials/__tests__/repository.test.ts), [src/lib/mundinho/**tests**/repository.test.ts](../../../src/lib/mundinho/__tests__/repository.test.ts). Other integration tests may cover this module.
 
 ## src/lib/exercises/types.ts
 
-Fonte: [src/lib/exercises/types.ts](../../../src/lib/exercises/types.ts)
+Source: [src/lib/exercises/types.ts](../../../src/lib/exercises/types.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `AssistanceMode`, `ExerciseWorkspaceData`, `ExerciseApiTestResult`.
+Symbols found: `AssistanceMode`, `ExerciseWorkspaceData`, `ExerciseApiTestResult`.
 
-Dependências locais declaradas: `@/lib/learning/types`.
+Declared local dependencies: `@/lib/learning/types`.
+
+## src/lib/explore-search.ts
+
+Source: [src/lib/explore-search.ts](../../../src/lib/explore-search.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `exploreSearchUrl`, `EXPLORE_QUERY_MAX_LENGTH`, `ExploreTab`.
+
+## src/lib/feed-preferences.ts
+
+Source: [src/lib/feed-preferences.ts](../../../src/lib/feed-preferences.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `createFeed`, `feedDisplayName`, `getFeedSettings`, `feedLanguageSchema`, `FEED_LANGUAGES`, `feedDefinitionSchema`, `FeedDefinition`, `feedSettingsSchema`, `FeedSettings`.
+
+External integrations/imports: `zod`.
+
+Contract comments in the source:
+
+> Names the two built-in feeds are created with, in Portuguese and English.
+
+> The name to show for a feed. Built-in feeds still carrying their default name
+> follow the interface language; a name the user typed is shown as written.
+
+Tests associated by name: [src/lib/**tests**/feed-preferences.test.ts](../../../src/lib/__tests__/feed-preferences.test.ts). Other integration tests may cover this module.
 
 ## src/lib/feed-ranking.ts
 
-Fonte: [src/lib/feed-ranking.ts](../../../src/lib/feed-ranking.ts)
+Source: [src/lib/feed-ranking.ts](../../../src/lib/feed-ranking.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `rankRecentFeedPage`, `encodePopularFeedCursor`, `buildPopularFeedCursorWhere`.
+Symbols found: `rankRecentFeedPage`, `encodePopularFeedCursor`, `buildPopularFeedCursorWhere`.
 
-Dependências locais declaradas: `./pagination`, `./errors`.
+Declared local dependencies: `./pagination`, `./errors`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Rank an already paginated chronological block. No candidate is discarded, so
 > the chronological cursor keeps every visible post reachable exactly once.
 
 > Popular is an explicit following-feed choice, with the complete order in its cursor.
 
-Testes associados pelo nome: [src/lib/**tests**/feed-ranking.test.ts](../../../src/lib/__tests__/feed-ranking.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/feed-ranking.test.ts](../../../src/lib/__tests__/feed-ranking.test.ts). Other integration tests may cover this module.
 
 ## src/lib/follow-recommendations.ts
 
-Fonte: [src/lib/follow-recommendations.ts](../../../src/lib/follow-recommendations.ts)
+Source: [src/lib/follow-recommendations.ts](../../../src/lib/follow-recommendations.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `normalizeFollowRecommendationExclusions`, `parseFollowRecommendationQuery`, `getFollowProfileIdentity`, `scoreFollowCandidate`, `FOLLOW_RECOMMENDATION_MAX_EXCLUDE`, `FOLLOW_RECOMMENDATION_ID_MAX_LENGTH`, `FollowProfileIdentity`, `FollowRecommendation`, `RecommendationCandidate`.
+Symbols found: `normalizeFollowRecommendationExclusions`, `parseFollowRecommendationQuery`, `getFollowProfileIdentity`, `getFollowProfileBanner`, `scoreFollowCandidate`, `FOLLOW_RECOMMENDATION_MAX_EXCLUDE`, `FOLLOW_RECOMMENDATION_ID_MAX_LENGTH`, `FollowProfileIdentity`, `FollowProfileBanner`, `FollowRecommendation`, `RecommendationCandidate`.
 
-Dependências locais declaradas: `@/lib/profile-style`.
+Declared local dependencies: `@/lib/profile-style`, `@/lib/profile-customization`.
 
-Integrações/imports externos: `@prisma/client`, `zod`.
+External integrations/imports: `@prisma/client`, `zod`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > UUIDs and existing text IDs are accepted without looking up or echoing them.
 
 > Only the public decorations needed by a suggestion, never the full avatar config.
 
+> The cover shown behind a suggestion, read from the profile's banner settings.
+
+> Mirrors the profile page: an image/GIF banner, a color or gradient, or the
+> legacy uploaded cover when the banner is left on its default setting.
+
 > Signals are capped so a large account cannot overwhelm personal relevance.
 
-Testes associados pelo nome: [src/lib/**tests**/follow-recommendations.test.ts](../../../src/lib/__tests__/follow-recommendations.test.ts), [src/services/**tests**/follow-recommendations.test.ts](../../../src/services/__tests__/follow-recommendations.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/follow-recommendations.test.ts](../../../src/lib/__tests__/follow-recommendations.test.ts), [src/services/**tests**/follow-recommendations.test.ts](../../../src/services/__tests__/follow-recommendations.test.ts). Other integration tests may cover this module.
+
+## src/lib/game-icons.ts
+
+Source: [src/lib/game-icons.ts](../../../src/lib/game-icons.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `languageIcons`, `GameIconPart`, `gameIcons`.
+
+Contract comments in the source:
+
+> Width of the same-colour stroke that rounds the corners.
 
 ## src/lib/gamification/gems.ts
 
-Fonte: [src/lib/gamification/gems.ts](../../../src/lib/gamification/gems.ts)
+Source: [src/lib/gamification/gems.ts](../../../src/lib/gamification/gems.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `calculateGemBalance`, `calculateGemReward`, `GEMS_PER_EXERCISE_COMPLETION`.
+Symbols found: `calculateGemBalance`, `calculateGemReward`, `GEMS_PER_EXERCISE_COMPLETION`.
 
-Testes associados pelo nome: [src/lib/gamification/**tests**/gems.test.ts](../../../src/lib/gamification/__tests__/gems.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/gamification/**tests**/gems.test.ts](../../../src/lib/gamification/__tests__/gems.test.ts). Other integration tests may cover this module.
+
+## src/lib/graph/backfill.ts
+
+Source: [src/lib/graph/backfill.ts](../../../src/lib/graph/backfill.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `report`, `backfillGraph`.
+
+Declared local dependencies: `./database`, `./projector`, `./source`.
+
+External integrations/imports: `node:crypto`, `node:timers/promises`, `neo4j-driver`, `pg`.
+
+## src/lib/graph/client.ts
+
+Source: [src/lib/graph/client.ts](../../../src/lib/graph/client.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `createGraphDriver`, `getGraphDriver`.
+
+Declared local dependencies: `@/lib/config`.
+
+External integrations/imports: `neo4j-driver`.
+
+## src/lib/graph/database.ts
+
+Source: [src/lib/graph/database.ts](../../../src/lib/graph/database.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `getGraphDatabase`, `createGraphDatabase`, `graphTransaction`, `lockProjection`, `allocateProjectionRevision`.
+
+External integrations/imports: `pg`.
+
+## src/lib/graph/follow-candidates.ts
+
+Source: [src/lib/graph/follow-candidates.ts](../../../src/lib/graph/follow-candidates.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `graphFollowQuery`, `readGraphFollowCandidates`, `GRAPH_FOLLOW_TIMEOUT_MS`, `GraphFollowTimeout`, `CALL`.
+
+Declared local dependencies: `@/lib/follow-recommendations`.
+
+External integrations/imports: `@prisma/client`, `neo4j-driver`, `zod`.
+
+Tests associated by name: [src/lib/graph/follow-candidates.test.ts](../../../src/lib/graph/follow-candidates.test.ts). Other integration tests may cover this module.
+
+## src/lib/graph/outbox-worker.ts
+
+Source: [src/lib/graph/outbox-worker.ts](../../../src/lib/graph/outbox-worker.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `reconcileBatch`, `unavailable`, `processGraphBatch`, `purgeGraphOutbox`, `runGraphWorker`.
+
+Declared local dependencies: `@/lib/logger`, `./database`, `./projector`, `./source`.
+
+External integrations/imports: `neo4j-driver`, `pg`.
+
+## src/lib/graph/projector.ts
+
+Source: [src/lib/graph/projector.ts](../../../src/lib/graph/projector.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `applyChanges`, `writeProjection`, `ProjectionChange`.
+
+Declared local dependencies: `./source`.
+
+External integrations/imports: `neo4j-driver`.
+
+## src/lib/graph/source.ts
+
+Source: [src/lib/graph/source.ts](../../../src/lib/graph/source.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `isEntity`, `keyFromRow`, `keyId`, `columns`, `sourceRows`, `sourcePage`, `GraphRow`, `GraphKey`, `sources`, `Entity`, `entities`.
+
+External integrations/imports: `pg`.
+
+## src/lib/graph/verify.ts
+
+Source: [src/lib/graph/verify.ts](../../../src/lib/graph/verify.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `queueState`, `sameProjectedFields`, `membershipSamples`, `countMembership`, `verifyGraph`.
+
+Declared local dependencies: `./source`.
+
+External integrations/imports: `neo4j-driver`, `pg`.
+
+## src/lib/image-reveal.ts
+
+Source: [src/lib/image-reveal.ts](../../../src/lib/image-reveal.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `optedOut`, `hide`, `reveal`, `scan`, `imageRevealBootstrap`.
+
+Contract comments in the source:
+
+> Platform-wide image reveal, inlined in <head> by the root layout.
+>
+> Browsers paint a downloading image progressively (top rows first, the rest
+> blank), which reads as the picture being "cut" from the top down. This hides
+> every <img> that is still downloading and fades it in, already decoded, once
+> it is complete. Images that are already cached or that fail to load are left
+> alone, so nothing can stay hidden.
+>
+> It runs before the body is parsed so server-rendered images are caught before
+> their first paint. The hide/fade uses the Web Animations API instead of
+> attributes or classes: changing the DOM before hydration would make React
+> report extra attributes on every image.
+>
+> Opt out on an image (or any ancestor) with data-image-reveal="off", e.g. for
+> sprite frames that swap src many times per second.
 
 ## src/lib/index.ts
 
-Fonte: [src/lib/index.ts](../../../src/lib/index.ts)
+Source: [src/lib/index.ts](../../../src/lib/index.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+Symbols found: no recognized named declaration; read the composition of the file.
 
-Dependências locais declaradas: `./errors`, `./logger`, `./pagination`, `./api-handler`, `./auth`, `./validators`, `./ratelimit`, `./prisma`.
+Declared local dependencies: `./errors`, `./logger`, `./pagination`, `./api-handler`, `./auth`, `./validators`, `./ratelimit`, `./prisma`.
+
+## src/lib/job-availability.ts
+
+Source: [src/lib/job-availability.ts](../../../src/lib/job-availability.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `isJobAcceptingApplications`.
+
+Contract comments in the source:
+
+> One availability rule shared by public listings, detail controls and application writes.
+
+Tests associated by name: [src/lib/**tests**/job-availability.test.ts](../../../src/lib/__tests__/job-availability.test.ts). Other integration tests may cover this module.
 
 ## src/lib/jwt.ts
 
-Fonte: [src/lib/jwt.ts](../../../src/lib/jwt.ts)
+Source: [src/lib/jwt.ts](../../../src/lib/jwt.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `signJwt`, `verifyJwt`, `setJwtCookie`, `removeJwtCookie`, `getJwtFromCookie`, `getJwtUser`, `getEncodedJwtSecret`, `normalizeJwtPayload`, `JwtPayload`.
+Symbols found: `signJwt`, `verifyJwt`, `setJwtCookie`, `removeJwtCookie`, `getJwtFromCookie`, `getJwtUser`, `getEncodedJwtSecret`, `normalizeJwtPayload`, `JwtPayload`.
 
-Dependências locais declaradas: `@/lib/config`, `@/lib/logger`.
+Declared local dependencies: `@/lib/config`, `@/lib/logger`.
 
-Integrações/imports externos: `jose`, `next/headers`.
+External integrations/imports: `jose`, `next/headers`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > JWT utility module for Stacklyst.
-
-Provides token signing, verification, and cookie management.
-This serves as a secondary authentication layer on top of Supabase Auth.
-
-Flow:
-
-1. User authenticates via Supabase (OAuth or email/password)
-2. After successful auth, we sign a JWT with user data
-3. JWT is stored as an httpOnly cookie
-4. On each request, we verify the JWT as a secondary check
-5. If JWT is invalid/expired, we fall back to Supabase session verification
+>
+> Provides token signing, verification, and cookie management.
+> This serves as a secondary authentication layer on top of Supabase Auth.
+>
+> Flow:
+>
+> 1. User authenticates via Supabase (OAuth or email/password)
+> 2. After successful auth, we sign a JWT with user data
+> 3. JWT is stored as an httpOnly cookie
+> 4. On each request, we verify the JWT as a secondary check
+> 5. If JWT is invalid/expired, we fall back to Supabase session verification
 
 > Sign a new JWT token for the given user.
 
@@ -941,219 +1703,442 @@ Flow:
 > Extract and verify JWT from cookies.
 > Returns the decoded payload if valid, null otherwise.
 
-Testes associados pelo nome: [src/lib/**tests**/jwt.test.ts](../../../src/lib/__tests__/jwt.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/jwt.test.ts](../../../src/lib/__tests__/jwt.test.ts). Other integration tests may cover this module.
+
+## src/lib/klipy.ts
+
+Source: [src/lib/klipy.ts](../../../src/lib/klipy.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `isKlipyMediaUrl`, `klipyApiKey`, `klipyCustomerId`, `toGif`, `isKlipyRateLimited`, `resetKlipySearchCache`, `waitFor`, `retryAtFromResponse`, `searchKlipyGifs`, `registerKlipyShare`, `KlipyGif`, `KlipyRequestError`.
+
+Contract comments in the source:
+
+> KLIPY GIF API (https://docs.klipy.com). KLIPY's integration rules require the
+> requests and media loads to come from the user's browser and forbid
+> re-hosting the media, so a chosen GIF is stored as the KLIPY URL itself.
+
+> Keeps a single feed or banner GIF from costing viewers more than a few MB.
+
+> Small animated preview for the picker grid.
+
+> Animated file (WebP when available) used once the item is chosen.
+
+> Only KLIPY's media CDN may be stored as a GIF attachment, banner, or avatar.
+
+> KLIPY asks for a stable, anonymous customer id. A random id kept in this
+> browser avoids sending the account id or any personal data.
+
+> A KLIPY response that was not a success, kept so callers can explain a rate limit.
+
+> The API key has a small request quota, so each search is remembered for a few
+> minutes: reopening a picker or retyping a word does not spend it again.
+
+> Tells KLIPY a GIF was chosen. Failures never block the user's action.
+
+Tests associated by name: [src/lib/**tests**/klipy.test.ts](../../../src/lib/__tests__/klipy.test.ts). Other integration tests may cover this module.
 
 ## src/lib/leaderboard-identity.ts
 
-Fonte: [src/lib/leaderboard-identity.ts](../../../src/lib/leaderboard-identity.ts)
+Source: [src/lib/leaderboard-identity.ts](../../../src/lib/leaderboard-identity.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `getLeaderboardAvatarConfig`.
+Symbols found: `getLeaderboardAvatarConfig`.
 
-Dependências locais declaradas: `@/lib/profile-style`.
+Declared local dependencies: `@/lib/profile-style`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Expose only the fields used to render a public identity in the leaderboard.
 
 ## src/lib/learning/assessment.ts
 
-Fonte: [src/lib/learning/assessment.ts](../../../src/lib/learning/assessment.ts)
+Source: [src/lib/learning/assessment.ts](../../../src/lib/learning/assessment.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `assessLessonStep`, `publicLesson`, `lessonAnswerSchema`, `LessonAnswer`.
+Symbols found: `assessLessonStep`, `publicLesson`, `lessonAnswerSchema`, `LessonAnswer`.
 
-Dependências locais declaradas: `@/lib/code-execution/server`, `@/lib/exercises/evaluator`, `@/lib/lessons/types`.
+Declared local dependencies: `@/lib/code-execution/server`, `@/lib/exercises/evaluator`, `@/lib/lessons/types`.
 
-Integrações/imports externos: `server-only`, `zod`.
+External integrations/imports: `server-only`, `zod`.
+
+## src/lib/learning/boss-ids.ts
+
+Source: [src/lib/learning/boss-ids.ts](../../../src/lib/learning/boss-ids.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `learningBossId`, `parseLearningBossId`, `isLearningBossId`, `completedLearningBossIds`, `LEARNING_BOSS_STEPS`.
+
+Contract comments in the source:
+
+> Unit boss ids, shared by the server (lesson building) and the trail map (links).
+
+> A unit boss is keyed by the unit's first lesson, so every route shares it.
+
+> Bosses whose seven steps were all answered correctly.
 
 ## src/lib/learning/catalog-types.ts
 
-Fonte: [src/lib/learning/catalog-types.ts](../../../src/lib/learning/catalog-types.ts)
+Source: [src/lib/learning/catalog-types.ts](../../../src/lib/learning/catalog-types.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `defineLesson`, `LearningLesson`, `LearningCourse`, `StepDraft`.
+Symbols found: `defineLesson`, `LearningLesson`, `LearningCourse`, `StepDraft`.
 
-Dependências locais declaradas: `@/lib/lessons/types`, `./rewards`.
+Declared local dependencies: `@/lib/lessons/types`, `./rewards`.
 
 ## src/lib/learning/catalog.ts
 
-Fonte: [src/lib/learning/catalog.ts](../../../src/lib/learning/catalog.ts)
+Source: [src/lib/learning/catalog.ts](../../../src/lib/learning/catalog.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `getLearningLesson`, `isLessonComplete`, `buildLearningMap`, `mergeLearningMaps`, `LEARNING_COURSES`, `LEARNING_LESSONS`.
+Symbols found: `getLearningLesson`, `isLessonComplete`, `buildLearningMap`, `mergeLearningMaps`, `LEARNING_COURSES`, `LEARNING_LESSONS`.
 
-Dependências locais declaradas: `@/lib/trailsData`, `./foundations`, `./specializations`, `./catalog-types`, `./types`, `./progress`.
+Declared local dependencies: `@/lib/trailsData`, `./foundations`, `./specializations`, `./catalog-types`, `./types`, `./progress`.
 
-Testes associados pelo nome: [src/lib/credentials/**tests**/catalog.test.ts](../../../src/lib/credentials/__tests__/catalog.test.ts), [src/lib/learning/**tests**/catalog.test.ts](../../../src/lib/learning/__tests__/catalog.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/**tests**/catalog.test.ts](../../../src/lib/credentials/__tests__/catalog.test.ts), [src/lib/learning/**tests**/catalog.test.ts](../../../src/lib/learning/__tests__/catalog.test.ts). Other integration tests may cover this module.
+
+## src/lib/learning/catalogEnglish.ts
+
+Source: [src/lib/learning/catalogEnglish.ts](../../../src/lib/learning/catalogEnglish.ts)
+
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
+
+Symbols found: `translateCatalogText`, `localizeNode`, `localizePath`, `localizeKnowledgeMap`, `LEARNING_CATALOG_EN`.
+
+Declared local dependencies: `./types`.
+
+Contract comments in the source:
+
+> English copy for the lesson-map metadata: courses, units, lesson titles and objectives.
+
+> Display copy of the knowledge map in the chosen language; ids and slugs are untouched.
+
+## src/lib/learning/continue-studying.ts
+
+Source: [src/lib/learning/continue-studying.ts](../../../src/lib/learning/continue-studying.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `isStarted`, `pickContinueTrail`, `continueStudyingHref`, `ContinueStudyingTrail`.
+
+Contract comments in the source:
+
+> The trail the learner has invested the most in, or null when none is started.
+
+> Link from the feed back into studying. `resume=1` skips the course dashboard and opens
+> the learner's course in their saved view (trail or map), one tap from the next lesson.
+
+Tests associated by name: [src/lib/learning/**tests**/continue-studying.test.ts](../../../src/lib/learning/__tests__/continue-studying.test.ts). Other integration tests may cover this module.
 
 ## src/lib/learning/foundations.ts
 
-Fonte: [src/lib/learning/foundations.ts](../../../src/lib/learning/foundations.ts)
+Source: [src/lib/learning/foundations.ts](../../../src/lib/learning/foundations.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `wrapProgram`, `dobro`, `total`, `fullProgram`, `buildFoundations`, `FOUNDATION_COURSES`.
+Symbols found: `wrapProgram`, `dobro`, `total`, `fullProgram`, `buildFoundations`, `FOUNDATION_COURSES`.
 
-Dependências locais declaradas: `./catalog-types`.
+Declared local dependencies: `./catalog-types`.
 
-Integrações/imports externos: `fmt`.
+External integrations/imports: `fmt`.
+
+## src/lib/learning/gamify.ts
+
+Source: [src/lib/learning/gamify.ts](../../../src/lib/learning/gamify.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `foundationSlug`, `lessonScope`, `lessonTopic`, `shuffleOptions`, `practiceSteps`, `gamifyLearningLesson`, `buildLearningBoss`.
+
+Declared local dependencies: `@/lib/lessons/types`, `@/lib/lessons/bank/dialect`, `@/lib/lessons/bank`, `@/lib/lessons/bank/types`, `./catalog-types`, `./boss-ids`.
+
+Contract comments in the source:
+
+> Game layer for the learning catalog. The catalog itself (used by progress,
+> certificates and the knowledge map) is never modified: this module only
+> shapes the copy that is served to the learner and graded by the lesson API.
+>
+> - Original step ids and their completion contract stay untouched.
+> - Extra practice steps get new ids and `practice: true`, so they add XP and
+>   variety without ever re-opening a completed lesson.
+> - Options are shuffled deterministically, so the right answer is not always first.
+
+> Topics taught up to each unit of the beginner course, in order.
+
+> Beginner lessons only draw exercises about what the learner has already met.
+
+> Deterministic option shuffle that keeps the answer pointing at the same text.
+
+Tests associated by name: [src/lib/learning/**tests**/gamify.test.ts](../../../src/lib/learning/__tests__/gamify.test.ts). Other integration tests may cover this module.
 
 ## src/lib/learning/language-xp.ts
 
-Fonte: [src/lib/learning/language-xp.ts](../../../src/lib/learning/language-xp.ts)
+Source: [src/lib/learning/language-xp.ts](../../../src/lib/learning/language-xp.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `getUserLanguageXp`, `getLanguageLeaderboard`.
+Symbols found: `getUserLanguageXp`, `getLanguageLeaderboard`.
 
-Dependências locais declaradas: `@/lib/prisma`, `./rewards`.
+Declared local dependencies: `@/lib/prisma`, `./rewards`.
 
-Integrações/imports externos: `server-only`, `@prisma/client`.
+External integrations/imports: `server-only`, `@prisma/client`.
 
 ## src/lib/learning/leaderboard.ts
 
-Fonte: [src/lib/learning/leaderboard.ts](../../../src/lib/learning/leaderboard.ts)
+Source: [src/lib/learning/leaderboard.ts](../../../src/lib/learning/leaderboard.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `getGlobalLeaderboard`.
+Symbols found: `getGlobalLeaderboard`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/leaderboard-identity`, `@/lib/streak`, `@/lib/learning/rewards`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/leaderboard-identity`, `@/lib/streak`, `@/lib/learning/rewards`.
 
-Integrações/imports externos: `server-only`.
+External integrations/imports: `server-only`.
 
 ## src/lib/learning/lesson-progress.ts
 
-Fonte: [src/lib/learning/lesson-progress.ts](../../../src/lib/learning/lesson-progress.ts)
+Source: [src/lib/learning/lesson-progress.ts](../../../src/lib/learning/lesson-progress.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `getLessonProgress`, `requireLessonAccess`, `saveLessonAssessment`.
+Symbols found: `getLessonProgress`, `requireLessonAccess`, `saveLessonAssessment`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`, `@/lib/xp`, `./catalog`, `@/lib/lessons/types`, `./transaction`, `@/lib/credentials/repository`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `@/lib/xp`, `./catalog`, `@/lib/lessons/types`, `./transaction`, `@/lib/credentials/repository`.
 
-Integrações/imports externos: `server-only`, `@prisma/client`.
+External integrations/imports: `server-only`, `@prisma/client`.
 
 ## src/lib/learning/period-leaderboard.ts
 
-Fonte: [src/lib/learning/period-leaderboard.ts](../../../src/lib/learning/period-leaderboard.ts)
+Source: [src/lib/learning/period-leaderboard.ts](../../../src/lib/learning/period-leaderboard.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `getPeriodLeaderboard`.
+Symbols found: `getPeriodLeaderboard`.
 
-Dependências locais declaradas: `./rewards`, `@/lib/prisma`, `./xp-periods`, `@/lib/leaderboard-identity`.
+Declared local dependencies: `./rewards`, `@/lib/prisma`, `./xp-periods`, `@/lib/leaderboard-identity`.
 
-Integrações/imports externos: `server-only`, `@prisma/client`.
+External integrations/imports: `server-only`, `@prisma/client`.
 
 ## src/lib/learning/progress.ts
 
-Fonte: [src/lib/learning/progress.ts](../../../src/lib/learning/progress.ts)
+Source: [src/lib/learning/progress.ts](../../../src/lib/learning/progress.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isKnowledgeCompleted`, `deriveKnowledgeStatus`, `calculatePathProgress`.
+Symbols found: `isKnowledgeCompleted`, `deriveKnowledgeStatus`, `calculatePathProgress`.
 
-Dependências locais declaradas: `@/lib/learning/types`.
+Declared local dependencies: `@/lib/learning/types`.
 
-Testes associados pelo nome: [src/lib/learning/**tests**/progress.test.ts](../../../src/lib/learning/__tests__/progress.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/learning/**tests**/progress.test.ts](../../../src/lib/learning/__tests__/progress.test.ts). Other integration tests may cover this module.
 
 ## src/lib/learning/repository.ts
 
-Fonte: [src/lib/learning/repository.ts](../../../src/lib/learning/repository.ts)
+Source: [src/lib/learning/repository.ts](../../../src/lib/learning/repository.ts)
 
-Consultas e persistência do domínio; conferir transações e controle de acesso.
+Domain queries and persistence; check transactions and access control.
 
-Símbolos localizados: `getKnowledgeMapForUser`.
+Symbols found: `getKnowledgeMapForUser`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/learning/progress`, `@/lib/learning/types`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/learning/progress`, `@/lib/learning/types`.
 
-Integrações/imports externos: `server-only`.
+External integrations/imports: `server-only`.
 
-Testes associados pelo nome: [src/lib/credentials/**tests**/repository.test.ts](../../../src/lib/credentials/__tests__/repository.test.ts), [src/lib/mundinho/**tests**/repository.test.ts](../../../src/lib/mundinho/__tests__/repository.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/**tests**/repository.test.ts](../../../src/lib/credentials/__tests__/repository.test.ts), [src/lib/mundinho/**tests**/repository.test.ts](../../../src/lib/mundinho/__tests__/repository.test.ts). Other integration tests may cover this module.
 
 ## src/lib/learning/rewards.ts
 
-Fonte: [src/lib/learning/rewards.ts](../../../src/lib/learning/rewards.ts)
+Source: [src/lib/learning/rewards.ts](../../../src/lib/learning/rewards.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `getXpBand`, `calculateLevel`, `usersAheadWhere`, `LEARNING_XP`, `XP_BANDS`, `XP_RANK_ORDER`.
+Symbols found: `getXpBand`, `calculateLevel`, `usersAheadWhere`, `LEARNING_XP`, `XP_BANDS`, `XP_RANK_ORDER`.
 
 ## src/lib/learning/specializations.ts
 
-Fonte: [src/lib/learning/specializations.ts](../../../src/lib/learning/specializations.ts)
+Source: [src/lib/learning/specializations.ts](../../../src/lib/learning/specializations.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `localizar`, `frequencias`, `balanceado`, `buscaBinaria`, `unirIntervalos`, `somarArvore`, `formas`, `ordenarTarefas`, `media`, `criar`, `sequencia`, `ativar`, `lotes`, `transformar`, `tentar`, `totalUnico`, `importar`, `responder`, `validarCadastro`, `podeEditar`, `paginar`, `totais`, `atualizar`, `reservar`, `eventoSeguro`, `escapar`, `proximoContador`, `Item`, `resumoItem`, `buscarItens`, `errosFormulario`, `reduzirBusca`, `receberResposta`, `reduzirTarefas`, `SPECIALIZATION_COURSES`.
+Symbols found: `localizar`, `frequencias`, `balanceado`, `buscaBinaria`, `unirIntervalos`, `somarArvore`, `formas`, `ordenarTarefas`, `media`, `criar`, `sequencia`, `ativar`, `lotes`, `transformar`, `tentar`, `totalUnico`, `importar`, `responder`, `validarCadastro`, `podeEditar`, `paginar`, `totais`, `atualizar`, `reservar`, `eventoSeguro`, `escapar`, `proximoContador`, `Item`, `resumoItem`, `buscarItens`, `errosFormulario`, `reduzirBusca`, `receberResposta`, `reduzirTarefas`, `SPECIALIZATION_COURSES`.
 
-Dependências locais declaradas: `./catalog-types`.
+Declared local dependencies: `./catalog-types`.
 
 ## src/lib/learning/transaction.ts
 
-Fonte: [src/lib/learning/transaction.ts](../../../src/lib/learning/transaction.ts)
+Source: [src/lib/learning/transaction.ts](../../../src/lib/learning/transaction.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `learningTransaction`, `LEARNING_TRANSACTION_OPTIONS`.
+Symbols found: `learningTransaction`, `LEARNING_TRANSACTION_OPTIONS`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`, `@/lib/logger`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `@/lib/logger`.
 
-Integrações/imports externos: `server-only`, `@prisma/client`.
+External integrations/imports: `server-only`, `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/learning/**tests**/transaction.test.ts](../../../src/lib/learning/__tests__/transaction.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/learning/**tests**/transaction.test.ts](../../../src/lib/learning/__tests__/transaction.test.ts). Other integration tests may cover this module.
 
 ## src/lib/learning/types.ts
 
-Fonte: [src/lib/learning/types.ts](../../../src/lib/learning/types.ts)
+Source: [src/lib/learning/types.ts](../../../src/lib/learning/types.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `KnowledgeNodeType`, `KnowledgeRelation`, `KnowledgeProgressStatus`, `KnowledgeExerciseSummary`, `KnowledgePrerequisite`, `KnowledgeMapNode`, `KnowledgeMapEdge`, `LearningPathSummary`, `KnowledgeMapData`.
+Symbols found: `KnowledgeNodeType`, `KnowledgeRelation`, `KnowledgeProgressStatus`, `KnowledgeExerciseSummary`, `KnowledgePrerequisite`, `KnowledgeMapNode`, `KnowledgeMapEdge`, `LearningPathSummary`, `KnowledgeMapData`.
 
 ## src/lib/learning/xp-periods.ts
 
-Fonte: [src/lib/learning/xp-periods.ts](../../../src/lib/learning/xp-periods.ts)
+Source: [src/lib/learning/xp-periods.ts](../../../src/lib/learning/xp-periods.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `periodStart`, `recordPeriodXp`, `RankingPeriod`.
+Symbols found: `periodStart`, `recordPeriodXp`, `RankingPeriod`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/learning/**tests**/xp-periods.test.ts](../../../src/lib/learning/__tests__/xp-periods.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/learning/**tests**/xp-periods.test.ts](../../../src/lib/learning/__tests__/xp-periods.test.ts). Other integration tests may cover this module.
+
+## src/lib/lessons/bank/dialect.ts
+
+Source: [src/lib/lessons/bank/dialect.ts](../../../src/lib/lessons/bank/dialect.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `braceBlock`, `braceIfChain`, `dialectFor`, `BankLanguage`, `ValueKind`, `Dialect`, `DIALECTS`, `comment`, `declare`, `assign`, `addAssign`, `print`, `printText`, `str`, `bool`, `boolOut`, `not`, `ifChain`, `whileLoop`, `ret`, `call`, `list`, `len`, `last`, `forEach`.
+
+Contract comments in the source:
+
+> Tiny code writer that renders the same small program in each trail language.
+> Exercise generators describe intent once (declare, loop, print…) and get
+> idiomatic, syntactically valid snippets for JS, TS, Python, Go, Rust and Java.
+
+> How a boolean looks when printed.
+
+> The exact token used to print, used by "complete the code" exercises.
+
+## src/lib/lessons/bank/index.ts
+
+Source: [src/lib/lessons/bank/index.ts](../../../src/lib/lessons/bank/index.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `normalize`, `hashOffset`, `pickTopic`, `trailQuiz`, `isValid`, `drawExercise`, `toStep`, `CHALLENGE_SECONDS`, `BOSS_SECONDS`, `TRAIL_LESSON_LIVES`, `DrawScope`.
+
+Declared local dependencies: `@/lib/trailsData`, `../types`, `./dialect`, `./languages`, `./shared`, `./types`.
+
+Contract comments in the source:
+
+> Seconds per step in timed lessons.
+
+> Topic from the unit title when it says something concrete; otherwise a steady rotation.
+
+> Topics the learner has already met; exercises never come from outside them.
+
+> Beginner course: only exercises that need no idioms beyond the basics.
+
+> Picks an exercise of the requested kind, preferring the lesson topic and never
+> repeating one. Inside a beginner scope it would rather change the format than
+> show something the learner has not been taught.
+
+## src/lib/lessons/bank/languages.ts
+
+Source: [src/lib/lessons/bank/languages.ts](../../../src/lib/lessons/bank/languages.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `toExercise`, `soma`, `LANGUAGE_GENERATORS`.
+
+Declared local dependencies: `./dialect`, `./types`.
+
+Contract comments in the source:
+
+> Hand-written, language-specific exercises: idioms and error handling that do
+> not translate between languages. Options are shuffled by the lesson seed.
+
+> `easy` marks exercises that fit the beginner course.
+
+## src/lib/lessons/bank/shared.ts
+
+Source: [src/lib/lessons/bank/shared.ts](../../../src/lib/lessons/bank/shared.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `trueFalse`, `findBug`, `printCompletion`, `loopHeaderCompletion`, `SHARED_GENERATORS`.
+
+Declared local dependencies: `./types`, `./dialect`.
+
+Contract comments in the source:
+
+> "Find the bug": every option is a numbered line of the snippet.
+
+## src/lib/lessons/bank/types.ts
+
+Source: [src/lib/lessons/bank/types.ts](../../../src/lib/lessons/bank/types.ts)
+
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
+
+Symbols found: `hashString`, `seededRng`, `numericOptions`, `BankTopic`, `BankKind`, `BANK_TOPICS`, `BankExercise`, `Rng`, `GeneratorContext`, `BankGenerator`, `next`, `int`, `make`.
+
+Declared local dependencies: `./dialect`.
+
+Contract comments in the source:
+
+> Language-neutral exercise content; the lesson builder turns it into a LessonStep.
+
+> Restricts a generator to some languages (idioms, error handling…).
+
+> Idioms and concepts beyond the beginner course; hidden from foundation lessons.
+
+> Deterministic PRNG (mulberry32): the same lesson id always builds the same lesson.
+
+> Unique distractors around a numeric answer, never equal to it.
 
 ## src/lib/lessons/evaluators.ts
 
-Fonte: [src/lib/lessons/evaluators.ts](../../../src/lib/lessons/evaluators.ts)
+Source: [src/lib/lessons/evaluators.ts](../../../src/lib/lessons/evaluators.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `evaluateMultipleChoice`, `evaluateCodeCompletion`, `evaluateOrdering`, `evaluateMatching`, `evaluateTerminal`, `evaluateCodeEditor`, `evaluateBlockBuilder`, `EvaluationOutcome`.
+Symbols found: `evaluateMultipleChoice`, `evaluateCodeCompletion`, `evaluateOrdering`, `evaluateMatching`, `evaluateTerminal`, `evaluateCodeEditor`, `evaluateBlockBuilder`, `EvaluationOutcome`.
 
-Dependências locais declaradas: `@/lib/code-runner`, `./types`.
+Declared local dependencies: `@/lib/code-runner`, `./types`.
 
-Testes associados pelo nome: [src/lib/lessons/**tests**/evaluators.test.ts](../../../src/lib/lessons/__tests__/evaluators.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/lessons/**tests**/evaluators.test.ts](../../../src/lib/lessons/__tests__/evaluators.test.ts). Other integration tests may cover this module.
+
+## src/lib/lessons/game.ts
+
+Source: [src/lib/lessons/game.ts](../../../src/lib/lessons/game.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `starsForMistakes`, `parseStoredStars`, `COMBO_MILESTONES`, `TRAIL_STARS_STATE_KEY`, `STAR_LESSON_ID_PATTERN`.
+
+Contract comments in the source:
+
+> Stars for a finished lesson: 3 without mistakes, 2 with up to two, 1 otherwise.
+
+> Combo milestones that deserve a celebration on screen.
+
+> Ids that can earn stars: catalog lessons and unit bosses.
 
 ## src/lib/lessons/registry.ts
 
-Fonte: [src/lib/lessons/registry.ts](../../../src/lib/lessons/registry.ts)
+Source: [src/lib/lessons/registry.ts](../../../src/lib/lessons/registry.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `calcularDesconto`, `isNull`, `identificarTipo`, `saudar`, `dobro`, `formatarPreco`, `generateTopicChallenge`, `classificar`, `somarAte`, `filtrarPares`, `checarTipo`, `buildDynamicLesson`, `generateCurriculumChallenge`, `listarVisiveis`, `normalizarEventos`, `resolver`, `resumirResposta`, `buildCurriculumLesson`, `Item`, `buscaBinaria`, `GET`, `findCurriculumLessonStepById`, `getLessonById`, `HANDCRAFTED_LESSONS`.
+Symbols found: `calcularDesconto`, `isNull`, `identificarTipo`, `saudar`, `dobro`, `formatarPreco`, `generateTopicChallenge`, `classificar`, `somarAte`, `filtrarPares`, `checarTipo`, `buildDynamicLesson`, `generateCurriculumChallenge`, `listarVisiveis`, `normalizarEventos`, `resolver`, `resumirResposta`, `buildCurriculumLesson`, `Item`, `buscaBinaria`, `GET`, `findCurriculumLessonStepById`, `getLessonById`, `HANDCRAFTED_LESSONS`.
 
-Dependências locais declaradas: `@/lib/trailsData`, `@/app/trails/trailCurriculum`, `./types`, `./trailCodeChallenges`, `@/lib/learning/catalog`.
+Declared local dependencies: `@/lib/trailsData`, `@/app/trails/trailCurriculum`, `./types`, `./trailCodeChallenges`, `@/lib/learning/catalog`, `@/lib/learning/gamify`.
 
-Integrações/imports externos: `fmt`.
+External integrations/imports: `fmt`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Constrói dinamicamente uma lição gamificada rica baseada no nível da trilha.
 
@@ -1161,234 +2146,276 @@ Comentários de contrato presentes na fonte:
 
 ## src/lib/lessons/trailCodeChallenges.ts
 
-Fonte: [src/lib/lessons/trailCodeChallenges.ts](../../../src/lib/lessons/trailCodeChallenges.ts)
+Source: [src/lib/lessons/trailCodeChallenges.ts](../../../src/lib/lessons/trailCodeChallenges.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `buildJavascriptCheck`, `createJavascriptProfile`, `buildJavascriptProfile`, `selecionarComponentes`, `resumirEventos`, `normalizarFila`, `compactarLogs`, `encontrarDoisIndices`, `maiorJanelaUnica`, `resumirRespostas`, `encontrarIdsDuplicados`, `buildLanguageFallbackProfile`, `buildCurriculumCodeLesson`.
+Symbols found: `buildJavascriptCheck`, `createJavascriptProfile`, `buildJavascriptProfile`, `selecionarComponentes`, `resumirEventos`, `normalizarFila`, `compactarLogs`, `encontrarDoisIndices`, `maiorJanelaUnica`, `resumirRespostas`, `encontrarIdsDuplicados`, `buildLanguageFallbackProfile`, `buildCurriculumCodeLesson`.
 
-Dependências locais declaradas: `@/app/trails/trailCurriculum`, `./types`.
+Declared local dependencies: `@/app/trails/trailCurriculum`, `./types`.
 
-Integrações/imports externos: `fmt`.
+External integrations/imports: `fmt`.
 
 ## src/lib/lessons/types.ts
 
-Fonte: [src/lib/lessons/types.ts](../../../src/lib/lessons/types.ts)
+Source: [src/lib/lessons/types.ts](../../../src/lib/lessons/types.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `ExerciseType`, `MatchingPair`, `OrderItem`, `BlankSlot`, `TestCase`, `LessonStep`, `Lesson`, `LessonSessionState`.
+Symbols found: `ExerciseType`, `MatchingPair`, `OrderItem`, `BlankSlot`, `TestCase`, `StepVariant`, `LessonStep`, `Lesson`, `LessonSessionState`.
+
+Contract comments in the source:
+
+> Presentation-only flavours of an existing step type; assessment does not change.
+
+> Extra practice: earns XP and stars but never gates lesson completion.
+
+> Seconds to answer before the attempt counts as a miss (timed challenges).
+
+> Game rules for the session. Lessons without it keep the classic behaviour.
+
+> Plain-language summary of what makes this lesson different, shown at the start.
 
 ## src/lib/logger.ts
 
-Fonte: [src/lib/logger.ts](../../../src/lib/logger.ts)
+Source: [src/lib/logger.ts](../../../src/lib/logger.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `LogMeta`, `logger`, `info`, `warn`, `error`, `debug`.
+Symbols found: `LogMeta`, `logger`, `info`, `warn`, `error`, `debug`.
+
+## src/lib/mention-text.ts
+
+Source: [src/lib/mention-text.ts](../../../src/lib/mention-text.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `mentionedUsernames`, `activeMention`, `mentionPattern`.
+
+Contract comments in the source:
+
+> Usernames are ASCII, case-insensitive and may contain a hyphen.
+
+Tests associated by name: [src/lib/**tests**/mention-text.test.ts](../../../src/lib/__tests__/mention-text.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mentions.tsx
 
-Fonte: [src/lib/mentions.tsx](../../../src/lib/mentions.tsx)
+Source: [src/lib/mentions.tsx](../../../src/lib/mentions.tsx)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `parseMentions`.
+Symbols found: `parseMentions`.
 
-Integrações/imports externos: `next/link`, `react`.
+Declared local dependencies: `./mention-text`.
 
-Testes associados pelo nome: [src/lib/**tests**/mentions.test.tsx](../../../src/lib/__tests__/mentions.test.tsx). Outros testes de integração podem cobrir este módulo.
+External integrations/imports: `next/link`, `react`.
+
+Tests associated by name: [src/lib/**tests**/mentions.test.tsx](../../../src/lib/__tests__/mentions.test.tsx). Other integration tests may cover this module.
 
 ## src/lib/microcopy.ts
 
-Fonte: [src/lib/microcopy.ts](../../../src/lib/microcopy.ts)
+Source: [src/lib/microcopy.ts](../../../src/lib/microcopy.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `MICROCOPY`.
+Symbols found: `MICROCOPY`.
 
 ## src/lib/mobile/auth-bootstrap.ts
 
-Fonte: [src/lib/mobile/auth-bootstrap.ts](../../../src/lib/mobile/auth-bootstrap.ts)
+Source: [src/lib/mobile/auth-bootstrap.ts](../../../src/lib/mobile/auth-bootstrap.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `metadataText`, `initialUsername`, `usernameForAttempt`, `avatarUrl`, `errorCode`, `bootstrapMobileUser`, `syncApplicationProfile`.
+Symbols found: `metadataText`, `initialUsername`, `usernameForAttempt`, `avatarUrl`, `errorCode`, `bootstrapMobileUser`, `syncApplicationProfile`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/config`, `@/lib/errors`, `@/lib/supabase/oauth`, `@/lib/connection-errors`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/config`, `@/lib/errors`, `@/lib/supabase/oauth`, `@/lib/connection-errors`.
 
-Integrações/imports externos: `server-only`, `node:crypto`, `@supabase/supabase-js`.
+External integrations/imports: `server-only`, `node:crypto`, `@supabase/supabase-js`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Only call with the User returned by Supabase Auth's verified getUser(token).
 
-Testes associados pelo nome: [src/lib/mobile/**tests**/auth-bootstrap.test.ts](../../../src/lib/mobile/__tests__/auth-bootstrap.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/mobile/**tests**/auth-bootstrap.test.ts](../../../src/lib/mobile/__tests__/auth-bootstrap.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mobile/company-access.ts
 
-Fonte: [src/lib/mobile/company-access.ts](../../../src/lib/mobile/company-access.ts)
+Source: [src/lib/mobile/company-access.ts](../../../src/lib/mobile/company-access.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `requireCompanyAccess`.
+Symbols found: `requireCompanyAccess`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`.
 
-Testes associados pelo nome: [src/lib/mobile/**tests**/company-access.test.ts](../../../src/lib/mobile/__tests__/company-access.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/mobile/**tests**/company-access.test.ts](../../../src/lib/mobile/__tests__/company-access.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mobile/lesson.ts
 
-Fonte: [src/lib/mobile/lesson.ts](../../../src/lib/mobile/lesson.ts)
+Source: [src/lib/mobile/lesson.ts](../../../src/lib/mobile/lesson.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `publicLesson`, `PublicLesson`.
+Symbols found: `publicLesson`, `PublicLesson`.
 
-Dependências locais declaradas: `@/lib/lessons/types`.
+Declared local dependencies: `@/lib/lessons/types`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Allowlist, so future server-only answer keys cannot accidentally enter a bundle.
 
-Testes associados pelo nome: [src/lib/mobile/**tests**/lesson.test.ts](../../../src/lib/mobile/__tests__/lesson.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/mobile/**tests**/lesson.test.ts](../../../src/lib/mobile/__tests__/lesson.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mobile/push.ts
 
-Fonte: [src/lib/mobile/push.ts](../../../src/lib/mobile/push.ts)
+Source: [src/lib/mobile/push.ts](../../../src/lib/mobile/push.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `sendMobilePush`.
+Symbols found: `sendMobilePush`.
 
-Dependências locais declaradas: `@/lib/prisma`.
+Declared local dependencies: `@/lib/prisma`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Called only for persisted activity; notification contents stay private on lock screens.
 
 ## src/lib/motion.ts
 
-Fonte: [src/lib/motion.ts](../../../src/lib/motion.ts)
+Source: [src/lib/motion.ts](../../../src/lib/motion.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `springSnappy`, `springBouncy`, `springGentle`, `springReaction`, `fadeVariants`, `modalContentVariants`, `staggerContainerVariants`, `staggerItemVariants`, `newPostsPillVariants`, `reactionPickerVariants`, `reactionItemVariants`, `bottomSheetVariants`, `optimisticPostVariants`, `levelUpOverlayVariants`, `levelUpBadgeVariants`, `crossfadeVariants`, `slideDownVariants`, `mentionDropdownVariants`, `popoverMenuVariants`, `dmMessageVariants`, `dmStaggerContainer`, `notifStaggerContainer`, `notifItemVariants`.
+Symbols found: `springSnappy`, `springBouncy`, `springGentle`, `springReaction`, `fadeVariants`, `modalContentVariants`, `staggerContainerVariants`, `staggerItemVariants`, `newPostsPillVariants`, `reactionPickerVariants`, `reactionItemVariants`, `bottomSheetVariants`, `optimisticPostVariants`, `levelUpOverlayVariants`, `levelUpBadgeVariants`, `crossfadeVariants`, `slideDownVariants`, `mentionDropdownVariants`, `popoverMenuVariants`, `dmMessageVariants`, `dmStaggerContainer`, `notifStaggerContainer`, `notifItemVariants`.
 
-Dependências locais declaradas: `@/lib/config`.
+Declared local dependencies: `@/lib/config`.
 
-Integrações/imports externos: `framer-motion`.
+External integrations/imports: `framer-motion`.
 
 ## src/lib/mundinho/arena-rules.ts
 
-Fonte: [src/lib/mundinho/arena-rules.ts](../../../src/lib/mundinho/arena-rules.ts)
+Source: [src/lib/mundinho/arena-rules.ts](../../../src/lib/mundinho/arena-rules.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `arenaCanWalk`, `arenaMove`, `validArenaPosition`, `arenaOpponent`, `advanceArenaTurn`, `arenaNeedsExercise`, `arenaAttackDamage`, `chooseArenaAttack`, `ARENA`, `ARENA_TURN_MS`, `ARENA_ONLINE_MS`, `ARENA_INVITE_MS`.
+Symbols found: `arenaCanWalk`, `arenaMove`, `validArenaPosition`, `arenaOpponent`, `advanceArenaTurn`, `arenaNeedsExercise`, `arenaAttackDamage`, `chooseArenaAttack`, `ARENA`, `ARENA_EXIT_MOUTH`, `ARENA_TURN_MS`, `ARENA_ONLINE_MS`, `ARENA_INVITE_MS`.
 
-Dependências locais declaradas: `./arena-types`, `./equipment`, `./rules`.
+Declared local dependencies: `./arena-types`, `./equipment`, `./rules`.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/arena-rules.test.ts](../../../src/lib/mundinho/__tests__/arena-rules.test.ts). Outros testes de integração podem cobrir este módulo.
+Contract comments in the source:
+
+> Dark opening of the stairs painted into blue-arena.png (x 361–406,
+> y 424–445). Like the clearing's hole, the player drops in once their feet
+> reach it.
+
+Tests associated by name: [src/lib/mundinho/**tests**/arena-rules.test.ts](../../../src/lib/mundinho/__tests__/arena-rules.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/arena-types.ts
 
-Fonte: [src/lib/mundinho/arena-types.ts](../../../src/lib/mundinho/arena-types.ts)
+Source: [src/lib/mundinho/arena-types.ts](../../../src/lib/mundinho/arena-types.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `ArenaSkill`, `ArenaPosition`, `ArenaMatch`, `ArenaPlayer`, `ArenaInvitation`, `ArenaState`, `ArenaAction`, `ArenaTransport`.
+Symbols found: `ArenaSkill`, `ArenaTurnOutcome`, `ArenaPosition`, `ArenaMatch`, `ArenaPlayer`, `ArenaInvitation`, `ArenaState`, `ArenaAction`, `ArenaTransport`.
 
-Dependências locais declaradas: `./types`, `./equipment`, `./rules`.
+Declared local dependencies: `./types`, `./equipment`, `./rules`.
 
 ## src/lib/mundinho/arena.ts
 
-Fonte: [src/lib/mundinho/arena.ts](../../../src/lib/mundinho/arena.ts)
+Source: [src/lib/mundinho/arena.ts](../../../src/lib/mundinho/arena.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `invalid`, `member`, `mutual`, `activeRoom`, `roomSnapshot`, `view`, `arena`, `arenaActionSchema`.
+Symbols found: `arenaChallenge`, `invalid`, `member`, `mutual`, `activeRoom`, `roomSnapshot`, `view`, `arena`, `arenaActionSchema`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`, `@/lib/profile-style`, `@/lib/code-execution/server`, `@/lib/ratelimit`, `./types`, `./codeChallenges`, `./equipment`, `./codeChallengeStructures`, `./arena-rules`, `./arena-types`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `@/lib/profile-style`, `@/lib/code-execution/server`, `@/lib/ratelimit`, `./types`, `./codeChallenges`, `./equipment`, `./quizzes`, `./rules`, `./codeChallengeStructures`, `./arena-rules`, `./arena-types`.
 
-Integrações/imports externos: `server-only`, `node:crypto`, `@prisma/client`, `zod`.
+External integrations/imports: `server-only`, `node:crypto`, `@prisma/client`, `zod`.
+
+Contract comments in the source:
+
+> The exercise guarding this turn's blow. The skill picks the kind (concept
+> quiz, find the bug or code); the scenario and turn pick the entry, so both
+> players' views and every retry agree without storing it.
 
 ## src/lib/mundinho/avatar-palettes.ts
 
-Fonte: [src/lib/mundinho/avatar-palettes.ts](../../../src/lib/mundinho/avatar-palettes.ts)
+Source: [src/lib/mundinho/avatar-palettes.ts](../../../src/lib/mundinho/avatar-palettes.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `SkinPalette`, `SKIN_PALETTES`, `SKIN`, `HAIR_SHADES`, `EYE_COLORS`, `OUTFIT_SPECS`, `OUTFIT`.
+Symbols found: `SkinPalette`, `SKIN_PALETTES`, `SKIN`, `HAIR_SHADES`, `EYE_COLORS`, `OUTFIT_SPECS`, `OUTFIT`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > 9 Shaded Skin Palettes with 4-level shading ramps + blush,
 > matching the user reference grid and original 32x32 spr_stacklyst001 chibi.
 
 ## src/lib/mundinho/battleAudio.ts
 
-Fonte: [src/lib/mundinho/battleAudio.ts](../../../src/lib/mundinho/battleAudio.ts)
+Source: [src/lib/mundinho/battleAudio.ts](../../../src/lib/mundinho/battleAudio.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `BattleCue`, `BattleAudio`, `unlock`, `setEnabled`, `setForeground`, `setBattle`, `setWorld`, `play`, `dispose`.
+Symbols found: `BattleCue`, `BattleAudio`, `unlock`, `setEnabled`, `setForeground`, `setBattle`, `setWorld`, `setBoss`, `setScene`, `play`, `dispose`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
-> Offline chiptune channel. Context is unlocked inside a pointer/key gesture, before API awaits.
+> Every fight, creature or boss, shares the boss song; exploring plays the world song.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/battleAudio.test.ts](../../../src/lib/mundinho/__tests__/battleAudio.test.ts). Outros testes de integração podem cobrir este módulo.
+> Original game audio, decoded once and looped on the audio clock after a gesture.
+
+Tests associated by name: [src/lib/mundinho/**tests**/battleAudio.test.ts](../../../src/lib/mundinho/__tests__/battleAudio.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/code-paths.ts
 
-Fonte: [src/lib/mundinho/code-paths.ts](../../../src/lib/mundinho/code-paths.ts)
+Source: [src/lib/mundinho/code-paths.ts](../../../src/lib/mundinho/code-paths.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `codePathInfo`.
+Symbols found: `codePathInfo`.
 
-Dependências locais declaradas: `./types`.
+Declared local dependencies: `./types`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > A path label describes the whole segment between objectives, never a hidden tile cost.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/code-paths.test.ts](../../../src/lib/mundinho/__tests__/code-paths.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/mundinho/**tests**/code-paths.test.ts](../../../src/lib/mundinho/__tests__/code-paths.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/codeChallengeStructures.ts
 
-Fonte: [src/lib/mundinho/codeChallengeStructures.ts](../../../src/lib/mundinho/codeChallengeStructures.ts)
+Source: [src/lib/mundinho/codeChallengeStructures.ts](../../../src/lib/mundinho/codeChallengeStructures.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `children`, `visit`, `callName`, `hasCall`, `hasFinalElse`, `instrumentLoopBody`, `parsedStructures`, `goTokens`, `goStructures`, `worldCall`, `bodyAt`, `finalElse`, `instrumentChallengeSource`.
+Symbols found: `children`, `visit`, `callName`, `hasCall`, `hasFinalElse`, `instrumentLoopBody`, `parsedStructures`, `goTokens`, `goStructures`, `worldCall`, `bodyAt`, `finalElse`, `instrumentChallengeSource`.
 
-Dependências locais declaradas: `./types`.
+Declared local dependencies: `./types`.
 
-Integrações/imports externos: `server-only`, `@codemirror/lang-javascript`, `@codemirror/lang-python`, `@codemirror/lang-rust`, `@codemirror/lang-java`, `@lezer/common`.
+External integrations/imports: `server-only`, `@codemirror/lang-javascript`, `@codemirror/lang-python`, `@codemirror/lang-rust`, `@codemirror/lang-java`, `@lezer/common`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Go's quoted strings, raw strings, runes and both comment forms are excluded before keyword analysis.
 
 > Parse real control flow on the server; instrumentation is observed by the isolated runtime.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/codeChallengeStructures.test.ts](../../../src/lib/mundinho/__tests__/codeChallengeStructures.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/mundinho/**tests**/codeChallengeStructures.test.ts](../../../src/lib/mundinho/__tests__/codeChallengeStructures.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/codeChallenges.ts
 
-Fonte: [src/lib/mundinho/codeChallenges.ts](../../../src/lib/mundinho/codeChallenges.ts)
+Source: [src/lib/mundinho/codeChallenges.ts](../../../src/lib/mundinho/codeChallenges.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `challengeExecutionLanguage`, `starter`, `learningLevel`, `publicScenario`, `codeChallenges`, `codeChallenge`, `challengeProgram`, `replayTrace`, `evaluateTrace`.
+Symbols found: `challengeExecutionLanguage`, `starter`, `learningLevel`, `publicScenario`, `codeChallenges`, `codeChallenge`, `challengeProgram`, `replayTrace`, `evaluateTrace`.
 
-Dependências locais declaradas: `./types`.
+Declared local dependencies: `./types`.
 
-Integrações/imports externos: `fmt`.
+External integrations/imports: `fmt`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > New challenges are stable by id, so an active battle remains resumable.
 
@@ -1398,17 +2425,17 @@ Comentários de contrato presentes na fonte:
 
 > Simulates only the trace; it is also shared by the animated board.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/codeChallenges.test.ts](../../../src/lib/mundinho/__tests__/codeChallenges.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/mundinho/**tests**/codeChallenges.test.ts](../../../src/lib/mundinho/__tests__/codeChallenges.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/equipment.ts
 
-Fonte: [src/lib/mundinho/equipment.ts](../../../src/lib/mundinho/equipment.ts)
+Source: [src/lib/mundinho/equipment.ts](../../../src/lib/mundinho/equipment.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `equipmentPrice`, `hasBugHunterTitle`, `equipmentStats`, `directAttack`, `equipmentDropPool`, `equipmentBonusLabel`, `EquipmentSlot`, `Equipment`, `EQUIPMENT`, `EQUIPMENT_SLOTS`, `BUG_HUNTER_TITLE_ID`, `CombatStats`.
+Symbols found: `equipmentPrice`, `hasBugHunterTitle`, `equipmentStats`, `directAttack`, `equipmentDropPool`, `equipmentBonusLabel`, `EquipmentSlot`, `Equipment`, `EQUIPMENT`, `EQUIPMENT_SLOTS`, `BUG_HUNTER_TITLE_ID`, `CombatStats`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Store prices are server-owned and shared with the client display.
 
@@ -1418,211 +2445,403 @@ Comentários de contrato presentes na fonte:
 
 > Rarity weights are 6:3:1; tougher creatures add rare and epic items to the pool.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/equipment.test.ts](../../../src/lib/mundinho/__tests__/equipment.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/mundinho/**tests**/equipment.test.ts](../../../src/lib/mundinho/__tests__/equipment.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/hair-colors.ts
 
-Fonte: [src/lib/mundinho/hair-colors.ts](../../../src/lib/mundinho/hair-colors.ts)
+Source: [src/lib/mundinho/hair-colors.ts](../../../src/lib/mundinho/hair-colors.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `avatarHairColor`, `withAvatarHairColor`, `hairColorTransfer`, `LEGACY_HAIR_COLORS`, `LEGACY_HAIR_NAMES`, `NATURAL_HAIR_OPTIONS`.
+Symbols found: `avatarHairColor`, `withAvatarHairColor`, `hairColorTransfer`, `LEGACY_HAIR_COLORS`, `LEGACY_HAIR_NAMES`, `NATURAL_HAIR_OPTIONS`.
 
-Dependências locais declaradas: `./types`.
+Declared local dependencies: `./types`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Persisted indices and sprite rows must stay stable for existing avatars.
 
 > Transfer the existing silver pixels to a new base, preserving ink, shading and alpha.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/hair-colors.test.ts](../../../src/lib/mundinho/__tests__/hair-colors.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/mundinho/**tests**/hair-colors.test.ts](../../../src/lib/mundinho/__tests__/hair-colors.test.ts). Other integration tests may cover this module.
+
+## src/lib/mundinho/i18n.server.ts
+
+Source: [src/lib/mundinho/i18n.server.ts](../../../src/lib/mundinho/i18n.server.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `always`, `wraps`, `preserves`, `translateServerString`, `localizeMundinhoPayload`, `translateMundinhoError`, `wantsEnglish`.
+
+Declared local dependencies: `./i18n`, `./quizzes`.
+
+Contract comments in the source:
+
+> Comments inside starter code that should read in English.
+
+> Deep-translates every known pt-BR string in a Mundinho API payload.
+
+> Translates the message of an error thrown by the Mundinho services, keeping its type.
+
+## src/lib/mundinho/i18n.ts
+
+Source: [src/lib/mundinho/i18n.ts](../../../src/lib/mundinho/i18n.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `trTail`, `translateSentences`, `createMundinhoTranslator`, `translateMundinho`, `MundinhoLanguage`, `MUNDINHO_EN`, `MUNDINHO_EN_PATTERNS`, `MUNDINHO_LANGUAGE_HEADER`.
+
+Contract comments in the source:
+
+> Exact pt-BR → English strings shown by Mundinho screens or sent by its API.
+
+> Templated messages composed on the server; captured names are translated recursively.
+
+> Builds a translator from a dictionary; used on the client and, with more entries, on the server.
+
+Tests associated by name: [src/lib/mundinho/**tests**/i18n.test.ts](../../../src/lib/mundinho/__tests__/i18n.test.ts). Other integration tests may cover this module.
+
+## src/lib/mundinho/potions.ts
+
+Source: [src/lib/mundinho/potions.ts](../../../src/lib/mundinho/potions.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `isPotion`, `potionCounts`, `potionForRoll`, `withoutOnePotion`, `readBattleUsed`, `writeBattleUsed`, `POTIONS`, `PotionId`, `POTION_IDS`, `POTION_HEAL`, `REGEN_HP`, `REGEN_TURNS`, `STRENGTH_BONUS`, `POTION_DROP_CHANCE`, `POTION_WEIGHTS`, `BattleEffects`.
+
+Contract comments in the source:
+
+> Potions drop from defeated creatures and are used during creature battles.
+> Drinking one is the turn's action: the creature counters afterwards.
+>
+> Storage needs no schema change: each potion owned is one `potion-*` entry in
+> the player's inventory array (equipment code only looks up equipment ids),
+> and a battle's active effects live in its `used` array as `fx:` entries
+> beside the question ids it has already asked.
+
+> Chance (in %) that a won battle drops a potion, and how likely each one is.
+
+> Picks a potion from a 0–99 roll, following POTION_WEIGHTS.
+
+> Removes a single owned potion from an inventory, keeping everything else.
+
+> Splits a battle's `used` list into the asked question ids and its potion effects.
 
 ## src/lib/mundinho/questions.ts
 
-Fonte: [src/lib/mundinho/questions.ts](../../../src/lib/mundinho/questions.ts)
+Source: [src/lib/mundinho/questions.ts](../../../src/lib/mundinho/questions.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `id`, `publicQuestion`, `QUESTIONS`.
+Symbols found: `id`, `publicQuestion`, `QUESTIONS`.
 
-Dependências locais declaradas: `./types`.
+Declared local dependencies: `./types`.
+
+## src/lib/mundinho/quizzes.ts
+
+Source: [src/lib/mundinho/quizzes.ts](../../../src/lib/mundinho/quizzes.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `usually`, `should`, `is`, `works`, `says`, `maiorDeIdade`, `precisa`, `needs`, `carregar`, `saudacao`, `to`, `dominio`, `does`, `with`, `quizPool`, `findQuiz`, `publicQuiz`, `QuizKind`, `ChallengeKind`, `Quiz`, `QUIZZES`, `QUIZ_EN`.
+
+Declared local dependencies: `./questions`, `./rules`, `./types`.
+
+External integrations/imports: `],
+    answer: 1,
+    explanation: [
+      `.
+
+Contract comments in the source:
+
+> Core programming ideas, asked in every programming language.
+
+> Web basics, asked in HTML and CSS battles.
+
+> Find the bug: four short snippets per language, each with one real mistake.
+
+> What the client may see: no answer, no explanation.
+
+> English copy for the new quizzes, merged into the server translator.
+
+Tests associated by name: [src/lib/mundinho/**tests**/quizzes.test.ts](../../../src/lib/mundinho/__tests__/quizzes.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/repository.ts
 
-Fonte: [src/lib/mundinho/repository.ts](../../../src/lib/mundinho/repository.ts)
+Source: [src/lib/mundinho/repository.ts](../../../src/lib/mundinho/repository.ts)
 
-Consultas e persistência do domínio; conferir transações e controle de acesso.
+Domain queries and persistence; check transactions and access control.
 
-Símbolos localizados: `fail`, `encounterLevel`, `battleView`, `credit`, `resolveBattleAction`, `missions`, `adventure`, `actionSchema`.
+Symbols found: `fail`, `encounterLevel`, `battleView`, `credit`, `endTurn`, `resolveBattleAction`, `missions`, `adventure`, `actionSchema`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`, `@/lib/learning/catalog`, `./types`, `./rules`, `./questions`, `./codeChallenges`, `@/lib/code-execution/server`, `./codeChallengeStructures`, `./avatar-palettes`, `./equipment`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `@/lib/learning/catalog`, `./types`, `./rules`, `./quizzes`, `./potions`, `./codeChallenges`, `@/lib/code-execution/server`, `./codeChallengeStructures`, `./avatar-palettes`, `./hairstyles.json`, `./equipment`.
 
-Integrações/imports externos: `node:crypto`, `@prisma/client`, `zod`.
+External integrations/imports: `node:crypto`, `@prisma/client`, `zod`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
+
+> Closes a creature battle turn after the creature's counter: an active
+> regeneration heals, and running out of turns loses the battle. Returns the
+> regeneration feedback, if any.
 
 > All mutations for one player serialize on a database row, across servers/devices.
 
-Testes associados pelo nome: [src/lib/credentials/**tests**/repository.test.ts](../../../src/lib/credentials/__tests__/repository.test.ts), [src/lib/mundinho/**tests**/repository.test.ts](../../../src/lib/mundinho/__tests__/repository.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/credentials/**tests**/repository.test.ts](../../../src/lib/credentials/__tests__/repository.test.ts), [src/lib/mundinho/**tests**/repository.test.ts](../../../src/lib/mundinho/__tests__/repository.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/rules.ts
 
-Fonte: [src/lib/mundinho/rules.ts](../../../src/lib/mundinho/rules.ts)
+Source: [src/lib/mundinho/rules.ts](../../../src/lib/mundinho/rules.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `canChallengeCreature`, `creatureStats`, `dayKey`, `checkinStatus`, `resolveTurn`, `SKILLS`.
+Symbols found: `canChallengeCreature`, `creatureStats`, `dayKey`, `checkinStatus`, `enemyCounterDamage`, `resolveTurn`, `SKILLS`, `SKILL_CHALLENGE`.
 
-Dependências locais declaradas: `./types`.
+Declared local dependencies: `./types`.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/rules.test.ts](../../../src/lib/mundinho/__tests__/rules.test.ts). Outros testes de integração podem cobrir este módulo.
+Contract comments in the source:
+
+> Each skill is guarded by a different kind of challenge when the blow is not
+> direct: a concept quiz, finding a bug, or a code exercise.
+
+> What the creature deals back at the end of a turn: a full hit after a missed
+> blow, a lighter one otherwise (a landed blow or drinking a potion).
+
+> Extra damage on a landed blow, e.g. from a strength potion.
+
+Tests associated by name: [src/lib/mundinho/**tests**/rules.test.ts](../../../src/lib/mundinho/__tests__/rules.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/types.ts
 
-Fonte: [src/lib/mundinho/types.ts](../../../src/lib/mundinho/types.ts)
+Source: [src/lib/mundinho/types.ts](../../../src/lib/mundinho/types.ts)
 
-Contratos, validação ou catálogo do domínio; distinguir tipos estáticos de validação runtime.
+Domain contracts, validation or catalog; tell static types apart from runtime validation.
 
-Símbolos localizados: `levelProgress`, `LANGUAGES`, `BattleLanguage`, `LANGUAGE_NAMES`, `Avatar`, `DEFAULT_AVATAR`, `ADA_AVATAR`, `Item`, `ITEMS`, `CHECKIN_REWARDS`, `CREATURES`, `CodeAction`, `CodeTile`, `PublicQuestion`, `CodeRun`, `BattleView`, `Mission`, `AdventureState`, `Course`, `AdventureAction`, `AdventureTransport`.
+Symbols found: `levelProgress`, `LANGUAGES`, `BattleLanguage`, `LANGUAGE_NAMES`, `Avatar`, `DEFAULT_AVATAR`, `Item`, `ITEMS`, `CHECKIN_REWARDS`, `CREATURES`, `CodeAction`, `CodeTile`, `PublicQuestion`, `CodeRun`, `BattleView`, `Mission`, `AdventureState`, `Course`, `AdventureAction`, `AdventureTransport`.
 
-Dependências locais declaradas: `../learning/rewards`, `./equipment`.
+Declared local dependencies: `../learning/rewards`, `./equipment`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
-> Ada has her own appearance, independent of the player's wardrobe.
+> concept: multiple-choice quiz · bug: find the mistake in `snippet` · code: exercise.
+
+> Source shown with line numbers for find-the-bug questions.
+
+> Potion effects in play this battle.
+
+## src/lib/mundinho/veil-boss.ts
+
+Source: [src/lib/mundinho/veil-boss.ts](../../../src/lib/mundinho/veil-boss.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `aimMarker`, `strikeDamage`, `volley`, `advanceShots`, `FIELD`, `VEIL_BOSS_HP`, `DODGE_SECONDS`, `FIRST_VOLLEY`, `VOLLEY_INTERVAL`, `Shot`, `Soul`, `freshSoul`, `limit`.
+
+Contract comments in the source:
+
+> Three alternating attacks: falling gates, crossing rows, then aimed volleys.
+
+Tests associated by name: [src/lib/mundinho/**tests**/veil-boss.test.ts](../../../src/lib/mundinho/__tests__/veil-boss.test.ts). Other integration tests may cover this module.
 
 ## src/lib/mundinho/world.ts
 
-Fonte: [src/lib/mundinho/world.ts](../../../src/lib/mundinho/world.ts)
+Source: [src/lib/mundinho/world.ts](../../../src/lib/mundinho/world.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `movementDirection`, `canWalk`, `movePlayer`, `WORLD`, `COLLISIONS`, `SCENERY`, `worldDepth`, `WORLD_OBJECTS`.
+Symbols found: `holeMouth`, `insideZone`, `movementDirection`, `canWalk`, `movePlayer`, `walkablePosition`, `WORLD`, `PROP_GEOMETRY`, `SCENERY`, `ROCKS`, `WORLD_OBJECTS`, `COLLISIONS`, `worldDepth`, `GROUND_DEPTH`.
 
-Dependências locais declaradas: `./geometry.json`.
+Declared local dependencies: `./geometry.json`.
 
-Testes associados pelo nome: [src/lib/mundinho/**tests**/world.test.ts](../../../src/lib/mundinho/__tests__/world.test.ts). Outros testes de integração podem cobrir este módulo.
+Contract comments in the source:
+
+> Holes and rifts are flat on the grass, so every standing sprite covers them.
+
+> Dark opening of the 64×48 hole sprite (pixels 14–49 × 16–31), relative to the
+> object's anchor at the sprite's bottom centre. The feet must reach the
+> opening, not the lower rim, before the player drops in.
+
+> The forest edge is solid: nobody disappears under the crowns around the clearing.
+
+Tests associated by name: [src/lib/mundinho/**tests**/world.test.ts](../../../src/lib/mundinho/__tests__/world.test.ts). Other integration tests may cover this module.
 
 ## src/lib/onboarding.ts
 
-Fonte: [src/lib/onboarding.ts](../../../src/lib/onboarding.ts)
+Source: [src/lib/onboarding.ts](../../../src/lib/onboarding.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `parseOnboarding`, `ONBOARDING_STATE_KEY`, `onboardingLanguageSchema`, `onboardingSchema`, `OnboardingPreferences`.
+Symbols found: `parseOnboarding`, `ONBOARDING_STATE_KEY`, `onboardingLanguageSchema`, `studySchema`, `Study`, `onboardingSchema`, `OnboardingPreferences`.
 
-Integrações/imports externos: `zod`.
+Declared local dependencies: `./feed-preferences`.
+
+External integrations/imports: `zod`.
+
+Contract comments in the source:
+
+> What the person said about themselves. Only the onboarding writes it.
+
+> In the order they were picked: the first one weighs the most.
+
+> Days of the week, 0 is Sunday.
 
 ## src/lib/pagination.ts
 
-Fonte: [src/lib/pagination.ts](../../../src/lib/pagination.ts)
+Source: [src/lib/pagination.ts](../../../src/lib/pagination.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `encodeCursor`, `decodeCursor`, `buildCursorWhere`.
+Symbols found: `encodeCursor`, `decodeCursor`, `buildCursorWhere`.
 
-Dependências locais declaradas: `./errors`.
+Declared local dependencies: `./errors`.
 
 ## src/lib/platform-presence.ts
 
-Fonte: [src/lib/platform-presence.ts](../../../src/lib/platform-presence.ts)
+Source: [src/lib/platform-presence.ts](../../../src/lib/platform-presence.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `recordPlatformPresence`, `getPlatformPresence`, `PRESENCE_WINDOW_SECONDS`, `PlatformPresenceSummary`.
+Symbols found: `recordPlatformPresence`, `getPlatformPresence`, `PRESENCE_WINDOW_SECONDS`, `PRESENCE_KEY`, `PlatformPresenceSummary`.
 
-Dependências locais declaradas: `@/lib/prisma`.
+Declared local dependencies: `@/lib/prisma`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > One row per verified account, shared by devices/tabs. Never touches learning activity.
 
 > A single database snapshot; samples are public community photos, not invented online members.
 
+## src/lib/platform-sounds.ts
+
+Source: [src/lib/platform-sounds.ts](../../../src/lib/platform-sounds.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `soundOnset`, `SoundType`, `PlatformSounds`, `unlock`, `prepare`, `play`, `stop`.
+
+Contract comments in the source:
+
+> Slides to this pitch by the end of the note.
+
+> Seconds after the sound starts.
+
+> The answer sounds lessons have always used: a rising E-A-E chord for a right
+> answer and a falling buzz for a wrong one. They are synthesized so they start
+> with the click, even before any audio file has downloaded.
+
+> Skip encoded leading silence, retaining a short attack margin to avoid clicks.
+
+> Assets decode before interaction. A cold click gets immediate synthesized feedback,
+> never a second, late sound when a download or decoder eventually finishes.
+
+> One synthesized note with a 4 ms attack, so it never clicks.
+
+Tests associated by name: [src/lib/**tests**/platform-sounds.test.ts](../../../src/lib/__tests__/platform-sounds.test.ts). Other integration tests may cover this module.
+
 ## src/lib/post-composer.ts
 
-Fonte: [src/lib/post-composer.ts](../../../src/lib/post-composer.ts)
+Source: [src/lib/post-composer.ts](../../../src/lib/post-composer.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `insertAtCursor`, `insertAtEditor`, `appendPostExtras`, `parsePostExtras`, `resetPostComposerExtras`, `ReplyAudience`, `REPLY_AUDIENCE_OPTIONS`, `EMOJI_CATEGORIES`, `QUICK_LOCATIONS`, `ParsedPostExtras`.
+Symbols found: `insertAtCursor`, `insertAtEditor`, `appendPostExtras`, `readReplyAudience`, `withReplyAudience`, `parsePostExtras`, `resetPostComposerExtras`, `ReplyAudience`, `REPLY_AUDIENCE_OPTIONS`, `EMOJI_CATEGORIES`, `EMOJI_NAMES`, `QUICK_LOCATIONS`, `ParsedPostExtras`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
+
+> Portuguese and English names, used by the emoji picker's search and preview.
+
+> Reads who may reply from the trailing composer marker (no marker means everyone).
+
+> Rewrites the trailing reply-audience marker, keeping the rest of the body as is.
 
 > Separates the legacy composer markers from the visible post copy.
 > Posts already published keep working without a database migration.
 
-Testes associados pelo nome: [src/lib/**tests**/post-composer.test.ts](../../../src/lib/__tests__/post-composer.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/post-composer.test.ts](../../../src/lib/__tests__/post-composer.test.ts). Other integration tests may cover this module.
 
 ## src/lib/post-content.ts
 
-Fonte: [src/lib/post-content.ts](../../../src/lib/post-content.ts)
+Source: [src/lib/post-content.ts](../../../src/lib/post-content.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `PostAttachment`, `PostPollDraft`, `PostPoll`, `PostAudience`.
+Symbols found: `isUploadedPostMediaUrl`, `uploadedMediaIds`, `PostAttachment`, `PostPollDraft`, `PostPoll`, `PostAudience`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Shared persisted composer data. Text remains backwards-compatible Markdown.
 
+> A file uploaded through /api/posts/media (as opposed to a KLIPY GIF URL).
+
+> Uploaded attachments must be claimed in post_media; KLIPY GIFs have no row.
+
+## src/lib/post-detail.server.ts
+
+Source: [src/lib/post-detail.server.ts](../../../src/lib/post-detail.server.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `loadPostDetail`.
+
+Declared local dependencies: `@/lib/prisma`, `@/services/block.service`, `@/lib/quiz-public`, `@/lib/auth`, `@/lib/answer-threads`, `@/services/post-access.service`, `@/lib/post-poll`.
+
+External integrations/imports: `next/navigation`.
+
 ## src/lib/post-poll.ts
 
-Fonte: [src/lib/post-poll.ts](../../../src/lib/post-poll.ts)
+Source: [src/lib/post-poll.ts](../../../src/lib/post-poll.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `postPollInclude`, `publicPostPoll`.
+Symbols found: `postPollInclude`, `publicPostPoll`.
 
-Dependências locais declaradas: `@/lib/post-content`.
+Declared local dependencies: `@/lib/post-content`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
 ## src/lib/post-quiz.ts
 
-Fonte: [src/lib/post-quiz.ts](../../../src/lib/post-quiz.ts)
+Source: [src/lib/post-quiz.ts](../../../src/lib/post-quiz.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `explanatoryText`, `wordCount`, `stableRank`, `selectPostQuiz`, `QuizSourcePost`.
+Symbols found: `explanatoryText`, `wordCount`, `stableRank`, `selectPostQuiz`, `QuizSourcePost`.
 
-Integrações/imports externos: `server-only`.
+External integrations/imports: `server-only`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Selects a reviewed question about an explained topic, with no random fallback.
 
-Testes associados pelo nome: [src/lib/**tests**/post-quiz.test.ts](../../../src/lib/__tests__/post-quiz.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/post-quiz.test.ts](../../../src/lib/__tests__/post-quiz.test.ts). Other integration tests may cover this module.
 
 ## src/lib/prisma.ts
 
-Fonte: [src/lib/prisma.ts](../../../src/lib/prisma.ts)
+Source: [src/lib/prisma.ts](../../../src/lib/prisma.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `getDatabaseConnectionString`, `hasDatabaseConnection`, `createMissingDatabaseError`, `readPositiveInteger`, `getDatabasePoolMax`, `prisma`.
+Symbols found: `getDatabaseConnectionString`, `hasDatabaseConnection`, `createMissingDatabaseError`, `readPositiveInteger`, `getDatabasePoolMax`, `prisma`.
 
-Integrações/imports externos: `@prisma/client`, `@prisma/adapter-pg`, `pg`, `dns`.
+External integrations/imports: `@prisma/client`, `@prisma/adapter-pg`, `pg`, `dns`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Runtime traffic must use the pooled URL when one is available. DIRECT_URL is
 > reserved for Prisma CLI workflows such as migrations and introspection.
 
 ## src/lib/profile-customization.ts
 
-Fonte: [src/lib/profile-customization.ts](../../../src/lib/profile-customization.ts)
+Source: [src/lib/profile-customization.ts](../../../src/lib/profile-customization.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `normalizeProfileTitleName`, `getAchievementInstructions`, `getProfileFlags`, `getSelectedProfileFlags`, `getProfileStudies`, `normalizeProfilePreferenceAliases`, `parseProfilePreferences`, `parsePrivateChat`, `colorContrast`, `PROFILE_RARITIES`, `PROFILE_METRICS`, `ProfileRarity`, `ProfileMetric`, `profileStudySchema`, `ProfileStudy`, `profileSocialLinkSchema`, `profileBasicsSchema`, `ProfileBasics`, `profilePreferencesSchema`, `privateChatSchema`, `ProfilePreferences`, `PrivateChatPreferences`, `DEFAULT_PROFILE_PREFERENCES`, `DEFAULT_CHAT_PREFERENCES`, `achievementDefinitionSchema`, `AchievementDefinition`, `avatarFrameSchema`, `AvatarFrameDefinition`, `profileEventSchema`, `profileCatalogSchema`, `ProfileCatalog`, `AchievementInstructionInfo`, `PROFILE_ACHIEVEMENT_TIME_ZONE`, `NEW_PROFILE_TITLE_IDS`, `DEFAULT_PROFILE_CATALOG`, `AchievementProgress`, `ProfileCustomizationState`.
+Symbols found: `normalizeProfileTitleName`, `getLocalizedEventName`, `getLocalizedTitleName`, `getAchievementInstructions`, `getProfileFlags`, `getSelectedProfileFlags`, `getProfileStudies`, `normalizeProfilePreferenceAliases`, `parseProfilePreferences`, `parsePrivateChat`, `colorContrast`, `PROFILE_RARITIES`, `PROFILE_METRICS`, `ProfileRarity`, `ProfileMetric`, `profileStudySchema`, `ProfileStudy`, `profileSocialLinkSchema`, `profileBasicsSchema`, `ProfileBasics`, `profilePreferencesSchema`, `privateChatSchema`, `ProfilePreferences`, `PrivateChatPreferences`, `DEFAULT_PROFILE_PREFERENCES`, `DEFAULT_CHAT_PREFERENCES`, `achievementDefinitionSchema`, `AchievementDefinition`, `avatarFrameSchema`, `AvatarFrameDefinition`, `profileEventSchema`, `profileCatalogSchema`, `ProfileCatalog`, `AchievementInstructionInfo`, `PROFILE_ACHIEVEMENT_TIME_ZONE`, `NEW_PROFILE_TITLE_IDS`, `TITLE_NAMES_EN`, `EVENT_NAMES_EN`, `DEFAULT_PROFILE_CATALOG`, `AchievementProgress`, `ProfileCustomizationState`.
 
-Dependências locais declaradas: `@/lib/profile-frames`, `@/lib/profile-flags`.
+Declared local dependencies: `@/lib/profile-frames`, `@/lib/profile-flags`.
 
-Integrações/imports externos: `zod`.
+External integrations/imports: `zod`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Canonical persisted legacy banner, including removal after a reset.
 
@@ -1630,235 +2849,406 @@ Comentários de contrato presentes na fonte:
 
 > Upgrade old JSON and old client payloads without resetting unrelated preferences.
 
-Testes associados pelo nome: [src/lib/**tests**/profile-customization.test.ts](../../../src/lib/__tests__/profile-customization.test.ts), [src/services/**tests**/profile-customization.test.ts](../../../src/services/__tests__/profile-customization.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/profile-customization.test.ts](../../../src/lib/__tests__/profile-customization.test.ts), [src/services/**tests**/profile-customization.test.ts](../../../src/services/__tests__/profile-customization.test.ts). Other integration tests may cover this module.
+
+## src/lib/profile-flag-names.ts
+
+Source: [src/lib/profile-flag-names.ts](../../../src/lib/profile-flag-names.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `PROFILE_COUNTRY_NAMES`.
+
+Contract comments in the source:
+
+> Country names for the profile flag catalog, in Portuguese and English.
+>
+> Kept as data instead of `Intl.DisplayNames`: the server (Node) and the
+> browser ship different CLDR versions, so names such as PS, HK, MO and FK
+> came out differently on each side and broke hydration. Generated from
+> Chrome 156 CLDR data; edit by hand if a name needs to change.
 
 ## src/lib/profile-flags.ts
 
-Fonte: [src/lib/profile-flags.ts](../../../src/lib/profile-flags.ts)
+Source: [src/lib/profile-flags.ts](../../../src/lib/profile-flags.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isProfileFlagId`, `getProfileFlagCatalog`, `ProfileFlagCategory`, `ProfileFlagDefinition`, `PROFILE_COUNTRY_CODES`, `PROFILE_BRAZIL_STATES`, `PROFILE_FLAG_IDS`, `getProfileFlags`.
+Symbols found: `isProfileFlagId`, `getProfileFlagCatalog`, `ProfileFlagCategory`, `ProfileFlagDefinition`, `PROFILE_COUNTRY_CODES`, `PROFILE_BRAZIL_STATES`, `PROFILE_FLAG_IDS`, `getProfileFlags`.
 
-Comentários de contrato presentes na fonte:
+Declared local dependencies: `./profile-flag-names`.
+
+Contract comments in the source:
 
 > Public, user-selected decoration catalog. A selection never infers an identity.
 
-Testes associados pelo nome: [src/lib/**tests**/profile-flags.test.ts](../../../src/lib/__tests__/profile-flags.test.ts). Outros testes de integração podem cobrir este módulo.
+> Flag catalog in Portuguese (default) or English (`locale` starting with `en`).
+> Labels never depend on the runtime's ICU data, so the server and the browser
+> always render the same text.
+
+Tests associated by name: [src/lib/**tests**/profile-flags.test.ts](../../../src/lib/__tests__/profile-flags.test.ts). Other integration tests may cover this module.
+
+## src/lib/profile-frame-art/blood.ts
+
+Source: [src/lib/profile-frame-art/blood.ts](../../../src/lib/profile-frame-art/blood.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `BLOOD_FRAME_ART`.
+
+## src/lib/profile-frame-art/jester.ts
+
+Source: [src/lib/profile-frame-art/jester.ts](../../../src/lib/profile-frame-art/jester.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `JESTER_FRAME_ART`.
+
+Contract comments in the source:
+
+> A court jester's hat: red and blue horns that rise and then flop down beside
+> the head, a yellow band resting on the avatar and a bell on each tip. Drawn
+> in a 140x100 box whose avatar circle starts at y=43, so the band sits on the head.
 
 ## src/lib/profile-frames.ts
 
-Fonte: [src/lib/profile-frames.ts](../../../src/lib/profile-frames.ts)
+Source: [src/lib/profile-frames.ts](../../../src/lib/profile-frames.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `getFrameRingBackground`, `EXTRA_PROFILE_FRAMES`.
+Symbols found: `getFrameRingBackground`, `EXTRA_PROFILE_FRAMES`.
 
-Dependências locais declaradas: `@/lib/profile-customization`.
+Declared local dependencies: `@/lib/profile-customization`, `@/lib/profile-frame-art/blood`, `@/lib/profile-frame-art/jester`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Curated colors only: no user CSS or remote assets enter the avatar ring.
 
 ## src/lib/profile-music.ts
 
-Fonte: [src/lib/profile-music.ts](../../../src/lib/profile-music.ts)
+Source: [src/lib/profile-music.ts](../../../src/lib/profile-music.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `normalizeSpotifyTrackId`, `safeArtwork`, `spotifySearchAvailability`, `spotifySearchConfigured`, `spotifyResponseError`, `spotifyToken`, `apiTrack`, `authorizedSpotifyRequest`, `resolveSpotifyTrack`, `searchSpotifyTrackPage`, `searchSpotifyTracks`, `SpotifyProfileTrack`, `SpotifySearchReason`, `SpotifyCatalogError`, `SpotifySearchPage`.
+Symbols found: `normalizeSpotifyTrackId`, `safeArtwork`, `getSpotifyCredentials`, `spotifySearchAvailability`, `spotifySearchConfigured`, `spotifyResponseError`, `spotifyToken`, `apiTrack`, `authorizedSpotifyRequest`, `resolveSpotifyTrack`, `searchSpotifyTrackPage`, `searchSpotifyTracks`, `SpotifyProfileTrack`, `SpotifySearchReason`, `SpotifyCatalogError`, `SpotifySearchPage`.
 
-Dependências locais declaradas: `@/lib/errors`.
+Declared local dependencies: `@/lib/errors`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
+
+> Spotify app credentials come only from server environment variables. Never
+> commit fallbacks: a Client Secret in source lets anyone act as this app.
 
 > Backwards-compatible helper for callers that need only the first page.
 
-Testes associados pelo nome: [src/lib/**tests**/profile-music.test.ts](../../../src/lib/__tests__/profile-music.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/profile-music.test.ts](../../../src/lib/__tests__/profile-music.test.ts). Other integration tests may cover this module.
 
 ## src/lib/profile-style.ts
 
-Fonte: [src/lib/profile-style.ts](../../../src/lib/profile-style.ts)
+Source: [src/lib/profile-style.ts](../../../src/lib/profile-style.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `contrastRatio`, `foregroundOn`, `readableColor`, `getAuthorDisplayName`, `readProfileIdentity`, `profileAppearanceStyle`, `privateChatStyle`, `ProfileIdentityStyle`.
+Symbols found: `contrastRatio`, `foregroundOn`, `readableColor`, `getAuthorDisplayName`, `readProfileIdentity`, `profileAppearanceStyle`, `privateChatStyle`, `ProfileIdentityStyle`.
 
-Dependências locais declaradas: `@/lib/profile-customization`, `@/lib/profile-flags`.
+Declared local dependencies: `@/lib/profile-customization`, `@/lib/profile-flags`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/lib/profile-upload.ts
 
-Fonte: [src/lib/profile-upload.ts](../../../src/lib/profile-upload.ts)
+Source: [src/lib/profile-upload.ts](../../../src/lib/profile-upload.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isOwnedProfileUpload`.
+Symbols found: `isOwnedProfileUpload`.
 
-Dependências locais declaradas: `@/lib/supabase/env`.
+Declared local dependencies: `@/lib/supabase/env`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > A profile image must come from this account's authenticated upload endpoint.
 
 ## src/lib/profile-version.ts
 
-Fonte: [src/lib/profile-version.ts](../../../src/lib/profile-version.ts)
+Source: [src/lib/profile-version.ts](../../../src/lib/profile-version.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `bumpProfileVersion`.
+Symbols found: `bumpProfileVersion`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Called while the shared profile advisory lock is held by the writer.
 
 ## src/lib/quiz-public.ts
 
-Fonte: [src/lib/quiz-public.ts](../../../src/lib/quiz-public.ts)
+Source: [src/lib/quiz-public.ts](../../../src/lib/quiz-public.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `publicQuiz`.
+Symbols found: `publicQuiz`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Attempts must already be filtered to the current viewer by the database query.
 
-Testes associados pelo nome: [src/lib/**tests**/quiz-public.test.ts](../../../src/lib/__tests__/quiz-public.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/quiz-public.test.ts](../../../src/lib/__tests__/quiz-public.test.ts). Other integration tests may cover this module.
 
 ## src/lib/ratelimit.ts
 
-Fonte: [src/lib/ratelimit.ts](../../../src/lib/ratelimit.ts)
+Source: [src/lib/ratelimit.ts](../../../src/lib/ratelimit.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `parseWindowToMs`, `localRateLimit`, `rateLimit`.
+Symbols found: `parseWindowToMs`, `localRateLimit`, `rateLimit`.
 
-Dependências locais declaradas: `./errors`, `./logger`, `./api-handler`.
+Declared local dependencies: `./errors`, `./logger`, `./api-handler`.
 
-Integrações/imports externos: `@upstash/ratelimit`, `@upstash/redis`.
+External integrations/imports: `@upstash/ratelimit`, `@upstash/redis`.
+
+## src/lib/recruitment-exercise-access.ts
+
+Source: [src/lib/recruitment-exercise-access.ts](../../../src/lib/recruitment-exercise-access.ts)
+
+Server-only module; rules or infrastructure must not enter the browser bundle.
+
+Symbols found: `hasRecruitmentExerciseAccess`.
+
+Declared local dependencies: `@/lib/prisma`.
+
+External integrations/imports: `server-only`.
+
+## src/lib/reply-media.ts
+
+Source: [src/lib/reply-media.ts](../../../src/lib/reply-media.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `stripReplyMedia`, `toBase64Url`, `fromBase64Url`, `encodeReplyMedia`, `parseReplyMedia`, `ReplyMedia`.
+
+Declared local dependencies: `@/lib/post-content`, `@/lib/klipy`, `@/lib/profile-music`.
+
+Contract comments in the source:
+
+> Replies have no media columns, so their attachments travel as a Markdown link
+> reference definition at the end of the body. Markdown renders nothing for it,
+> which keeps older readers clean, and no database migration is needed.
+
+> Drops any hand-written marker so only server-validated media is stored.
+
+Tests associated by name: [src/lib/**tests**/reply-media.test.ts](../../../src/lib/__tests__/reply-media.test.ts). Other integration tests may cover this module.
 
 ## src/lib/security-audit.ts
 
-Fonte: [src/lib/security-audit.ts](../../../src/lib/security-audit.ts)
+Source: [src/lib/security-audit.ts](../../../src/lib/security-audit.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `auditRetentionDays`, `recordSecurityAudit`, `purgeExpiredSecurityAudit`.
+Symbols found: `auditRetentionDays`, `recordSecurityAudit`, `purgeExpiredSecurityAudit`.
 
-Dependências locais declaradas: `@/lib/prisma`.
+Declared local dependencies: `@/lib/prisma`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/**tests**/security-audit.test.ts](../../../src/lib/__tests__/security-audit.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/security-audit.test.ts](../../../src/lib/__tests__/security-audit.test.ts). Other integration tests may cover this module.
+
+## src/lib/site-entry.ts
+
+Source: [src/lib/site-entry.ts](../../../src/lib/site-entry.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `hasPlayedEntry`, `markEntryPlayed`, `SITE_ENTRY_COOKIE`.
+
+Contract comments in the source:
+
+> Remembers, per browser, that the logo opening was already shown.
+
+## src/lib/spotify-connect.ts
+
+Source: [src/lib/spotify-connect.ts](../../../src/lib/spotify-connect.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `encryptionKey`, `spotifyConnectConfigured`, `requireConfig`, `spotifyRedirectUri`, `cookieOptions`, `seal`, `unseal`, `createAuthorization`, `sameSecret`, `readOAuthState`, `tokenRequest`, `fetchAccount`, `exchangeCode`, `sealSession`, `readSession`, `freshSession`, `publicAccount`, `isSameOriginRequest`, `SPOTIFY_SESSION_COOKIE`, `SPOTIFY_STATE_COOKIE`, `SPOTIFY_COOKIE_PATH`, `SPOTIFY_CONNECT_SCOPES`, `SpotifyOAuthState`, `SpotifyAccount`, `SpotifySession`, `SpotifyConnectError`.
+
+Declared local dependencies: `@/lib/profile-music`.
+
+External integrations/imports: `node:crypto`, `jose`.
+
+Contract comments in the source:
+
+> Per-user Spotify connection (Authorization Code + PKCE), server only.
+>
+> Security model:
+>
+> - The Client Secret and the user's refresh token never reach the browser.
+> - Tokens live in an encrypted (JWE, A256GCM), httpOnly, SameSite=Lax cookie
+>   scoped to /api/spotify, so ordinary page requests never carry it.
+> - Every cookie payload is bound to the Stacklyst user id. Another account
+>   signing in on the same browser cannot reuse the connection.
+> - OAuth `state` is random, single use, expires in 10 minutes and is compared
+>   in constant time; the PKCE verifier stays server side in that cookie.
+> - Only fixed Spotify hosts are contacted, with redirects disabled.
+
+> Minimum scopes for the Web Playback SDK plus starting playback on its device.
+
+> Epoch milliseconds.
+
+> The redirect URI must match one registered in the Spotify dashboard exactly,
+> so it comes from configuration and never from the request Host header.
+> Spotify rejects "localhost"; local development uses http://127.0.0.1:3000.
+
+> Returns a session whose access token stays valid for at least a minute.
+
+> Cookie-authenticated endpoints accept only same-origin browser requests.
+> SameSite=Lax already blocks cross-site POSTs; this also covers GETs that
+> return tokens and older browsers.
+
+Tests associated by name: [src/lib/**tests**/spotify-connect.test.ts](../../../src/lib/__tests__/spotify-connect.test.ts). Other integration tests may cover this module.
+
+## src/lib/spotify-preview.ts
+
+Source: [src/lib/spotify-preview.ts](../../../src/lib/spotify-preview.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `parseSpotifyPreviewUrl`, `getSpotifyPreviewUrl`, `remember`, `clearSpotifyPreviewCache`, `SpotifyPreviewError`.
+
+Contract comments in the source:
+
+> Spotify's 30-second track previews, for listeners without a connected
+> Premium account. The Web API stopped returning `preview_url` for new apps,
+> but the public track embed still lists the same MP3 its own player uses.
+
+> Only Spotify's preview CDN is accepted, so the player never loads other hosts.
+
+> Returns the preview MP3 URL, or null when Spotify has no preview for the track.
+
+> Test hook.
+
+Tests associated by name: [src/lib/**tests**/spotify-preview.test.ts](../../../src/lib/__tests__/spotify-preview.test.ts). Other integration tests may cover this module.
+
+## src/lib/spotify-web-playback.ts
+
+Source: [src/lib/spotify-web-playback.ts](../../../src/lib/spotify-web-playback.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `waitForDevice`, `onAbort`, `startSpotifyTrack`, `loadSpotifyWebPlaybackSdk`, `SpotifySdkTrack`, `SpotifySdkState`, `SpotifySdkPlayer`, `SpotifySdk`.
+
+Contract comments in the source:
+
+> Minimal typings and loader for Spotify's Web Playback SDK (Premium only).
+
+> An SDK device can emit ready before it appears in Spotify Connect.
 
 ## src/lib/streak.ts
 
-Fonte: [src/lib/streak.ts](../../../src/lib/streak.ts)
+Source: [src/lib/streak.ts](../../../src/lib/streak.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `utcDayTimestamp`, `getCalendarDayDifference`, `calculateNextStreak`, `getEffectiveStreak`, `getRecentStreakDayIndexes`.
+Symbols found: `utcDayTimestamp`, `getCalendarDayDifference`, `calculateNextStreak`, `getEffectiveStreak`, `getRecentStreakDayIndexes`.
 
-Testes associados pelo nome: [src/lib/**tests**/streak.test.ts](../../../src/lib/__tests__/streak.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/streak.test.ts](../../../src/lib/__tests__/streak.test.ts). Other integration tests may cover this module.
 
 ## src/lib/supabase/account-vault.ts
 
-Fonte: [src/lib/supabase/account-vault.ts](../../../src/lib/supabase/account-vault.ts)
+Source: [src/lib/supabase/account-vault.ts](../../../src/lib/supabase/account-vault.ts)
 
-Módulo restrito ao servidor; regras ou infraestrutura não devem entrar no bundle do navegador.
+Server-only module; rules or infrastructure must not enter the browser bundle.
 
-Símbolos localizados: `key`, `sealAccount`, `openAccount`, `ACCOUNT_COOKIE`, `ACCOUNT_COOKIE_OPTIONS`, `SavedAccount`.
+Symbols found: `key`, `sealAccount`, `openAccount`, `ACCOUNT_COOKIE`, `ACCOUNT_COOKIE_OPTIONS`, `SavedAccount`.
 
-Dependências locais declaradas: `@/lib/config`.
+Declared local dependencies: `@/lib/config`.
 
-Integrações/imports externos: `server-only`, `node:crypto`.
+External integrations/imports: `server-only`, `node:crypto`.
 
-Testes associados pelo nome: [src/lib/supabase/**tests**/account-vault.test.ts](../../../src/lib/supabase/__tests__/account-vault.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/supabase/**tests**/account-vault.test.ts](../../../src/lib/supabase/__tests__/account-vault.test.ts). Other integration tests may cover this module.
 
 ## src/lib/supabase/admin.ts
 
-Fonte: [src/lib/supabase/admin.ts](../../../src/lib/supabase/admin.ts)
+Source: [src/lib/supabase/admin.ts](../../../src/lib/supabase/admin.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isValidHttpUrl`, `getSupabaseAdminClient`.
+Symbols found: `isValidHttpUrl`, `getSupabaseAdminClient`.
 
-Dependências locais declaradas: `@/lib/supabase/env`.
+Declared local dependencies: `@/lib/supabase/env`.
 
-Integrações/imports externos: `@supabase/supabase-js`.
+External integrations/imports: `@supabase/supabase-js`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Supabase admin client (service role) for server-side operations.
 > Uses HTTPS (port 443) — works even on networks that block PostgreSQL ports.
 
-Testes associados pelo nome: [src/lib/supabase/**tests**/admin.test.ts](../../../src/lib/supabase/__tests__/admin.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/supabase/**tests**/admin.test.ts](../../../src/lib/supabase/__tests__/admin.test.ts). Other integration tests may cover this module.
 
 ## src/lib/supabase/auth-errors.ts
 
-Fonte: [src/lib/supabase/auth-errors.ts](../../../src/lib/supabase/auth-errors.ts)
+Source: [src/lib/supabase/auth-errors.ts](../../../src/lib/supabase/auth-errors.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isTemporaryAuthFailure`.
+Symbols found: `isTemporaryAuthFailure`.
 
-Dependências locais declaradas: `@/lib/connection-errors`.
+Declared local dependencies: `@/lib/connection-errors`.
 
-Integrações/imports externos: `@supabase/supabase-js`.
+External integrations/imports: `@supabase/supabase-js`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Auth failures for which a short-lived, locally signed fallback is acceptable.
 > Invalid, expired, missing or revoked sessions are deliberately excluded.
 
 ## src/lib/supabase/bearer.ts
 
-Fonte: [src/lib/supabase/bearer.ts](../../../src/lib/supabase/bearer.ts)
+Source: [src/lib/supabase/bearer.ts](../../../src/lib/supabase/bearer.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `verifyBearerUser`, `verifyBearerIdentity`.
+Symbols found: `verifyBearerUser`, `verifyBearerIdentity`.
 
-Dependências locais declaradas: `./env`, `./auth-errors`, `@/lib/errors`.
+Declared local dependencies: `./env`, `./auth-errors`, `@/lib/errors`.
 
-Integrações/imports externos: `@supabase/supabase-js`.
+External integrations/imports: `@supabase/supabase-js`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Explicit authorization never falls back to the browser's cookies.
 
 > Existing consumers only need the verified subject, never unverified JWT contents.
 
-Testes associados pelo nome: [src/lib/supabase/**tests**/bearer.test.ts](../../../src/lib/supabase/__tests__/bearer.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/supabase/**tests**/bearer.test.ts](../../../src/lib/supabase/__tests__/bearer.test.ts). Other integration tests may cover this module.
 
 ## src/lib/supabase/client.ts
 
-Fonte: [src/lib/supabase/client.ts](../../../src/lib/supabase/client.ts)
+Source: [src/lib/supabase/client.ts](../../../src/lib/supabase/client.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `createClient`.
+Symbols found: `createClient`.
 
-Dependências locais declaradas: `@/lib/supabase/env`.
+Declared local dependencies: `@/lib/supabase/env`.
 
-Integrações/imports externos: `@supabase/ssr`.
+External integrations/imports: `@supabase/ssr`.
 
 ## src/lib/supabase/dev-ssl.ts
 
-Fonte: [src/lib/supabase/dev-ssl.ts](../../../src/lib/supabase/dev-ssl.ts)
+Source: [src/lib/supabase/dev-ssl.ts](../../../src/lib/supabase/dev-ssl.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+Symbols found: no recognized named declaration; read the composition of the file.
 
-Integrações/imports externos: `dns`.
+External integrations/imports: `dns`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Em alguns ambientes Windows (antivírus, proxy corporativo), o Node.js
 > não confia no certificado HTTPS do Supabase e o auth retorna "fetch failed".
@@ -1866,206 +3256,220 @@ Comentários de contrato presentes na fonte:
 
 ## src/lib/supabase/env.ts
 
-Fonte: [src/lib/supabase/env.ts](../../../src/lib/supabase/env.ts)
+Source: [src/lib/supabase/env.ts](../../../src/lib/supabase/env.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `readEnv`, `getSupabaseUrl`, `getSupabasePublishableKey`, `isSupabasePublicConfigured`, `getSupabasePublicConfig`.
+Symbols found: `readEnv`, `getSupabaseUrl`, `getSupabasePublishableKey`, `isSupabasePublicConfigured`, `getSupabasePublicConfig`.
 
-Testes associados pelo nome: [src/lib/supabase/**tests**/env.test.ts](../../../src/lib/supabase/__tests__/env.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/supabase/**tests**/env.test.ts](../../../src/lib/supabase/__tests__/env.test.ts). Other integration tests may cover this module.
 
 ## src/lib/supabase/middleware.ts
 
-Fonte: [src/lib/supabase/middleware.ts](../../../src/lib/supabase/middleware.ts)
+Source: [src/lib/supabase/middleware.ts](../../../src/lib/supabase/middleware.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `copySessionState`, `updateSession`.
+Symbols found: `copySessionState`, `loginDestination`, `updateSession`.
 
-Dependências locais declaradas: `./dev-ssl`, `@/lib/jwt`, `@/lib/config`, `@/lib/supabase/auth-errors`, `@/lib/connection-errors`, `@/lib/logger`, `@/lib/supabase/env`.
+Declared local dependencies: `./dev-ssl`, `@/lib/jwt`, `@/lib/config`, `@/lib/supabase/auth-errors`, `@/lib/connection-errors`, `@/lib/logger`, `@/lib/supabase/env`, `@/lib/auth-redirect`.
 
-Integrações/imports externos: `@supabase/ssr`, `next/server`.
+External integrations/imports: `@supabase/ssr`, `next/server`.
 
-Testes associados pelo nome: [src/lib/supabase/**tests**/middleware.test.ts](../../../src/lib/supabase/__tests__/middleware.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/supabase/**tests**/middleware.test.ts](../../../src/lib/supabase/__tests__/middleware.test.ts). Other integration tests may cover this module.
 
 ## src/lib/supabase/oauth.ts
 
-Fonte: [src/lib/supabase/oauth.ts](../../../src/lib/supabase/oauth.ts)
+Source: [src/lib/supabase/oauth.ts](../../../src/lib/supabase/oauth.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `getOAuthSignupBio`, `OAUTH_PROVIDER_LABELS`, `OAuthProvider`.
+Symbols found: `getOAuthSignupBio`, `OAUTH_PROVIDER_LABELS`, `OAuthProvider`.
 
-Testes associados pelo nome: [src/lib/supabase/**tests**/oauth.test.ts](../../../src/lib/supabase/__tests__/oauth.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/supabase/**tests**/oauth.test.ts](../../../src/lib/supabase/__tests__/oauth.test.ts). Other integration tests may cover this module.
 
 ## src/lib/supabase/password-recovery.ts
 
-Fonte: [src/lib/supabase/password-recovery.ts](../../../src/lib/supabase/password-recovery.ts)
+Source: [src/lib/supabase/password-recovery.ts](../../../src/lib/supabase/password-recovery.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `signature`, `issueRecoveryProof`, `verifyRecoveryProof`, `RECOVERY_COOKIE`, `RECOVERY_COOKIE_OPTIONS`.
+Symbols found: `signature`, `issueRecoveryProof`, `verifyRecoveryProof`, `RECOVERY_COOKIE`, `RECOVERY_COOKIE_OPTIONS`.
 
-Dependências locais declaradas: `@/lib/config`.
+Declared local dependencies: `@/lib/config`.
 
-Integrações/imports externos: `node:crypto`.
+External integrations/imports: `node:crypto`.
 
 ## src/lib/supabase/reachable.ts
 
-Fonte: [src/lib/supabase/reachable.ts](../../../src/lib/supabase/reachable.ts)
+Source: [src/lib/supabase/reachable.ts](../../../src/lib/supabase/reachable.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isAuthReachable`.
+Symbols found: `isAuthReachable`.
 
-Dependências locais declaradas: `@/lib/supabase/env`.
+Declared local dependencies: `@/lib/supabase/env`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Whether the auth service answers at all. OAuth leaves the site, so when the
 > project is paused or offline the person would land on a browser error page.
 > Any HTTP answer counts as reachable; the sign-in itself reports real errors.
 
-Testes associados pelo nome: [src/lib/supabase/**tests**/reachable.test.ts](../../../src/lib/supabase/__tests__/reachable.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/supabase/**tests**/reachable.test.ts](../../../src/lib/supabase/__tests__/reachable.test.ts). Other integration tests may cover this module.
 
 ## src/lib/supabase/server.ts
 
-Fonte: [src/lib/supabase/server.ts](../../../src/lib/supabase/server.ts)
+Source: [src/lib/supabase/server.ts](../../../src/lib/supabase/server.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `createClient`.
+Symbols found: `createClient`.
 
-Dependências locais declaradas: `./dev-ssl`, `@/lib/supabase/env`.
+Declared local dependencies: `./dev-ssl`, `@/lib/supabase/env`.
 
-Integrações/imports externos: `@supabase/ssr`, `next/headers`.
+External integrations/imports: `@supabase/ssr`, `next/headers`.
 
-Testes associados pelo nome: [src/lib/code-execution/server.test.ts](../../../src/lib/code-execution/server.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/code-execution/server.test.ts](../../../src/lib/code-execution/server.test.ts). Other integration tests may cover this module.
 
 ## src/lib/theme.ts
 
-Fonte: [src/lib/theme.ts](../../../src/lib/theme.ts)
+Source: [src/lib/theme.ts](../../../src/lib/theme.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `syncTheme`, `saveTheme`, `themeBootstrap`.
+Symbols found: `syncTheme`, `saveTheme`, `themeBootstrap`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Self-contained so the same resolver can run before hydration and on page restore.
 
 ## src/lib/trails/go.ts
 
-Fonte: [src/lib/trails/go.ts](../../../src/lib/trails/go.ts)
+Source: [src/lib/trails/go.ts](../../../src/lib/trails/go.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `dividir`, `GO_TRAIL`.
+Symbols found: `dividir`, `GO_TRAIL`.
 
-Dependências locais declaradas: `../trailsData`.
+Declared local dependencies: `../trailsData`.
 
 ## src/lib/trails/java.ts
 
-Fonte: [src/lib/trails/java.ts](../../../src/lib/trails/java.ts)
+Source: [src/lib/trails/java.ts](../../../src/lib/trails/java.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `JAVA_TRAIL`.
+Symbols found: `JAVA_TRAIL`.
 
-Dependências locais declaradas: `../trailsData`.
+Declared local dependencies: `../trailsData`.
 
 ## src/lib/trails/js.ts
 
-Fonte: [src/lib/trails/js.ts](../../../src/lib/trails/js.ts)
+Source: [src/lib/trails/js.ts](../../../src/lib/trails/js.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `soma`, `ValidacaoError`, `JS_TRAIL`.
+Symbols found: `soma`, `ValidacaoError`, `JS_TRAIL`.
 
-Dependências locais declaradas: `../trailsData`.
+Declared local dependencies: `../trailsData`.
 
 ## src/lib/trails/jump.ts
 
-Fonte: [src/lib/trails/jump.ts](../../../src/lib/trails/jump.ts)
+Source: [src/lib/trails/jump.ts](../../../src/lib/trails/jump.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `safeSegment`, `buildTrailJumpId`, `getHighestJumpedSection`, `TRAIL_SECTION_COUNT`.
+Symbols found: `safeSegment`, `buildTrailJumpId`, `getHighestJumpedSection`, `TRAIL_SECTION_COUNT`.
 
-Testes associados pelo nome: [src/lib/trails/**tests**/jump.test.ts](../../../src/lib/trails/__tests__/jump.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/trails/**tests**/jump.test.ts](../../../src/lib/trails/__tests__/jump.test.ts). Other integration tests may cover this module.
 
 ## src/lib/trails/python.ts
 
-Fonte: [src/lib/trails/python.ts](../../../src/lib/trails/python.ts)
+Source: [src/lib/trails/python.ts](../../../src/lib/trails/python.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `PYTHON_TRAIL`.
+Symbols found: `PYTHON_TRAIL`.
 
-Dependências locais declaradas: `../trailsData`.
+Declared local dependencies: `../trailsData`.
 
 ## src/lib/trails/rust.ts
 
-Fonte: [src/lib/trails/rust.ts](../../../src/lib/trails/rust.ts)
+Source: [src/lib/trails/rust.ts](../../../src/lib/trails/rust.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `RUST_TRAIL`.
+Symbols found: `RUST_TRAIL`.
 
-Dependências locais declaradas: `../trailsData`.
+Declared local dependencies: `../trailsData`.
 
 ## src/lib/trails/ts.ts
 
-Fonte: [src/lib/trails/ts.ts](../../../src/lib/trails/ts.ts)
+Source: [src/lib/trails/ts.ts](../../../src/lib/trails/ts.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `primeiroElemento`, `mapear`, `isPeixe`, `buscar`, `assertExhaustive`, `TS_TRAIL`.
+Symbols found: `primeiroElemento`, `mapear`, `isPeixe`, `buscar`, `assertExhaustive`, `TS_TRAIL`.
 
-Dependências locais declaradas: `../trailsData`.
+Declared local dependencies: `../trailsData`.
 
 ## src/lib/trailsData.ts
 
-Fonte: [src/lib/trailsData.ts](../../../src/lib/trailsData.ts)
+Source: [src/lib/trailsData.ts](../../../src/lib/trailsData.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `findTrailQuestionById`, `TrailQuestion`, `TrailLevel`, `TRAILS_DATA`.
+Symbols found: `findTrailQuestionById`, `TrailQuestion`, `TrailLevel`, `TRAILS_DATA`.
 
-Dependências locais declaradas: `./trails/js`, `./trails/ts`, `./trails/python`, `./trails/rust`, `./trails/go`, `./trails/java`.
+Declared local dependencies: `./trails/js`, `./trails/ts`, `./trails/python`, `./trails/rust`, `./trails/go`, `./trails/java`.
+
+## src/lib/username.ts
+
+Source: [src/lib/username.ts](../../../src/lib/username.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `USERNAME_COOLDOWN_MS`.
 
 ## src/lib/utils.ts
 
-Fonte: [src/lib/utils.ts](../../../src/lib/utils.ts)
+Source: [src/lib/utils.ts](../../../src/lib/utils.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `cn`.
+Symbols found: `cn`.
 
-Integrações/imports externos: `clsx`, `tailwind-merge`.
+External integrations/imports: `clsx`, `tailwind-merge`.
 
 ## src/lib/validators.ts
 
-Fonte: [src/lib/validators.ts](../../../src/lib/validators.ts)
+Source: [src/lib/validators.ts](../../../src/lib/validators.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `isPrivateIpOrHost`, `deriveTitleFromBody`, `postMusicSchema`, `createPostSchema`, `CreatePostInput`, `createAnswerSchema`, `quizAttemptSchema`, `createDuelSchema`, `duelVoteSchema`, `registerSchema`, `loginSchema`.
+Symbols found: `isPrivateIpOrHost`, `deriveTitleFromBody`, `replyTextLengthError`, `postMusicSchema`, `createPostSchema`, `CreatePostInput`, `createAnswerSchema`, `updateAnswerSchema`, `quizAttemptSchema`, `createDuelSchema`, `duelVoteSchema`, `registerSchema`, `loginSchema`.
 
-Integrações/imports externos: `zod`, `@prisma/client`.
+Declared local dependencies: `./mention-text`, `@/lib/klipy`, `@/lib/post-content`.
 
-Testes associados pelo nome: [src/lib/**tests**/validators.test.ts](../../../src/lib/__tests__/validators.test.ts). Outros testes de integração podem cobrir este módulo.
+External integrations/imports: `zod`, `@prisma/client`.
+
+Contract comments in the source:
+
+> Editing a reply changes its text only; its media and markers are kept by the server.
+
+Tests associated by name: [src/lib/**tests**/validators.test.ts](../../../src/lib/__tests__/validators.test.ts). Other integration tests may cover this module.
 
 ## src/lib/xp.ts
 
-Fonte: [src/lib/xp.ts](../../../src/lib/xp.ts)
+Source: [src/lib/xp.ts](../../../src/lib/xp.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `awardXP`, `awardXPInTransaction`, `checkBadgeEligibility`.
+Symbols found: `awardXP`, `awardXPInTransaction`, `checkBadgeEligibility`.
 
-Dependências locais declaradas: `@/lib/learning/xp-periods`, `@/lib/streak`, `@/lib/learning/transaction`, `@/lib/learning/rewards`.
+Declared local dependencies: `@/lib/learning/xp-periods`, `@/lib/streak`, `@/lib/learning/transaction`, `@/lib/learning/rewards`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Testes associados pelo nome: [src/lib/**tests**/xp.test.ts](../../../src/lib/__tests__/xp.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/lib/**tests**/xp.test.ts](../../../src/lib/__tests__/xp.test.ts). Other integration tests may cover this module.

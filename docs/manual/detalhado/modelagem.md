@@ -1,63 +1,63 @@
-# Modelagem do sistema em português
+# System modeling in Portuguese
 
-A modelagem atual usa o Astah UML e segue a referência de Gilleanes Guedes. O catálogo tem 24 casos de uso, todos no diagrama geral. Classes conceituais representam o domínio; vistas relacionais representam um recorte da persistência. Identificadores do código-fonte são preservados na tabela de correspondência.
+The current modeling uses Astah UML and follows the reference by Gilleanes Guedes. The catalog has 24 use cases, all in the general diagram. Conceptual classes represent the domain; relational views represent a slice of the persistence. The diagrams are in Portuguese. Source code identifiers are preserved in the correspondence table.
 
-## Visão geral dos casos de uso
+## Overview of the use cases
 
-![Todos os 24 casos de uso](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/01%20Casos%20de%20uso/UC-GERAL%20Vis%C3%A3o%20geral%20do%20sistema.png)
+![All 24 use cases](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/01%20Casos%20de%20uso/UC-GERAL%20Vis%C3%A3o%20geral%20do%20sistema.png)
 
-## Classes conceituais gerais
+## General conceptual classes
 
-Oito classes essenciais, com atributos e operações resumidos. As classes intermediárias aparecem nas vistas de cada domínio.
+Eight essential classes, with summarized attributes and operations. Intermediate classes appear in the views of each domain.
 
-![Oito classes conceituais](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-GERAL%20Classes%20geral.png)
+![Eight conceptual classes](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-GERAL%20Classes%20geral.png)
 
-## Visão relacional geral
+## General relational view
 
-Dez tabelas selecionadas e vínculos principais. O dicionário técnico mantém a estrutura completa, inclusive campos e relações auxiliares.
+Ten selected tables and main links. The technical dictionary keeps the complete structure, including auxiliary fields and relations.
 
-![Visão relacional reduzida](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-GERAL%20Dados%20geral.png)
+![Reduced relational view](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-GERAL%20Dados%20geral.png)
 
-## Aprendizagem
+## Learning
 
-![Classes de aprendizagem](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-APRENDIZAGEM%20Classes%20aprendizagem.png)
+![Learning classes](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-APRENDIZAGEM%20Classes%20aprendizagem.png)
 
-![Dados de aprendizagem](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-APRENDIZAGEM%20Dados%20aprendizagem.png)
+![Learning data](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-APRENDIZAGEM%20Dados%20aprendizagem.png)
 
-## Comunidade
+## Community
 
-![Classes de comunidade](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-COMUNIDADE%20Classes%20comunidade.png)
+![Community classes](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-COMUNIDADE%20Classes%20comunidade.png)
 
-![Dados de comunidade](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-COMUNIDADE%20Dados%20comunidade.png)
+![Community data](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-COMUNIDADE%20Dados%20comunidade.png)
 
-## Duelos
+## Duels
 
-![Classes de duelos](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-DUELOS%20Classes%20duelos.png)
+![Duel classes](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-DUELOS%20Classes%20duelos.png)
 
-![Dados de duelos](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-DUELOS%20Dados%20duelos.png)
+![Duel data](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-DUELOS%20Dados%20duelos.png)
 
-## Recrutamento
+## Recruiting
 
-![Classes de recrutamento](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-RECRUTAMENTO%20Classes%20recrutamento.png)
+![Recruiting classes](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-RECRUTAMENTO%20Classes%20recrutamento.png)
 
-![Dados de recrutamento](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-RECRUTAMENTO%20Dados%20recrutamento.png)
+![Recruiting data](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-RECRUTAMENTO%20Dados%20recrutamento.png)
 
-## Eventos
+## Events
 
-![Classes de eventos](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-EVENTOS%20Classes%20eventos.png)
+![Event classes](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-EVENTOS%20Classes%20eventos.png)
 
-![Dados de eventos](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-EVENTOS%20Dados%20eventos.png)
+![Event data](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-EVENTOS%20Dados%20eventos.png)
 
-## Identidade
+## Identity
 
-![Classes de identidade](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-IDENTIDADE%20Classes%20identidade.png)
+![Identity classes](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/02%20Classes%20do%20dom%C3%ADnio/CL-IDENTIDADE%20Classes%20identidade.png)
 
-![Dados de identidade](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-IDENTIDADE%20Dados%20identidade.png)
+![Identity data](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/03%20Dados%20e%20chaves/DER-IDENTIDADE%20Dados%20identidade.png)
 
-## Leitura e correspondência
+## Reading and correspondence
 
-- [Catálogo acadêmico e consolidação](catalogo-academico.md).
-- [Sequências em português](sequencias.md).
-- [Critérios de UML segundo Guedes](referencia-uml-guedes.md).
-- [Dicionário completo do banco](../referencias/banco.md).
-- [Regras e requisitos](requisitos-e-regras.md).
+- [Academic catalog and consolidation](catalogo-academico.md).
+- [Sequences in Portuguese](sequencias.md).
+- [UML criteria according to Guedes](referencia-uml-guedes.md).
+- [Complete database dictionary](../referencias/banco.md).
+- [Rules and requirements](requisitos-e-regras.md).

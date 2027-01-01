@@ -1,7 +1,7 @@
-# Logos de linguagens
+# Language logos
 
-Os vetores JavaScript, TypeScript, Python, Rust, Go e Java usados nas badges vêm dos SVGs originais do Devicon 2.17.0, já instalado no projeto. A licença MIT está em [LICENSE-devicon](./LICENSE-devicon).
+The JavaScript, TypeScript, Python, Rust, Go and Java vectors used in the badges come from the original SVGs of Devicon 2.17.0, already installed in the project. The MIT license is in [LICENSE-devicon](./LICENSE-devicon).
 
-`src/lib/credentials/language-logos.ts` guarda uma cópia estática dos desenhos para compartilhar a mesma arte entre a interface e o PDF, sem rede, fontes de ícones ou leitura de assets no navegador. O wordmark Go preserva os paths originais e recorta somente o espaço vazio do viewBox. As demais artes preservam o viewBox original. IDs de gradientes recebem um prefixo próprio em cada badge.
+`src/lib/credentials/language-logos.ts` keeps a static copy of the drawings so the interface and the PDF share the same art, with no network, icon fonts or asset reads in the browser. The Go wordmark preserves the original paths and crops only the empty space of the viewBox. The other drawings preserve the original viewBox. Gradient IDs get their own prefix in each badge.
 
-A badge sem linguagem usa o monograma existente de `public/brand/monogram.svg`. Os logos identificam o conteúdo da conquista; não indicam parceria ou endosso dos projetos representados.
+The badge without a language uses the existing monogram from `public/brand/monogram.svg`. The logos identify the content of the achievement; they do not indicate a partnership with or endorsement by the projects represented.

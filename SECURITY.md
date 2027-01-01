@@ -1,31 +1,22 @@
-# Política de Segurança
+# Security Policy
 
-Esta política descreve como relatar vulnerabilidades de segurança e como gerenciamos riscos de segurança no Stacklyst.
+## Reporting a vulnerability
 
-## Relatando uma Vulnerabilidade
+Please **do not open a public issue** for a security problem. Write to **pedro@stacklyst.dev** and include:
 
-Se você descobrir uma vulnerabilidade de segurança no Stacklyst, por favor **não abra uma issue pública**. Em vez disso, envie um e-mail detalhado para:
-👉 **pedro@stacklyst.dev**
+- what the problem is;
+- how to reproduce it, or a proof of concept;
+- what someone could do with it.
 
-Por favor, inclua no e-mail:
+## Scope
 
-- Uma descrição detalhada do problema.
-- Passos para reproduzir ou prova de conceito (PoC).
-- O impacto potencial da vulnerabilidade.
+Vulnerabilities in the code of this repository and in the infrastructure that runs Stacklyst. Report problems in third-party packages to their own projects.
 
-## Escopo
+## Exposed credentials
 
-Apenas vulnerabilidades no código deste repositório ou integridade da nossa infraestrutura padrão estão no escopo. Problemas em dependências de terceiros devem ser reportados diretamente aos respectivos projetos.
+If you find a credential in a file or in the Git history, tell us right away at the same address. We rotate it in the service it belongs to. We do not rewrite history that has already been cloned.
 
-## Credenciais Expostas
+## Response times
 
-> [!CAUTION]
-> Caso você identifique credenciais expostas no histórico ou em qualquer arquivo do projeto, por favor avise imediatamente.
-> Lembramos que, caso chaves de produção (como senhas do Supabase ou chaves da OpenAI) sejam expostas, o procedimento padrão consiste em **rotacionar as credenciais imediatamente no painel administrativo do respectivo serviço**. Não realizamos reescritas do histórico do Git retroativamente caso o histórico já tenha sido amplamente clonado.
-
-## SLA de Resposta e Correção
-
-Nos comprometemos com os seguintes prazos:
-
-1. **Confirmação de Recebimento (Acknowledgement):** Até 72 horas úteis após o envio do e-mail.
-2. **Correção (Fix):** Até 30 dias corridos para vulnerabilidades de alto impacto, com a publicação de uma nova versão ou patch de segurança.
+1. **Acknowledgement:** within 72 business hours.
+2. **Fix:** within 30 days for high-impact vulnerabilities, published as a new version or a security patch.

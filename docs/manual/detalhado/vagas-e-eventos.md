@@ -1,83 +1,83 @@
-# Vagas, recrutamento, eventos e hackathons
+# Jobs, recruiting, events and hackathons
 
-## Empresa e autorização
+## Company and authorization
 
-A empresa tem dono (`owner_id`). Vaga pertence à empresa; candidatura pertence ao candidato e à vaga. O papel `RECRUITER` habilita uma categoria de operação, mas a autorização concreta depende da empresa.
+The company has an owner (`owner_id`). A job belongs to the company; an application belongs to the candidate and to the job. The `RECRUITER` role enables a category of operations, but the concrete authorization depends on the company.
 
-[requireCompanyAccess](../../../src/lib/mobile/company-access.ts) consulta a empresa, retorna 404 quando não existe e exige administrador ou recrutador proprietário. Apesar da pasta `mobile`, esse helper também participa de operações web.
+[requireCompanyAccess](../../../src/lib/mobile/company-access.ts) queries the company, returns 404 when it does not exist and requires an administrator or the owning recruiter. Despite the `mobile` folder, this helper also takes part in web operations.
 
-`JobService.createCompany` cria a empresa não verificada e promove uma conta comum a recrutador no fluxo observado, sem substituir automaticamente papéis privilegiados por um papel menor. Isso não significa que criar empresa dá acesso às empresas dos outros.
+`JobService.createCompany` creates the company as unverified and promotes a regular account to recruiter in the flow observed, without automatically replacing privileged roles with a lower one. That does not mean that creating a company gives access to other people's companies.
 
-## Listagem e detalhe da vaga
+## Job listing and details
 
-[listJobs](../../../src/services/job.service.ts) monta filtros para busca, nível, modalidade, contrato, tecnologia, empresa e estado. Sem estado explícito, usa vagas abertas. Ordena por criação e inclui dados públicos selecionados da empresa, etapas e contagem de candidaturas.
+[listJobs](../../../src/services/job.service.ts) builds filters for search, level, work mode, contract, technology, company and state. Without an explicit state, it uses open jobs. It orders by creation and includes selected public company data, stages and the application count.
 
-`getJobById` agrega empresa e etapas ordenadas. Quando recebe usuário identificado, inclui a candidatura daquela pessoa. A listagem pública não deve se transformar em exportação de feedback interno e avaliações de todos os candidatos.
+`getJobById` aggregates the company and ordered stages. When it receives an identified user, it includes that person's application. The public listing must not turn into an export of internal feedback and evaluations of all candidates.
 
-## Criação de vaga
+## Creating a job
 
-O serviço recebe título, descrição, nível, tecnologias, modalidade, localização, contrato, faixa salarial, requisitos, benefícios e etapas opcionais. A validação e autorização da rota precisam ocorrer antes de aceitar esses dados como operação do gestor.
+The service receives title, description, level, technologies, work mode, location, contract, salary range, requirements, benefits and optional stages. The route's validation and authorization have to happen before accepting that data as a manager's operation.
 
-Quando as etapas não são fornecidas, o serviço dispõe de etapas padrão como inscrição, desafio técnico, duelo e avaliação. A existência de uma etapa nomeada não significa que a plataforma realiza automaticamente cada interação externa: entrevista e oferta podem ser estados de acompanhamento.
+When stages are not provided, the service has default stages such as registration, technical challenge, duel and evaluation. The existence of a named stage does not mean that the platform automatically carries out each external interaction: interview and offer can be tracking states.
 
-Os valores permitidos ficam nos enums de [schema.prisma](../../../prisma/schema.prisma), incluindo `JobLevel`, `JobModality`, `JobContract`, `JobStatus`, `ApplicationStatus` e `RecruitmentStageType`.
+The allowed values are in the enums of [schema.prisma](../../../prisma/schema.prisma), including `JobLevel`, `JobModality`, `JobContract`, `JobStatus`, `ApplicationStatus` and `RecruitmentStageType`.
 
-## Candidatura
+## Application (Candidatura)
 
-`applyForJob` confere vaga existente, estado aberto e ausência de candidatura duplicada. A unicidade usuário/vaga também está no banco. O registro inicial usa `APPLIED` e a primeira etapa quando ela existe.
+`applyForJob` checks for an existing job, an open state and no duplicate application. The user/job uniqueness is also in the database. The initial record uses `APPLIED` and the first stage when it exists.
 
 ```mermaid
 flowchart LR
-    Usuario[Candidato autenticado] --> Vaga[Consultar vaga aberta]
-    Vaga --> Pedido[Enviar candidatura]
-    Pedido --> Validar{Vaga aberta e sem duplicata?}
-    Validar -->|Não| Recusar[Retornar motivo sem outra candidatura]
-    Validar -->|Sim| Criar[Gravar APPLIED e etapa inicial]
-    Criar --> Gestao[Gestor autorizado acompanha o funil]
+    Usuario[Authenticated candidate] --> Vaga[Consult an open job]
+    Vaga --> Pedido[Send an application]
+    Pedido --> Validar{Job open and no duplicate?}
+    Validar -->|No| Recusar[Return the reason without another application]
+    Validar -->|Yes| Criar[Record APPLIED and the initial stage]
+    Criar --> Gestao[Authorized manager follows the funnel]
 ```
 
-A candidatura não implica contratação, aprovação em prova ou conclusão de todas as etapas. Esses estados dependem dos atos posteriores registrados.
+An application does not imply hiring, passing a test or completing all stages. Those states depend on later recorded acts.
 
-## Movimentação do funil
+## Moving through the pipeline
 
-`getJobApplications` exige recrutador/administrador e `requireCompanyAccess`. A lista inclui perfil selecionado do candidato e etapa. Conhecer o ID da vaga não é suficiente para acessar sua lista privada.
+`getJobApplications` requires a recruiter/administrator and `requireCompanyAccess`. The list includes the candidate's selected profile and the stage. Knowing the job ID is not enough to access its private list.
 
-`updateApplicationStage` grava mudança de etapa/status, feedback e nota técnica junto com auditoria. A rota participa da verificação de ator, empresa e etapa compatível. Não documente o método isolado como se ele conferisse toda a fronteira HTTP sozinho.
+`updateApplicationStage` writes the change of stage/status, feedback and technical score together with the audit record. The route takes part in checking the actor, the company and a compatible stage. Do not document the isolated method as if it checked the whole HTTP boundary by itself.
 
-Depois do commit, o serviço tenta notificar o candidato. Falha dessa tentativa não significa que a movimentação foi revertida. Repetir a ação somente porque um push não apareceu pode produzir outra mudança indevida.
+After the commit, the service tries to notify the candidate. A failure of that attempt does not mean that the move was reverted. Repeating the action only because a push did not appear can produce another improper change.
 
-## Estados não equivalem a ordem obrigatória universal
+## States are not a universal mandatory order
 
-`APPLIED`, `IN_REVIEW`, `TECHNICAL_CHALLENGE`, `DUEL`, `EVALUATION`, `INTERVIEW`, `OFFER` e `REJECTED` são alternativas do modelo de candidatura. A existência do enum não prova um motor rígido que percorre automaticamente todos os valores nessa ordem. Observe o que a rota permite e o que o gestor escolhe no fluxo.
+`APPLIED`, `IN_REVIEW`, `TECHNICAL_CHALLENGE`, `DUEL`, `EVALUATION`, `INTERVIEW`, `OFFER` and `REJECTED` are alternatives of the application model. The existence of the enum does not prove a rigid engine that automatically goes through all the values in that order. Observe what the route allows and what the manager chooses in the flow.
 
-## Eventos e hackathons
+## Events and hackathons
 
-`Event` guarda tipo, datas, criador, vínculo opcional com empresa, nível mínimo, capacidade e recompensa declarada. Hackathon é um dos tipos possíveis. O status efetivo considera datas, evitando que um evento com término passado continue parecendo futuro apenas pelo estado persistido.
+`Event` stores type, dates, creator, optional link with a company, minimum level, capacity and declared reward. Hackathon is one of the possible types. The effective status considers dates, so an event whose end has passed does not keep looking like a future one just because of the persisted state.
 
-[EventService](../../../src/services/event.service.ts) trata consulta, criação, participação, cancelamento e exclusão. Valores padrão de criação observados incluem nível mínimo 1 e recompensa declarada 250 quando não fornecida. Recompensa declarada não é crédito automático na inscrição.
+[EventService](../../../src/services/event.service.ts) handles queries, creation, participation, cancellation and deletion. The default values observed on creation include minimum level 1 and a declared reward of 250 when not provided. A declared reward is not an automatic credit on registration.
 
-## Inscrição e capacidade
+## Registration and capacity
 
-`participate` usa transação e lock por evento. Consulta pessoa, evento e participação existente. Uma participação já existente é devolvida sem duplicação. Para nova inscrição, confere encerramento, capacidade e nível calculado pelo XP oficial.
+`participate` uses a transaction and a per-event lock. It queries the person, the event and any existing participation. An existing participation is returned without duplication. For a new registration, it checks closing, capacity and the level calculated from the official XP.
 
-O lock protege a última vaga disputada por duas inscrições simultâneas. Uma checagem de contagem fora da transação não ofereceria a mesma proteção. `EventParticipant` começa com score zero.
+The lock protects the last place disputed by two simultaneous registrations. A count check outside the transaction would not offer the same protection. `EventParticipant` starts with a score of zero.
 
-Cancelamento rejeita evento concluído conforme o status efetivo; exclusão exige criador ou administrador no fluxo. A quantidade de participantes carregada num detalhe/classificação pode ser limitada e não deve ser confundida com a contagem total da base.
+Cancellation rejects a finished event according to the effective status; deletion requires the creator or an administrator in the flow. The number of participants loaded in a detail/leaderboard can be limited and must not be confused with the total count in the database.
 
-## Desafios do evento
+## Event challenges
 
-[event-challenges.ts](../../../src/lib/event-challenges.ts) define o contrato: conjunto com 3–20 desafios; título de 3–120 caracteres; enunciado de 10–10.000; resposta esperada de 1–20.000; de 1–5 exemplos por desafio. Exemplos limitam entrada e saída a 5.000 caracteres e explicação a 2.000.
+[event-challenges.ts](../../../src/lib/event-challenges.ts) defines the contract: a set with 3–20 challenges; a title of 3–120 characters; a statement of 10–10,000; an expected answer of 1–20,000; 1–5 examples per challenge. Examples limit input and output to 5,000 characters and the explanation to 2,000.
 
-[EventChallengeService](../../../src/services/event-challenge.service.ts) entrega lista ordenada e oculta resposta esperada de quem não pode gerenciar. Substituição do conjunto exige autorização e ocorre em transação; o fluxo rejeita alterações depois do encerramento.
+[EventChallengeService](../../../src/services/event-challenge.service.ts) delivers an ordered list and hides the expected answer from people who cannot manage it. Replacing the set requires authorization and happens in a transaction; the flow rejects changes after closing.
 
-Essa resposta esperada não é automaticamente um conjunto de testes públicos/ocultos do juiz de exercícios. Não foi estabelecido neste manual um ciclo completo de equipes, submissão de repositório e classificação automática de hackathon apenas pela existência dessa tabela.
+This expected answer is not automatically a set of public/hidden tests of the exercise judge. This manual did not establish a complete cycle of teams, repository submission and automatic hackathon ranking just from the existence of this table.
 
-## Dependência de ambiente
+## Environment dependency
 
-Schema e migration versionada descrevem a estrutura prevista. Antes de operar desafios de eventos, confira migrations do ambiente; trabalhos anteriores registraram pendência específica dessa área. Uma documentação de domínio não deve afirmar que a tabela já foi aplicada em todo banco.
+The schema and the versioned migration describe the planned structure. Before operating event challenges, check the environment's migrations; earlier work recorded a pending item specific to this area. Domain documentation must not claim that the table has already been applied in every database.
 
-## Dados adequados para demonstração
+## Adequate data for a demonstration
 
-Prepare uma empresa do demonstrador, uma vaga aberta, etapas e um candidato separado. Mostre uma candidatura e a movimentação por gestor autorizado. Para eventos, use datas coerentes, capacidade e nível que deixem claro por que uma inscrição é aceita ou recusada.
+Prepare a company owned by the presenter, an open job, stages and a separate candidate. Show an application and its move by an authorized manager. For events, use consistent dates, capacity and level that make clear why a registration is accepted or refused.
 
-Não movimente candidaturas de usuários reais para simular apresentação. Prefira ambiente e identidades de demonstração controlados. As [sequências](sequencias.md) relacionam esses fluxos aos serviços e à persistência.
+Do not move real users' applications to simulate a presentation. Prefer a controlled demonstration environment and identities. The [sequences](sequencias.md) relate these flows to the services and to persistence.

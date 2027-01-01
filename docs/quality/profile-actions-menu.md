@@ -1,17 +1,17 @@
-# Ações do perfil
+# Profile actions
 
-O cabeçalho de perfis de outras pessoas reúne, nesta ordem, três pontos, mensagem e Seguir/Seguindo. Os dois primeiros controles são circulares, com contorno e área de toque de 44 × 44 px. O botão de seguir usa o mesmo contorno e altura, com largura estável para manter o alinhamento.
+The header of other people's profiles has, in this order, three dots, message and Seguir/Seguindo (Follow/Following). The first two controls are circular, with an outline and a touch area of 44 × 44 px. The follow button uses the same outline and height, with a stable width to keep the alignment.
 
-Desafiar e Bloquear ficam no menu de três pontos. Desafiar mantém o fluxo de convite existente. Bloquear abre uma confirmação com cancelamento, foco contido e retorno de foco ao botão de origem. A opção solta de bloqueio foi removida. A edição do próprio perfil continua disponível sem esses controles de visitante.
+Desafiar (Challenge) and Bloquear (Block) are in the three-dot menu. Desafiar keeps the existing invitation flow. Bloquear opens a confirmation with cancellation, contained focus and focus returned to the originating button. The loose block option was removed. Editing one's own profile remains available without these visitor controls.
 
-Mensagem abre `/messages?to=<username>` e seleciona a conversa existente ou prepara um rascunho usando os dados atuais do perfil. Abrir o rascunho não envia mensagens nem cria registros no servidor. Perfis indisponíveis ou bloqueados não abrem uma nova conversa. As APIs existentes continuam aplicando o bloqueio.
+Mensagem (Message) opens `/messages?to=<username>` and selects the existing conversation or prepares a draft using the profile's current data. Opening the draft sends no messages and creates no records on the server. Unavailable or blocked profiles do not open a new conversation. The existing APIs still apply the block.
 
-## Verificação em 29/10/2026
+## Verification on October 29, 2026
 
-- 27 testes passaram, cobrindo menu por teclado, desafio, confirmação/cancelamento, retorno de foco, edição do perfil e resolução do destinatário.
-- Build de produção, smoke do executor de código e typecheck passaram.
-- ESLint dos arquivos alterados passou sem erros.
-- Verificação visual local em 1440, 390 e 320 px: os três controles permanecem na mesma linha, têm pelo menos 44 px e não causam rolagem horizontal.
-- O menu oferece as duas ações e retorna o foco com Escape. A confirmação não apresentou violações no axe WCAG 2.2 AA nas três larguras verificadas.
+- 27 tests passed, covering the menu by keyboard, challenge, confirmation/cancellation, focus return, profile editing and resolution of the recipient.
+- The production build, the code executor's smoke test and the typecheck passed.
+- ESLint of the changed files passed without errors.
+- Local visual check at 1440, 390 and 320 px: the three controls stay on the same line, are at least 44 px and cause no horizontal scrolling.
+- The menu offers the two actions and returns focus with Escape. The confirmation showed no violations in axe WCAG 2.2 AA at the three widths checked.
 
-As capturas em `.impeccable/review/profile-actions/` usam os componentes reais, CSS global e a fonte Inter do build, com dados locais de demonstração e navegação lateral/publicações substituídas na fixture. Isso verifica o layout e a interação local; não comprova uma sessão autenticada ou entrega de mensagens em produção. Os testes de destinatário cobrem a preparação da conversa sem escrita.
+The captures in `.impeccable/review/profile-actions/` use the real components, the global CSS and the build's Inter font, with local demonstration data and the side navigation/posts replaced in the fixture. This checks the layout and the local interaction; it does not prove an authenticated session or message delivery in production. The recipient tests cover the preparation of the conversation without writing.

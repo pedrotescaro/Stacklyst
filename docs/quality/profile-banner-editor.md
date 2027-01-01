@@ -1,17 +1,17 @@
-# Editor do banner do perfil
+# Profile banner editor
 
-Atualização de 20/11/2026. O editor ganhou o tipo GIF, que pesquisa no KLIPY (`NEXT_PUBLIC_KLIPY_API_KEY`). O GIF escolhido fica salvo como `mode: 'image'` com a URL do CDN do KLIPY (`static*.klipy.com`), sem migração e compatível com o app mobile. Pelas regras do KLIPY, a busca e a mídia carregam direto do navegador e o GIF não é re-hospedado; o servidor aceita só URLs desse CDN além dos uploads da própria conta. O mesmo vale para GIFs em posts e respostas, que antes eram baixados do GIPHY e reenviados ao nosso storage.
+Update of November 20, 2026. The editor gained the GIF type, which searches KLIPY (`NEXT_PUBLIC_KLIPY_API_KEY`). The chosen GIF is saved as `mode: 'image'` with the KLIPY CDN URL (`static*.klipy.com`), without a migration and compatible with the mobile app. Under KLIPY's rules, the search and the media load directly from the browser and the GIF is not rehosted; the server accepts only URLs from that CDN in addition to the account's own uploads. The same applies to GIFs in posts and replies, which used to be downloaded from GIPHY and re-uploaded to our storage.
 
-Atualização de 30/10/2026. A área do avatar sobreposta ao banner interceptava o clique da câmera. O controle da capa agora fica acima dessa área, com botão circular de 44 px.
+Update of October 30, 2026. The avatar area overlapping the banner intercepted the camera click. The cover control now sits above that area, with a circular 44 px button.
 
-O editor oferece Padrão, Cor sólida, Degradê (duas cores) e Imagem. A cor sólida usa a paleta compartilhada de 48 cores. No degradê, os controles Primeira cor e Segunda cor selecionam qual cor será alterada pela paleta. A prévia muda imediatamente e as alterações são publicadas pelo botão Salvar alterações do perfil. Cancelar descarta o rascunho. Upload, posicionamento de imagem e restauração do padrão continuam disponíveis.
+The editor offers Padrão (Default), Cor sólida (Solid color), Degradê (Gradient, two colors) and Imagem (Image). The solid color uses the shared palette of 48 colors. In the gradient, the Primeira cor (First color) and Segunda cor (Second color) controls select which color the palette will change. The preview changes immediately and the changes are published by the profile's Salvar alterações (Save changes) button. Cancelar (Cancel) discards the draft. Upload, image positioning and restoring the default remain available.
 
-## Validação
+## Validation
 
-- 38 testes focados passaram: seleção independente das cores, envio das preferências, reabertura do perfil salvo, cancelamento e regressões do editor contextual e da paleta compartilhada.
-- 17 testes com PostgreSQL local passaram, incluindo dois novos casos que persistem os modos sólido/degradê, removem a imagem antiga e verificam as leituras do proprietário e do perfil público. Os dados sintéticos foram removidos ao final.
-- TypeScript, ESLint (sem erros; avisos existentes sobre imagens), build de produção e smoke test do executor passaram.
-- Fixture local com o componente real em 320, 390 e 1440 px: o teste de hit testing confirmou a intercepção com a camada antiga e o clique correto após a correção. Câmera e amostras de cor medem 44 px; não houve overflow horizontal da página. Os modos sólido e degradê permaneceram após recarregar a fixture.
-- Axe não encontrou violações WCAG A/AA no editor nos temas claro e escuro. Capturas e relatório: `.impeccable/review/banner/`.
+- 38 focused tests passed: independent color selection, sending the preferences, reopening the saved profile, cancellation and regressions of the contextual editor and the shared palette.
+- 17 tests with local PostgreSQL passed, including two new cases that persist the solid/gradient modes, remove the old image and check the reads of the owner and of the public profile. Synthetic data was removed at the end.
+- TypeScript, ESLint (no errors; existing warnings about images), the production build and the executor's smoke test passed.
+- Local fixture with the real component at 320, 390 and 1440 px: the hit testing test confirmed the interception with the old layer and the correct click after the fix. The camera and color swatches measure 44 px; there was no horizontal page overflow. The solid and gradient modes remained after reloading the fixture.
+- Axe found no WCAG A/AA violations in the editor in the light and dark themes. Captures and report: `.impeccable/review/banner/`.
 
-A fixture simula a API e a recarga; a persistência real foi verificada separadamente no PostgreSQL local. Não foi realizado E2E autenticado em produção nem teste em aparelho físico. A implementação reutiliza o esquema e o serviço existentes, sem migração.
+The fixture simulates the API and the reload; real persistence was checked separately on local PostgreSQL. No authenticated E2E in production or test on a physical device was done. The implementation reuses the existing schema and service, without a migration.

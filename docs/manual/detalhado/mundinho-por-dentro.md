@@ -1,122 +1,122 @@
-# Mundinho por dentro: mundo, economia e combate
+# Inside Mundinho: world, economy and combat
 
-## Estrutura
+## Structure
 
-[AdventureHub](../../../src/components/mundinho/AdventureHub.tsx) coordena vistas como entrada, clareira, inventário, batalha e arena. [World](../../../src/components/mundinho/World.tsx) apresenta cenário, movimento, interação e personagens. O domínio está em `src/lib/mundinho`; a API autenticada está em `/api/mundinho`.
+[AdventureHub](../../../src/components/mundinho/AdventureHub.tsx) coordinates views such as the entrance, clearing, inventory, battle and arena. [World](../../../src/components/mundinho/World.tsx) presents the scenery, movement, interaction and characters. The domain is in `src/lib/mundinho`; the authenticated API is at `/api/mundinho`.
 
-As ações formam uniões discriminadas: cada objeto tem `type` e os campos compatíveis com aquela ação. O schema Zod do repositório valida limites e alternativas. Assim, comprar, equipar, responder e mover não compartilham um payload livre sem contrato.
+The actions form discriminated unions: each object has a `type` and the fields compatible with that action. The repository's Zod schema validates limits and alternatives. So buying, equipping, answering and moving do not share a free payload without a contract.
 
-## Economia: três registros diferentes
+## Economy: three different records
 
-| Dado              | Responsabilidade                                            |
-| ----------------- | ----------------------------------------------------------- |
-| `RpgPlayer.coins` | Saldo atual do jogador                                      |
-| `RpgTransaction`  | Histórico de créditos/débitos com chave por usuário         |
-| `sourceCoins`     | Marco da reconciliação de moedas originadas da aprendizagem |
+| Data              | Responsibility                                                   |
+| ----------------- | ---------------------------------------------------------------- |
+| `RpgPlayer.coins` | The player's current balance                                     |
+| `RpgTransaction`  | History of credits/debits with a key per user                    |
+| `sourceCoins`     | Milestone of the reconciliation of coins that come from learning |
 
-A função `credit` usa a unicidade usuário/chave para que o mesmo evento não seja creditado duas vezes. Atualizar apenas o saldo sem registrar a origem quebraria a possibilidade de verificar repetição e extrato.
+The `credit` function uses the user/key uniqueness so the same event is not credited twice. Updating only the balance without recording the source would break the ability to verify repetition and the statement.
 
-O repositório reconcilia conclusões elegíveis de exercícios e tentativas do currículo. O valor-base observado nesse fluxo é cinco moedas por atividade contada; compara a origem acumulada com `sourceCoins` e credita somente a diferença positiva. Não concede cinco moedas por qualquer clique ou execução repetida.
+The repository reconciles eligible completions of exercises and curriculum attempts. The base value observed in this flow is five coins per counted activity; it compares the accumulated source with `sourceCoins` and credits only the positive difference. It does not grant five coins for any click or repeated run.
 
-## Baú e check-in
+## Chest and check-in
 
-O dia é calculado por `dayKey` no fuso `America/Sao_Paulo`. O baú da clareira concede 10 moedas com chave `chest:forest:<dia>`. Pedidos simultâneos/repetidos para o mesmo dia encontram a mesma chave. Há compatibilidade com o recibo legado do primeiro baú quando ele foi resgatado naquele dia.
+The day is calculated by `dayKey` in the `America/Sao_Paulo` time zone. The clearing's chest grants 10 coins with the key `chest:forest:<dia>`. Simultaneous/repeated requests for the same day find the same key. There is compatibility with the legacy receipt of the first chest when it was claimed on that day.
 
-Check-in tem `lastCheckin`, sequência e ciclo de recompensas próprios. Não é outro nome para o baú. Pular dias pode alterar a sequência calculada; reabrir a tela não cria outro dia.
+The check-in has its own `lastCheckin`, streak and reward cycle. It is not another name for the chest. Skipping days can change the calculated streak; reopening the screen does not create another day.
 
-Na interface, confirmação, abertura e estado resgatado são fases diferentes. Se o servidor não confirmou crédito, a animação não pode afirmar que as moedas foram recebidas. A fonte do sprite e sua exportação estão separadas do extrato financeiro do RPG.
+In the interface, confirmation, opening and claimed state are different phases. If the server did not confirm the credit, the animation cannot claim that the coins were received. The sprite source and its export are separate from the RPG's financial statement.
 
-## Inventário e equipamento
+## Inventory and equipment
 
-Compra procura o item nos catálogos de cosméticos ou equipamentos e calcula o preço no servidor. A posse é representada no inventário; equipar exige compatibilidade de slot. Um ID enviado livremente pelo cliente não concede o item.
+A purchase looks up the item in the cosmetics or equipment catalogs and calculates the price on the server. Ownership is represented in the inventory; equipping requires slot compatibility. An ID freely sent by the client does not grant the item.
 
-`equipmentStats` considera somente IDs presentes no inventário e no slot correto. Calcula vida máxima, proteção, sorte, golpe direto e drop. Os limites atuais incluem vida-base 100 com bônus de vitalidade limitado a 50 e proteção limitada a 8.
+`equipmentStats` considers only IDs present in the inventory and in the right slot. It calculates maximum health, protection, luck, direct attack and drop. The current limits include base health 100 with the vitality bonus limited to 50 and protection limited to 8.
 
-| Cálculo                     | Regra atual                           |
-| --------------------------- | ------------------------------------- |
-| Golpe direto comum          | `min(100, 75 + sorte)`                |
-| Exercício                   | `100 - chanceDireta`                  |
-| Caça-bugs possuído/equipado | Golpe direto 100%                     |
-| Drop                        | Base 50% mais sorte, em fluxo próprio |
+| Calculation                           | Current rule                        |
+| ------------------------------------- | ----------------------------------- |
+| Regular direct attack                 | `min(100, 75 + sorte)`              |
+| Exercise                              | `100 - chanceDireta`                |
+| Caça-bugs (Bug Hunter) owned/equipped | 100% direct attack                  |
+| Drop                                  | Base 50% plus luck, in its own flow |
 
-Sorte é expressa em pontos percentuais. Um bônus de 10 leva a chance direta de 75% a 85%, não a 82,5%. A chance de exercício cai para 15%. O sorteio de equipamento ainda depende do pool/raridade/nível; não é a mesma operação do sorteio de exercício.
+Luck is expressed in percentage points. A bonus of 10 takes the direct chance from 75% to 85%, not to 82.5%. The exercise chance drops to 15%. The equipment draw still depends on pool/rarity/level; it is not the same operation as the exercise draw.
 
-## Criaturas e níveis
+## Creatures and levels
 
-O mapa declara criaturas e posições. A batalha salva a identidade do encontro e seus números, incluindo nível e vida máxima do inimigo. O nível do jogador, derivado do XP oficial, é usado para acesso e apresentação; não deve substituir o nível do encontro.
+The map declares creatures and positions. The battle saves the identity of the encounter and its numbers, including the enemy's level and maximum health. The player's level, derived from the official XP, is used for access and presentation; it must not replace the level of the encounter.
 
-O catálogo inclui níveis 1, 2, 3, 4, 5 e 10. `creatureStats` calcula vida máxima `100 + max(0, nível - 3) * 20`. Assim, nível 10 tem 240 PV. O limite de turnos de criatura também escala: `max(12, nível * 2 + 4)`.
+The catalog includes levels 1, 2, 3, 4, 5 and 10. `creatureStats` calculates maximum health as `100 + max(0, level - 3) * 20`. So level 10 has 240 HP. The creature turn limit also scales: `max(12, nível * 2 + 4)`. In both formulas, “nível” is the creature's level.
 
-A função `canChallengeCreature` compara nível do jogador e da criatura. Mensagem da interface ajuda a entender o bloqueio; a proteção relevante também precisa existir na ação do servidor. O catálogo e o snapshot tornam consistente o nível mostrado no mundo e o usado no combate.
+The `canChallengeCreature` function compares the player's and the creature's levels. The interface message helps explain the lock; the relevant protection also has to exist in the server action. The catalog and the snapshot make the level shown in the world consistent with the one used in combat.
 
-## Golpes contra criaturas
+## Attacks against creatures
 
-Os golpes são definidos em `SKILLS`:
+Attacks are defined in `SKILLS`:
 
-| ID       | Nome             | Dano ao alvo em acerto | Efeito no atacante   |
-| -------- | ---------------- | ---------------------- | -------------------- |
-| `strike` | Aplicar conceito | 30                     | Nenhum bônus próprio |
-| `focus`  | Depurar          | 18                     | Cura até 20 PV       |
-| `burst`  | Refatorar        | 45                     | Desgaste de 8 PV     |
+| ID       | Name                             | Damage to the target on a hit | Effect on the attacker |
+| -------- | -------------------------------- | ----------------------------- | ---------------------- |
+| `strike` | Aplicar conceito (Apply concept) | 30                            | No bonus of its own    |
+| `focus`  | Depurar (Debug)                  | 18                            | Heals up to 20 HP      |
+| `burst`  | Refatorar (Refactor)             | 45                            | Wear of 8 HP           |
 
-No combate contra criatura, `resolveTurn` também calcula o contra-ataque do inimigo quando ele sobrevive: dano conforme acerto/erro, nível e proteção. Não se deve aplicar automaticamente essa mesma rotina de contra-ataque ao PvP, que tem alternância explícita de jogadores.
+In combat against a creature, `resolveTurn` also calculates the enemy's counterattack when it survives: damage according to hit/miss, level and protection. This same counterattack routine must not be automatically applied to PvP, where players explicitly alternate.
 
-Os cenários de código avaliam movimento/traço e estruturas exigidas. Inserir o nome de uma estrutura em comentário não comprova seu uso. Instrumentação e reprodução do traço ajudam o aluno a ver o que sua solução realmente executou.
+Code scenarios evaluate movement/trace and the required structures. Writing the name of a structure in a comment does not prove it was used. Instrumentation and trace playback help students see what their solution actually ran.
 
-## Arena: entrada e convite
+## Arena: entry and invitation
 
-O portal leva a uma sala privada para dois participantes. O anfitrião consulta amigos mútuos e convida uma conta elegível; o convidado aceita pela interface. Bloqueio e perda da relação exigida são verificados no servidor. Convite tem validade de cinco minutos.
+The portal leads to a private room for two participants. The host consults mutual friends and invites an eligible account; the invited person accepts through the interface. Blocking and losing the required relation are checked on the server. The invitation is valid for five minutes.
 
-`RpgArenaRoom` persiste participantes, convite, presença, posições, versão e partida. A API deriva nome, avatar completo, linguagem e nível das fontes autorizadas. O pacote de movimento contém posição/direção/estado de caminhada, não uma nova identidade ou inventário.
+`RpgArenaRoom` persists participants, invitation, presence, positions, version and match. The API derives name, full avatar, language and level from the authorized sources. The movement packet contains position/direction/walking state, not a new identity or inventory.
 
-O pop-up reúne o adversário e as ações de convite/prontidão/revanche, deixando o mapa usar a mesma janela da clareira. Abrir o diálogo pausa a caminhada; fechar devolve o foco pela interação de diálogo do navegador.
+The pop-up brings together the opponent and the invitation/ready/rematch actions, letting the map use the same window as the clearing. Opening the dialog pauses walking; closing it returns focus through the browser's dialog interaction.
 
-## Presença e movimento
+## Presence and movement
 
-A implementação utiliza snapshots HTTP. O próximo pedido é programado após o anterior, em vez de iniciar requisições sem limite. A sincronização periódica do cliente usa aproximadamente 600 ms entre conclusões de pedidos; a lista social tem atualização menos frequente. Aba oculta suspende o polling correspondente.
+The implementation uses HTTP snapshots. The next request is scheduled after the previous one, instead of starting requests without a limit. The client's periodic synchronization uses approximately 600 ms between request completions; the social list updates less often. A hidden tab suspends the corresponding polling.
 
-O servidor confere área caminhável e deslocamento compatível com o tempo. O cliente interpola outros avatares. Respostas com versão antiga da mesma sala são ignoradas para não fazer o mundo “voltar no tempo”. HTTP polling e interpolação visual não são uma conexão de jogo em tempo real sem latência.
+The server checks the walkable area and that the movement is compatible with the elapsed time. The client interpolates other avatars. Responses with an old version of the same room are ignored so the world does not “go back in time”. HTTP polling and visual interpolation are not a real-time game connection without latency.
 
-## Início da partida e equipamentos
+## Start of the match and equipment
 
-Ambos precisam confirmar prontidão. Ao iniciar, o servidor consulta inventário/equipamento dos dois, calcula os bônus, salva `stats` e inicializa os PV conforme vida máxima. Trocar equipamento fora desse snapshot não muda retroativamente a partida. A revanche obtém um novo snapshot.
+Both players have to confirm they are ready. At the start, the server queries both players' inventory/equipment, calculates the bonuses, saves `stats` and initializes HP according to maximum health. Changing equipment outside that snapshot does not change the match retroactively. The rematch gets a new snapshot.
 
-O sorteio do primeiro jogador e dos golpes é feito no servidor. A ação de ataque informa sala, partida, turno e habilidade. Pedidos de turno antigo não repetem dano.
+The draw of the first player and of the attacks is done on the server. The attack action states room, match, turn and skill. Requests from an old turn do not repeat damage.
 
-## Turno de PvP
+## PvP turn
 
-1. Conferir se partida está ativa e o solicitante é o ator do turno.
-2. Escolher `strike`, `focus` ou `burst`.
-3. Sortear golpe direto ou exercício com os bônus capturados.
-4. Se direto, aplicar o efeito e alternar turno.
-5. Se exercício, guardar `exerciseTurn` e a habilidade escolhida.
-6. Executar é prévia; submeter solução válida resolve o turno.
-7. Repetir ataque após o sorteio não troca habilidade nem refaz a chance.
+1. Check whether the match is active and the requester is the actor of the turn.
+2. Choose `strike`, `focus` or `burst`.
+3. Draw a direct attack or an exercise with the captured bonuses.
+4. If direct, apply the effect and alternate the turn.
+5. If an exercise, store `exerciseTurn` and the chosen skill.
+6. Running is a preview; submitting a valid solution resolves the turn.
+7. Repeating the attack after the draw does not change the skill or redo the chance.
 
-A compilação externa ocorre fora da transação de sala. Ao retornar, o servidor confere novamente partida, ator e turno. Isso protege contra uma solução que terminou depois de expiração, saída ou outro fechamento.
+External compilation happens outside the room transaction. When it returns, the server checks the match, the actor and the turn again. This protects against a solution that finished after an expiry, an exit or another closing.
 
-## Dano, cura e encerramento no PvP
+## Damage, healing and end of PvP
 
-O dano do golpe é reduzido pela proteção do adversário, com mínimo 1. Depurar cura somente no acerto, respeitando o máximo; Refatorar aplica desgaste próprio. Falha/expiração não aplica os efeitos de acerto. O desgaste pode reduzir a vida do próprio atacante a zero.
+The attack's damage is reduced by the opponent's protection, with a minimum of 1. Depurar (Debug) heals only on a hit, respecting the maximum; Refatorar (Refactor) applies its own wear. A failure/expiry does not apply the effects of a hit. Wear can reduce the attacker's own health to zero.
 
-Cada turno tem 120 segundos. Zero PV encerra; ao chegar ao limite de 20 turnos, a comparação de PV define vencedor ou empate. Saída e desconexão possuem resolução própria no serviço. Um jogador offline há mais que a tolerância não pode manter indefinidamente a partida.
+Each turn lasts 120 seconds. Zero HP ends the match; on reaching the limit of 20 turns, comparing HP defines the winner or a tie. Leaving and disconnecting have their own resolution in the service. A player offline for longer than the tolerance cannot hold the match indefinitely.
 
-PvP não entrega moedas ou XP. São partidas de prática e convivência; recompensas da economia, de criaturas e de duelos competitivos devem ser documentadas separadamente.
+PvP does not hand out coins or XP. These are practice and social matches; rewards from the economy, from creatures and from competitive duels must be documented separately.
 
-## Apresentação e aparência
+## Presentation and appearance
 
-O campo de batalha usa `battle-background.png`, também usado nas criaturas. Para cada observador, seu personagem fica embaixo à esquerda olhando à direita, e o oponente acima à direita olhando para baixo. O referencial é o observador, não o anfitrião.
+The battlefield uses `battle-background.png`, also used with creatures. For each observer, their character is at the bottom left looking right, and the opponent at the top right looking down. The frame of reference is the observer, not the host.
 
-O avatar preserva roupa, pele, cabelo, cor personalizada, olhos, gênero e acessórios conforme o contrato. Nome sobre o personagem usa nome de exibição autorizado. A aparência do próprio perfil social não é necessariamente o mesmo objeto do personagem RPG.
+The avatar preserves clothes, skin, hair, custom color, eyes, gender and accessories according to the contract. The name above the character uses the authorized display name. The appearance of the social profile is not necessarily the same object as the RPG character.
 
-## Arte e mobile
+## Art and mobile
 
-O LibreSprite é usado na produção/exportação de recursos pixel art; fontes editáveis ficam em `artifacts/mundinho`, e arquivos de produção em `public/assets/mundinho`. Atlas, células, direções e transparência devem continuar compatíveis com os componentes consumidores.
+LibreSprite is used to produce/export pixel art assets; editable sources are in `artifacts/mundinho`, and production files in `public/assets/mundinho`. Atlas, cells, directions and transparency must stay compatible with the components that use them.
 
-No mobile, o build do Mundinho gera o documento embarcado e inclui arte. A ponte nativa encaminha operações autenticadas. Uma alteração de componente/asset exige regenerar o documento, mas isso não substitui gerar aplicativo instalável ou testar um aparelho físico.
+On mobile, the Mundinho build generates the embedded document and includes the art. The native bridge forwards authenticated operations. Changing a component/asset requires regenerating the document, but that does not replace generating an installable app or testing a physical device.
 
-## Pontos de manutenção
+## Maintenance points
 
-Ao alterar probabilidades, teste limites do sorteio e não apenas um exemplo. Ao alterar golpe, confira dano, cura, desgaste, proteção, morte própria, logs e ambos os modos. Ao alterar presença, teste pedidos antigos, aba oculta, reconexão e saída. Ao alterar economia, confira unicidade, saldo, extrato e eventos legados.
+When changing probabilities, test the limits of the draw and not just one example. When changing an attack, check damage, healing, wear, protection, self-defeat, logs and both modes. When changing presence, test old requests, a hidden tab, reconnection and exit. When changing the economy, check uniqueness, balance, statement and legacy events.
 
-Fontes: [repositório RPG](../../../src/lib/mundinho/repository.ts), [equipamentos](../../../src/lib/mundinho/equipment.ts), [regras](../../../src/lib/mundinho/rules.ts), [arena](../../../src/lib/mundinho/arena.ts), [regras da arena](../../../src/lib/mundinho/arena-rules.ts), [protocolo documentado](../../quality/mundinho-multiplayer.md).
+Sources: [RPG repository](../../../src/lib/mundinho/repository.ts), [equipment](../../../src/lib/mundinho/equipment.ts), [rules](../../../src/lib/mundinho/rules.ts), [arena](../../../src/lib/mundinho/arena.ts), [arena rules](../../../src/lib/mundinho/arena-rules.ts), [documented protocol](../../quality/mundinho-multiplayer.md).

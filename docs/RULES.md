@@ -1,65 +1,53 @@
-# Regras de avaliadores e duelos
+# Evaluator and duel rules
 
-Este documento é a referência funcional para candidatura de avaliadores e batalhas de código.
+This document is the functional reference for evaluator applications and code battles.
 
-## Avaliadores de código
+## Code evaluators
 
-### Candidatura e aprovação
+### Application and approval
 
-Para enviar uma candidatura, o perfil deve:
+To apply, a profile must:
 
-1. concluir integralmente ao menos uma trilha **ou** possuir no mínimo **1.000 XP**;
-2. escrever uma motivação com pelo menos **80 caracteres**;
-3. declarar ao menos uma tecnologia que exista nos duelos avaliáveis.
+1. complete at least one full trail **or** have at least **1,000 XP**;
+2. write a motivation of at least **80 characters**;
+3. declare at least one technology that exists in the duels open to evaluation.
 
-A aprovação não é uma promoção direta. Um administrador deve analisar uma candidatura pendente e
-registrar uma justificativa com pelo menos 20 caracteres. O servidor reaplica a rubrica antes de
-aprovar; a tela genérica de papéis não promove um usuário sem candidatura aprovada.
+Approval is not a direct promotion. An administrator has to review a pending application and record a justification of at least 20 characters. The server applies the criteria again before approving; the generic roles screen does not promote a user without an approved application.
 
-### Atuação, níveis e consequências
+### Work, levels and consequences
 
-- A fila mostra apenas duelos das tecnologias aprovadas para aquele avaliador.
-- Cada avaliação concluída concede **10 XP** e incrementa o contador de avaliações.
-- Todo avaliador começa com reputação **100**.
-- Nível **Iniciante**: padrão inicial.
-- Nível **Confiável**: 10 avaliações e reputação mínima 80.
-- Nível **Especialista**: 50 avaliações e reputação mínima 90.
-- Advertência administrativa: menos 10 pontos, com justificativa obrigatória.
-- Reputação de 60 a 79: perfil em observação (`PROBATION`).
-- Reputação abaixo de 60: perfil suspenso e sem acesso a novas avaliações.
-- Violações graves podem causar suspensão imediata ou revogação. A reintegração é uma ação
-  administrativa justificada e restaura a reputação mínima para 80.
+- The queue shows only duels in the technologies approved for that evaluator.
+- Each completed evaluation grants **10 XP** and increments the evaluation counter.
+- Every evaluator starts with a reputation of **100**.
+- **Beginner** level: the starting default.
+- **Trusted** level: 10 evaluations and a minimum reputation of 80.
+- **Specialist** level: 50 evaluations and a minimum reputation of 90.
+- Administrative warning: minus 10 points, with a mandatory justification.
+- Reputation from 60 to 79: profile under observation (`PROBATION`).
+- Reputation below 60: profile suspended, with no access to new evaluations.
+- Serious violations can lead to immediate suspension or revocation. Reinstatement is a justified administrative action and restores the minimum reputation to 80.
 
-Administradores podem avaliar qualquer tecnologia. Participantes nunca podem avaliar o próprio
-duelo.
+Administrators can evaluate any technology. Participants can never evaluate their own duel.
 
-Perfis de avaliador anteriores a esta política são migrados com TypeScript, JavaScript e Python
-como especialidades iniciais para não interromper avaliações em andamento; o administrador pode
-exigir uma nova candidatura para alterar esse escopo.
+Evaluator profiles created before this policy are migrated with TypeScript, JavaScript and Python as initial specialties, so that evaluations in progress are not interrupted; the administrator can require a new application to change that scope.
 
-## Duelos de código
+## Code duels
 
-### Convite direto
+### Direct invitation
 
-- Um perfil pode desafiar outro pelo botão **Desafiar** no perfil.
-- O convite fica pendente por **72 horas**.
-- O desafiado pode aceitar ou recusar. Recusar ou ignorar um convite não reduz XP, não altera
-  reputação e não aplica cooldown.
-- Ao criar o convite, o desafiante pode optar por publicar o mesmo desafio na arena se as 72 horas
-  terminarem sem aceite. Sem essa opção, o convite apenas expira.
-- Quando publicado automaticamente, o duelo fica disponível na arena por **24 horas**.
+- A profile can challenge another with the **Desafiar** (Challenge) button on the profile.
+- The invitation stays pending for **72 hours**.
+- The challenged person can accept or decline. Declining or ignoring an invitation does not reduce XP, change reputation or apply a cooldown.
+- When creating the invitation, the challenger can choose to publish the same challenge in the arena if the 72 hours end without an acceptance. Without that option, the invitation simply expires.
+- When published automatically, the duel stays available in the arena for **24 hours**.
 
-### Batalha e abandono
+### Battle and abandonment
 
-- Depois do aceite ou da entrada de um oponente pela arena, ambos têm **2 horas** para enviar a
-  solução.
-- Vitória concede **50 XP** uma única vez; derrota não remove XP.
-- Sem envios, o duelo fecha sem vencedor. Com apenas um envio elegível, esse participante vence.
-- A sanção é por compromisso assumido e abandonado, não por convite não solicitado: cada ausência
-  de solução após entrar em um duelo incrementa o contador de abandonos.
-- No terceiro abandono consecutivo, o perfil recebe cooldown de **24 horas** para iniciar ou entrar
-  em outro duelo. Enviar uma solução zera a sequência de abandonos.
-- Empates técnicos seguem para um avaliador humano autorizado na tecnologia do duelo.
+- After the invitation is accepted or an opponent joins from the arena, both have **2 hours** to submit a solution.
+- A win grants **50 XP** once; a loss does not remove XP.
+- With no submissions, the duel closes without a winner. With a single eligible submission, that participant wins.
+- The penalty is for a commitment made and abandoned, not for an unsolicited invitation: each missing solution after joining a duel increments the abandonment counter.
+- On the third abandonment in a row, the profile gets a **24-hour** cooldown before starting or joining another duel. Submitting a solution resets the streak of abandonments.
+- Technical ties go to a human evaluator authorized in the duel's technology.
 
-A manutenção horária expira convites, publica os desafios autorizados, resolve a espera da arena e
-encerra duelos cujo prazo terminou.
+The hourly maintenance expires invitations, publishes the authorized challenges, resolves the arena wait and closes duels whose deadline has passed.

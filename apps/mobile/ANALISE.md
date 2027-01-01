@@ -1,129 +1,129 @@
-# Adaptação do Stacklyst para mobile
+# Adapting Stacklyst to mobile
 
-Análise realizada em 16 de outubro de 2026. A inspeção pública de `https://stacklyst.vercel.app/` foi complementada pela leitura das páginas, componentes, serviços, rotas de API e do cliente móvel já presente no repositório. As áreas autenticadas abaixo foram mapeadas pelo código; isso não comprova uma sessão de produção nem operações reais na conta de um usuário.
+Analysis carried out on October 16, 2026. The public inspection of `https://stacklyst.vercel.app/` was complemented by reading the pages, components, services, API routes and the mobile client already in the repository. The signed-in areas below were mapped from the code; this does not prove a production session or real operations on a user's account.
 
-## Site atual
+## Current site
 
-Na viewport estreita inspecionada, aproximadamente 321 × 660, a landing apresenta a marca Stacklyst, criação de conta, título principal e ações **Começar agora** e **Ver demonstração**. O título principal ultrapassa a largura nessa medida. A demonstração pública é uma miniatura de interface desktop, com cenas de Feed, Trilhas, Duelos, Perfil e Ranking e indicação de atividade ilustrativa; sua escala dificulta a leitura no celular.
+In the narrow viewport inspected, about 321 × 660, the landing page shows the Stacklyst brand, account creation, the main title and the **Começar agora** (Start now) and **Ver demonstração** (See the demo) actions. The main title exceeds the width at that size. The public demo is a miniature of the desktop interface, with Feed, Trails, Duels, Profile and Ranking scenes and a label saying the activity is illustrative; its scale makes it hard to read on a phone.
 
-Na área autenticada, a análise de `src/components/Sidebar.tsx` mostra sidebar a partir de 768 px e, abaixo desse ponto, header com marca e avatar, menu de conta em dropdown e quatro destinos inferiores: Feed, Trilhas, Notificações e Perfil. O feed aplica padding inferior e safe areas para essa navegação e organiza a lista com compositor no topo. Essas observações de implementação não equivalem a testes autenticados no navegador.
+In the signed-in area, the analysis of `src/components/Sidebar.tsx` shows a sidebar from 768 px and, below that, a header with brand and avatar, a dropdown account menu and four destinations at the bottom: Feed, Trails, Notifications and Profile. The feed applies bottom padding and safe areas for that navigation and organizes the list with the composer at the top. These implementation notes are not equivalent to signed-in tests in the browser.
 
-O produto reúne interação social e aprendizado de programação. O feed suporta publicações, trechos de código, imagens, votos, respostas, itens salvos e filtros de comunidade ou pessoas seguidas. Trilhas e exercícios usam progresso, pré-requisitos e avaliação no backend. Mensagens e notificações conectam essas atividades. Ranking, duelos, vagas, eventos e áreas por papel complementam o fluxo principal. Comunidades têm páginas e API no código atual, embora o link esteja comentado no menu lateral web.
+The product brings together social interaction and learning to program. The feed supports posts, code snippets, images, votes, replies, bookmarks and filters by community or followed people. Trails and exercises use progress, prerequisites and grading on the backend. Messages and notifications connect these activities. Ranking, duels, jobs, events and role-based areas complement the main flow. Communities have pages and an API in the current code, although the link is commented out in the web side menu.
 
-## Organização no app
+## Organization in the app
 
-| Necessidade                      | Organização móvel                              | Motivo                                             |
-| -------------------------------- | ---------------------------------------------- | -------------------------------------------------- |
-| Ler e acompanhar publicações     | Aba Início, lista contínua e separadores finos | Mantém foco no conteúdo e reduz contêineres        |
-| Encontrar conteúdo e pessoas     | Aba Explorar com busca                         | Acesso frequente sem abrir o menu lateral          |
-| Retomar o estudo                 | Aba Aprender                                   | Preserva o diferencial de programação do Stacklyst |
-| Acompanhar atividade             | Aba Notificações                               | Torna respostas e atualizações fáceis de encontrar |
-| Conversar                        | Aba Mensagens                                  | Mantém o fluxo social disponível na barra inferior |
-| Publicar                         | FAB que abre o compositor                      | Ação principal alcançável com o polegar            |
-| Perfil e recursos complementares | Drawer aberto pelo avatar no header            | Evita transformar todas as funcionalidades em abas |
-| Gestão e moderação               | Entradas condicionadas ao papel da conta       | Preserva contratos e permissões existentes         |
+| Need                               | Mobile organization                           | Reason                                            |
+| ---------------------------------- | --------------------------------------------- | ------------------------------------------------- |
+| Read and follow posts              | Home tab, continuous list and thin separators | Keeps the focus on content and reduces containers |
+| Find content and people            | Explore tab with search                       | Frequent access without opening the side menu     |
+| Resume studying                    | Learn tab                                     | Preserves what sets Stacklyst apart: programming  |
+| Follow activity                    | Notifications tab                             | Makes replies and updates easy to find            |
+| Talk                               | Messages tab                                  | Keeps the social flow available in the bottom bar |
+| Post                               | FAB that opens the composer                   | Main action within reach of the thumb             |
+| Profile and complementary features | Drawer opened from the avatar in the header   | Avoids turning every feature into a tab           |
+| Management and moderation          | Entries that depend on the account's role     | Preserves existing contracts and permissions      |
 
-A referência de navegação é o padrão de aplicativos sociais como o X: ícones inferiores, header compacto, avatar com drawer e lista de conteúdo leve. Marca, imagens e conteúdo continuam sendo do Stacklyst. Tema escuro é o inicial; o usuário pode escolher tema claro ou acompanhar o sistema. Os componentes compartilhados concentram áreas de toque de 48 unidades, safe areas, tratamento do teclado, feedback ao pressionar e estados de carregamento, vazio e erro. Animações respeitam a preferência de movimento reduzido do aparelho.
+The navigation reference is the pattern of social apps such as X: icons at the bottom, compact header, avatar with a drawer and a light content list. Brand, images and content remain Stacklyst's. The dark theme is the initial one; the user can choose the light theme or follow the system. The shared components concentrate 48-unit touch areas, safe areas, keyboard handling, press feedback and loading, empty and error states. Animations respect the device's reduced motion preference.
 
-## Fluxos e contratos existentes
+## Existing flows and contracts
 
-| Fluxo                     | Contrato reaproveitado                                                        | Observações                                                                                 |
-| ------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Entrada                   | Supabase Auth; `POST /api/auth/register` para cadastro                        | Sessão nativa no SecureStore; Bearer na API Next.js                                         |
-| Feed e detalhe            | `GET /api/posts`, `GET /api/posts/:id`                                        | Paginação por cursor, filtros e contador de novas publicações                               |
-| Criar/editar e participar | Rotas de posts, respostas, votos, favoritos, denúncias e upload               | Requer sessão real e validações do servidor                                                 |
-| Perfil                    | `/api/users/me`, `/api/profile/:username`, atualização e follow               | A identidade da conta vem do backend                                                        |
-| Busca                     | `GET /api/search?type=posts                                                   | users&q=...`                                                                                | Busca com debounce; mínimo de dois caracteres no servidor |
-| Aprender                  | `/api/mobile/learning`, `/api/mobile/lessons/:id`, `/api/lessons/:id/attempt` | O servidor controla acesso e progresso; o contrato público de lição remove as respostas     |
-| Praticar                  | `/api/mobile/exercises/:id`, execução e submissão de exercício                | Editor CodeMirror embarcado; resultados dependem do executor do backend                     |
-| Duelos                    | Rotas `/api/duels/*` e canal Supabase Realtime                                | Convidar, entrar e submeter permanecem operações reais                                      |
-| Mensagens                 | `/api/messages/chats`, `/api/mobile/messages`, edição e exclusão              | Envio possui `client_id` para idempotência; listagem e atualizações usam consulta periódica |
-| Notificações              | `/api/notifications`, contagem de não lidas e `/api/mobile/devices`           | Push exige projeto Expo e credenciais Android correspondentes                               |
-| Rascunhos e preferências  | AsyncStorage e `/api/mobile/state/:key`                                       | Escopo por usuário e controle de versão no servidor                                         |
-| Recursos complementares   | Vagas, candidaturas, eventos, comunidades e ranking existentes                | Nenhuma nova regra de negócio foi inventada para o cliente                                  |
-| Áreas por papel           | Administração, recrutamento, empresa e avaliação                              | `RoleGate` organiza o cliente; API continua exigindo autorização e propriedade              |
+| Flow                      | Reused contract                                                               | Notes                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Entry                     | Supabase Auth; `POST /api/auth/register` for sign-up                          | Native session in SecureStore; Bearer token on the Next.js API                          |
+| Feed and details          | `GET /api/posts`, `GET /api/posts/:id`                                        | Cursor pagination, filters and a counter of new posts                                   |
+| Create/edit and take part | Routes for posts, replies, votes, bookmarks, reports and upload               | Requires a real session and server validation                                           |
+| Profile                   | `/api/users/me`, `/api/profile/:username`, update and follow                  | The account identity comes from the backend                                             |
+| Search                    | `GET /api/search?type=posts\|users&q=...`                                     | Debounced search; minimum of two characters on the server                               |
+| Learn                     | `/api/mobile/learning`, `/api/mobile/lessons/:id`, `/api/lessons/:id/attempt` | The server controls access and progress; the public lesson contract removes the answers |
+| Practice                  | `/api/mobile/exercises/:id`, running and submitting an exercise               | Embedded CodeMirror editor; results depend on the backend's executor                    |
+| Duels                     | `/api/duels/*` routes and Supabase Realtime channel                           | Inviting, joining and submitting remain real operations                                 |
+| Messages                  | `/api/messages/chats`, `/api/mobile/messages`, editing and deleting           | Sending has a `client_id` for idempotency; listing and updates use periodic queries     |
+| Notifications             | `/api/notifications`, unread count and `/api/mobile/devices`                  | Push requires an Expo project and matching Android credentials                          |
+| Drafts and preferences    | AsyncStorage and `/api/mobile/state/:key`                                     | Scoped per user, with version control on the server                                     |
+| Complementary features    | Existing jobs, applications, events, communities and ranking                  | No new business rule was invented for the client                                        |
+| Role-based areas          | Administration, recruiting, company and evaluation                            | `RoleGate` organizes the client; the API still requires authorization and ownership     |
 
-O servidor resolve Bearer em `src/lib/supabase/bearer.ts` usando `supabase.auth.getUser(token)`. A presença de `Authorization` não permite fallback para cookies de outra identidade. O cliente tenta renovar a sessão uma vez ao receber 401 e cancela a repetição se o usuário tiver mudado. A navegação autenticada exige configuração e sessão válida, exceto quando o usuário escolhe explicitamente a demonstração.
+The server resolves the Bearer token in `src/lib/supabase/bearer.ts` using `supabase.auth.getUser(token)`. The presence of `Authorization` does not allow a fallback to another identity's cookies. The client tries to renew the session once when it receives a 401 and cancels the retry if the user has changed. Signed-in navigation requires configuration and a valid session, except when the user explicitly chooses the demo.
 
-Nenhuma credencial administrativa ou conexão direta com o banco é necessária no app. A disponibilidade do código das rotas não confirma que todas as migrações, configurações de push, provedores OAuth ou o executor estejam ativos no deploy público.
+The app needs no administrative credential or direct database connection. The availability of the routes' code does not confirm that every migration, push setting, OAuth provider or the executor is active in the public deployment.
 
-## Demonstração explícita
+## Explicit demo
 
-`src/lib/preview.ts` contém exemplos locais identificados: quatro publicações técnicas, pessoas fictícias, perfis, busca, notificação e uma conversa. O usuário entra por **Explorar demonstração** e vê uma indicação permanente de dados ilustrativos. O mesmo shell e as mesmas telas da integração real são utilizados.
+`src/lib/preview.ts` contains labeled local examples: four technical posts, fictional people, profiles, search, a notification and a conversation. The user enters through **Explorar demonstração** (Explore the demo) and sees a permanent label of illustrative data. The same shell and the same screens of the real integration are used.
 
-Esse modo não fabrica uma sessão Supabase ou tokens. O estado fica em memória; a sessão real eventualmente existente é preservada internamente e fica indisponível aos fluxos de edição durante a demonstração. A API intercepta o modo antes de chamar Supabase ou `fetch`, aceita somente GETs expressamente definidos e devolve erro claro para rotas sem exemplo. Todo método mutável é recusado. Não há fallback automático de uma falha real para dados fictícios.
+This mode does not fabricate a Supabase session or tokens. The state stays in memory; any existing real session is preserved internally and is unavailable to the editing flows during the demo. The API intercepts the mode before calling Supabase or `fetch`, accepts only GETs that are expressly defined and returns a clear error for routes without an example. Every mutating method is refused. There is no automatic fallback from a real failure to fictional data.
 
-Não são simulados domínio de conteúdo, notas, XP, candidaturas, inscrições ou publicação. As listas desses domínios ficam vazias ou exibem o limite explícito da demonstração. Essa amostra serve para revisar navegação e interface; não constitui validação de autenticação, sincronização ou autorização em produção.
+Content mastery, grades, XP, applications, registrations and posting are not simulated. The lists of those domains stay empty or show the demo's explicit limit. This sample is for reviewing navigation and interface; it does not validate authentication, synchronization or authorization in production.
 
-## Correção de login e identidade visual
+## Login and visual identity fix
 
-O teste em aparelho revelou o retorno OAuth para a landing web. A verificação pública do Supabase confirmou provedores Google/GitHub/Discord habilitados, mas o scheme direto do app não é aceito na allowlist atual. O callback HTTPS da plataforma com `client=mobile` é aceito. A rota agora entrega somente o código temporário PKCE ao endereço nativo fixo, com cache e referrer desativados, sem renderizar a interface do site, sem consumir o código no servidor e sem transportar tokens de sessão. O proxy também evita cookies web nesse caminho.
+The test on a device revealed that OAuth returned to the web landing page. The public Supabase check confirmed that the Google/GitHub/Discord providers are enabled, but the app's direct scheme is not accepted by the current allowlist. The platform's HTTPS callback with `client=mobile` is accepted. The route now delivers only the temporary PKCE code to the fixed native address, with cache and referrer turned off, without rendering the site's interface, consuming the code on the server or carrying session tokens. The proxy also avoids web cookies on that path.
 
-O app troca o código uma única vez mesmo quando Router e navegador recebem o retorno juntos. O perfil é preparado em `POST /api/mobile/auth/bootstrap`, com Bearer verificado, criação transacional e idempotente de usuário/trilhas, sem conceder permissões por metadata ou alterar contas existentes. Esse passo também é executado após login por senha. A API nova e o callback precisam estar publicados antes de distribuir o APK.
+The app exchanges the code once even when the Router and the browser receive the return together. The profile is prepared in `POST /api/mobile/auth/bootstrap`, with a verified Bearer token and transactional, idempotent creation of the user/trails, without granting permissions from metadata or changing existing accounts. This step also runs after a password login. The new API and the callback have to be published before distributing the APK.
 
-O ícone foi regenerado a partir da marca original com fundo preto opaco. Foreground adaptativo e monochrome têm transparência e safe zone próprias; o splash usa fundo preto explícito. A tela de entrada usa SVG temático do Stacklyst e logos Google, GitHub e Discord. O Expo Go controla seu próprio carregamento e não registra o scheme do app; login social é identificado como disponível no aplicativo instalado, enquanto e-mail/senha e demonstração permanecem acessíveis.
+The icon was generated again from the original brand with an opaque black background. The adaptive foreground and the monochrome icon have their own transparency and safe zone; the splash uses an explicit black background. The entry screen uses Stacklyst's themed SVG and the Google, GitHub and Discord logos. Expo Go controls its own loading and does not register the app's scheme; social login is labeled as available in the installed app, while email/password and the demo remain accessible.
 
-Testes do cliente cobrem provedores, cancelamento, retorno seguro, callback duplicado, falha/repetição de bootstrap e recuperação de senha sem rede real. Testes do backend cobrem entrega do código, ausência de cookies, Bearer, colisões de nomes, concorrência, rollback e preservação de contas. Nenhum login real de um usuário foi automatizado.
+Client tests cover providers, cancellation, safe return, duplicated callback, bootstrap failure/retry and password recovery without a real network. Backend tests cover delivery of the code, absence of cookies, Bearer token, name collisions, concurrency, rollback and preservation of accounts. No real user login was automated.
 
-## O que permanece fora desta entrega
+## What stays out of this delivery
 
-- Reconstrução da landing institucional dentro do app; a entrada nativa prioriza acesso à comunidade.
-- Nova geração de conteúdo por IA ou novo backend.
-- Paridade editorial completa com o editor rico da web; o compositor móvel usa os formatos e campos existentes.
-- Garantia de operação offline completa ou de execução local de exercícios.
-- Validação real de OAuth, e-mails de recuperação, upload, execução remota, progresso persistido, push e fluxos de gestão sem uma conta de teste e as configurações correspondentes.
-- Assinatura e build na conta Expo, instalação em aparelho físico e publicação em lojas.
+- Rebuilding the institutional landing page inside the app; the native entry prioritizes access to the community.
+- New AI content generation or a new backend.
+- Full editorial parity with the web's rich editor; the mobile composer uses the existing formats and fields.
+- A guarantee of full offline operation or of running exercises locally.
+- Real validation of OAuth, recovery emails, upload, remote execution, persisted progress, push and management flows without a test account and the matching settings.
+- Signing and building on the Expo account, installing on a physical device and publishing to stores.
 
-## Verificação desta revisão
+## Verification of this revision
 
-O script `node scripts/check-preview.mjs` foi executado com sucesso. Ele exercita a fronteira usada pelas telas (`api()`), confere os principais contratos de exemplo, isolamento das fixtures e busca, recusa POST/PUT/PATCH/DELETE/HEAD/OPTIONS, recusa GET desconhecido e falha se houver qualquer chamada a Supabase ou `fetch` no preview.
+The script `node scripts/check-preview.mjs` ran successfully. It exercises the boundary used by the screens (`api()`), checks the main example contracts, the isolation of fixtures and the search, refuses POST/PUT/PATCH/DELETE/HEAD/OPTIONS, refuses an unknown GET and fails if there is any call to Supabase or `fetch` in the preview.
 
-`npm run test:logout` executa a ação real de saída de Configurações com dependências isoladas. Confere falhas e timeout de push/lembrete, cancelamento de consultas, limpeza do cache e preservação de erros de autenticação. A tentativa de revogar push antes de sair é limitada a 1,5 segundo; sem conexão não é possível confirmar a revogação no servidor.
+`npm run test:logout` runs the real sign-out action from Settings with isolated dependencies. It checks failures and timeouts of push/reminders, cancellation of queries, cache clearing and preservation of authentication errors. The attempt to revoke push before signing out is limited to 1.5 seconds; without a connection it is not possible to confirm the revocation on the server.
 
-| Verificação executada                    | Resultado                                                                                                                                                                                    |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TypeScript e ESLint do app               | Aprovados, sem erros ou avisos de lint                                                                                                                                                       |
-| Fronteira da demonstração                | Aprovada, sem chamadas a Supabase ou rede e sem escrita                                                                                                                                      |
-| `expo install --check`                   | Dependências compatíveis com Expo SDK 57                                                                                                                                                     |
-| `npm run export -- --max-workers 2`      | Bundles Android, iOS e web gerados                                                                                                                                                           |
-| Expo Doctor                              | 20 de 21 verificações aprovadas; aviso de biblioteca sem manutenção (`react-native-render-html`), mantida para renderizar publicações existentes                                             |
-| `npm audit` do mobile                    | 29 ocorrências: 18 altas e 11 moderadas; nenhuma crítica. O check de auditoria do CI continua bloqueando. As sugestões que rebaixam Expo/React Native não foram aplicadas                    |
-| Revisão independente de código           | Contratos principais e bloqueio do preview revisados; corrigidos contraste de mensagens no tema claro e saída local quando a revogação de push falha                                         |
-| Inspeção visual do app em execução       | Pendente: o emulador disponível apresentou falhas de System UI; uma instância isolada não concluiu o boot. O controle de navegador local também ficou desabilitado nas configurações do Work |
-| APK e operações autenticadas em produção | APK ARM64 compilado; assinatura v2 e scheme stacklyst verificados. Sessão em aparelho pendente                                                                                               |
+| Check performed                            | Result                                                                                                                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript and ESLint of the app           | Passed, with no errors or lint warnings                                                                                                                           |
+| Demo boundary                              | Passed, with no calls to Supabase or the network and no writes                                                                                                    |
+| `expo install --check`                     | Dependencies compatible with Expo SDK 57                                                                                                                          |
+| `npm run export -- --max-workers 2`        | Android, iOS and web bundles generated                                                                                                                            |
+| Expo Doctor                                | 20 of 21 checks passed; a warning about an unmaintained library (`react-native-render-html`), kept to render existing posts                                       |
+| `npm audit` of the mobile app              | 29 findings: 18 high and 11 moderate; none critical. The CI audit check still blocks. The suggestions that downgrade Expo/React Native were not applied           |
+| Independent code review                    | Main contracts and preview blocking reviewed; fixed message contrast in the light theme and local sign-out when revoking push fails                               |
+| Visual inspection of the running app       | Pending: the available emulator had System UI failures; an isolated instance did not finish booting. Local browser control was also disabled in the Work settings |
+| APK and signed-in operations in production | ARM64 APK compiled; v2 signature and stacklyst scheme verified. Session on a device pending                                                                       |
 
-Esses resultados pertencem a esta revisão. A aprovação visual em aparelho não foi inferida de leitura de código ou de bundles gerados.
+These results belong to this revision. Visual approval on a device was not inferred from reading code or from generated bundles.
 
-### Correção da inicialização no Expo Go
+### Fix for startup in Expo Go
 
-O teste em aparelho enviado pelo usuário revelou `Cannot find native module 'ExpoTopicSubscriptionModule'` ao avaliar a importação de `expo-notifications` no layout e em Configurações. Os avisos de rota sem export default e o erro de `ErrorBoundary` vieram após essa falha de importação; ambas as rotas possuem seus componentes default.
+The device test sent by the user revealed `Cannot find native module 'ExpoTopicSubscriptionModule'` when evaluating the import of `expo-notifications` in the layout and in Settings. The warnings about a route without a default export and the `ErrorBoundary` error came after that import failure; both routes have their default components.
 
-O carregamento passou a ser opcional e sob demanda, com detecção específica de Expo Go por `isRunningInExpoGo()`. Nesse cliente e na web, o pacote não é avaliado. Em builds próprios, o módulo continua disponível para push, lembretes e abertura de notificações; se o binário estiver incompatível, sua ausência não derruba o app. A aba Notificações usa a API e independe desse módulo. Push e lembretes locais ficam reservados às versões próprias, inclusive para evitar a importação indireta do módulo ausente nos lembretes do Expo Go.
+Loading became optional and on demand, with specific detection of Expo Go through `isRunningInExpoGo()`. In that client and on the web, the package is not evaluated. In the project's own builds, the module remains available for push, reminders and opening notifications; if the binary is incompatible, its absence does not bring the app down. The Notifications tab uses the API and does not depend on that module. Push and local reminders are reserved for the project's own versions, also to avoid the indirect import of the missing module in Expo Go reminders.
 
-`npm run test:notifications` exercita os ambientes com o módulo nativo ausente e presente, incluindo importação das rotas. Essa regressão é distinta da exportação de bundle: reproduz a falha durante avaliação JavaScript, sem afirmar nova execução visual em aparelho.
+`npm run test:notifications` exercises the environments with the native module absent and present, including importing the routes. This regression test is different from exporting the bundle: it reproduces the failure during JavaScript evaluation, without claiming a new visual run on a device.
 
-Builds de bundle e verificações estáticas têm um escopo diferente de um APK executado no Android. Não foi afirmado funcionamento ao vivo de autenticação, backend, notificações ou serviços externos com base apenas nesses checks.
+Bundle builds and static checks have a different scope from an APK running on Android. Live operation of authentication, backend, notifications or external services was not claimed based only on these checks.
 
-Referências oficiais consultadas: [Expo Router SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/router/), [EAS APK](https://docs.expo.dev/build-reference/apk/), [ambientes EAS](https://docs.expo.dev/eas/environment-variables/), [Supabase Auth React Native](https://supabase.com/docs/guides/auth/quickstarts/react-native) e [changelog Supabase](https://supabase.com/changelog).
+Official references consulted: [Expo Router SDK 57](https://docs.expo.dev/versions/v57.0.0/sdk/router/), [EAS APK](https://docs.expo.dev/build-reference/apk/), [EAS environments](https://docs.expo.dev/eas/environment-variables/), [Supabase Auth React Native](https://supabase.com/docs/guides/auth/quickstarts/react-native) and [Supabase changelog](https://supabase.com/changelog).
 
-### Correção do endereço da API no APK (16/10/2026)
+### Fix for the API address in the APK (2026-10-16)
 
-A captura do aparelho identificou `CLEARTEXT communication to 10.0.2.2 not permitted`. O primeiro APK foi compilado com o `.env` de desenvolvimento. Esse endereço pertence ao emulador Android; não é a API publicada. O cadastro sequer chegava ao servidor. Não foi habilitado HTTP sem criptografia para contornar a falha.
+The device capture identified `CLEARTEXT communication to 10.0.2.2 not permitted`. The first APK was compiled with the development `.env`. That address belongs to the Android emulator; it is not the published API. Sign-up never even reached the server. Unencrypted HTTP was not enabled to work around the failure.
 
-O release 0.1.1, versionCode 2, fixa `https://stacklyst.vercel.app` no código e nos perfis EAS. O override local fica restrito a `__DEV__`, e o callback OAuth sempre usa o endereço público permitido pelo Supabase. A regressão `test:config` compila a configuração de release com um `.env` de emulador e confirma que esse endereço é removido do código gerado. O script Windows também verifica o bundle dentro do APK e bloqueia sua distribuição quando as rotas publicadas ainda não atendem ao contrato nativo.
+Release 0.1.1, versionCode 2, fixes `https://stacklyst.vercel.app` in the code and in the EAS profiles. The local override is restricted to `__DEV__`, and the OAuth callback always uses the public address allowed by Supabase. The `test:config` regression test compiles the release configuration with an emulator `.env` and confirms that the address is removed from the generated code. The Windows script also checks the bundle inside the APK and blocks its distribution when the published routes do not yet meet the native contract.
 
-Consulta real ao Supabase com a credencial de servidor confirmou cadastro habilitado e provedores e-mail, Google, GitHub e Discord ativos. O conector administrativo recusou acesso; nenhuma alteração de configuração do Supabase foi feita por ele. O teste HTTPS em produção criou uma conta temporária de QA em domínio `.invalid`, autenticou por senha, leu o perfil com Bearer e confirmou nove trilhas. Credenciais e tokens do teste não foram incluídos nos logs nem no app.
+A real query to Supabase with the server credential confirmed that sign-up is enabled and that the email, Google, GitHub and Discord providers are active. The administrative connector refused access; it made no change to the Supabase settings. The HTTPS test in production created a temporary QA account on a `.invalid` domain, authenticated by password, read the profile with a Bearer token and confirmed nine trails. The test's credentials and tokens were not included in the logs or in the app.
 
-A verificação inicial da produção encontrou callback mobile redirecionando para `/feed` e bootstrap retornando 404. As rotas correspondentes estão no PR #58; publicar esse backend é necessário para que o retorno social funcione. Autorizar Google/GitHub pode abrir a tela segura do provedor no navegador do sistema; a sessão resultante pertence ao aplicativo e não exige login na interface do site.
+The initial check of production found the mobile callback redirecting to `/feed` and the bootstrap returning 404. The corresponding routes are in PR #58; publishing that backend is required for the social return to work. Authorizing Google/GitHub may open the provider's secure screen in the system browser; the resulting session belongs to the app and does not require logging in on the site's interface.
 
-### Ajustes sociais e atividades guiadas — 0.1.2
+### Social adjustments and guided activities (0.1.2)
 
-O cabeçalho do início passa a usar só a marca; o filtro público se chama Para você. A apresentação de reações usa coração, curtida e descurtida, mantendo o contrato `vote` já compartilhado com o site. Notificações sem link usam o perfil do ator como destino e o avatar abre esse perfil independentemente do destino da linha. A mudança de aparência permanece em Configurações, sem atalho no drawer. A família de rotas de comunidades não monta suas telas; eventos e vagas continuam acessíveis.
+The home header now uses only the brand; the public filter is called Para você (For you). Reactions are presented with a heart, like and unlike, keeping the `vote` contract already shared with the site. Notifications without a link use the actor's profile as the destination, and the avatar opens that profile regardless of the row's destination. Changing the appearance stays in Settings, with no shortcut in the drawer. The communities route family does not mount its screens; events and jobs remain accessible.
 
-As lições preservam os tipos de atividade e avaliação existentes, com alternativas maiores, progresso animado respeitando redução de movimento, dicas opcionais e ação principal fixa. A próxima atividade só é liberada após confirmação correta do servidor; erros de rede ou respostas incorretas não concedem progresso. XP exibido vem da resposta da API. Há retomada de atividades pendentes e revisão de lições concluídas. Exercícios mantêm enunciado, editor, modos de assistência, execução pública e submissão avaliada.
+Lessons preserve the existing activity and grading types, with larger options, animated progress that respects reduced motion, optional hints and a fixed main action. The next activity is unlocked only after the server confirms a correct answer; network errors or wrong answers do not grant progress. The XP displayed comes from the API response. Pending activities can be resumed and completed lessons reviewed. Exercises keep the statement, editor, assistance modes, public runs and graded submission.
 
-A investigação das DMs encontrou a migração existente `20260916000000_mobile_state` ausente no projeto publicado: faltavam `Message.client_id`, o índice único e as tabelas auxiliares do cliente. O SQL versionado foi aplicado em transação com limites de espera e as políticas de isolamento mantidas (RLS nas tabelas auxiliares). O Prisma CLI retornou erro vazio do schema engine em duas tentativas de registrar o hotfix; o histórico foi reconciliado pelo banco com o checksum exato do arquivo e verificado depois.
+The DM investigation found the existing migration `20260916000000_mobile_state` missing from the published project: `Message.client_id`, the unique index and the client's auxiliary tables were absent. The versioned SQL was applied in a transaction with wait limits, keeping the isolation policies (RLS on the auxiliary tables). The Prisma CLI returned an empty schema engine error in two attempts to record the hotfix; the history was reconciled through the database with the file's exact checksum and verified afterwards.
 
-Um teste real em produção, limitado a duas contas temporárias `.invalid`, passou por envio, recebimento, resposta, listagem de conversas, reenvio idempotente, edição, exclusão e recusa de edição pelo destinatário (403). Também confirmou que uma notificação de seguidor contém o ator necessário para abrir o perfil. Contas, perfis e dados de teste foram removidos e a limpeza confirmada. Nenhuma mensagem foi enviada a usuários reais.
+A real test in production, limited to two temporary `.invalid` accounts, passed sending, receiving, replying, listing conversations, idempotent resending, editing, deleting and refusing an edit by the recipient (403). It also confirmed that a follower notification contains the actor needed to open the profile. Test accounts, profiles and data were removed and the cleanup confirmed. No message was sent to real users.
 
-`test:interactions` executa os componentes reais de sessão e lista numa fronteira DOM controlada: destino do seguidor, alternativa de índice zero, resposta incorreta, erro/repetição, progresso/XP confirmados, retomada, revisão, vazio e bloqueio da demonstração. A revisão independente encontrou o estado vazio da busca contendo só a própria conta; o filtro agora ocorre antes do cálculo de vazio e há regressão para esse caso. Isso valida comportamento, não layout Android. Não houve captura nativa nesta revisão, pois `adb devices` não mostrou aparelhos e o emulador disponível já apresentava falhas de System UI. O parecer visual continua pendente de recaptura.
+`test:interactions` runs the real session and list components in a controlled DOM boundary: follower destination, option with index zero, wrong answer, error/retry, confirmed progress/XP, resuming, review, empty state and demo blocking. The independent review found the empty state of a search that contains only the person's own account; the filter now runs before the empty state is calculated and there is a regression test for that case. This validates behavior, not the Android layout. There was no native capture in this revision, because `adb devices` showed no devices and the available emulator already had System UI failures. The visual verdict is still pending a new capture.

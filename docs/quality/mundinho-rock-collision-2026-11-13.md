@@ -1,25 +1,25 @@
-# Meu Mundinho — pedras completas e colisão
+# Meu Mundinho: whole rocks and collision
 
-> Atualização de 31/12/2026: as pedras agora saem de `scripts/build-mundinho-world.mjs`. Veja [a arte nova do Mundinho](mundinho-art-2026-12-31.md).
+> Update of December 31, 2026: the rocks now come from `scripts/build-mundinho-world.mjs`. See [Mundinho's new art](mundinho-art-2026-12-31.md).
 
-A faixa original `artifacts/mundinho/bluestar-source/spr_tile_pedra.png` tem 80 × 16 px. As duas pedras atravessam os limites dos tiles de 16 px; o gerador anterior desenhava metades isoladas no fundo.
+The original strip `artifacts/mundinho/bluestar-source/spr_tile_pedra.png` is 80 × 16 px. The two rocks cross the limits of the 16 px tiles; the earlier generator drew isolated halves in the background.
 
-## Correção
+## Correctness
 
-- `scripts/build-bluestar-world.py` extrai as células completas `(16, 0, 48, 16)` e `(48, 0, 80, 16)` e produz `blue-rocks.png`, com dois quadros de 64 × 32 px na escala do mundo.
-- As oito pedras visíveis mantêm suas posições no mapa. Elas saíram do fundo `blue-meadow.png` e agora são entidades desenhadas por `World.tsx`, com posições, quadros, âncora e bases sólidas descritos em `geometry.json`.
-- `world.ts` deriva as colisões e a profundidade dessas mesmas posições. A base impede atravessamento; a parte superior pode ocultar o personagem quando ele passa atrás. A recuperação de posições salvas também considera as pedras.
-- O sorteio do terreno foi preservado. Os atlas de árvores, casa, batalha, arena, placa, criaturas e portais não mudaram.
-- O bundle móvel incorpora o novo atlas junto do fundo atualizado.
+- `scripts/build-bluestar-world.py` extracts the whole cells `(16, 0, 48, 16)` and `(48, 0, 80, 16)` and produces `blue-rocks.png`, with two frames of 64 × 32 px at the scale of the world.
+- The eight visible rocks keep their positions on the map. They left the `blue-meadow.png` background and are now entities drawn by `World.tsx`, with positions, frames, anchor and solid bases described in `geometry.json`.
+- `world.ts` derives the collisions and the depth from those same positions. The base prevents crossing; the upper part can hide the character when it passes behind. The recovery of saved positions also considers the rocks.
+- The random draw of the terrain was preserved. The atlases of trees, house, battle, arena, signpost, creatures and portals did not change.
+- The mobile bundle embeds the new atlas along with the updated background.
 
-## Verificação
+## Check
 
-Os testes cobrem todas as bases, passagem nas bordas e atrás, movimento longo, recuperação de posição salva, alinhamento entre renderização e colisão, profundidade e ausência de pedras na arena. A busca de caminhos existente continua verificando que todos os encontros e objetos interativos são acessíveis.
+The tests cover all bases, passing at the edges and behind, long movement, recovery of a saved position, alignment between rendering and collision, depth and the absence of rocks in the arena. The existing path search still checks that all encounters and interactive objects are reachable.
 
-Validação final: 242 testes aprovados e um ignorado em `src/lib/mundinho`, `src/components/mundinho` e `src/app/api/mundinho`, excluindo as cópias independentes de `.claude`. O builder mobile terminou com 5941 KiB, incluindo o atlas e os áudios originais. ESLint não encontrou erros nos arquivos TypeScript alterados; permanece o aviso anterior de `<img>` em `AdventureHub`.
+Final validation: 242 tests passed and one skipped in `src/lib/mundinho`, `src/components/mundinho` and `src/app/api/mundinho`, excluding the independent copies in `.claude`. The mobile builder ended with 5941 KiB, including the atlas and the original audio. ESLint found no errors in the changed TypeScript files; the earlier `<img>` warning in `AdventureHub` remains.
 
-Uma página local isolada carregou os componentes reais `World` e `VeilBoss` em Chromium. O personagem em `(310, 648)` permaneceu nessa posição ao andar contra a pedra e conseguiu contorná-la, chegando a aproximadamente `(366, 592)`. As capturas desktop e celular estão em `artifacts/mundinho/rock-audio-repair/`; `browser-check.json` registra o movimento e a reprodução dos MP3 originais, incluindo a troca entre mapa e boss, mute, retorno do segundo plano e descarte do áudio. Nenhum erro JavaScript foi observado.
+An isolated local page loaded the real `World` and `VeilBoss` components in Chromium. The character at `(310, 648)` stayed in that position when walking against the rock and managed to go around it, reaching approximately `(366, 592)`. The desktop and phone captures are in `artifacts/mundinho/rock-audio-repair/`; `browser-check.json` records the movement and the playback of the original MP3s, including the change between map and boss, mute, return from the background and disposal of the audio. No JavaScript error was observed.
 
-Essa verificação usa os componentes e arquivos locais; não valida autenticação, implantação em produção ou aparelho físico.
+This check uses the local components and files; it does not validate authentication, the production deployment or a physical device.
 
-O `npm run typecheck` geral encontrou referências antigas em `.next/dev/types/validator.ts` a rotas de guildas ausentes e um erro em `scratch/enade/qa/main.tsx`. A checagem de todo `src`, excluindo rascunhos e arquivos gerados de `.next`, passou.
+The general `npm run typecheck` found old references in `.next/dev/types/validator.ts` to missing guild routes and an error in `scratch/enade/qa/main.tsx`. The check of all of `src`, excluding drafts and generated `.next` files, passed.

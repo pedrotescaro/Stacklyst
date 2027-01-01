@@ -1,54 +1,54 @@
-# Documentação completa do funcionamento e da programação
+# Complete documentation of how the system works and how it is programmed
 
-Base de leitura: código local do Stacklyst em **3 de novembro de 2026**, após a coleção editorial e as mudanças do PvP. Esta edição complementa o [manual por módulos](../README.md) e preserva as entregas acadêmicas anteriores. Não é uma declaração de homologação de todos os ambientes.
+Reading base: local Stacklyst code on **November 3, 2026**, after the editorial collection and the PvP changes. This edition complements the [manual by modules](../README.md) and preserves the earlier academic deliveries. It is not a statement that every environment was approved.
 
-## Como usar
+## How to use it
 
-| Objetivo                                                  | Documento                                              |
-| --------------------------------------------------------- | ------------------------------------------------------ |
-| Entender o produto, os atores e a jornada                 | [Visão do sistema](visao-do-sistema.md)                |
-| Conhecer funcionalidades, condições e restrições          | [Requisitos e regras](requisitos-e-regras.md)          |
-| Entender profundamente o núcleo de aprendizagem           | [Programação das trilhas](trilhas-por-dentro.md)       |
-| Entender economia, batalhas e multiplayer                 | [Programação do Mundinho](mundinho-por-dentro.md)      |
-| Entender posts, identidade, ranking e recursos pessoais   | [Comunidade e configurações](comunidade-por-dentro.md) |
-| Entender empresas, candidaturas, eventos e limites atuais | [Vagas e eventos](vagas-e-eventos.md)                  |
-| Entender execução, julgamento e revisão humana            | [Avaliação e duelos](avaliacao-e-duelos.md)            |
-| Entender sessão, permissões, falhas e operação            | [Contratos e operação](contratos-e-operacao.md)        |
-| Aprender a ler e alterar a implementação                  | [Guia de programação](guia-de-programacao.md)          |
-| Consultar os 24 objetivos e comportamentos reutilizados | [Catálogo acadêmico consolidado](catalogo-academico.md) |
-| Acompanhar os recortes técnicos da implementação | [Cenários de implementação](casos-de-uso.md) |
-| Relacionar RF, RNF, RN, casos e código | [Matriz de rastreabilidade](matriz-de-rastreabilidade.md) |
-| Entender os critérios de modelagem | [Referência de Guedes](referencia-uml-guedes.md) |
-| Consultar fatores de qualidade e sua verificação | [Qualidade do sistema](qualidade-do-sistema.md) |
-| Visualizar responsabilidades e persistência               | [Modelagem](modelagem.md)                              |
-| Acompanhar a comunicação entre camadas                    | [Sequências e código](sequencias.md)                   |
-| Ler trechos extraídos da implementação, com contexto      | [Código comentado](codigo-comentado.md)                |
-| Preparar a apresentação da disciplina                     | [Roteiro do seminário](seminario.md)                   |
+| Goal                                                          | Document                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------ |
+| Understand the product, the actors and the journey            | [System overview](visao-do-sistema.md)                 |
+| Learn the features, conditions and restrictions               | [Requirements and rules](requisitos-e-regras.md)       |
+| Understand the learning core in depth                         | [How trails are programmed](trilhas-por-dentro.md)     |
+| Understand economy, battles and multiplayer                   | [How Mundinho is programmed](mundinho-por-dentro.md)   |
+| Understand posts, identity, ranking and personal features     | [Community and settings](comunidade-por-dentro.md)     |
+| Understand companies, applications, events and current limits | [Jobs and events](vagas-e-eventos.md)                  |
+| Understand execution, judging and human review                | [Evaluation and duels](avaliacao-e-duelos.md)          |
+| Understand session, permissions, failures and operations      | [Contracts and operations](contratos-e-operacao.md)    |
+| Learn to read and change the implementation                   | [Programming guide](guia-de-programacao.md)            |
+| Consult the 24 goals and the reused behaviors                 | [Consolidated academic catalog](catalogo-academico.md) |
+| Follow the technical excerpts of the implementation           | [Implementation scenarios](casos-de-uso.md)            |
+| Relate FR, NFR, BR, cases and code                            | [Traceability matrix](matriz-de-rastreabilidade.md)    |
+| Understand the modeling criteria                              | [Guedes reference](referencia-uml-guedes.md)           |
+| Consult quality factors and how they are verified             | [System quality](qualidade-do-sistema.md)              |
+| See responsibilities and persistence                          | [Modeling](modelagem.md)                               |
+| Follow the communication between layers                       | [Sequences and code](sequencias.md)                    |
+| Read excerpts from the implementation, with context           | [Commented code](codigo-comentado.md)                  |
+| Prepare the course presentation                               | [Seminar script](seminario.md)                         |
 
-Os capítulos explicativos são revisados manualmente. Casos de uso, recortes de código e DERs são materializados por [build-system-handbook.mjs](../../../scripts/build-system-handbook.mjs), a partir do catálogo editorial e do schema. Geração não substitui interpretação das regras.
+The explanatory chapters are reviewed by hand. Use cases, code excerpts and ERDs are materialized by [build-system-handbook.mjs](../../../scripts/build-system-handbook.mjs), from the editorial catalog and the schema. Generation does not replace interpreting the rules.
 
-## Abrangência e limites
+## Coverage and limits
 
-Inclui página inicial, autenticação, trilhas, exercícios, credenciais, Mundinho, multiplayer, duelos, avaliadores, títulos, notificações, ranking, chat, itens salvos, perfis, relações sociais, vagas, recrutamento, eventos, hackathons, administração, aplicação mobile e dados editoriais.
+It includes the home page, authentication, trails, exercises, credentials, Mundinho, multiplayer, duels, evaluators, titles, notifications, ranking, chat, bookmarks, profiles, social relations, jobs, recruiting, events, hackathons, administration, the mobile app and editorial data.
 
-O [inventário de implementação](../referencias/README.md) localiza arquivos e símbolos; o [dicionário do banco](../referencias/banco.md) apresenta os modelos, campos e enums; o [inventário de tecnologias](../referencias/tecnologias.md) registra dependências e comandos efetivos. Esses inventários evitam que um resumo narrativo esconda partes do código.
+The [implementation inventory](../referencias/README.md) locates files and symbols; the [database dictionary](../referencias/banco.md) presents models, fields and enums; the [technology inventory](../referencias/tecnologias.md) records dependencies and the actual commands. These inventories prevent a narrative summary from hiding parts of the code.
 
-Há quatro níveis de afirmação:
+There are four levels of statement:
 
-1. **Implementado:** comportamento identificável na fonte indicada.
-2. **Condicionado:** depende de provedor, credencial, configuração, rede ou migration no ambiente.
-3. **Histórico:** registro de uma verificação ou entrega anterior, com data.
-4. **Limitação:** capacidade que o modelo sugere, mas cujo fluxo completo não foi identificado.
+1. **Implemented:** behavior that can be identified in the source indicated.
+2. **Conditional:** depends on a provider, credential, configuration, network or migration in the environment.
+3. **Historical:** record of an earlier check or delivery, with a date.
+4. **Limitation:** a capability that the model suggests, but whose full flow was not identified.
 
-Não se devem transformar nomes de telas, campos ou enums em funcionalidades supostamente prontas. Uma etapa “entrevista”, por exemplo, não implementa por si uma chamada de vídeo; um tipo “hackathon” não implementa sozinho submissões de repositórios e julgamento.
+Names of screens, fields or enums must not be turned into supposedly finished features. An “interview” stage, for example, does not implement a video call by itself; a “hackathon” type does not implement repository submissions and judging on its own.
 
-## Origem acadêmica
+## Academic origin
 
-A fotografia da lousa e o texto fornecidos pelo usuário orientam a organização: atividade do negócio → casos de uso → interface e requisitos → classes/DER → sequência → código → demonstração. O texto contém também fragmentos de interface e uma resposta anterior de ferramenta; esses fragmentos não são requisitos do Stacklyst.
+The photograph of the board and the text provided by the user guide the organization: business activity → use cases → interface and requirements → classes/ERD → sequence → code → demonstration. The text also contains interface fragments and a previous tool response; those fragments are not Stacklyst requirements.
 
-A [revisão acadêmica de novembro](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/README.md) reúne os documentos Word, a apresentação e o projeto nativo do Astah. Os 24 casos consolidados aparecem na visão geral; passos técnicos permanecem nos fluxos e nos cenários de implementação. As atividades do negócio aprovadas foram preservadas.
+The [November academic review](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/README.md) brings together the Word documents, the presentation and the native Astah project. The 24 consolidated cases appear in the overview; technical steps remain in the flows and in the implementation scenarios. The approved business activities were preserved.
 
-## Reprodução e manutenção
+## Reproduction and maintenance
 
 ```sh
 node scripts/build-platform-reference.mjs
@@ -59,6 +59,6 @@ node scripts/check-system-handbook.mjs
 node scripts/check-platform-docs.mjs
 ```
 
-A renderização usa Puppeteer e uma versão fixada do Mermaid obtida por HTTPS; requer rede nessa etapa. Os SVGs e fontes já entregues podem ser lidos sem executar esse comando.
+Rendering uses Puppeteer and a pinned version of Mermaid obtained over HTTPS; that step requires a network. The SVGs and sources already delivered can be read without running that command.
 
-Após mudar uma regra, revise o capítulo, o caso de uso, a sequência, os recortes e os testes da implementação. Não reexecute seeds, migrations ou ações externas apenas para atualizar documentação.
+After changing a rule, review the chapter, the use case, the sequence, the excerpts and the implementation tests. Do not run seeds, migrations or external actions again just to update documentation.

@@ -1,37 +1,37 @@
-# Páginas da comunidade, bloqueio e níveis
+# Community pages, blocking and levels
 
-## Comportamento
+## Behavior
 
-- `/about` e `/guidelines` são páginas públicas, responsivas e disponíveis em português e inglês. Usam a marca e os temas existentes, índice por âncoras e links reais entre as páginas institucionais.
-- O nível fica visível desde o nível 1 no feed, nos detalhes de publicações, em comentários e nos históricos de respostas do perfil.
-- O perfil e o menu de publicações de outras pessoas oferecem bloqueio com confirmação. Configurações → Usuários bloqueados permite consultar e remover os próprios bloqueios.
-- O bloqueio é uma relação privada e direcional com efeito mútuo: ambas as contas deixam de ver o conteúdo e não podem iniciar novas interações entre si. Um desbloqueio remove apenas a relação criada pela pessoa autenticada.
-- Bloquear remove vínculos de seguir e notificações entre as contas e rejeita convites de duelo pendentes. Desbloquear não recria os vínculos de seguir.
-- Feed, contagem de novos posts, busca, perfis, mídias, respostas, salvos, conversas e sugestões respeitam os bloqueios. Os filtros de conteúdo são aplicados antes da paginação.
-- As APIs verificam bloqueios antes de novas mensagens, respostas, votos, reações, salvos, convites e aceitação de respostas. As rotas de mensagens do aplicativo também seguem essa regra.
-- Conteúdo público continua público para visitantes sem uma identidade autenticada. Um bloqueio entre contas não é uma configuração de perfil privado.
+- `/about` and `/guidelines` are public, responsive pages available in Portuguese and English. They use the existing brand and themes, an index with anchors and real links between the institutional pages.
+- The level is visible from level 1 in the feed, in post details, in comments and in the profile's reply histories.
+- Other people's profile and post menu offer blocking with confirmation. Configurações → Usuários bloqueados (Settings → Blocked users) lets people consult and remove their own blocks.
+- A block is a private, directional relation with a mutual effect: both accounts stop seeing the content and cannot start new interactions with each other. An unblock removes only the relation created by the authenticated person.
+- Blocking removes follow links and notifications between the accounts and rejects pending duel invitations. Unblocking does not recreate the follow links.
+- Feed, count of new posts, search, profiles, media, replies, bookmarks, conversations and suggestions respect blocks. Content filters are applied before pagination.
+- The APIs check blocks before new messages, replies, votes, reactions, bookmarks, invitations and accepting answers. The app's message routes also follow this rule.
+- Public content remains public for visitors without an authenticated identity. A block between accounts is not a private profile setting.
 
-## Banco de dados e publicação
+## Database and release
 
-O modelo Prisma `UserBlock` corresponde à tabela `user_blocks`. A migração aditiva está em `prisma/migrations/20261029000000_user_blocks/migration.sql` e inclui chave composta, chaves estrangeiras, índice reverso, proibição de autobloqueio, RLS e remoção de acesso direto dos clientes. A leitura e a escrita acontecem pelas rotas autenticadas no servidor.
+The Prisma model `UserBlock` corresponds to the `user_blocks` table. The additive migration is in `prisma/migrations/20261029000000_user_blocks/migration.sql` and includes a composite key, foreign keys, a reverse index, a ban on blocking oneself, RLS and removal of direct client access. Reads and writes happen through the authenticated server routes.
 
-Aplicar a migração no banco do ambiente de destino **antes** de publicar o código que consulta a nova tabela. Gerar o cliente Prisma com o schema atualizado. A validação funcional foi realizada no PostgreSQL local dedicado a testes. Na preparação para a publicação em 29/10/2026, apenas a migração `20261029000000_user_blocks` foi aplicada ao banco de produção e registrada no histórico do Prisma, sem alterar registros existentes. A verificação confirmou RLS habilitada, quatro constraints e ausência de acesso direto para `anon` e `authenticated`.
+Apply the migration to the database of the target environment **before** publishing the code that queries the new table. Generate the Prisma client with the updated schema. Functional validation was done on the local PostgreSQL dedicated to tests. In the preparation for the release on October 29, 2026, only the migration `20261029000000_user_blocks` was applied to the production database and recorded in the Prisma history, without changing existing records. The check confirmed RLS enabled, four constraints and no direct access for `anon` and `authenticated`.
 
-## Evidências
+## Evidence
 
-- Testes de serviço verificam as duas direções, autobloqueio, conta inexistente, idempotência, listagem privada e remoção apenas do próprio bloqueio.
-- Testes HTTP verificam a recusa de interações bloqueadas antes das escritas, mesmo por chamada direta à API.
-- Testes com PostgreSQL real verificam persistência, remoção de vínculos e notificações, filtro anterior à paginação e restauração da visibilidade somente depois da remoção dos dois bloqueios.
-- Testes de interface verificam confirmação, cancelamento, falha de rede e desbloqueio; a regressão de níveis cobre desde zero XP.
-- Capturas e auditoria automatizada das páginas públicas são feitas em build de produção local, em desktop e celular. Isso não representa validação autenticada em produção nem validação em aparelho físico.
+- Service tests check both directions, blocking oneself, a nonexistent account, idempotency, the private listing and removing only one's own block.
+- HTTP tests check that blocked interactions are refused before writes, even through a direct API call.
+- Tests with a real PostgreSQL check persistence, removal of links and notifications, the filter before pagination and visibility restored only after both blocks are removed.
+- Interface tests check confirmation, cancellation, network failure and unblocking; the levels regression covers from zero XP.
+- Captures and the automated audit of the public pages are done on a local production build, on desktop and phone. This does not represent authenticated validation in production or validation on a physical device.
 
-Os logs locais da execução ficam em `.tmp/block-*.log`; as capturas e o relatório de acessibilidade ficam em `.impeccable/review/community/`.
+The local logs of the run are in `.tmp/block-*.log`; the captures and the accessibility report are in `.impeccable/review/community/`.
 
-Resultado em 29/10/2026:
+Result on October 29, 2026:
 
-- `npx vitest run src --maxWorkers=4`: 952 testes passaram; 29 testes condicionais foram ignorados.
-- PostgreSQL local dedicado: 3 testes de integração passaram, com RLS habilitada na nova tabela.
-- `npm run build`, smoke de execução de código e `npm run typecheck`: passaram.
-- ESLint dos arquivos alterados: zero erros. `npm run lint -- --ignore-pattern '.tmp/**'`: zero erros, com avisos existentes. A exclusão evita analisar bundles temporários de exportações anteriores; o comando sem essa exclusão encontra erros nesses arquivos gerados.
-- `/about` e `/guidelines`, em 1440 × 1000 e 390 × 844: HTTP 200, zero violações no axe WCAG 2.2 AA, sem overflow horizontal, sem erros JavaScript e CLS zero no ambiente local.
-- Revisão independente de interface: `ship` para o ajuste de contraste solicitado. O botão de confirmação usa texto preto sobre o azul da marca; o texto de erro acompanha o tema. A revisão do controle de bloqueio foi feita pelo código, sem simular uma sessão autenticada de produção.
+- `npx vitest run src --maxWorkers=4`: 952 tests passed; 29 conditional tests were skipped.
+- Dedicated local PostgreSQL: 3 integration tests passed, with RLS enabled on the new table.
+- `npm run build`, the code execution smoke test and `npm run typecheck`: passed.
+- ESLint of the changed files: zero errors. `npm run lint -- --ignore-pattern '.tmp/**'`: zero errors, with existing warnings. The exclusion avoids analyzing temporary bundles of earlier exports; the command without that exclusion finds errors in those generated files.
+- `/about` and `/guidelines`, at 1440 × 1000 and 390 × 844: HTTP 200, zero violations in axe WCAG 2.2 AA, no horizontal overflow, no JavaScript errors and zero CLS in the local environment.
+- Independent interface review: `ship` for the requested contrast adjustment. The confirmation button uses black text on the brand blue; the error text follows the theme. The blocking control was reviewed through the code, without simulating an authenticated production session.

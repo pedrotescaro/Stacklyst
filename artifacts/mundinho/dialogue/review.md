@@ -1,32 +1,32 @@
 disposition: ship
 
-Revisão local substitutiva: o agente independente não executou por limite de uso. Escopo: extensão do Mundinho conforme referência do usuário, sem novo conceito visual ou comp gerado. Evidências sintéticas em Chromium, sem aparelho físico.
+Substitute local review: the independent agent did not run because of a usage limit. Scope: extension of Mundinho according to the user's reference, without a new visual concept or a generated comp. Synthetic evidence in Chromium, without a physical device.
 
 ## persistence
 
-Fontes LibreSprite, gerador, manifesto e proveniência dos seis atlas acompanham o código. Decisões e limites registrados em `docs/quality/mundinho-refinement.md`.
+LibreSprite sources, the generator, the manifest and the provenance of the six atlases accompany the code. Decisions and limits are recorded in `docs/quality/mundinho-refinement.md`.
 
 ## fidelity
 
-| Elemento | Resultado |
-| --- | --- |
-| Fundo preto da barra inferior | Match; RGB 0,0,0 medido no navegador |
-| Nome e fala com retrato grande à esquerda | Match no desktop |
-| Três escolhas e alternância Ada/jogador | Match, exercitado em testes e navegador |
-| TYPE: fonte pixel art | Match; Pixelify com acentos |
-| MATERIAL: retratos pixel art | Match; sprites raster originais com contornos, sombra e camadas |
-| GROUND: painéis pretos | Match; medidores conservam cores funcionais |
-| Mobile | Adaptação: retrato menor e respostas empilhadas para toque e legibilidade em 320/390 px |
-| Editor | Match; duas silhuetas e prévia das peças atuais, salvamento validado |
+| Element                                                     | Result                                                                                   |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Black background of the bottom bar                          | Match; RGB 0,0,0 measured in the browser                                                 |
+| Name and line of dialogue with a large portrait on the left | Match on desktop                                                                         |
+| Three choices and alternation between Ada and the player    | Match, exercised in tests and in the browser                                             |
+| TYPE: pixel art font                                        | Match; Pixelify with accents                                                             |
+| MATERIAL: pixel art portraits                               | Match; original raster sprites with outlines, shadow and layers                          |
+| GROUND: black panels                                        | Match; meters keep functional colors                                                     |
+| Mobile                                                      | Adaptation: smaller portrait and stacked answers for touch and readability at 320/390 px |
+| Editor                                                      | Match; two silhouettes and a preview of the current pieces, validated saving             |
 
 ## ceiling
 
-Retratos estáticos conforme pedido. Expressões animadas não fazem parte desta entrega. Os dez screenshots nomeados em `verification.json`/diretório foram inspecionados, incluindo editor offline.
+Static portraits as requested. Animated expressions are not part of this delivery. The ten screenshots named in `verification.json`/the directory were inspected, including the offline editor.
 
 ## material_fixes
 
-Nenhuma correção material restante identificada nesta revisão local. Avisos do detector sobre transição de largura pertencem a medidores existentes, não ao diálogo.
+No remaining material correction identified in this local review. The detector's warnings about width transitions belong to existing meters, not to the dialogue.
 
 ## keep
 
-Preservar fundo preto, camadas sincronizadas com o avatar, identidade fixa de Ada, pausa de movimento e alvos de toque legíveis.
+Preserve the black background, layers synchronized with the avatar, Ada's fixed identity, the movement pause and readable touch targets.

@@ -1,219 +1,219 @@
-# Sequências e responsabilidades em português
+# Sequences and responsibilities in Portuguese
 
-Os participantes, mensagens e condições são apresentados em português. Os nomes reais de funções e arquivos aparecem apenas na correspondência com o código. As chamadas e notas de resposta são elementos editáveis no Astah. A leitura completa inclui sucesso, alternativas e falhas descritos no catálogo e nas condições de cada sequência.
+In the diagrams, participants, messages and conditions are presented in Portuguese. The real names of functions and files appear only in the correspondence with the code. Calls and response notes are editable elements in Astah. A full reading includes the success, alternatives and failures described in the catalog and in the conditions of each sequence.
 
-## SQ01 — Submeter etapa de lição
+## SQ01 — Submit a lesson step
 
-![Submeter etapa de lição](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ01%20Submeter%20etapa%20de%20li%C3%A7%C3%A3o.png)
+![Submit a lesson step](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ01%20Submeter%20etapa%20de%20li%C3%A7%C3%A3o.png)
 
-Participantes: Estudante, Interface da lição, Rota de tentativa, Avaliador da atividade, Serviço de progresso, Banco de dados.
+Participants: Student, Lesson interface, Attempt route, Activity evaluator, Progress service, Database.
 
-Condições e contexto: Condição: Executor indisponível; Alternativa: modo de teste; Alternativa: envio para confirmação; Condição: Primeiro acerto elegível; Alternativa: Repetição ou erro.
+Conditions and context: Condition: Executor unavailable; Alternative: test mode; Alternative: submission for confirmation; Condition: First eligible correct answer; Alternative: Repetition or mistake.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ02 — Executar e submeter exercício
+## SQ02 — Run and submit an exercise
 
-![Executar e submeter exercício](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ02%20Executar%20e%20submeter%20exerc%C3%ADcio.png)
+![Run and submit an exercise](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ02%20Executar%20e%20submeter%20exerc%C3%ADcio.png)
 
-Participantes: Estudante, Rota do exercício, Repositório, Avaliador de casos, Executor, Banco de dados.
+Participants: Student, Exercise route, Repository, Case evaluator, Executor, Database.
 
-Condições e contexto: Condição: Prévia; Alternativa: Submissao valida para Persistência.
+Conditions and context: Condition: Preview; Alternative: Valid submission for Persistence.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ03 — Reconciliar e verificar credencial
+## SQ03 — Reconcile and verify a credential
 
-![Reconciliar e verificar credencial](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ03%20Reconciliar%20e%20verificar%20credencial.png)
+![Reconcile and verify a credential](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ03%20Reconciliar%20e%20verificar%20credencial.png)
 
-Participantes: Titular, Fluxo de credenciais, Repositório de credenciais, Banco de dados, Usuário.
+Participants: Holder, Credential flow, Credential repository, Database, User.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ04 — Publicar e consultar fluxo de publicações
+## SQ04 — Publish and consult the feed
 
-![Publicar e consultar fluxo de publicações](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ04%20Publicar%20e%20consultar%20fluxo%20de%20publica%C3%A7%C3%B5es.png)
+![Publish and consult the feed](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ04%20Publicar%20e%20consultar%20fluxo%20de%20publica%C3%A7%C3%B5es.png)
 
-Participantes: Autor, Editor, Rota de publicações, Serviço de publicações, Banco de dados.
+Participants: Author, Editor, Posts route, Post service, Database.
 
-Condições e contexto: Condição: Pedido repetido; Alternativa: Novo pedido.
+Conditions and context: Condition: Repeated request; Alternative: New request.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ05 — Enviar mensagem e recuperar histórico
+## SQ05 — Send a message and retrieve the history
 
-![Enviar mensagem e recuperar histórico](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ05%20Enviar%20mensagem%20e%20recuperar%20hist%C3%B3rico.png)
+![Send a message and retrieve the history](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ05%20Enviar%20mensagem%20e%20recuperar%20hist%C3%B3rico.png)
 
-Participantes: Remetente, Rota de mensagens, Controle de bloqueios, Banco de dados, Serviço de notificações.
+Participants: Sender, Messages route, Block control, Database, Notification service.
 
-Condições e contexto: Condição: Falha posterior de notificacao; Alternativa: Notificacao criada.
+Conditions and context: Condition: Later notification failure; Alternative: Notification created.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ06 — Resgatar baú diário
+## SQ06 — Claim the daily chest
 
-![Resgatar baú diário](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ06%20Resgatar%20ba%C3%BA%20di%C3%A1rio.png)
+![Claim the daily chest](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ06%20Resgatar%20ba%C3%BA%20di%C3%A1rio.png)
 
-Participantes: Jogador, Interface do mundo, Rota do mundo, Serviço do mundo, Banco de dados.
+Participants: Player, World interface, World route, World service, Database.
 
-Condições e contexto: Condição: Recibo novo elegível; Alternativa: Ja resgatado.
+Conditions and context: Condition: New eligible receipt; Alternative: Already claimed.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ07 — Convidar e entrar na arena
+## SQ07 — Invite and enter the arena
 
-![Convidar e entrar na arena](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ07%20Convidar%20e%20entrar%20na%20arena.png)
+![Invite and enter the arena](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ07%20Convidar%20e%20entrar%20na%20arena.png)
 
-Participantes: Anfitrião, Rota da arena, Banco de dados, Amigo.
+Participants: Host, Arena route, Database, Friend.
 
-Condições e contexto: Condição: Admissao elegível; Alternativa: Convite ou acesso invalido.
+Conditions and context: Condition: Eligible admission; Alternative: Invalid invitation or access.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ08 — Turno entre jogadores com exercício
+## SQ08 — Turn between players with an exercise
 
-![Turno entre jogadores com exercício](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ08%20Turno%20entre%20jogadores%20com%20exerc%C3%ADcio.png)
+![Turn between players with an exercise](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ08%20Turno%20entre%20jogadores%20com%20exerc%C3%ADcio.png)
 
-Participantes: Jogador, Interface da arena, Serviço da arena, Regras puras, Executor, Banco de dados.
+Participants: Player, Arena interface, Arena service, Pure rules, Executor, Database.
 
-Condições e contexto: Condição: Golpe direto; Alternativa: Exercicio necessario; Condição: Submissao ainda elegível; Alternativa: Turno mudou ou apenas prévia.
+Conditions and context: Condition: Direct attack; Alternative: Exercise necessary; Condition: Submission still eligible; Alternative: Turn changed or preview only.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ09 — Julgar e encerrar duelo competitivo
+## SQ09 — Judge and close a competitive duel
 
-![Julgar e encerrar duelo competitivo](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ09%20Julgar%20e%20encerrar%20duelo%20competitivo.png)
+![Judge and close a competitive duel](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ09%20Julgar%20e%20encerrar%20duelo%20competitivo.png)
 
-Participantes: Participante, Rota de solução, Juiz e executor, Política de resolucao, Persistência da decisão, Banco de dados.
+Participants: Participant, Solution route, Judge and executor, Resolution policy, Persistence of the decision, Database.
 
-Condições e contexto: Condição: Exige revisao humana; Alternativa: Fechamento automatico ou de prazo.
+Conditions and context: Condition: Requires human review; Alternative: Automatic or deadline closing.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ10 — Emitir parecer humano
+## SQ10 — Give a human verdict
 
-![Emitir parecer humano](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ10%20Emitir%20parecer%20humano.png)
+![Give a human verdict](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ10%20Emitir%20parecer%20humano.png)
 
-Participantes: Avaliador, Adaptador de avaliação, Serviço de avaliadores, Banco de dados.
+Participants: Evaluator, Evaluation adapter, Evaluator service, Database.
 
-Condições e contexto: Condição: Não autorizado; Alternativa: Contrato elegível.
+Conditions and context: Condition: Not authorized; Alternative: Eligible contract.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ11 — Candidatar e mover no recrutamento
+## SQ11 — Apply and move through recruiting
 
-![Candidatar e mover no recrutamento](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11%20Candidatar%20e%20mover%20no%20recrutamento.png)
+![Apply and move through recruiting](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11%20Candidatar%20e%20mover%20no%20recrutamento.png)
 
-Participantes: Candidato, Rotas de vagas, Serviço de vagas, Banco de dados, Gestor, conferir acesso à empresa.
+Participants: Candidate, Job routes, Job service, Database, Manager, check access to the company.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ12 — Inscrever em evento com limite
+## SQ12 — Register for an event with a limit
 
-![Inscrever em evento com limite](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ12%20Inscrever%20em%20evento%20com%20limite.png)
+![Register for an event with a limit](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ12%20Inscrever%20em%20evento%20com%20limite.png)
 
-Participantes: Usuário, Rota de inscrição, Serviço de eventos, Banco de dados.
+Participants: User, Registration route, Event service, Database.
 
-Condições e contexto: Condição: Ja participa; Alternativa: Encerrado, lotado ou nivel insuficiente; Alternativa: Elegível.
+Conditions and context: Condition: Already takes part; Alternative: Closed, full or insufficient level; Alternative: Eligible.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ01-A — Receber e avaliar resposta
+## SQ01-A — Receive and grade an answer
 
-![Receber e avaliar resposta](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ01-A%20Receber%20e%20avaliar%20resposta.png)
+![Receive and grade an answer](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ01-A%20Receber%20e%20avaliar%20resposta.png)
 
-Participantes: Interface, Rota da aplicação, Controle de acesso, Avaliador da atividade.
+Participants: Interface, Application route, Access control, Activity evaluator.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ01-B — Separar prévia de submissão
+## SQ01-B — Separate preview from submission
 
-![Separar prévia de submissão](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ01-B%20Separar%20pr%C3%A9via%20de%20submiss%C3%A3o.png)
+![Separate preview from submission](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ01-B%20Separar%20pr%C3%A9via%20de%20submiss%C3%A3o.png)
 
-Participantes: Rota da aplicação, Interface, Serviço de progresso.
+Participants: Application route, Interface, Progress service.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ01-C — Creditar primeira conclusão
+## SQ01-C — Credit the first completion
 
-![Creditar primeira conclusão](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ01-C%20Creditar%20primeira%20conclus%C3%A3o.png)
+![Credit the first completion](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ01-C%20Creditar%20primeira%20conclus%C3%A3o.png)
 
-Participantes: Serviço de progresso, Banco de dados.
+Participants: Progress service, Database.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ11-A — Autorizar publicação de vaga
+## SQ11-A — Authorize publishing a job
 
-![Autorizar publicação de vaga](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-A%20Autorizar%20publica%C3%A7%C3%A3o%20de%20vaga.png)
+![Authorize publishing a job](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-A%20Autorizar%20publica%C3%A7%C3%A3o%20de%20vaga.png)
 
-Participantes: Interface, Rota da aplicação, Controle de acesso, Serviço de vagas.
+Participants: Interface, Application route, Access control, Job service.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ11-B — Gravar vaga e etapas
+## SQ11-B — Write the job and its stages
 
-![Gravar vaga e etapas](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-B%20Gravar%20vaga%20e%20etapas.png)
+![Write the job and its stages](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-B%20Gravar%20vaga%20e%20etapas.png)
 
-Participantes: Serviço de vagas, Banco de dados.
+Participants: Job service, Database.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ11-C — Confirmar publicação
+## SQ11-C — Confirm publishing
 
-![Confirmar publicação](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-C%20Confirmar%20publica%C3%A7%C3%A3o.png)
+![Confirm publishing](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-C%20Confirmar%20publica%C3%A7%C3%A3o.png)
 
-Participantes: Interface, Rota da aplicação.
+Participants: Interface, Application route.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ11-D — Registrar candidatura
+## SQ11-D — Record an application
 
-![Registrar candidatura](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-D%20Registrar%20candidatura.png)
+![Record an application](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-D%20Registrar%20candidatura.png)
 
-Participantes: Rota da aplicação, Serviço de vagas, Banco de dados.
+Participants: Application route, Job service, Database.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ11-E — Conferir gestão da candidatura
+## SQ11-E — Check management of the application
 
-![Conferir gestão da candidatura](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-E%20Conferir%20gest%C3%A3o%20da%20candidatura.png)
+![Check management of the application](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-E%20Conferir%20gest%C3%A3o%20da%20candidatura.png)
 
-Participantes: Rota da aplicação, Controle de acesso, Banco de dados, Serviço de vagas.
+Participants: Application route, Access control, Database, Job service.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ11-F — Atualizar e notificar
+## SQ11-F — Update and notify
 
-![Atualizar e notificar](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-F%20Atualizar%20e%20notificar.png)
+![Update and notify](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ11-F%20Atualizar%20e%20notificar.png)
 
-Participantes: Serviço de vagas, Banco de dados, Serviço de notificações, Rota da aplicação.
+Participants: Job service, Database, Notification service, Application route.
 
-Condições e contexto: Recorte da sequência; consulte a correspondência com o código..
+Conditions and context: Slice of the sequence; see the correspondence with the code.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).
 
-## SQ13 — Publicar vaga da empresa
+## SQ13 — Publish a company job
 
-![Publicar vaga da empresa](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ13%20Publicar%20vaga%20da%20empresa.png)
+![Publish a company job](../../laboratorio-engenharia-software/revisao-seminario-2026-11-03/diagramas/astah-export/Stacklyst-modelos-atualizados/04%20Sequ%C3%AAncias%20e%20recortes/SQ13%20Publicar%20vaga%20da%20empresa.png)
 
-Participantes: Recrutador, Painel do recrutador, Rota de publicação de vaga, Controle de autorização, Banco de dados.
+Participants: Recruiter, Recruiter panel, Job publishing route, Authorization control, Database.
 
-Condições e contexto: Sem sessão: negar acesso; Sem papel ou vínculo: negar publicação; Payload inválido: devolver validação sem criar vaga.
+Conditions and context: No session: deny access; No role or link: deny publishing; Invalid payload: return validation without creating a job.
 
-O cenário e as regras são detalhados no [catálogo consolidado](catalogo-academico.md) e no [caderno de código comentado](codigo-comentado.md).
+The scenario and the rules are detailed in the [consolidated catalog](catalogo-academico.md) and in the [commented code notebook](codigo-comentado.md).

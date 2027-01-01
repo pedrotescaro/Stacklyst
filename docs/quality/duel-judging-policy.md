@@ -1,70 +1,70 @@
-# Como os duelos são julgados
+# How duels are judged
 
-Política versão 2, de 2 de novembro de 2026. A correção dos testes é obrigatória antes de comparar eficiência. A política é específica do Stacklyst; as referências de juízes de programação orientam o uso de testes públicos, ocultos e limites de execução.
+Policy version 2, of November 2, 2026. Test correctness is mandatory before comparing efficiency. The policy is specific to Stacklyst; references from programming judges guide the use of public tests, hidden tests and execution limits.
 
-## Ordem exata da decisão
+## Exact order of the decision
 
-1. **Correção.** Uma solução `ACCEPTED` passou em todos os testes públicos e ocultos dentro do limite. Ela vence uma solução parcial, mesmo que a parcial tenha menos linhas ou rode mais rápido. No prazo final, entre soluções parciais, vence a maior proporção de testes aprovados; a comparação usa os contadores reais, sem arredondar a nota. Duas soluções parciais com a mesma cobertura empatam automaticamente.
-2. **Igualdade de código.** Se ambas são aceitas e a árvore sintática normalizada é idêntica, o duelo segue para revisão humana. Comentários, espaços, quebras de linha e ponto e vírgula opcional não diferenciam códigos. Nomes, literais e a estrutura dos blocos Python são preservados. Não é um detector de plágio e não afirma que houve cópia. Produzir a mesma saída não indica igualdade: esse é o objetivo dos testes.
-3. **Complexidade estimada.** Para códigos aceitos diferentes, se as duas análises são comparáveis, vence a menor ordem de crescimento: `O(1)` → `O(log n)` → `O(n)` → `O(n log n)` → `O(n²)` → `O(n³)`. `n` representa o tamanho da entrada ou o parâmetro percorrido. A seta indica custo crescente. Uma análise inconclusiva não ganha como se fosse `O(1)` e não provoca revisão humana; esse critério é ignorado quando uma das análises é inconclusiva.
-4. **Linhas úteis.** Se a complexidade não desempata, vence o menor número de instruções sintáticas: declarações, atribuições, retornos e estruturas de controle. Comentários, linhas vazias e blocos delimitadores não contam. Um laço conta como instrução e seu corpo também conta. Compactar tudo em uma linha física não reduz essa contagem. Esse é um desempate de tamanho, não uma afirmação de que código curto é sempre mais legível.
-5. **Empate automático.** Códigos diferentes que continuam empatados encerram como `CLOSED`, com motivo `technical_draw`, sem vencedor e sem XP de vitória. Não se escolhe arbitrariamente o primeiro jogador, a primeira submissão ou o menor tempo em milissegundos.
+1. **Correctness.** An `ACCEPTED` solution passed all public and hidden tests within the limit. It beats a partial solution, even if the partial one has fewer lines or runs faster. At the final deadline, between partial solutions, the highest proportion of passed tests wins; the comparison uses the real counters, without rounding the score. Two partial solutions with the same coverage tie automatically.
+2. **Code equality.** If both are accepted and the normalized syntax tree is identical, the duel goes to human review. Comments, spaces, line breaks and optional semicolons do not differentiate code. Names, literals and the structure of Python blocks are preserved. It is not a plagiarism detector and does not claim that there was copying. Producing the same output does not indicate equality: that is the purpose of the tests.
+3. **Estimated complexity.** For different accepted code, if the two analyses are comparable, the lowest order of growth wins: `O(1)` → `O(log n)` → `O(n)` → `O(n log n)` → `O(n²)` → `O(n³)`. `n` represents the size of the input or the parameter that is traversed. The arrow indicates growing cost. An inconclusive analysis does not win as if it were `O(1)` and does not trigger human review; this criterion is ignored when one of the analyses is inconclusive.
+4. **Useful lines.** If complexity does not break the tie, the lowest number of syntactic statements wins: declarations, assignments, returns and control structures. Comments, empty lines and delimiting blocks do not count. A loop counts as a statement and its body also counts. Compacting everything into one physical line does not reduce this count. This is a size tiebreak, not a claim that short code is always more readable.
+5. **Automatic tie.** Different code that is still tied ends as `CLOSED`, with the reason `technical_draw`, without a winner and without win XP. The first player, the first submission or the lowest time in milliseconds is not chosen arbitrarily.
 
-A partida é resolvida quando ambos têm uma solução aceita, ou ao terminar o tempo. A melhor tentativa de cada participante é escolhida com os mesmos critérios usados entre jogadores: correção, complexidade comparável e linhas úteis. Uma tentativa posterior pior não apaga uma solução melhor. Quando as próprias tentativas são equivalentes, a mais antiga apenas identifica qual registro auditar; isso não desempata jogadores.
+The match is resolved when both have an accepted solution, or when the time ends. Each participant's best attempt is chosen with the same criteria used between players: correctness, comparable complexity and useful lines. A worse later attempt does not erase a better solution. When someone's own attempts are equivalent, the oldest one only identifies which record to audit; it does not break ties between players.
 
-## Exemplos
+## Examples
 
-| Primeiro participante                       | Segundo participante           | Resultado                                    |
-| ------------------------------------------- | ------------------------------ | -------------------------------------------- |
-| Todos os testes; `O(n²)`                    | Falha em um teste; `O(n)`      | Primeiro: correção vem antes de eficiência   |
-| Todos; `O(n)`; 8 instruções                 | Todos; `O(n²)`; 4 instruções   | Primeiro: menor Big-O comparável             |
-| Todos; `O(n)`; 4 instruções                 | Todos; `O(n)`; 7 instruções    | Primeiro: menos linhas úteis                 |
-| Todos; códigos diferentes; mesmos critérios | Todos; 3 ms de diferença       | Empate automático: milissegundos não decidem |
-| Todos; mesmo código, com comentários a mais | Todos; mesmo código compactado | Revisão humana: sintaxe normalizada idêntica |
-| 4/5 testes                                  | 3/5 testes                     | Primeiro, ao encerrar o prazo                |
-| 4/5 testes                                  | 8/10 testes                    | Empate automático: mesma proporção           |
+| First participant                   | Second participant         | Result                                     |
+| ----------------------------------- | -------------------------- | ------------------------------------------ |
+| All tests; `O(n²)`                  | Fails one test; `O(n)`     | First: correctness comes before efficiency |
+| All; `O(n)`; 8 statements           | All; `O(n²)`; 4 statements | First: lowest comparable Big-O             |
+| All; `O(n)`; 4 statements           | All; `O(n)`; 7 statements  | First: fewer useful lines                  |
+| All; different code; same criteria  | All; 3 ms difference       | Automatic tie: milliseconds do not decide  |
+| All; same code, with extra comments | All; same code, compacted  | Human review: identical normalized syntax  |
+| 4/5 tests                           | 3/5 tests                  | First, when the deadline ends              |
+| 4/5 tests                           | 8/10 tests                 | Automatic tie: same proportion             |
 
-## O que a análise de Big-O consegue afirmar
+## What the Big-O analysis can claim
 
-`complexity.ts` usa os parsers de JavaScript, TypeScript e Python já disponíveis no projeto. A análise conta estrutura sintática real: laços aninhados, laços sem chaves, compreensões Python, callbacks de coleções e operações conhecidas como busca linear e ordenação. Laços sequenciais usam o maior custo, não a soma das profundidades. Comentários e strings não criam laços nem demonstram redução da entrada. Divisão inteira Python (`//`) continua sendo operador.
+`complexity.ts` uses the JavaScript, TypeScript and Python parsers already available in the project. The analysis counts real syntactic structure: nested loops, loops without braces, Python comprehensions, collection callbacks and known operations such as linear search and sorting. Sequential loops use the highest cost, not the sum of the depths. Comments and strings do not create loops or demonstrate a reduction of the input. Python integer division (`//`) is still an operator.
 
-Laços com limites literais reconhecidos são constantes; redução incondicional reconhecida da variável de controle por fator constante pode ser logarítmica. A análise é estrutural, com hipóteses usuais de custo constante para operações primitivas e operações de mapa/conjunto. Ela não prova limites de algoritmos arbitrários, não mede memória e não infere de forma geral dependências de dados, recursão, memoização, código inacessível ou o custo de funções externas. Chamadas opacas, recursão e estruturas não suportadas ficam com confiança baixa e não decidem pelo critério de complexidade. Uma classificação estática continua sendo uma estimativa, mesmo quando é comparável.
+Loops with recognized literal limits are constant; a recognized unconditional reduction of the control variable by a constant factor can be logarithmic. The analysis is structural, with the usual assumptions of constant cost for primitive operations and map/set operations. It does not prove limits of arbitrary algorithms, does not measure memory and does not generally infer data dependencies, recursion, memoization, unreachable code or the cost of external functions. Opaque calls, recursion and unsupported structures have low confidence and do not decide by the complexity criterion. A static classification is still an estimate, even when it is comparable.
 
-O tempo retornado pelo executor pode incluir preparação e variações do ambiente. Ele serve para diagnóstico e para o limite de execução, não para premiar diferenças pequenas entre concorrentes. A nota de 0 a 1000 representa somente a proporção de testes aprovados. Os campos legados de nota ponderada e `complexity_score` são mantidos por compatibilidade; a resolução não soma correção, eficiência e tempo para escolher o vencedor.
+The time returned by the executor can include preparation and environment variation. It is used for diagnosis and for the execution limit, not to reward small differences between competitors. The score from 0 to 1000 represents only the proportion of passed tests. The legacy weighted score fields and `complexity_score` are kept for compatibility; the resolution does not add correctness, efficiency and time to choose the winner.
 
-## Revisão humana e entrega
+## Human review and delivery
 
-`REVIEW_PENDING` com motivo `identical_code` é a fila persistida. As duas soluções e uma avaliação automática com a versão da política, IDs das submissões, critério e métricas são gravadas na mesma transação. Uma revisão não concede automaticamente vitória nem XP.
+`REVIEW_PENDING` with the reason `identical_code` is the persisted queue. Both solutions and an automatic evaluation with the policy version, submission IDs, criterion and metrics are written in the same transaction. A review does not automatically grant a win or XP.
 
-O encaminhamento gera notificações persistentes para administradores e avaliadores ativos/em observação da linguagem, excluindo os participantes do duelo. Cada par duelo/destinatário tem um ID estável: repetir a operação não duplica a notificação. Push é tentado depois do commit; uma falha do provedor não perde o item da caixa de notificações. A revisão pode ser aberta em `/evaluations?duel=<id>`; o acesso continua verificando papel, situação do avaliador, linguagem e conflito de interesse.
+Forwarding generates persistent notifications for administrators and for active/under observation evaluators of the language, excluding the duel's participants. Each duel/recipient pair has a stable ID: repeating the operation does not duplicate the notification. Push is attempted after the commit; a provider failure does not lose the item in the notification inbox. The review can be opened at `/evaluations?duel=<id>`; access still checks the role, the evaluator's status, the language and conflicts of interest.
 
-Ao abrir um pedido atual, a rotina pode recuperar notificações ausentes para destinatários elegíveis. Ausência de avaliador não inventa uma revisão concluída: o item permanece na fila. Igualdade de código é uma razão para análise, não prova de fraude.
+When a current request is opened, the routine can recover missing notifications for eligible recipients. The absence of an evaluator does not invent a completed review: the item stays in the queue. Code equality is a reason for analysis, not proof of fraud.
 
-## Falhas, concorrência e pedidos antigos
+## Failures, concurrency and old requests
 
-Indisponibilidade do juiz encerra sem vencedor e sem XP, abandono ou cooldown causado pela indisponibilidade. Sem submissões, ou sem testes válidos aprovados, nenhum vencedor é criado. Erros de compilação/execução e limite excedido não são soluções aceitas.
+Judge unavailability ends the duel without a winner and without XP, abandonment or cooldown caused by the unavailability. Without submissions, or without valid passed tests, no winner is created. Compilation/runtime errors and an exceeded limit are not accepted solutions.
 
-Uma falha da API aparece imediatamente em alerta e abre a aba Console. O resultado anterior é limpo para não deixar um “Aceita” antigo ao lado de uma tentativa que falhou. O rascunho continua disponível para edição e nova tentativa. Notificações antigas cujo duelo já saiu da fila mostram um caminho para abrir o resultado, em vez de parecer uma solicitação perdida.
+An API failure appears immediately in an alert and opens the Console tab. The previous result is cleared so an old “Accepted” does not stay next to an attempt that failed. The draft remains available for editing and a new attempt. Old notifications whose duel already left the queue show a way to open the result, instead of looking like a lost request.
 
-O fechamento usa uma atualização condicional de estado antes de gravar soluções, avaliação, notificações e XP na mesma transação. Somente quem obtém essa transição conclui a operação; trabalhadores concorrentes não duplicam recompensas. O push fica fora da transação.
+Closing uses a conditional state update before writing solutions, evaluation, notifications and XP in the same transaction. Only the one that gets that transition completes the operation; concurrent workers do not duplicate rewards. Push stays outside the transaction.
 
-Empates antigos ainda pendentes com motivo `technical_tie` são recalculados a partir das submissões históricas ao abrir o duelo, consultar a fila ou executar a manutenção. Não se reexecuta código antigo nem se inventam testes. Apenas a estimativa e o desempate são recalculados. Casos sem histórico suficiente permanecem para análise. Resultados já encerrados e avaliações humanas concluídas não são alterados. A atualização condicional protege também contra um avaliador concluindo o pedido durante a recuperação.
+Old ties still pending with the reason `technical_tie` are recalculated from the historical submissions when the duel is opened, the queue is queried or maintenance runs. Old code is not rerun and tests are not invented. Only the estimate and the tiebreak are recalculated. Cases without enough history remain for analysis. Results already closed and completed human evaluations are not changed. The conditional update also protects against an evaluator completing the request during the recovery.
 
-## Onde está implementado
+## Where it is implemented
 
-| Arquivo                                     | Responsabilidade                                                       |
+| File                                        | Responsibility                                                         |
 | ------------------------------------------- | ---------------------------------------------------------------------- |
-| `src/lib/duels/judge.ts`                    | Executar casos públicos/ocultos, validar resultado e calcular correção |
-| `src/lib/duels/source-analysis.ts`          | Normalizar sintaxe e contar linhas úteis                               |
-| `src/lib/duels/complexity.ts`               | Estimativa estática e confiança                                        |
-| `src/lib/duels/resolution-policy.ts`        | Comparar tentativas e decidir por critérios ordenados                  |
-| `src/lib/duels/resolution.ts`               | Persistência atômica, recuperação de pedidos antigos e XP              |
-| `src/lib/evaluators/notifications.ts`       | Destinatários, notificação persistida e push                           |
-| `src/app/api/evaluations/route.ts`          | Fila autorizada e envio de parecer                                     |
-| `src/components/duels/DuelJudgingRules.tsx` | Regras explicadas dentro da arena                                      |
+| `src/lib/duels/judge.ts`                    | Run public/hidden cases, validate the result and calculate correctness |
+| `src/lib/duels/source-analysis.ts`          | Normalize syntax and count useful lines                                |
+| `src/lib/duels/complexity.ts`               | Static estimate and confidence                                         |
+| `src/lib/duels/resolution-policy.ts`        | Compare attempts and decide by ordered criteria                        |
+| `src/lib/duels/resolution.ts`               | Atomic persistence, recovery of old requests and XP                    |
+| `src/lib/evaluators/notifications.ts`       | Recipients, persisted notification and push                            |
+| `src/app/api/evaluations/route.ts`          | Authorized queue and sending of the verdict                            |
+| `src/components/duels/DuelJudgingRules.tsx` | Rules explained inside the arena                                       |
 
-Os testes incluem correção antes de eficiência, laços e callbacks aninhados, diferenças de formatação, strings/literais, blocos Python, soluções parciais, indisponibilidade, recuperação de pedidos antigos e 50 resoluções concorrentes com uma única recompensa/notificação.
+The tests include correctness before efficiency, loops and nested callbacks, formatting differences, strings/literals, Python blocks, partial solutions, unavailability, recovery of old requests and 50 concurrent resolutions with a single reward/notification.
 
-A validação desta revisão inclui a suíte geral (1.449 testes aprovados, 50 ignorados pela configuração existente), testes adicionais focados de correção, entrega de notificações e recuperação de erro, typecheck, lint e build de produção com smoke do juiz compilado. A conferência local usa os componentes reais e transporte simulado em 1440/820/390/320 px, nos dois temas; verifica a borda, ausência dos ícones nos títulos, leitura/edição, resultados, submissão e tratamento de falha sem perda do rascunho. A auditoria de dados pendentes foi somente de leitura. Esses checks não representam uma sessão autenticada em produção nem entrega de push em aparelho físico.
+The validation of this revision includes the general suite (1,449 tests passed, 50 skipped by the existing configuration), additional tests focused on correctness, notification delivery and error recovery, typecheck, lint and a production build with a smoke test of the compiled judge. The local check uses the real components and a simulated transport at 1440/820/390/320 px, in both themes; it checks the border, the absence of icons in the titles, reading/editing, results, submission and failure handling without losing the draft. The audit of pending data was read-only. These checks do not represent an authenticated production session or push delivery on a physical device.
 
-Referências primárias: [casos de teste do HackerRank](https://candidatesupport.hackerrank.com/articles/4513323466-evaluation-method-of-coding-questions) e [limites e autoria de problemas do beecrowd](https://judge.beecrowd.com/en/faqs/about/problems). A prioridade de Big-O e o desempate por linhas úteis descritos acima são regras próprias do Stacklyst solicitadas pelo proprietário.
+Primary references: [HackerRank test cases](https://candidatesupport.hackerrank.com/articles/4513323466-evaluation-method-of-coding-questions) and [beecrowd limits and problem authoring](https://judge.beecrowd.com/en/faqs/about/problems). The priority of Big-O and the tiebreak by useful lines described above are Stacklyst's own rules, requested by the owner.

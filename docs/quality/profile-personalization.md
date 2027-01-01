@@ -1,52 +1,52 @@
-# Personalização de perfis
+# Profile personalization
 
-O perfil principal agora oferece edição diretamente em `/profile/[username]`, sem abrir o modal antigo. A reformulação, seus campos adicionais e evidências atuais estão em [Perfil social com edição na própria página](profile-inline-redesign.md). Os resultados quantitativos abaixo registram a entrega anterior da central de personalização; não substituem os resultados da reformulação.
+The main profile now offers editing directly at `/profile/[username]`, without opening the old modal. The redesign, its additional fields and the current evidence are in [Social profile with in-page editing](profile-inline-redesign.md). The quantitative results below record the earlier delivery of the personalization center; they do not replace the results of the redesign.
 
-A central `/personalize` reúne foto com recorte, molduras, aparência, nome, bandeira, título, banner, interesses, estudos, música e preferências privadas de chat. `/achievements` mostra os requisitos, progresso e conquistas liberadas. Não há seção de livros.
+The `/personalize` center brings together photo with cropping, frames, appearance, name, flag, title, banner, interests, studies, music and private chat preferences. `/achievements` shows the requirements, progress and unlocked achievements. There is no books section.
 
-## Persistência e autorização
+## Persistence and authorization
 
-- Foto, preferências, identidade pública e chat são salvos em uma transação. A versão enviada impede que outra aba sobrescreva uma edição mais recente; conflitos retornam HTTP 409 e preservam o rascunho.
-- A foto pode ser escolhida da galeria, recortada, reposicionada, removida e conferida na prévia. O aplicativo também oferece câmera; a nova permissão requer recompilar o aplicativo.
-- Uploads aceitam JPEG, PNG, WebP ou GIF até 5 MB, validam assinatura e decodificação e limitam dimensões e pixels. Novas imagens do perfil/banner devem pertencer à pasta de upload da conta autenticada.
-- O servidor resolve o usuário da sessão; não aceita um identificador de outro proprietário. Títulos, destaques e molduras dependentes de conquistas são validados no servidor.
-- A identidade reservada em `avatar_config.profileStyle` contém apenas estilos públicos e é protegida nos editores antigos. Os mesmos bloqueios transacionais preservam essa identidade em edições simultâneas.
-- Cores de chat pertencem ao observador. Respostas públicas de perfil não incluem essas preferências. As cores de perfil se aplicam somente à página daquele perfil.
+- Photo, preferences, public identity and chat are saved in one transaction. The version sent prevents another tab from overwriting a more recent edit; conflicts return HTTP 409 and preserve the draft.
+- The photo can be chosen from the gallery, cropped, repositioned, removed and checked in the preview. The app also offers the camera; the new permission requires rebuilding the app.
+- Uploads accept JPEG, PNG, WebP or GIF up to 5 MB, validate signature and decoding and limit dimensions and pixels. New profile/banner images must belong to the upload folder of the authenticated account.
+- The server resolves the user from the session; it does not accept another owner's identifier. Titles, highlights and frames that depend on achievements are validated on the server.
+- The identity reserved in `avatar_config.profileStyle` contains only public styles and is protected in the old editors. The same transactional locks preserve that identity in simultaneous edits.
+- Chat colors belong to the observer. Public profile responses do not include those preferences. Profile colors apply only to the page of that profile.
 
-## Conquistas e eventos
+## Achievements and events
 
-Os requisitos iniciais incluem publicações, comentários, pessoas diferentes ajudadas, curtidas recebidas, seguidores e atividades de aprendizagem aprovadas. As concessões são únicas por pessoa e conquista, mesmo sob concorrência. Uma conquista já obtida permanece no histórico após apagar conteúdo ou encerrar o evento.
+The initial requirements include posts, comments, different people helped, likes received, followers and approved learning activities. Grants are unique per person and achievement, even under concurrency. An achievement already obtained remains in the history after content is deleted or the event ends.
 
-Contadores usam atividade qualificada: publicações com título de pelo menos quatro caracteres e corpo de pelo menos 40; duplicatas normalizadas não contam e há limite de cinco por dia. Comentários têm pelo menos 12 caracteres, excluem respostas a si mesmo e conteúdo próprio, e textos copiados contam uma vez. Curtidas e seguidores excluem interações próprias e contas com menos de 24 horas na interação; curtidas têm limite de 20 por autor/dia. Falhas do executor e exercícios não aprovados não dão crédito.
+Counters use qualified activity: posts with a title of at least four characters and a body of at least 40; normalized duplicates do not count and there is a limit of five per day. Comments have at least 12 characters, exclude replies to oneself and one's own content, and copied texts count once. Likes and followers exclude one's own interactions and accounts less than 24 hours old at the interaction; likes have a limit of 20 per author/day. Executor failures and exercises that did not pass give no credit.
 
-O catálogo inclui eventos de Halloween e Natal com início inclusivo e término exclusivo em UTC, verificação de hashtag completa e desafios relacionados. O modelo de aniversário fica desabilitado até a administração definir a data real. `/admin/profile-catalog` permite administrar eventos, requisitos, raridades e molduras; exige administrador e versão do catálogo.
+The catalog includes Halloween and Christmas events with an inclusive start and an exclusive end in UTC, full hashtag verification and related challenges. The anniversary template stays disabled until administration sets the real date. `/admin/profile-catalog` makes it possible to manage events, requirements, rarities and frames; it requires an administrator and the catalog version.
 
-Cada concessão cria uma notificação durável. Somente `/api/profile/achievements?notify=1` consome o aviso temporário, evitando que abrir o editor ou chat descarte uma notificação pendente.
+Each grant creates a durable notification. Only `/api/profile/achievements?notify=1` consumes the temporary notice, so that opening the editor or chat does not discard a pending notification.
 
 ## Spotify
 
-É possível selecionar uma faixa por link oficial e exibir o player oficial, sem reprodução automática. Metadados vêm da API oficial ou do oEmbed do Spotify. Falhas transitórias mantêm um rótulo genérico e o link válido, preservando as demais preferências; metadados do cliente não substituem os dados resolvidos pelo servidor.
+A track can be selected by official link and shown in the official player, without automatic playback. Metadata comes from the official API or from Spotify's oEmbed. Transient failures keep a generic label and the valid link, preserving the other preferences; client metadata does not replace the data resolved by the server.
 
-A busca por nome depende de `SPOTIFY_CLIENT_ID` e `SPOTIFY_CLIENT_SECRET`, somente no servidor. Sem essas credenciais, a interface explica a indisponibilidade da busca e continua permitindo links de faixas. A reprodução disponível é determinada pelo player do Spotify.
+Searching by name depends on `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`, only on the server. Without those credentials, the interface explains that search is unavailable and still allows track links. The playback available is determined by Spotify's player.
 
-## Banco de dados
+## Database
 
-`20261027183000_profile_customization` adiciona três tabelas: `profile_customizations`, `profile_achievement_catalogs` e `user_profile_achievements`. Todas têm RLS habilitada, sem acesso direto para `anon` ou `authenticated`. Os dados são acessados pelas rotas autenticadas do servidor.
+`20261027183000_profile_customization` adds three tables: `profile_customizations`, `profile_achievement_catalogs` and `user_profile_achievements`. All have RLS enabled, without direct access for `anon` or `authenticated`. The data is accessed through the server's authenticated routes.
 
-A migração aditiva foi aplicada isoladamente e registrada com seu checksum no projeto configurado, sem executar ou modificar migrações históricas. Evidência: `artifacts/profile-personalization/migration.json`.
+The additive migration was applied in isolation and recorded with its checksum in the configured project, without running or modifying historical migrations. Evidence: `artifacts/profile-personalization/migration.json`.
 
-## Verificação reproduzível
+## Reproducible verification
 
-- `npm test`: testes de domínio, serviços, rotas e interface.
-- `npm run build`: produção web e verificador do executor incluído no postbuild.
-- `node scripts/verify-profile-personalization-postgres.mjs`: exige `STACKLYST_TEST_DATABASE_URL` apontando para `127.0.0.1:55437/stacklyst_quality_services`; verifica a migração aditiva e dez cenários reais, incluindo concorrência e RLS. Nunca redefine o banco.
-- `artifacts/profile/achievement-metrics-performance.json`: 25 consultas em uma pequena amostra local. Não representa carga ou desempenho de produção.
-- `artifacts/profile-personalization/browser-verification.json`: conferência de edição real da foto, persistência, visitante, isolamento e layout em seis larguras; capturas associadas no mesmo diretório.
+- `npm test`: domain, service, route and interface tests.
+- `npm run build`: web production and the executor verifier included in the postbuild.
+- `node scripts/verify-profile-personalization-postgres.mjs`: requires `STACKLYST_TEST_DATABASE_URL` pointing to `127.0.0.1:55437/stacklyst_quality_services`; it checks the additive migration and ten real scenarios, including concurrency and RLS. It never resets the database.
+- `artifacts/profile/achievement-metrics-performance.json`: 25 queries on a small local sample. It does not represent production load or performance.
+- `artifacts/profile-personalization/browser-verification.json`: check of real photo editing, persistence, visitor, isolation and layout at six widths; associated captures in the same directory.
 
-Resultado final: **763 testes passaram** na suíte web (21 cenários condicionais ignorados), além de **dez testes com PostgreSQL real** executados separadamente. Build web, TypeScript e lint passaram, com avisos de imagens usadas em prévias locais. A cobertura V8 do recorte de cinco arquivos centrais de domínio, serviço, música, estilos e propriedade de upload é **79,75% de linhas e 70,77% de ramificações**; não é uma porcentagem do projeto inteiro. O resumo reproduzível está em `artifacts/profile-personalization/coverage/coverage-summary.json`.
+Final result: **763 tests passed** in the web suite (21 conditional scenarios skipped), plus **ten tests with a real PostgreSQL** run separately. The web build, TypeScript and lint passed, with warnings about images used in local previews. The V8 coverage of the slice of five central files for domain, service, music, styles and upload ownership is **79.75% of lines and 70.77% of branches**; it is not a percentage of the whole project. The reproducible summary is in `artifacts/profile-personalization/coverage/coverage-summary.json`.
 
-A conferência automatizada com axe no conteúdo principal do editor não encontrou violações nas seis larguras. Não substitui avaliação com leitor de tela. A revisão visual independente aprovou a interface web após corrigir os campos de cor no celular. `browser-confirmation.json` registra os códigos completos legíveis e o player Spotify carregado; `profile-music-375.png` captura o player dentro da área visível, pois capturas de página inteira podem omitir a pintura de iframes fora da tela. Contas, sessões e imagens temporárias usadas nessa validação foram removidas.
+The automated axe check on the editor's main content found no violations at the six widths. It does not replace an evaluation with a screen reader. The independent visual review approved the web interface after the color fields on the phone were fixed. `browser-confirmation.json` records the full codes legible and the Spotify player loaded; `profile-music-375.png` captures the player inside the visible area, since full-page captures can omit the painting of offscreen iframes. Accounts, sessions and temporary images used in this validation were removed.
 
-Exportações Android/iOS e verificações TypeScript não comprovam instalação ou comportamento em um aparelho. As alterações nativas exigem uma nova compilação para chegar ao aplicativo instalado.
+Android/iOS exports and TypeScript checks do not prove installation or behavior on a device. The native changes require a new build to reach the installed app.
 
-As bandeiras são arquivos SVG locais do catálogo `flag-icons`, com licença e origem em `public/flags/profile/`. Molduras são compostas com código, preservando a foto original.
+The flags are local SVG files from the `flag-icons` catalog, with license and origin in `public/flags/profile/`. Frames are composed with code, preserving the original photo.

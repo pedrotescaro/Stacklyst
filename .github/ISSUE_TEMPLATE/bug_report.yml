@@ -1,57 +1,57 @@
-name: 'bug_report'
-description: 'Relate um bug ou problema de funcionamento.'
+name: 'Bug report'
+description: 'Report a bug or something that does not work as it should.'
 title: '[BUG]: '
 labels: ['bug']
 body:
   - type: markdown
     attributes:
       value: |
-        Obrigado por nos ajudar a melhorar o Stacklyst! Por favor, preencha este formulário da forma mais completa possível.
+        Thank you for helping us improve Stacklyst! Please fill in this form as completely as you can.
   - type: textarea
     id: description
     attributes:
-      label: 'Descrição do Bug'
-      description: 'Uma descrição clara e concisa do que é o bug.'
-      placeholder: 'Explique o que aconteceu de errado...'
+      label: 'What happened?'
+      description: 'A clear and short description of the bug.'
+      placeholder: 'Explain what went wrong...'
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 'Passos para Reproduzir'
-      description: 'Descreva detalhadamente como podemos reproduzir este comportamento.'
+      label: 'Steps to reproduce'
+      description: 'Describe in detail how we can reproduce this behavior.'
       placeholder: |
-        1. Vá para '/feed'
-        2. Clique em '...'
-        3. Veja o erro...
+        1. Go to '/feed'
+        2. Click '...'
+        3. See the error...
     validations:
       required: true
   - type: textarea
     id: expected_vs_actual
     attributes:
-      label: 'Comportamento Esperado vs Comportamento Atual'
-      description: 'O que você esperava que acontecesse e o que realmente aconteceu.'
+      label: 'Expected and actual behavior'
+      description: 'What you expected to happen and what actually happened.'
       placeholder: |
-        Esperava que o contador incrementasse, mas o app exibiu um erro 500 no console.
+        I expected the counter to go up, but the app showed a 500 error in the console.
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: 'Ambiente do Sistema'
-      description: 'Forneça detalhes do seu ambiente.'
+      label: 'Environment'
+      description: 'Give details about your environment.'
       placeholder: |
         - OS: Windows 11
-        - Versão do Node.js: v20.9.0
-        - Navegador (se aplicável): Chrome 122
-        - Banco de Dados / Prisma: Prisma 7.8
+        - Node.js version: v20.9.0
+        - Browser (if applicable): Chrome 122
+        - Database / Prisma: Prisma 7.8
     validations:
       required: true
   - type: textarea
     id: additional_info
     attributes:
-      label: 'Informações Adicionais ou Logs'
-      description: 'Adicione logs de terminal, prints ou outras informações relevantes.'
-      placeholder: 'Cole logs ou descreva aqui...'
+      label: 'More information or logs'
+      description: 'Add terminal logs, screenshots or other relevant information. Remove passwords, keys and personal data first.'
+      placeholder: 'Paste logs or describe them here...'
     validations:
       required: false

@@ -1,26 +1,26 @@
-# Loja, duelos e configurações
+# Store, duels and settings
 
-## Peças novas
+## New pieces
 
-- `Pills`: escolha entre poucas opções, com a marca que desliza. `tabs` troca o papel de botão para aba.
-- `BotSheet`: pergunta feita pelo robô. Prende o foco, fecha com Esc e devolve o foco ao sair.
-- `VersusStage`: os dois lados de um duelo, com o robô no meio.
-- `ItemCard`, `Store` e `Wallet`: loja, inventário, saldo e extrato do Mundinho.
-- `AccountSettings` e `Settings.module.css`: formulário da conta e estilo de todos os painéis de configurações.
+- `Pills`: a choice among a few options, with a sliding marker. `tabs` changes the button role to tab.
+- `BotSheet`: a question asked by the robot. It traps focus, closes with Esc and returns focus on exit.
+- `VersusStage`: the two sides of a duel, with the robot in the middle.
+- `ItemCard`, `Store` and `Wallet`: Mundinho's store, inventory, balance and statement.
+- `AccountSettings` and `Settings.module.css`: the account form and the style of all settings panels.
 
-## Defeitos corrigidos
+## Fixed defects
 
-- Cancelar a exclusão de um duelo ainda excluía o duelo.
-- "Vagalumes" e "Moldura dourada" eram vendidos sem mudar nada na tela.
-- Três roupas tinham nome de uma cor e desenho de outra.
-- Falha ao enviar a capa do perfil não mostrava erro.
-- Se a conta não carregasse, as configurações mostravam um formulário vazio que podia apagar o perfil. Agora aparece um aviso com "Tentar de novo".
-- Falha ao sair da conta não mostrava erro.
+- Cancelling the deletion of a duel still deleted the duel.
+- "Vagalumes" (Fireflies) and "Moldura dourada" (Golden frame) were sold without changing anything on the screen.
+- Three outfits had the name of one color and the drawing of another.
+- A failure when uploading the profile cover showed no error.
+- If the account did not load, settings showed an empty form that could erase the profile. Now a warning appears with "Tentar de novo" (Try again).
+- A failure when logging out showed no error.
 
-## Acesso
+## Access
 
-`src/lib/supabase/reachable.ts` confere se o Supabase responde antes de o login por GitHub ou Google sair do site. Assim a pessoa vê um aviso na própria página, e não um erro do navegador. Ele não conserta um projeto pausado: isso só no painel do Supabase.
+`src/lib/supabase/reachable.ts` checks whether Supabase answers before the GitHub or Google login leaves the site. This way people see a warning on the page itself, not a browser error. It does not fix a paused project: that can only be done in the Supabase dashboard.
 
-## Limites da verificação
+## Limits of the verification
 
-A conferência usou componentes reais com respostas de exemplo, no Chromium, em 360, 390, 800, 1024, 1280 e 1440 px. Não cobre conta real nem aparelho físico.
+The check used real components with sample responses, in Chromium, at 360, 390, 800, 1024, 1280 and 1440 px. It does not cover a real account or a physical device.

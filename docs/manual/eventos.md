@@ -1,25 +1,25 @@
-# Eventos, hackathons e desafios
+# Events, hackathons and challenges
 
-## Representação
+## Representation
 
-Hackathon é um valor de `EventType`. A existência do tipo não comprova equipes, entrega de repositório ou julgamento automático. Cada capacidade precisa de rota e persistência próprias.
+Hackathon is a value of `EventType`. The existence of the type does not prove teams, repository submission or automatic judging. Each capability needs its own route and persistence.
 
-`EventService` lista, consulta, cria e gerencia participação/exclusão. `event-status.ts` combina datas e estado persistido: início alcançado pode tornar o evento em andamento; término passado o torna concluído.
+`EventService` lists, queries, creates and manages participation/deletion. `event-status.ts` combines dates and persisted state: once the start is reached the event can become in progress; once the end has passed it becomes completed.
 
-## Participação
+## Participation
 
-A inscrição identifica o usuário e confere evento, capacidade e nível mínimo conforme o serviço. O nível vem de `calculateLevel`. Evento/usuário é uma associação única; a inclusão usa operação idempotente e score inicial zero. Inscrever-se não deve ser confundido com concluir desafios ou receber toda a recompensa declarada.
+Registration identifies the user and checks the event, capacity and minimum level according to the service. The level comes from `calculateLevel`. Event/user is a unique association; joining uses an idempotent operation and an initial score of zero. Registering must not be confused with completing challenges or receiving the full declared reward.
 
-Cancelamento rejeita evento encerrado. Exclusão exige criador ou administrador. O detalhe carrega uma quantidade limitada de participantes para classificação; esse limite de consulta não representa o total de inscritos.
+Cancelling rejects a closed event. Deleting requires the creator or an administrator. The details load a limited number of participants for the ranking; that query limit does not represent the total number of people registered.
 
-## Desafios
+## Challenges
 
-`EventChallengeService.list` entrega desafios ordenados e só inclui resposta esperada para quem pode gerenciar. `replaceSet` exige criador/administrador, bloqueia mudanças depois do término e substitui o conjunto em transação. Limites/contratos ficam em `lib/event-challenges.ts`.
+`EventChallengeService.list` delivers ordered challenges and includes the expected answer only for those who can manage them. `replaceSet` requires the creator/an administrator, blocks changes after the end and replaces the set in a transaction. Limits/contracts are in `lib/event-challenges.ts`.
 
-Resposta esperada de evento não equivale ao harness de exercícios com casos públicos e ocultos. Antes de anunciar pontuação automática de hackathon, localize endpoint de submissão e avaliador efetivos. Coleção editável de desafios não implementa sozinha esse ciclo.
+An event's expected answer is not equivalent to the exercise harness with public and hidden cases. Before announcing automatic hackathon scoring, find the actual submission endpoint and evaluator. An editable collection of challenges does not implement that cycle by itself.
 
-## Dados e operação
+## Data and operations
 
-Consulte `Event`, `EventParticipant` e `EventChallenge` no dicionário. Schema local e arquivo de migration não comprovam aplicação no ambiente. Durante a arena foi identificada uma migration antiga de desafios de eventos pendente, que não foi aplicada naquele trabalho. Confira o ambiente antes de depender da tabela.
+See `Event`, `EventParticipant` and `EventChallenge` in the dictionary. A local schema and a migration file do not prove that they were applied to the environment. During the arena work an old pending event challenges migration was identified, and it was not applied then. Check the environment before relying on the table.
 
-Testes: `event-participation.test.ts`, `event-challenge.service.test.ts` e regras de status. Alterações de data/capacidade precisam cobrir início, término, lotação, inscrição repetida e cancelamento.
+Tests: `event-participation.test.ts`, `event-challenge.service.test.ts` and status rules. Changes to dates/capacity have to cover start, end, full capacity, repeated registration and cancellation.

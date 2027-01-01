@@ -2,27 +2,28 @@
 
 ## 1. Product Intent & Problem Statement
 
-Eventos competitivos (Hackathons, Campeonatos Semanais, Workshops e Desafios ao Vivo) representam um dos pilares centrais da retenção, gamificação e contratação no Stacklyst. Atualmente, a plataforma possui modelos no banco de dados (`Event`, `EventParticipant`) e uma página básica em `/events`, mas o recurso está inoperante para o usuário final:
+Competitive events (Hackathons, Weekly Championships, Workshops and Live Challenges) are one of the central pillars of retention, gamification and hiring on Stacklyst. Currently, the platform has database models (`Event`, `EventParticipant`) and a basic page at `/events`, but the feature does not work for the end user:
 
-1. **Impossibilidade de Criar Eventos:** Não existe interface gráfica (botão, formulário ou modal) para criação de eventos, restringindo a criação a scripts manuais ou chamadas diretas de API.
-2. **Inscrição Efêmera e Falhas de Participação:** A inscrição do usuário na página de eventos utiliza um estado volátil (`joinedMap` em memória). Ao recarregar a página, a inscrição é perdida visualmente. Além disso, `GET /api/events` não informa se o usuário autenticado já está inscrito.
-3. **Falta de Gestão de Ciclo de Vida:** Não há tela ou modal de detalhes do evento com regulamento, cronograma, contagem regressiva, participantes e opção de cancelamento de inscrição.
-4. **Controle de Acesso Desalinhado:** A criação no backend exige permissões restritas sem feedback na UI para organizadores, administradores ou recrutadores parceiros.
+1. **No way to create events:** There is no graphical interface (button, form or modal) to create events, which restricts creation to manual scripts or direct API calls.
+2. **Ephemeral registration and participation failures:** The user's registration on the events page uses volatile state (`joinedMap` in memory). When the page is reloaded, the registration is visually lost. In addition, `GET /api/events` does not say whether the authenticated user is already registered.
+3. **No lifecycle management:** There is no event details screen or modal with rules, schedule, countdown, participants and an option to cancel the registration.
+4. **Misaligned access control:** Creation in the backend requires restricted permissions without feedback in the UI for organizers, administrators or partner recruiters.
 
 ---
 
 ## 2. Protected Surfaces & Design Principles
 
-- **Design System Stacklyst:** Manter a paleta OLED escura (`#000000`, `var(--color-dd-surface)`, `var(--color-dd-border)`), com realce roxo/violeta para competições e azul elétrico (`#0083fe`) para ações globais.
-- **Navegação Intacta:** A sidebar lateral protegida (`Sidebar.tsx`) e a rota `/events` devem ser preservadas sem quebrar rotas existentes.
-- **Acessibilidade e Ícones Vetoriais:** Proibido uso de emojis como substitutos de ícones; utilizar estritamente ícones do pacote `lucide-react`. Suporte total a navegação por teclado e leitores de tela (`aria-*`, `role="dialog"`, `aria-modal`).
-- **Segurança e Validação:** Validação rigorosa com `zod` em todas as rotas de API, autenticação via sessão ativa Supabase/Next.js e sanitização contra injeção de scripts (XSS).
+- **Stacklyst design system:** Keep the dark OLED palette (`#000000`, `var(--color-dd-surface)`, `var(--color-dd-border)`), with a purple/violet accent for competitions and electric blue (`#0083fe`) for global actions.
+- **Navigation intact:** The protected sidebar (`Sidebar.tsx`) and the `/events` route must be preserved without breaking existing routes.
+- **Accessibility and vector icons:** Emojis must not be used as substitutes for icons; use strictly icons from the `lucide-react` package. Full support for keyboard navigation and screen readers (`aria-*`, `role="dialog"`, `aria-modal`).
+- **Security and validation:** Strict validation with `zod` in all API routes, authentication through an active Supabase/Next.js session and sanitization against script injection (XSS).
 
 ---
 
 ## 3. Data Architecture & Contracts
 
-### 3.1 Modelos Existentes em `prisma/schema.prisma`
+### 3.1 Existing models in `prisma/schema.prisma`
+
 ```prisma
 model Event {
   id               String      @id @default(uuid())
@@ -64,9 +65,10 @@ model EventParticipant {
 }
 ```
 
-### 3.2 Extensões no Serviço (`EventService`)
-- Enriquecer a listagem de eventos com o contexto do usuário:
-  - `is_joined: boolean` (identificado via `user_id` autenticado na requisição).
+### 3.2 Extensions to the service (`EventService`)
+
+- Enrich the event listing with the user's context:
+  - `is_joined: boolean` (identified through the `user_id` authenticated in the request).
   - `participants_count: number`.
   - `has_slots_available: boolean` (`max_participants ? count < max_participants : true`).
   - `user_can_join: boolean` (`user.total_xp / level >= event.min_level`).
@@ -75,65 +77,74 @@ model EventParticipant {
 
 ## 4. Backend & API Scope
 
-### 4.1 `GET /api/events` (Enriquecido)
-- **Objetivo:** Listar eventos filtráveis por `status`, `type` e `search`.
-- **Identificação do Usuário:** Detectar usuário logado via `getAuthUser()` para injetar `is_joined: true/false` em cada evento retornado.
+### 4.1 `GET /api/events` (Enriched)
 
-### 4.2 `POST /api/events` (Criação de Evento)
-- **Autorização:** Usuários com permissão (`ADMIN`, `RECRUITER` ou usuários habilitados).
-- **Validação com Zod:** Validação de datas (início futuro, término após início), título (4 a 100 caracteres), descrição (mínimo 20 caracteres), XP (50 a 5000) e limite de vagas.
-- **Slug Automático:** Geração de slug único amigável para SEO (`slugify(title) + timestamp`).
+- **Goal:** List events that can be filtered by `status`, `type` and `search`.
+- **User identification:** Detect the logged in user through `getAuthUser()` to inject `is_joined: true/false` into each returned event.
 
-### 4.3 `POST /api/events/[id]/participate` (Inscrição)
-- **Validações de Regra de Negócio:**
-  1. Evento existente e não encerrado (`status !== 'COMPLETED'`).
-  2. Nível do usuário atende ao `min_level`.
-  3. Limite de participantes não ultrapassado.
-- **Operação:** `upsert` na tabela `EventParticipant` e envio de notificação de confirmação.
+### 4.2 `POST /api/events` (Create an event)
 
-### 4.4 `DELETE /api/events/[id]/participate` (Cancelamento)
-- **Objetivo:** Permitir que o participante libere sua vaga antes do início do evento.
-- **Operação:** Remoção do registro `EventParticipant`.
+- **Authorization:** Users with permission (`ADMIN`, `RECRUITER` or enabled users).
+- **Validation with Zod:** Validation of dates (start in the future, end after the start), title (4 to 100 characters), description (at least 20 characters), XP (50 to 5000) and the limit of places.
+- **Automatic slug:** Generation of a unique, SEO-friendly slug (`slugify(title) + timestamp`).
 
-### 4.5 `GET /api/events/[id]` (Detalhes do Evento)
-- Retorna dados detalhados, patrocinador, regulamento completo e os top 50 participantes classificados no leaderboard.
+### 4.3 `POST /api/events/[id]/participate` (Registration)
+
+- **Business rule validations:**
+  1. Event exists and is not closed (`status !== 'COMPLETED'`).
+  2. The user's level meets `min_level`.
+  3. Participant limit not exceeded.
+- **Operation:** `upsert` in the `EventParticipant` table and sending of a confirmation notification.
+
+### 4.4 `DELETE /api/events/[id]/participate` (Cancellation)
+
+- **Goal:** Allow the participant to free their place before the event starts.
+- **Operation:** Removal of the `EventParticipant` record.
+
+### 4.5 `GET /api/events/[id]` (Event details)
+
+- Returns detailed data, the sponsor, the full rules and the top 50 participants on the leaderboard.
 
 ---
 
 ## 5. Frontend & UI/UX Components Scope
 
-### 5.1 Barra Superior e Botão "Criar Evento"
-- No cabeçalho de `/events`:
-  - Botão de destaque **"Criar Evento"** (`bg-purple-600 hover:bg-purple-500 text-white rounded-xl`).
-  - Acessível para administradores, recrutadores e organizadores da comunidade.
+### 5.1 Top bar and "Create Event" button
 
-### 5.2 Modal de Criação de Evento (`CreateEventModal.tsx`)
-- Form interativo em passos claros ou abas:
-  1. **Informações Gerais:** Título, Categoria (`Hackathon`, `Campeonato`, `Workshop`, `Desafio`), Banner URL.
-  2. **Cronograma & Vagas:** Data/Hora de Início, Data/Hora de Término, Nível Mínimo, Máximo de Participantes.
-  3. **Recompensas & Regulamento:** Recompensa de XP, Descrição e Regras detalhadas.
-- Feedback em tempo real com validação instantânea e loading state.
+- In the header of `/events`:
+  - Highlighted **"Criar Evento" (Create Event)** button (`bg-purple-600 hover:bg-purple-500 text-white rounded-xl`).
+  - Available to administrators, recruiters and community organizers.
 
-### 5.3 Cards de Eventos Interativos (`EventCard.tsx`)
-- Indicadores visuais dinâmicos:
-  - Badge de status (`Em Breve`, `Ao Vivo`, `Finalizado`).
-  - Badge de categoria e XP (+250 XP, +500 XP).
-  - Barra de capacidade de vagas (`X / Y vagas preenchidas`).
-  - Botão de ação inteligente:
-    - *Não inscrito:* `Inscrever-se no evento`
-    - *Inscrito:* `Inscrito ✓` (com hover para cancelar inscrição)
-    - *Vagas esgotadas:* desabilitado com indicador visual
-    - *Nível insuficiente:* informa o nível necessário
+### 5.2 Event creation modal (`CreateEventModal.tsx`)
 
-### 5.4 Modal de Detalhes do Evento (`EventDetailsModal.tsx`)
-- Exibição de regras completas, contagem regressiva, patrocinador oficial e ranking ao vivo.
+- Interactive form in clear steps or tabs:
+  1. **General information:** Title, Category (`Hackathon`, `Campeonato`, `Workshop`, `Desafio`), Banner URL.
+  2. **Schedule and places:** Start date/time, end date/time, minimum level, maximum number of participants.
+  3. **Rewards and rules:** XP reward, description and detailed rules.
+- Real-time feedback with instant validation and a loading state.
+
+### 5.3 Interactive event cards (`EventCard.tsx`)
+
+- Dynamic visual indicators:
+  - Status badge (`Em Breve`, `Ao Vivo`, `Finalizado`: coming soon, live, finished).
+  - Category and XP badge (+250 XP, +500 XP).
+  - Capacity bar (`X / Y vagas preenchidas`: places filled).
+  - Smart action button:
+    - _Not registered:_ `Inscrever-se no evento` (Register for the event)
+    - _Registered:_ `Inscrito ✓` (Registered, with a hover to cancel the registration)
+    - _No places left:_ disabled with a visual indicator
+    - _Insufficient level:_ states the level required
+
+### 5.4 Event details modal (`EventDetailsModal.tsx`)
+
+- Shows the full rules, a countdown, the official sponsor and a live ranking.
 
 ---
 
 ## 6. Acceptance Criteria
 
-1. Interface intuitiva e responsiva para criar eventos sem necessidade de acessar o banco de dados.
-2. Inscrição e cancelamento com persistência real no PostgreSQL via Prisma.
-3. Atualização automática de vagas e contadores ao vivo.
-4. Total compatibilidade com temas e tokens do Stacklyst (OLED escuro e roxo competitivo).
-5. 100% tipado com TypeScript e 0 erros de linting.
+1. Intuitive and responsive interface to create events without having to access the database.
+2. Registration and cancellation with real persistence in PostgreSQL through Prisma.
+3. Automatic update of places and live counters.
+4. Full compatibility with Stacklyst's themes and tokens (dark OLED and competitive purple).
+5. 100% typed with TypeScript and 0 linting errors.

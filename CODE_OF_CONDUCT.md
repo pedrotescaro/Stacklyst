@@ -1,43 +1,43 @@
-# Código de Conduta do Pacto do Colaborador
+# Contributor Covenant Code of Conduct
 
-## Nosso Compromisso
+## Our Pledge
 
-Nós, como membros, colaboradores e líderes, comprometemo-nos a fazer da participação em nossa comunidade uma experiência livre de assédio para todos, independentemente de idade, tamanho corporal, deficiência visível ou invisível, etnia, características sexuais, identidade e expressão de gênero, nível de experiência, educação, status socioeconômico, nacionalidade, aparência pessoal, raça, casta, religião ou identidade e orientação sexual.
+We, as members, contributors and leaders, pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, religion, or sexual identity and orientation.
 
-Comprometemo-nos a agir e interagir de maneiras que contribuam para uma comunidade aberta, acolhedora, diversificada, inclusiva e saudável.
+We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive and healthy community.
 
-## Nossos Padrões
+## Our Standards
 
-Exemplos de comportamento que contribuem para criar um ambiente positivo para a nossa comunidade incluem:
+Examples of behavior that contributes to a positive environment for our community include:
 
-- Demonstrar empatia e bondade para com as outras pessoas;
-- Respeitar opiniões, pontos de vista e experiências divergentes;
-- Dar e aceitar feedbacks construtivos com elegância;
-- Aceitar a responsabilidade e pedir desculpas àqueles afetados por nossos erros, aprendendo com a experiência;
-- Focar no que é melhor não apenas para nós como indivíduos, mas para a comunidade em geral.
+- Demonstrating empathy and kindness toward other people
+- Being respectful of differing opinions, viewpoints and experiences
+- Giving and gracefully accepting constructive feedback
+- Accepting responsibility and apologizing to those affected by our mistakes, and learning from the experience
+- Focusing on what is best not just for us as individuals, but for the overall community
 
-Exemplos de comportamento inaceitável incluem:
+Examples of unacceptable behavior include:
 
-- O uso de linguagem ou imagens sexualizadas, bem como atenção sexual ou avanços de qualquer tipo;
-- Comentários insultuosos ou depreciativos (trolling) e ataques pessoais ou políticos;
-- Assédio público ou privado;
-- Publicar informações privadas de terceiros, como um endereço físico ou de e-mail, sem a permissão explícita deles;
-- Outras condutas que possam ser razoavelmente consideradas inadequadas em um ambiente profissional.
+- The use of sexualized language or imagery, and sexual attention or advances of any kind
+- Trolling, insulting or derogatory comments, and personal or political attacks
+- Public or private harassment
+- Publishing others' private information, such as a physical or email address, without their explicit permission
+- Other conduct which could reasonably be considered inappropriate in a professional setting
 
-## Responsabilidades de Aplicação
+## Enforcement Responsibilities
 
-Os líderes da comunidade são responsáveis por esclarecer e aplicar nossos padrões de comportamento aceitável e tomarão medidas corretivas apropriadas e justas em resposta a qualquer comportamento que considerem inadequado, ameaçador, ofensivo ou prejudicial.
+Community leaders are responsible for clarifying and enforcing our standards of acceptable behavior and will take appropriate and fair corrective action in response to any behavior that they deem inappropriate, threatening, offensive or harmful.
 
-Os líderes da comunidade têm o direito e a responsabilidade de remover, editar ou rejeitar comentários, commits, edições de código, mensagens e outras contribuições que não estejam alinhadas a este Código de Conduta, bem como de banir temporariamente ou permanentemente qualquer colaborador por comportamentos que considerem inadequados.
+Community leaders have the right and responsibility to remove, edit or reject comments, commits, code, messages and other contributions that are not aligned to this Code of Conduct, and to ban temporarily or permanently any contributor for behavior that they deem inappropriate.
 
-## Escopo
+## Scope
 
-Este Código de Conduta aplica-se a todos os espaços da comunidade e também se aplica quando um indivíduo representa oficialmente a comunidade em espaços públicos.
+This Code of Conduct applies within all community spaces, and also applies when an individual is officially representing the community in public spaces.
 
-## Aplicação
+## Enforcement
 
-Instâncias de comportamento abusivo, de assédio ou inaceitável podem ser relatadas aos líderes da comunidade responsáveis pela aplicação através do e-mail **pedro@stacklyst.dev**. Todas as denúncias serão revisadas e investigadas de forma rápida e justa.
+Instances of abusive, harassing or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at **pedro@stacklyst.dev**. All complaints will be reviewed and investigated promptly and fairly.
 
-## Atribuição
+## Attribution
 
-Este Código de Conduta é adaptado do Contributor Covenant, versão 2.1, disponível em https://www.contributor-covenant.org/version/2/1/code_of_conduct.html.
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at https://www.contributor-covenant.org/version/2/1/code_of_conduct.html.
