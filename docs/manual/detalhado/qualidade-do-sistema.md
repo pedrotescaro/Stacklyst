@@ -1,65 +1,65 @@
-# Qualidade do sistema e classificação dos requisitos não funcionais
+# System quality and classification of the non-functional requirements
 
-Esta seção aplica as duas referências visuais fornecidas pelo grupo: a classificação de requisitos não funcionais em produto, organização e fatores externos; e a divisão dos fatores de McCall em operação, revisão e transição do produto. Elas complementam a referência de UML de Gilleanes Guedes. As imagens orientam a análise; não são evidência de que a plataforma já atingiu todos os critérios.
+This section applies the two visual references provided by the group: the classification of non-functional requirements into product, organization and external factors; and the division of McCall's factors into product operation, revision and transition. They complement the UML reference by Gilleanes Guedes. The images guide the analysis; they are not evidence that the platform has already met all the criteria.
 
-## Como ler requisitos de qualidade
+## How to read quality requirements
 
-Um RF informa a capacidade oferecida. Uma RN define uma política de decisão do domínio. Um RNF caracteriza a qualidade, uma restrição técnica ou uma condição de operação. A matriz conserva F, R e Q como IDs dessas três categorias. Por exemplo, submeter uma resposta é RF; creditar apenas a primeira conclusão elegível é RN; preservar esse limite sob pedidos concorrentes é RNF de integridade/confiabilidade.
+An FR states the capability offered. A BR defines a decision policy of the domain. An NFR characterizes quality, a technical constraint or an operating condition. The matrix keeps F, R and Q as IDs of these three categories. For example, submitting an answer is an FR; crediting only the first eligible completion is a BR; preserving that limit under concurrent requests is an integrity/reliability NFR.
 
-O exemplo de matriz enviado pelo grupo usa termos de um sistema de cinema. Seus conteúdos não foram transferidos como requisitos da Stacklyst. Também se evita classificar qualquer ação de “controlar” ou “contar” automaticamente como RNF: a classificação depende do que a exigência especifica.
+The example matrix sent by the group uses terms from a cinema system. Its contents were not transferred as Stacklyst requirements. Classifying any “control” or “count” action automatically as an NFR is also avoided: the classification depends on what the requirement specifies.
 
-## Requisitos do produto
+## Product requirements
 
-| Categoria da referência | RNF relacionados | Aplicação à Stacklyst | Evidência de aceitação |
-| --- | --- | --- | --- |
-| Usabilidade | Q04, Q12 | Navegação por teclado, foco, telas responsivas, feedback de espera, confirmação e erro | Percorrer uma jornada por teclado e verificar o resultado nos tamanhos suportados |
-| Eficiência: desempenho | Q07 | Feed e histórico paginados, filtros de acesso antes da seleção, limites de consulta | Inspecionar consulta e cursor; medir com massa e ambiente definidos antes de prometer tempo máximo |
-| Eficiência: espaço | Q07, Q09 | Evitar carregar histórico integral e conservar snapshots e IDs necessários | Verificar tamanho de resposta, limites de mídia e política de retenção aprovada |
-| Dependabilidade | Q02, Q05, Q09 | Repetições, concorrência e falhas externas preservam estado e recompensas | Repetir submissão, simular indisponibilidade e executar teste concorrente com banco real |
-| Segurança da informação | Q01, Q03, Q06 | Sessão e autorização por recurso; gabaritos e dados privados não aparecem em DTO público | Conferir respostas para proprietário, terceiro, recrutador, avaliador e administrador |
+| Category of the reference | Related NFRs  | Application to Stacklyst                                                                          | Acceptance evidence                                                                                                  |
+| ------------------------- | ------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Usability                 | Q04, Q12      | Keyboard navigation, focus, responsive screens, waiting feedback, confirmation and error          | Go through a journey by keyboard and check the result at the supported sizes                                         |
+| Efficiency: performance   | Q07           | Paginated feed and history, access filters before selection, query limits                         | Inspect the query and the cursor; measure with a defined data volume and environment before promising a maximum time |
+| Efficiency: space         | Q07, Q09      | Avoid loading the full history and keep the necessary snapshots and IDs                           | Check response size, media limits and the approved retention policy                                                  |
+| Dependability             | Q02, Q05, Q09 | Repetitions, concurrency and external failures preserve state and rewards                         | Repeat a submission, simulate unavailability and run a concurrent test with a real database                          |
+| Information security      | Q01, Q03, Q06 | Session and authorization by resource; answer keys and private data do not appear in a public DTO | Check responses for owner, third party, recruiter, evaluator and administrator                                       |
 
-## Requisitos organizacionais
+## Organizational requirements
 
-| Categoria da referência | RNF relacionados | Regra de trabalho documentada | Evidência |
-| --- | --- | --- | --- |
-| Desenvolvimento | Q08, Q10, Q11 | Contratos, schema, migrations e documentação permanecem rastreáveis à versão do código | Typecheck, testes pertinentes, revisão de mudança e conferência das referências |
-| Operacionais | Q05, Q06, Q11 | Configurar serviços externos, diagnosticar falhas com código de erro e identificar dependências | Teste de configuração e indisponibilidade; logs sem credenciais ou conteúdo sensível indevido |
-| Ambientais | Q04, Q11 | Registrar versões do runtime, navegadores e plataformas efetivamente suportados | Reproduzir a instalação com lockfile e verificar cada ambiente declarado |
+| Category of the reference | Related NFRs  | Documented working rule                                                                     | Evidence                                                                                      |
+| ------------------------- | ------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Development               | Q08, Q10, Q11 | Contracts, schema, migrations and documentation remain traceable to the version of the code | Typecheck, relevant tests, change review and checking of references                           |
+| Operational               | Q05, Q06, Q11 | Configure external services, diagnose failures with an error code and identify dependencies | Configuration and unavailability test; logs without credentials or improper sensitive content |
+| Environmental             | Q04, Q11      | Record the versions of the runtime, browsers and platforms that are actually supported      | Reproduce the installation with a lockfile and check each declared environment                |
 
-## Requisitos externos
+## External requirements
 
-A referência também cita categorias regulatórias, éticas, legislativas, contábeis e de segurança. Não se deve preencher todas com afirmações inventadas. O documento identifica o que exige decisão do grupo e mantém a aceitação verificável.
+The reference also cites regulatory, ethical, legislative, accounting and safety categories. They must not all be filled with invented statements. The document identifies what requires a decision by the group and keeps acceptance verifiable.
 
-| Categoria | Tratamento no projeto |
-| --- | --- |
-| Éticos | Distinguir conteúdo editorial de pessoas reais; tratar bloqueio, privacidade e revisão de soluções sem transformar uma suspeita em prova. Relaciona-se a Q03 e às regras de comunidade e avaliação. |
-| Legislativos e regulatórios | Levantar obrigações aplicáveis aos dados e ao contexto de implantação com o responsável pelo projeto. Os controles Q01, Q03 e Q06 contribuem para proteção, mas não certificam conformidade integral. |
-| Contábeis | As moedas do Mundinho são um recurso interno do jogo. A documentação não presume processamento de pagamento, escrituração contábil ou conversão em dinheiro. Confirmar qualquer mudança de escopo antes de criar requisitos dessa natureza. |
-| Segurança física (safety) | A referência distingue segurança física de segurança da informação. Não foi identificado no escopo documentado um dispositivo de controle físico ou uma função de segurança crítica. A categoria permanece avaliada quanto à aplicabilidade. |
+| Category                   | Handling in the project                                                                                                                                                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ethical                    | Distinguish editorial content from real people; handle blocking, privacy and solution review without turning a suspicion into proof. Related to Q03 and to the community and evaluation rules.                         |
+| Legislative and regulatory | Survey the obligations that apply to the data and to the deployment context with the person responsible for the project. Controls Q01, Q03 and Q06 contribute to protection, but do not certify full compliance.       |
+| Accounting                 | Mundinho's coins are an internal game resource. The documentation does not assume payment processing, bookkeeping or conversion into money. Confirm any change of scope before creating requirements of this kind.     |
+| Safety (physical)          | The reference distinguishes physical safety from information security. No physical control device or critical safety function was identified in the documented scope. The category remains assessed for applicability. |
 
-## Fatores de qualidade de McCall
+## McCall's quality factors
 
-| Dimensão da imagem | Fator | Relação com o sistema | RNF de apoio |
-| --- | --- | --- | --- |
-| Operação do produto | Correção | Resultado da avaliação e atualização de progresso correspondem ao contrato e ao estado confirmado | Q02, Q09 |
-| Operação do produto | Confiabilidade | Falha do executor ou repetição de pedido não é apresentada como nova conclusão válida | Q02, Q05 |
-| Operação do produto | Usabilidade | O usuário identifica a ação, o resultado e a forma de recuperar uma falha | Q04, Q12 |
-| Operação do produto | Integridade | Acesso, autoria, participação, dados privados e recompensas são protegidos no servidor | Q01, Q02, Q03, Q06 |
-| Operação do produto | Eficiência | Consultas e respostas são limitadas e o custo é medido em ambiente definido | Q07 |
-| Revisão do produto | Manutenção | O responsável localiza contrato, implementação, regra e teste ao alterar um fluxo | Q08, Q10 |
-| Revisão do produto | Flexibilidade | Alterações de catálogo e regra preservam histórico e têm impacto rastreável | Q08, Q09 |
-| Revisão do produto | Testabilidade | Funções de política e serviços permitem verificar sucesso, alternativa, erro e concorrência | Q08, Q11 |
-| Transição do produto | Portabilidade | Web e mobile têm ambientes e limites registrados e verificações próprias | Q04, Q11 |
-| Transição do produto | Reutilização | Contratos e políticas do domínio são compartilháveis sem duplicar regras incompatíveis | Q08 |
-| Transição do produto | Interoperabilidade | Banco, autenticação, executor e clientes trocam dados por contratos conhecidos | Q05, Q09, Q11 |
+| Dimension in the image | Factor           | Relation to the system                                                                           | Supporting NFRs    |
+| ---------------------- | ---------------- | ------------------------------------------------------------------------------------------------ | ------------------ |
+| Product operation      | Correctness      | The grading result and the progress update correspond to the contract and to the confirmed state | Q02, Q09           |
+| Product operation      | Reliability      | An executor failure or a repeated request is not presented as a new valid completion             | Q02, Q05           |
+| Product operation      | Usability        | The user identifies the action, the result and how to recover from a failure                     | Q04, Q12           |
+| Product operation      | Integrity        | Access, authorship, participation, private data and rewards are protected on the server          | Q01, Q02, Q03, Q06 |
+| Product operation      | Efficiency       | Queries and responses are limited and the cost is measured in a defined environment              | Q07                |
+| Product revision       | Maintenance      | The person in charge finds the contract, implementation, rule and test when changing a flow      | Q08, Q10           |
+| Product revision       | Flexibility      | Changes to the catalog and to rules preserve history and have traceable impact                   | Q08, Q09           |
+| Product revision       | Testability      | Policy functions and services allow success, alternative, error and concurrency to be checked    | Q08, Q11           |
+| Product transition     | Portability      | Web and mobile have recorded environments and limits and their own checks                        | Q04, Q11           |
+| Product transition     | Reusability      | Domain contracts and policies can be shared without duplicating incompatible rules               | Q08                |
+| Product transition     | Interoperability | Database, authentication, executor and clients exchange data through known contracts             | Q05, Q09, Q11      |
 
-## Registro de verificação
+## Verification record
 
-Para cada Q, registrar cenário, ambiente, versão do código, entrada, resultado esperado, resultado observado e evidência. Marcar como atendido somente após verificar o critério. Metas numéricas de desempenho precisam informar carga, amostra e infraestrutura. Esta revisão verifica documentos e modelos; a existência de um requisito não substitui homologação funcional ou medição em produção.
+For each Q, record the scenario, environment, code version, input, expected result, observed result and evidence. Mark it as met only after checking the criterion. Numeric performance goals have to state load, sample and infrastructure. This review checks documents and models; the existence of a requirement does not replace functional acceptance or measurement in production.
 
-## Referências fornecidas
+## References provided
 
-- GUEDES, Gilleanes T. A. UML 2: uma abordagem prática. 3. ed. São Paulo: Novatec, 2018. Fundamentação da modelagem e documentação.
-- Imagem “Tipos de requisitos não funcionais”, fornecida pelo grupo: classificação em produto, organização e fatores externos. A imagem não inclui referência bibliográfica completa.
-- Imagem “Os Fatores da Qualidade de McCall (CHRISSIS, 2006)”, fornecida pelo grupo: dimensões e fatores transcritos na tabela acima. A indicação bibliográfica visível na imagem é preservada sem presumir título ou edição não informados.
-- Documento “exemplo de matriz de rastreabilidade.docx”, fornecido pelo grupo: estrutura das seis colunas da matriz.
+- GUEDES, Gilleanes T. A. UML 2: uma abordagem prática. 3rd ed. São Paulo: Novatec, 2018. Basis for the modeling and documentation.
+- Image “Tipos de requisitos não funcionais” (Types of non-functional requirements), provided by the group: classification into product, organization and external factors. The image does not include a full bibliographic reference.
+- Image “Os Fatores da Qualidade de McCall (CHRISSIS, 2006)” (McCall's quality factors), provided by the group: dimensions and factors transcribed in the table above. The bibliographic note visible in the image is preserved without assuming a title or edition that was not stated.
+- Document “exemplo de matriz de rastreabilidade.docx” (example of a traceability matrix), provided by the group: structure of the matrix's six columns.

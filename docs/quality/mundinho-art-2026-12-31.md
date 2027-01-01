@@ -1,34 +1,34 @@
-# Meu Mundinho — arte, colisões e telas novas
+# Meu Mundinho: new art, collisions and screens
 
-## Cenário
+## Scenario
 
-`node scripts/build-mundinho-world.mjs` desenha o mapa inteiro com 2 px de tela por pixel de arte. Árvores, canteiro, pedras e lago têm posições novas em `src/lib/mundinho/geometry.json`; as colisões saem do mesmo arquivo, com faixas que acompanham a margem do lago e um limite para o mapa todo.
+`node scripts/build-mundinho-world.mjs` draws the whole map with 2 screen px per pixel of art. Trees, flower bed, rocks and lake have new positions in `src/lib/mundinho/geometry.json`; the collisions come from the same file, with bands that follow the edge of the lake and a limit for the whole map.
 
-## Inimigos, baú e placa
+## Enemies, chest and signpost
 
-`node scripts/build-mundinho-creatures.mjs` precisa do LibreSprite 1.3 (`LIBRESPRITE_BIN` muda o caminho). Os projetos editáveis ficam em `artifacts/mundinho/libresprite-v2/enemies/`.
+`node scripts/build-mundinho-creatures.mjs` needs LibreSprite 1.3 (`LIBRESPRITE_BIN` changes the path). The editable projects are in `artifacts/mundinho/libresprite-v2/enemies/`.
 
-`blue-creatures.png` tem 12 colunas por 9 linhas, em células de 48 px com os pés na linha 42:
+`blue-creatures.png` has 12 columns by 9 rows, in 48 px cells with the feet on row 42:
 
-| Colunas | Pose                                   |
-| ------- | -------------------------------------- |
-| 0 a 3   | parado                                 |
-| 4 a 7   | ataque: prepara, salta, golpeia, volta |
-| 8 a 10  | dano                                   |
-| 11      | derrotado                              |
+| Columns | Pose                                      |
+| ------- | ----------------------------------------- |
+| 0 a 3   | standing still                            |
+| 4 a 7   | attack: prepares, jumps, strikes, returns |
+| 8 a 10  | damage                                    |
+| 11      | defeated                                  |
 
-`PixelCreature` recebe `pose` (`idle`, `attack`, `hurt` ou `out`). A ordem das linhas está em `CREATURE_ROWS`. O golpe do inimigo dura 460 ms, e a batalha espera esse tempo. Com movimento reduzido, a pose muda sem animação.
+`PixelCreature` receives `pose` (`idle`, `attack`, `hurt` or `out`). The order of the rows is in `CREATURE_ROWS`. The enemy's blow lasts 460 ms, and the battle waits for that time. With reduced motion, the pose changes without animation.
 
-O baú tem 8 quadros, do fechado ao aberto.
+The chest has 8 frames, from closed to open.
 
-## Interface sobre o mapa
+## Interface over the map
 
-`world-ui.css` reúne barras, controle de toque, diálogo e guia. O diálogo ocupa só a base da tela. Avisos do mapa fecham no X, com um toque ou com Enter; só a conversa com a Ada tem respostas. No celular, o jogo termina acima da barra de navegação fixa.
+`world-ui.css` has bars, touch control, dialogue and guide. The dialogue takes up only the bottom of the screen. Map notices close with the X, a tap or Enter; only the conversation with Ada has answers. On the phone, the game ends above the fixed navigation bar.
 
-## Painel da batalha
+## Battle panel
 
-`battle-ui.css` desenha as caixas de vida, a mensagem, as habilidades, as poções, o quiz, o exercício de código e o resultado. O duelo entre jogadores usa o mesmo arquivo. A barra de vida fica em `pixel-meter.css` e também aparece nos inimigos do mapa. Tudo segue o tema claro ou escuro do site. O botão Fugir fica ao lado da mensagem. As regras do jogo não mudaram.
+`battle-ui.css` draws the life boxes, the message, the skills, the potions, the quiz, the code exercise and the result. The duel between players uses the same file. The life bar is in `pixel-meter.css` and also appears on the enemies on the map. Everything follows the site's light or dark theme. The Fugir (Flee) button sits next to the message. The rules of the game did not change.
 
-## Limites da verificação
+## Limits of the verification
 
-A conferência usou componentes reais com dados de exemplo, no Chromium, em tamanhos de computador e celular. Não cobre conta real, aparelho físico nem o app móvel, que precisa de `npm run mobile:build-mundinho` para receber a arte nova.
+The check used real components with sample data, in Chromium, at computer and phone sizes. It does not cover a real account, a physical device or the mobile app, which needs `npm run mobile:build-mundinho` to receive the new art.

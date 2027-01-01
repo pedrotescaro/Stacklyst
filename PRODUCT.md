@@ -8,60 +8,60 @@ web
 
 ## Users
 
-Desenvolvedores que querem aprender programação, praticar resolução de problemas, compartilhar conhecimento e demonstrar evolução técnica em uma experiência social e gamificada.
+Developers who want to learn programming, practice problem solving, share knowledge and show technical growth in a social, gamified experience.
 
 ## Product Purpose
 
-Stacklyst conecta aprendizado prático, comunidade e competição. O produto permite explorar conhecimentos, escrever código, comprovar soluções e transformar progresso técnico em uma jornada visível por meio de trilhas, XP, ofensivas, badges, ranking e duelos.
+Stacklyst connects hands-on learning, community and competition. The product lets people explore knowledge, write code, prove solutions and turn technical progress into a visible journey through trails, XP, streaks, badges, a ranking and duels.
 
-Na área de Trilhas, sucesso significa encontrar rapidamente uma habilidade relevante, entender suas tarefas e requisitos, praticar código e acompanhar o domínio adquirido sem depender de uma sequência linear obrigatória.
+In the Trails area, success means quickly finding a relevant skill, understanding its tasks and requirements, practicing code and following the mastery gained without depending on a mandatory linear sequence.
 
 ## Positioning
 
-Stacklyst combina uma comunidade social para programadores com um mapa compartilhado de conhecimentos e exercícios avaliados. Trilhas são caminhos recomendados pelo mesmo grafo: dominar um conhecimento em um caminho preserva esse progresso nos demais caminhos que o reutilizam.
+Stacklyst combines a social community for programmers with a shared map of knowledge and graded exercises. Trails are paths recommended by the same graph: mastering a piece of knowledge on one path preserves that progress on the other paths that reuse it.
 
 ## Operating Context
 
-- A experiência autenticada reúne Feed, Trilhas, Notificações, Ranking, Duelos, Bate-papo, Itens salvos e Perfil em uma navegação compartilhada.
-- Trilhas permitem trocar o curso de linguagem, explorar setores de conhecimento, inspecionar tarefas em cada nó, iniciar exercícios e acompanhar XP, ofensiva, energia e joias.
-- O mapa prioriza exploração em desktop e mantém uma experiência navegável em dispositivos móveis.
-- Exercícios práticos diferenciam executar testes públicos de submeter uma solução avaliada com testes públicos e ocultos.
+- The signed-in experience brings together Feed, Trails, Notifications, Ranking, Duels, Chat, Bookmarks and Profile in one shared navigation.
+- Trails let people switch language courses, explore sectors of knowledge, inspect the tasks in each node, start exercises and follow XP, streak, energy and gems.
+- The map prioritizes exploration on desktop and keeps a navigable experience on mobile devices.
+- Practical exercises separate running public tests from submitting a solution graded with public and hidden tests.
 
 ## Capabilities and Constraints
 
-- O mapa de conhecimentos não deve voltar a uma cadeia linear obrigatória.
-- Conhecimentos, pré-requisitos, caminhos recomendados, exercícios e progresso devem continuar representando dados reais do domínio.
-- Nós disponíveis podem ser iniciados mesmo quando recomendações opcionais ainda não foram concluídas; requisitos obrigatórios devem permanecer explícitos e raros.
-- Hover e foco de cada nó devem revelar as tarefas associadas.
-- A sidebar compartilhada, sua ordem, posicionamento e modelo de interação são superfícies protegidas.
-- O frontend não executa código do usuário com `eval` ou `new Function`; avaliação permanece atrás do serviço de execução.
-- A interface usa ícones vetoriais do sistema existente, sem emojis como substitutos de ícones.
+- The knowledge map must not go back to a mandatory linear chain.
+- Knowledge, prerequisites, recommended paths, exercises and progress must keep representing real domain data.
+- Available nodes can be started even when optional recommendations are not complete; mandatory requirements must stay explicit and rare.
+- Hovering or focusing a node must reveal its associated tasks.
+- The shared sidebar, its order, its position and its interaction model are protected surfaces.
+- The frontend does not run user code with `eval` or `new Function`; grading stays behind the execution service.
+- The interface uses vector icons from the existing system, with no emojis as a substitute for icons.
 
 ## Brand Commitments
 
-- Nome do produto: Stacklyst.
-- Identidade principal: base OLED escura, Electric Blue `#0083fe`, superfícies discretas e contraste adequado para sessões prolongadas de programação.
-- A experiência deve equilibrar energia de gamificação com legibilidade operacional; cor comunica setores, estado e progresso, não decoração indiscriminada.
-- Marca: o rosto do robô piscando, sem fundo, seguido de "Stacklyst" desenhado a partir de Onest 800. Usar os componentes compartilhados e os vetores em `public/brand/`.
-- Preservar o mascote existente nas Trilhas (a landing usa a versão simplificada `Bot`), a sidebar principal e a linguagem visual compartilhada do produto.
+- Product name: Stacklyst.
+- Main identity: dark OLED base, Electric Blue `#0083fe`, discreet surfaces and adequate contrast for long programming sessions.
+- The experience must balance gamified energy with operational legibility; color communicates sectors, state and progress, not indiscriminate decoration.
+- Brand: the robot's winking face, with no background, followed by "Stacklyst" drawn from Onest 800. Use the shared components and the vectors in `public/brand/`.
+- Preserve the existing mascot in Trails (the landing page uses the simplified `Bot` version), the main sidebar and the product's shared visual language.
 
 ## Evidence on Hand
 
-- `README.md`: propósito, posicionamento, recursos e identidade visual declarados.
-- `public/logo.png` e `public/assets/trails/devdeck-robot.png`: ativos existentes do produto e da experiência de Trilhas.
-- `docs/architecture/stacklyst-knowledge-graph-prompt.md`: contrato funcional e visual do mapa de conhecimentos.
-- `src/app/trails/TrailMap.tsx`, `src/app/trails/TrailsContent.tsx` e `src/app/trails/TrailResourceBar.tsx`: implementação atual da superfície.
-- `src/components/Sidebar.tsx` e `src/app/globals.css`: navegação e tokens visuais compartilhados.
-- Não há autorização para inventar depoimentos, métricas de adoção, resultados de aprendizagem ou parceiros.
+- `README.md`: declared purpose, positioning, features and visual identity.
+- `public/logo.png` and `public/assets/trails/devdeck-robot.png`: existing assets of the product and of the Trails experience.
+- `docs/architecture/stacklyst-knowledge-graph-prompt.md`: functional and visual contract of the knowledge map.
+- `src/app/trails/TrailMap.tsx`, `src/app/trails/TrailsContent.tsx` and `src/app/trails/TrailResourceBar.tsx`: current implementation of the surface.
+- `src/components/Sidebar.tsx` and `src/app/globals.css`: shared navigation and visual tokens.
+- There is no permission to invent testimonials, adoption metrics, learning outcomes or partners.
 
 ## Product Principles
 
-1. Explorar primeiro: conhecimentos e caminhos devem ser compreensíveis sem impor uma sequência artificial.
-2. Praticar para provar: progresso relevante vem de escrever e avaliar código, não apenas selecionar respostas.
-3. Progresso compartilhado: domínio pertence ao conhecimento e deve valer em todos os caminhos relacionados.
-4. Gamificação com propósito: XP, ofensiva, energia e joias orientam consistência sem competir com a tarefa principal.
-5. Densidade legível: o mapa pode ser amplo e rico, mas hierarquia, espaçamento e estados devem manter cada ação identificável.
+1. Explore first: knowledge and paths must be understandable without imposing an artificial sequence.
+2. Practice to prove: relevant progress comes from writing and grading code, not only from selecting answers.
+3. Shared progress: mastery belongs to the knowledge and must count on every related path.
+4. Gamification with a purpose: XP, streak, energy and gems guide consistency without competing with the main task.
+5. Legible density: the map can be wide and rich, but hierarchy, spacing and states must keep every action identifiable.
 
 ## Accessibility & Inclusion
 
-Preservar navegação por teclado, foco visível, rótulos acessíveis, contraste adequado, redução de movimento e uma alternativa móvel em lista para o mapa radial.
+Preserve keyboard navigation, visible focus, accessible labels, adequate contrast, reduced motion and a mobile list alternative to the radial map.

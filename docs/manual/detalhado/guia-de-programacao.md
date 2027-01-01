@@ -1,105 +1,105 @@
-# Guia para entender a programação
+# Guide to understanding the programming
 
-## Linguagens e ferramentas, sem misturar seus papéis
+## Languages and tools, without mixing their roles
 
-| Tecnologia          | Papel no repositório                                   | O que não significa                                             |
-| ------------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
-| TypeScript          | Tipos, regras, serviços, rotas, componentes e scripts  | Não valida automaticamente um JSON recebido                     |
-| TSX / JSX           | Composição de interface React                          | Um componente não é uma tabela do banco                         |
-| JavaScript / MJS    | Execução no navegador, ferramentas e geradores         | Não deve ser confundido com código submetido pelo aluno         |
-| CSS / Tailwind      | Apresentação, estados, temas e responsividade          | Ocultar controle não implementa autorização                     |
-| Prisma Schema       | Contrato dos modelos persistidos e geração do cliente  | Não comprova que a migration foi aplicada                       |
-| SQL / PostgreSQL    | Dados, restrições, índices, transações e bloqueios     | Uma transação não engloba automaticamente chamadas a provedores |
-| Python / PowerShell | Ferramentas presentes de documentação, arte e operação | Não são o backend principal da plataforma                       |
-| JSON / Markdown     | Catálogos, dados estruturados e documentação           | Não são código confiável apenas por estarem bem formatados      |
-| React Native / Expo | Cliente mobile e integração nativa                     | Não usa o mesmo DOM de uma página web                           |
+| Technology          | Role in the repository                                   | What it does not mean                                          |
+| ------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| TypeScript          | Types, rules, services, routes, components and scripts   | Does not automatically validate received JSON                  |
+| TSX / JSX           | Composition of the React interface                       | A component is not a database table                            |
+| JavaScript / MJS    | Execution in the browser, tools and generators           | Must not be confused with code submitted by the student        |
+| CSS / Tailwind      | Presentation, states, themes and responsiveness          | Hiding a control does not implement authorization              |
+| Prisma Schema       | Contract of the persisted models and client generation   | Does not prove that the migration was applied                  |
+| SQL / PostgreSQL    | Data, constraints, indexes, transactions and locks       | A transaction does not automatically cover calls to providers  |
+| Python / PowerShell | Documentation, art and operations tools that are present | They are not the platform's main backend                       |
+| JSON / Markdown     | Catalogs, structured data and documentation              | They are not trusted code just because they are well formatted |
+| React Native / Expo | Mobile client and native integration                     | Does not use the same DOM as a web page                        |
 
-Python, JavaScript, TypeScript, Java, Rust, Go, Kotlin, Swift e C++ também aparecem como linguagens de estudo/execução. A lista de conteúdos, a lista de runtimes configurados e as linguagens usadas para implementar a plataforma são conjuntos diferentes. Veja o [inventário dos manifests](../referencias/tecnologias.md).
+Python, JavaScript, TypeScript, Java, Rust, Go, Kotlin, Swift and C++ also appear as study/execution languages. The list of content, the list of configured runtimes and the languages used to implement the platform are different sets. See the [inventory of the manifests](../referencias/tecnologias.md).
 
-## Estrutura das pastas
+## Folder structure
 
-| Pasta                        | Pergunta que ela ajuda a responder                              |
-| ---------------------------- | --------------------------------------------------------------- |
-| `src/app`                    | Qual URL entrega esta tela ou esta API?                         |
-| `src/components`             | Como a experiência é composta e como reage a interações?        |
-| `src/contexts` / `src/hooks` | Qual estado ou efeito é compartilhado?                          |
-| `src/services`               | Qual caso de uso coordena regras e efeitos?                     |
-| `src/lib/learning`           | Como currículo, progresso, XP e rankings pedagógicos funcionam? |
-| `src/lib/exercises`          | Como exercícios são avaliados e persistidos?                    |
-| `src/lib/duels`              | Como convites, julgamento e resolução competitiva funcionam?    |
-| `src/lib/mundinho`           | Como economia, mapa, combate e multiplayer funcionam?           |
-| `src/lib/credentials`        | Como critérios, snapshots, verificação e PDF funcionam?         |
-| `prisma`                     | Como o estado é representado e evolui no banco?                 |
-| `apps/mobile`                | Como o cliente nativo usa o domínio e a ponte do Mundinho?      |
-| `scripts`                    | Como gerar, conferir ou operar artefatos do projeto?            |
-| `docs`                       | Onde estão manuais, decisões e evidências históricas?           |
+| Folder                       | Question it helps answer                                              |
+| ---------------------------- | --------------------------------------------------------------------- |
+| `src/app`                    | Which URL serves this screen or this API?                             |
+| `src/components`             | How is the experience composed and how does it react to interactions? |
+| `src/contexts` / `src/hooks` | Which state or effect is shared?                                      |
+| `src/services`               | Which use case coordinates rules and effects?                         |
+| `src/lib/learning`           | How do curriculum, progress, XP and learning rankings work?           |
+| `src/lib/exercises`          | How are exercises graded and persisted?                               |
+| `src/lib/duels`              | How do invitations, judging and competitive resolution work?          |
+| `src/lib/mundinho`           | How do economy, map, combat and multiplayer work?                     |
+| `src/lib/credentials`        | How do criteria, snapshots, verification and PDF work?                |
+| `prisma`                     | How is state represented and how does it evolve in the database?      |
+| `apps/mobile`                | How does the native client use the domain and Mundinho's bridge?      |
+| `scripts`                    | How are project artifacts generated, checked or operated?             |
+| `docs`                       | Where are the manuals, decisions and historical evidence?             |
 
-## Convenções de arquivo
+## File conventions
 
-`page.tsx` é a entrada de uma página. `layout.tsx` compõe descendentes. `route.ts` implementa métodos HTTP. Um arquivo com `'use client'` define uma fronteira de componente interativo; isso não quer dizer que todo dado disponível nele é privado. `server-only` impede importações indevidas de módulos de servidor no cliente.
+`page.tsx` is the entry point of a page. `layout.tsx` composes descendants. `route.ts` implements HTTP methods. A file with `'use client'` defines an interactive component boundary; that does not mean that all data available in it is private. `server-only` prevents improper imports of server modules in the client.
 
-`@/` resolve para `src/`. Para scripts executados por `ts-node`, o projeto usa configuração própria e `tsconfig-paths/register` quando precisa resolver esses imports fora do Next.js. O [importador editorial](../../../scripts/publish-demo-community.ts) é um exemplo.
+`@/` resolves to `src/`. For scripts run by `ts-node`, the project uses its own configuration and `tsconfig-paths/register` when it needs to resolve those imports outside Next.js. The [editorial importer](../../../scripts/publish-demo-community.ts) is an example.
 
-## Como ler uma função
+## How to read a function
 
-Faça seis perguntas, nesta ordem:
+Ask six questions, in this order:
 
-1. **Entrada:** os argumentos vieram de sessão, banco, catálogo ou cliente?
-2. **Contrato:** tipos estáticos e validação em runtime conferem quais propriedades?
-3. **Permissão:** quem pode acessar este recurso específico?
-4. **Decisão:** qual condição muda o resultado ou produz erro?
-5. **Efeito:** quais linhas são gravadas, quais chamadas externas acontecem e em que transação?
-6. **Saída:** o retorno é público? Há gabarito, dado privado ou detalhe interno a remover?
+1. **Input:** did the arguments come from the session, database, catalog or client?
+2. **Contract:** which properties are checked by static types and runtime validation?
+3. **Permission:** who can access this specific resource?
+4. **Decision:** which condition changes the result or produces an error?
+5. **Effect:** which rows are written, which external calls happen and in which transaction?
+6. **Output:** is the return value public? Is there an answer key, private data or internal detail to remove?
 
-Na função `saveLessonAssessment`, por exemplo, o ID do usuário vem da sessão resolvida pela rota, o tipo de etapa vem do catálogo, a correção vem do avaliador, e a própria persistência decide se a conclusão rende XP pela primeira vez. O cliente não escolhe diretamente esse crédito.
+In the `saveLessonAssessment` function, for example, the user's ID comes from the session resolved by the route, the step type comes from the catalog, correctness comes from the evaluator, and the persistence itself decides whether the completion earns XP for the first time. The client does not choose that credit directly.
 
-## Sintaxe recorrente
+## Recurring syntax
 
 ```ts
-// Exemplo didático; não é um endpoint adicional do projeto.
-type Entrada = { id: string; action?: 'run' | 'submit' };
-async function exemplo(entrada: Entrada) {
-  const action = entrada.action ?? 'submit';
-  return { action, id: entrada.id };
+// Teaching example; it is not an additional endpoint of the project.
+type Input = { id: string; action?: 'run' | 'submit' };
+async function example(input: Input) {
+  const action = input.action ?? 'submit';
+  return { action, id: input.id };
 }
 ```
 
-`type` descreve uma estrutura para o compilador. `?` torna a propriedade opcional. Uma união com `|` limita alternativas no tipo. `??` usa o segundo valor apenas quando o primeiro é `null` ou `undefined`; não equivale a `||`, que trata todos os valores falsy como ausência. `async` devolve uma Promise. `await` espera sua resolução naquele fluxo.
+`type` describes a structure for the compiler. `?` makes the property optional. A union with `|` limits alternatives in the type. `??` uses the second value only when the first is `null` or `undefined`; it is not equivalent to `||`, which treats every falsy value as absence. `async` returns a Promise. `await` waits for its resolution in that flow.
 
-`?.` permite acessar condicionalmente uma propriedade; não demonstra que a propriedade existe. `!` depois de uma expressão é uma asserção ao compilador e não insere checagem em runtime. `as` também não converte magicamente um payload. Por isso Zod e verificações de domínio continuam necessários.
+`?.` allows conditional access to a property; it does not demonstrate that the property exists. `!` after an expression is an assertion to the compiler and does not insert a runtime check. `as` does not magically convert a payload either. That is why Zod and domain checks are still necessary.
 
-`map` transforma uma coleção; `filter` seleciona; `find` procura um elemento; `some` verifica existência; `every` exige todos; `reduce` acumula. Um `map(async ...)` produz Promises: a coordenação exige aguardar o conjunto quando a operação admite concorrência. Não se deve paralelizar gravações que dependem da ordem.
+`map` transforms a collection; `filter` selects; `find` looks for an element; `some` checks existence; `every` requires all; `reduce` accumulates. A `map(async ...)` produces Promises: coordinating them requires waiting for the whole set when the operation allows concurrency. Writes that depend on order must not run in parallel.
 
-## React: estado, referência e efeitos
+## React: state, reference and effects
 
-- `useState` guarda um estado cuja alteração agenda nova renderização.
-- `useRef` conserva uma referência mutável entre renderizações, sem renderizar por si.
-- `useEffect` sincroniza com sistemas externos e deve liberar timers, listeners e conexões que criou.
-- `useCallback` preserva a referência de uma função conforme dependências; não prova que seu corpo é puro.
-- `key` identifica elementos para reconciliação; não substitui unicidade no banco.
+- `useState` keeps a state whose change schedules a new render.
+- `useRef` keeps a mutable reference between renders, without rendering by itself.
+- `useEffect` synchronizes with external systems and must release the timers, listeners and connections it created.
+- `useCallback` preserves a function's reference according to its dependencies; it does not prove that its body is pure.
+- `key` identifies elements for reconciliation; it does not replace uniqueness in the database.
 
-No multiplayer, posição corrente e versão recebida usam referências para evitar que callbacks antigos sobrescrevam estado novo. O efeito de sincronização limita requisições concorrentes e limpa o timer ao sair. Isso é diferente de manter uma conexão WebSocket.
+In multiplayer, the current position and the received version use references to prevent old callbacks from overwriting new state. The synchronization effect limits concurrent requests and clears the timer on exit. That is different from keeping a WebSocket connection.
 
-## Prisma: consultas e persistência
+## Prisma: queries and persistence
 
-`findUnique` busca uma chave única; `findMany` lista; `select` limita campos; `include` agrega relações. `create` insere; `update` exige registro; `updateMany` permite uma condição e retorna contagem; `upsert` escolhe inserção ou atualização por chave única. `deleteMany` com filtro vazio pode atingir uma tabela inteira.
+`findUnique` looks up a unique key; `findMany` lists; `select` limits fields; `include` aggregates relations. `create` inserts; `update` requires a record; `updateMany` allows a condition and returns a count; `upsert` chooses insertion or update by unique key. `deleteMany` with an empty filter can hit a whole table.
 
-Uma consulta `where: { id }` só identifica o recurso. A autorização pode exigir ainda `user_id`, participante, audiência, ausência de bloqueio e propriedade de empresa. As restrições `@@unique` apoiam a idempotência, mas não substituem toda a lógica.
+A `where: { id }` query only identifies the resource. Authorization may also require `user_id`, participant, audience, absence of a block and company ownership. The `@@unique` constraints support idempotency, but do not replace all the logic.
 
-Uma transação agrupa alterações de banco. Um bloqueio por usuário serializa recompensas concorrentes. Um bloqueio por evento protege a capacidade compartilhada. Uma atualização condicional de estado evita que duas resoluções fechem o mesmo duelo. O escopo do lock deve representar o recurso em disputa.
+A transaction groups database changes. A per-user lock serializes concurrent rewards. A per-event lock protects shared capacity. A conditional state update prevents two resolutions from closing the same duel. The scope of the lock must represent the resource in dispute.
 
-## Três registros que costumam ser confundidos
+## Three records that are often confused
 
-| Registro             | Significado                                          |
-| -------------------- | ---------------------------------------------------- |
-| Execução de código   | O programa foi processado e produziu saída/erro      |
-| Avaliação            | O resultado foi confrontado com um contrato          |
-| Conclusão persistida | O servidor gravou a evidência e os efeitos elegíveis |
+| Record               | Meaning                                                |
+| -------------------- | ------------------------------------------------------ |
+| Running code         | The program was processed and produced output/an error |
+| Grading              | The result was compared with a contract                |
+| Persisted completion | The server wrote the evidence and the eligible effects |
 
-Um console sem erro pode ainda produzir a resposta errada. Testes públicos passando podem não cobrir os ocultos. Uma avaliação correta em `run` pode não registrar conclusão. O código e a documentação devem conservar essas separações.
+A console without errors can still produce the wrong answer. Passing public tests may not cover the hidden ones. A correct grade in `run` may not record a completion. The code and the documentation must preserve these separations.
 
-## Como alterar uma regra com segurança
+## How to change a rule safely
 
-Localize a regra no capítulo e na fonte; confira chamadores; altere contrato, regra e serialização quando necessário; adapte interface e cliente mobile; execute testes do domínio; atualize documentação e gerados. Para currículo, confira IDs publicados e compatibilidade do progresso. Para economia, confira extrato e repetição concorrente. Para permissão, use pelo menos proprietário, usuário sem acesso e papel privilegiado quando aplicável.
+Find the rule in the chapter and in the source; check callers; change contract, rule and serialization when needed; adapt the interface and the mobile client; run the domain's tests; update documentation and generated files. For the curriculum, check published IDs and progress compatibility. For the economy, check the statement and concurrent repetition. For permissions, use at least the owner, a user without access and a privileged role when applicable.
 
-Os [recortes comentados](codigo-comentado.md) e as [sequências](sequencias.md) mostram como fazer essa leitura em fluxos reais.
+The [commented excerpts](codigo-comentado.md) and the [sequences](sequencias.md) show how to do this reading in real flows.

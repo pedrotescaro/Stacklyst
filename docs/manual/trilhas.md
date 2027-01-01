@@ -1,94 +1,94 @@
-# Trilhas: mapa, currículo, avaliação e progresso
+# Trails: map, curriculum, grading and progress
 
-## Modelo mental
+## Mental model
 
-| Conceito        | Significado                                        |
-| --------------- | -------------------------------------------------- |
-| Curso/linguagem | Contexto escolhido para estudar                    |
-| Caminho/trilha  | Agrupamento recomendado de conhecimentos           |
-| Nó              | Competência compartilhada no grafo                 |
-| Relação         | Ligação com semântica de recomendação ou requisito |
-| Lição           | Sequência de etapas pedagógicas do catálogo        |
-| Etapa           | Explicação, pergunta ou tarefa avaliada            |
-| Exercício       | Problema com testes e submissões próprios          |
-| Progresso       | Evidência persistida do usuário                    |
-| XP              | Recompensa acumulada de práticas elegíveis         |
+| Concept         | Meaning                                           |
+| --------------- | ------------------------------------------------- |
+| Course/language | Context chosen for studying                       |
+| Path/trail      | Recommended grouping of knowledge                 |
+| Node            | Competency shared in the graph                    |
+| Relation        | Link with recommendation or requirement semantics |
+| Lesson          | Sequence of learning steps from the catalog       |
+| Step            | Explanation, question or graded task              |
+| Exercise        | Problem with its own tests and submissions        |
+| Progress        | Persisted evidence of the user                    |
+| XP              | Reward accumulated from eligible practice         |
 
-O grafo não é apenas uma fila linear. Um conhecimento pode fazer parte de vários caminhos; progresso compartilhado não deve exigir conclusão duplicada. Lições do currículo também podem ter pré-requisitos explícitos. A regra de acesso da lição e a disponibilidade do grafo não são a mesma coisa.
+The graph is not just a linear queue. A piece of knowledge can be part of several paths; shared progress must not require duplicated completion. Curriculum lessons can also have explicit prerequisites. The lesson access rule and the availability of the graph are not the same thing.
 
-## Da rota à apresentação
+## From the route to the presentation
 
-`src/app/trails/page.tsx` é a entrada. Sem trilha escolhida, `AdventureHub` mostra a página inicial (`AdventureHome`): continuar a trilha atual, escolher linguagem, check-in, missões, Mundinho e, por último, o ENADE. Com uma trilha, `TrailsContent.tsx` mostra um caminho só, sem alternar entre mapa e lista: `JourneyOverview.tsx` traz nome e progresso, `JourneyPath.tsx` desenha unidades que abrem e fecham e `JourneyRobot.tsx` move o robô de uma lição para a próxima. `LearningJourney.tsx` liga esse caminho ao progresso salvo. O Mundinho abre pelo cartão da página inicial; ao lado, o Armário (`Wardrobe`) troca o visual do personagem. A demonstração da landing usa os mesmos componentes. `TrailMap.tsx` e `TrailPathView.tsx` são visualizações antigas; confira os imports antes de assumir que estão ativas.
+`src/app/trails/page.tsx` is the entry point. With no trail chosen, `AdventureHub` shows the home page (`AdventureHome`): continue the current trail, choose a language, check-in, missions, Mundinho and, last, ENADE. With a trail, `TrailsContent.tsx` shows a single path, without switching between map and list: `JourneyOverview.tsx` brings the name and progress, `JourneyPath.tsx` draws units that open and close, and `JourneyRobot.tsx` moves the robot from one lesson to the next. `LearningJourney.tsx` connects that path to the saved progress. Mundinho opens from the card on the home page; beside it, the Wardrobe (`Wardrobe`) changes the character's look. The landing page demo uses the same components. `TrailMap.tsx` and `TrailPathView.tsx` are old views; check the imports before assuming they are active.
 
-`TrailCourseSelector` escolhe curso. `TrailMapLessonPopover` revela tarefas. `TrailResourceBar` e `TrailsProgressSidebar` apresentam recursos/progresso. Os arquivos `trailCurriculum`, `trailCourseKnowledge`, `trailPath`, `trailDailyProgress` e preferências transformam dados em apresentação; não devem inventar conclusões ausentes da API.
+`TrailCourseSelector` chooses the course. `TrailMapLessonPopover` reveals tasks. `TrailResourceBar` and `TrailsProgressSidebar` present resources/progress. The files `trailCurriculum`, `trailCourseKnowledge`, `trailPath`, `trailDailyProgress` and preferences turn data into presentation; they must not invent completions that the API does not have.
 
-## Grafo de conhecimentos
+## Knowledge graph
 
-`learning/repository.ts`, em `getKnowledgeMapForUser`, consulta primeiras conclusões de exercícios, nós e caminhos publicados e progresso persistido. Agrega relações, exercícios e associação entre caminho e nó.
+`learning/repository.ts`, in `getKnowledgeMapForUser`, queries first exercise completions, published nodes and paths, and persisted progress. It aggregates relations, exercises and the association between path and node.
 
-`learning/progress.ts` contém regras puras. `deriveKnowledgeStatus` preserva `MASTERED`, `COMPLETED` e `IN_PROGRESS`; confere requisitos antes de recomendar/disponibilizar. `calculatePathProgress` conta nós concluídos e encontra a próxima recomendação. Recomendar não conclui nem concede XP.
+`learning/progress.ts` contains pure rules. `deriveKnowledgeStatus` preserves `MASTERED`, `COMPLETED` and `IN_PROGRESS`; it checks requirements before recommending/making available. `calculatePathProgress` counts completed nodes and finds the next recommendation. Recommending neither completes nor grants XP.
 
-Modelos centrais: `KnowledgeNode`, `KnowledgeEdge`, `LearningPath`, `LearningPathNode`, `UserNodeProgress`, exercícios e submissões. Consulte campos e vínculos no [dicionário do banco](referencias/banco.md).
+Central models: `KnowledgeNode`, `KnowledgeEdge`, `LearningPath`, `LearningPathNode`, `UserNodeProgress`, exercises and submissions. See fields and links in the [database dictionary](referencias/banco.md).
 
-## Currículo e IDs
+## Curriculum and IDs
 
-`catalog.ts` agrega o currículo; `catalog-types.ts` define `LearningCourse`, `LearningLesson` e `defineLesson`; `foundations.ts` e `specializations.ts` separam conteúdo. Lições declaram linguagem, competências, pré-requisitos e etapas. Projetos podem declarar objetivo, requisitos, estágios e condições de conclusão.
+`catalog.ts` aggregates the curriculum; `catalog-types.ts` defines `LearningCourse`, `LearningLesson` and `defineLesson`; `foundations.ts` and `specializations.ts` separate content. Lessons declare language, competencies, prerequisites and steps. Projects can declare an objective, requirements, stages and completion conditions.
 
-`defineLesson` gera IDs de etapas a partir da lição/índice, aplica XP por tipo ou override e estima duração. Reordenar conteúdo publicado exige conferir IDs e `legacyStepIds`: não trate uma troca de posição como mudança sem efeito sobre histórico.
+`defineLesson` generates step IDs from the lesson/index, applies XP by type or override and estimates duration. Reordering published content requires checking IDs and `legacyStepIds`: do not treat a change of position as a change with no effect on history.
 
-## Acesso e gravação
+## Access and writing
 
-`lesson-progress.ts` confere pré-requisitos e mantém lições concluídas revisáveis após mudança de currículo. Ao salvar, usa transação e bloqueio por usuário compartilhado com outras recompensas de aprendizagem. Correção só rende XP na primeira conclusão elegível; revisar/repetir não deve duplicar recompensa.
+`lesson-progress.ts` checks prerequisites and keeps completed lessons reviewable after a curriculum change. When saving, it uses a transaction and a per-user lock shared with other learning rewards. A correct answer earns XP only on the first eligible completion; reviewing/repeating must not duplicate the reward.
 
-`QuizAttempt` também registra resultados de etapas de lições. O nome histórico não significa que todo registro seja quiz diário. IDs de etapa ligam tentativas ao catálogo. `LearningEvent` e submissões registram outras evidências: não conte o mesmo fato duas vezes em relatórios.
+`QuizAttempt` also records results of lesson steps. The historical name does not mean that every record is a daily quiz. Step IDs link attempts to the catalog. `LearningEvent` and submissions record other evidence: do not count the same fact twice in reports.
 
-## Avaliação das etapas
+## Grading the steps
 
-`learning/assessment.ts` valida o contrato `lessonAnswerSchema`, limitando opções, código, lacunas, tokens, pares e comandos.
+`learning/assessment.ts` validates the `lessonAnswerSchema` contract, limiting options, code, blanks, tokens, pairs and commands.
 
-| Tipo                                     | Conferência                                |
-| ---------------------------------------- | ------------------------------------------ |
-| `concept_explanation`                    | Etapa explicativa                          |
-| `multiple_choice`, `output_prediction`   | Índice escolhido versus resposta correta   |
-| `code_completion`                        | Lacunas contra alternativas esperadas      |
-| `drag_drop`                              | Sequência de tokens                        |
-| `ordering`                               | Ordem dos itens                            |
-| `matching`                               | Correspondência dos pares                  |
-| `terminal`                               | Comando esperado                           |
-| `code_editor`, `debug`, `boss_challenge` | Código e contrato de avaliação no servidor |
+| Type                                     | Check                                   |
+| ---------------------------------------- | --------------------------------------- |
+| `concept_explanation`                    | Explanatory step                        |
+| `multiple_choice`, `output_prediction`   | Chosen index versus correct answer      |
+| `code_completion`                        | Blanks against expected alternatives    |
+| `drag_drop`                              | Sequence of tokens                      |
+| `ordering`                               | Order of the items                      |
+| `matching`                               | Matching of the pairs                   |
+| `terminal`                               | Expected command                        |
+| `code_editor`, `debug`, `boss_challenge` | Code and grading contract on the server |
 
-`run` é uma prévia, com testes públicos disponíveis. `submit` avalia o necessário para conclusão, incluindo ocultos quando definidos. Console com saída não comprova aprovação. O repositório decide o que será persistido depois da avaliação.
+`run` is a preview, with the public tests available. `submit` grades what is needed for completion, including hidden tests when defined. A console with output does not prove approval. The repository decides what will be persisted after grading.
 
-`exercises/evaluator.ts` monta harness, invoca a função e lê resultados identificados por marcador. `exercises/repository.ts` coordena persistência e acesso; `progression.ts` atualiza conclusão de conhecimento. Resultados ocultos precisam de serialização que preserve seu sigilo.
+`exercises/evaluator.ts` builds the harness, invokes the function and reads results identified by a marker. `exercises/repository.ts` coordinates persistence and access; `progression.ts` updates the completion of knowledge. Hidden results need a serialization that preserves their secrecy.
 
-## XP, nível e ranking
+## XP, level and ranking
 
-`learning/rewards.ts` declara referências: conceito 0, recordação 10, guiado 15, código 25 e projeto 40. `defineLesson` tem defaults por tipo e aceita XP explícito; isso não implica que toda tarefa de todo catálogo pague exatamente esses valores.
+`learning/rewards.ts` declares references: concept 0, recall 10, guided 15, code 25 and project 40. `defineLesson` has defaults by type and accepts explicit XP; that does not imply that every task in every catalog pays exactly those values.
 
-O nível começa nos limiares 0, 500, 800, 1100, 1500 e 2000 XP; depois usa incrementos crescentes. Faixas Bronze/Prata/Ouro/Platina/Diamante são outra classificação. XP mede prática acumulada, não rating competitivo ajustado pela força do oponente.
+The level starts at the thresholds 0, 500, 800, 1100, 1500 and 2000 XP; then it uses growing increments. The Bronze/Silver/Gold/Platinum/Diamond tiers are another classification. XP measures accumulated practice, not a competitive rating adjusted by the opponent's strength.
 
-## Falhas e concorrência
+## Failures and concurrency
 
-`learning/transaction.ts` limita espera e duração das transações. Erros de gravação viram resposta recuperável, como `PROGRESS_SAVE_UNAVAILABLE`; não devem virar confirmação visual de conclusão. Compiladores externos ficam fora da transação. Repetir salvamento precisa preservar idempotência.
+`learning/transaction.ts` limits the wait and duration of transactions. Write errors become a recoverable response, such as `PROGRESS_SAVE_UNAVAILABLE`; they must not become a visual confirmation of completion. External compilers stay outside the transaction. Repeating a save has to preserve idempotency.
 
-Para “acertei e não avançou”, confira: resposta de `submit`, avaliação, commit, pré-requisitos e atualização da tela. Para XP incorreto, examine primeira conclusão e registros da recompensa, não apenas o contador React.
+For “I got it right and it did not move on”, check: the `submit` response, grading, commit, prerequisites and the screen update. For incorrect XP, examine the first completion and the reward records, not only the React counter.
 
-## Adicionar conteúdo
+## Adding content
 
-1. Identifique a competência e se já existe no grafo.
-2. Escolha curso e ID estável de lição.
-3. Declare requisitos reais, sem transformar recomendação opcional em bloqueio.
-4. Escreva explicações e tarefas verificáveis.
-5. Para código, defina função, entradas, saídas e testes públicos/ocultos.
-6. Teste solução correta, incorreta, erro e indisponibilidade.
-7. Confira histórico antigo e ausência de recompensa duplicada.
-8. Verifique mapa, lição, progresso e telas pequenas.
+1. Identify the competency and whether it already exists in the graph.
+2. Choose the course and a stable lesson ID.
+3. Declare real requirements, without turning an optional recommendation into a block.
+4. Write explanations and verifiable tasks.
+5. For code, define function, inputs, outputs and public/hidden tests.
+6. Test a correct solution, an incorrect one, an error and unavailability.
+7. Check old history and the absence of a duplicated reward.
+8. Check map, lesson, progress and small screens.
 
-## Investigações típicas
+## Typical investigations
 
-- Nó disponível e lição bloqueada: compare requisitos do grafo e da lição.
-- Caminhos mostrando progresso distinto: confira IDs compartilhados e fontes de dados.
-- Falha de executor tratada como erro do aluno: separe indisponibilidade e incorreção.
-- Revisão pagando novamente: investigue primeira conclusão, unicidade e bloqueio.
+- Node available and lesson blocked: compare the requirements of the graph and of the lesson.
+- Paths showing different progress: check shared IDs and data sources.
+- Executor failure treated as the student's mistake: separate unavailability and incorrectness.
+- Review paying again: investigate first completion, uniqueness and lock.
 
-Os testes ficam em `src/lib/learning/__tests__`, `src/lib/exercises/__tests__` e `src/app/trails/__tests__`. Veja [avaliação](avaliacao.md) e [Mundinho](mundinho.md).
+The tests are in `src/lib/learning/__tests__`, `src/lib/exercises/__tests__` and `src/app/trails/__tests__`. See [evaluation](avaliacao.md) and [Mundinho](mundinho.md).

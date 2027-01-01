@@ -1,33 +1,33 @@
 # Stacklyst Mobile
 
-Cliente nativo em React Native, Expo SDK 57, TypeScript e Expo Router. A interface usa navegação social familiar: feed contínuo, avatar que abre o menu lateral, cinco abas por ícones e botão flutuante para publicar. O tema inicial é escuro; Configurações permite escolher claro, escuro ou acompanhar o aparelho.
+Native client in React Native, Expo SDK 57, TypeScript and Expo Router. The interface uses familiar social navigation: a continuous feed, an avatar that opens the side menu, five icon tabs and a floating button to post. The initial theme is dark; Settings lets people choose light, dark or the device's theme.
 
-A [análise do site e dos contratos](ANALISE.md) registra o que orientou a adaptação e os limites de validação.
+The [analysis of the site and its contracts](ANALISE.md) records what guided the adaptation and the limits of its validation.
 
-## Executar
+## Run it
 
-Requer Node.js 22.13 ou superior. Os perfis EAS usam Node.js 24.14.0.
+Requires Node.js 22.13 or newer. The EAS profiles use Node.js 24.14.0.
 
-No PowerShell:
+In PowerShell:
 
 ```powershell
-Set-Location 'C:\Users\PEDRO\Documents\DevDeck\apps\mobile'
+Set-Location apps/mobile
 npm ci
 npm run build:editor
 npx expo start
 ```
 
-Abra o QR code no Expo Go compatível com SDK 57. Com um emulador Android em execução, pressione `a`; para abrir a versão web de desenvolvimento, pressione `w`. `Ctrl+C` encerra o Metro. O projeto não exige um development client.
+Open the QR code in an Expo Go version compatible with SDK 57. With an Android emulator running, press `a`; to open the web development version, press `w`. `Ctrl+C` stops Metro. The project does not require a development client.
 
-Push e lembretes locais usam o módulo de notificações somente no APK próprio. No Expo Go, o app não importa esse módulo: a entrada do pacote SDK 57 tenta carregar `ExpoTopicSubscriptionModule`, ausente nesse cliente. A aba Notificações continua usando a API da plataforma. Após atualizar esse código, pare o Metro com `Ctrl+C` e execute `npx expo start --clear` para descartar o bundle antigo.
+Push and local reminders use the notifications module only in the project's own APK. In Expo Go, the app does not import that module: the SDK 57 package entry tries to load `ExpoTopicSubscriptionModule`, which that client does not have. The Notifications tab keeps using the platform API. After updating this code, stop Metro with `Ctrl+C` and run `npx expo start --clear` to discard the old bundle.
 
-Sem variáveis de ambiente, use **Explorar demonstração** na tela inicial. Esse modo usa exemplos locais identificados, somente leitura, nas mesmas telas do app. Ele não cria conta, autenticação, XP ou publicações. Não há troca automática para mocks se a API real falhar.
+Without environment variables, use **Explorar demonstração** (Explore the demo) on the first screen. This mode uses labeled, read-only local examples on the same screens of the app. It does not create an account, authentication, XP or posts. There is no automatic switch to mocks if the real API fails.
 
-Para desenvolvimento com código nativo, `npm run android` exige Android Studio/JDK/SDK configurados; `npm run ios` exige macOS e Xcode. O editor de exercícios usa CodeMirror numa WebView isolada. A navegação e as telas são React Native.
+For development with native code, `npm run android` requires Android Studio/JDK/SDK to be set up; `npm run ios` requires macOS and Xcode. The exercise editor uses CodeMirror in an isolated WebView. Navigation and screens are React Native.
 
-## Conectar à plataforma
+## Connect to the platform
 
-Copie o exemplo e preencha os valores públicos do mesmo projeto Supabase usado pelo backend:
+Copy the example and fill in the public values of the same Supabase project used by the backend:
 
 ```powershell
 Copy-Item .env.example .env
@@ -36,31 +36,31 @@ notepad .env
 
 ```dotenv
 EXPO_PUBLIC_API_URL=https://stacklyst.vercel.app
-EXPO_PUBLIC_SUPABASE_URL=https://SEU_PROJETO.supabase.co
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=SUA_CHAVE_PUBLICA
-# Opcional: ID do seu projeto Expo, necessário para registrar push.
+# Optional: your Expo project ID, required to register push.
 EXPO_PUBLIC_EAS_PROJECT_ID=
 ```
 
-As variáveis `EXPO_PUBLIC_*` são incluídas no aplicativo. Use somente a chave pública publishable do Supabase, ou a chave anon pública já usada pelo projeto. Chaves `service_role`, segredos do banco e tokens administrativos ficam no servidor. `.env` permanece ignorado pelo Git.
+The `EXPO_PUBLIC_*` variables are included in the app. Use only Supabase's public publishable key, or the public anon key already used by the project. `service_role` keys, database secrets and administrative tokens stay on the server. `.env` remains ignored by Git.
 
-O APK de release usa sempre `https://stacklyst.vercel.app`, mesmo que o `.env` da máquina contenha um endereço local. Os perfis EAS `preview` e `production` também fixam essa URL. Não é necessário liberar HTTP sem criptografia no Android.
+The release APK always uses `https://stacklyst.vercel.app`, even if the machine's `.env` contains a local address. The `preview` and `production` EAS profiles also fix that URL. There is no need to allow unencrypted HTTP on Android.
 
-Somente em desenvolvimento (`__DEV__`), `EXPO_PUBLIC_API_URL` pode apontar para `http://10.0.2.2:3000` no emulador Android. Em aparelho físico, use o IP da máquina na mesma rede e execute o backend acessível pela LAN. `localhost` no aparelho aponta para o próprio aparelho.
+Only in development (`__DEV__`), `EXPO_PUBLIC_API_URL` can point to `http://10.0.2.2:3000` on the Android emulator. On a physical device, use the machine's IP on the same network and run the backend so it is reachable over the LAN. `localhost` on the device points to the device itself.
 
-O app autentica pelo Supabase e envia `Authorization: Bearer <access_token>` para as APIs existentes. A sessão nativa é persistida no SecureStore; na prévia web, fica apenas em memória. Há renovação da sessão e limpeza do cache ao trocar de usuário. Rascunhos usam armazenamento local por usuário e sincronização versionada quando há uma conta conectada.
+The app authenticates with Supabase and sends `Authorization: Bearer <access_token>` to the existing APIs. The native session is persisted in SecureStore; in the web preview, it stays only in memory. The session is renewed and the cache is cleared when the user changes. Drafts use local storage per user and versioned synchronization when an account is connected.
 
-Login social usa PKCE e o callback HTTPS `https://stacklyst.vercel.app/api/auth/callback?client=mobile`, já aceito pelo projeto Supabase da plataforma. Essa rota responde diretamente para `stacklyst://auth/callback` com o código temporário; não carrega a interface do site, não cria cookies web e não encaminha access/refresh tokens. O app troca o código uma única vez e chama `POST /api/mobile/auth/bootstrap`, autenticado com Bearer, para preparar o perfil e as trilhas sem exigir login no site. A tela segura de autorização do Google/GitHub pode abrir no navegador do sistema; ao concluir, o destino é o aplicativo.
+Social login uses PKCE and the HTTPS callback `https://stacklyst.vercel.app/api/auth/callback?client=mobile`, already accepted by the platform's Supabase project. That route responds directly to `stacklyst://auth/callback` with the temporary code; it does not load the site's interface, create web cookies or forward access/refresh tokens. The app exchanges the code once and calls `POST /api/mobile/auth/bootstrap`, authenticated with a Bearer token, to prepare the profile and the trails without requiring a login on the site. Google/GitHub's secure authorization screen may open in the system browser; when it is done, the destination is the app.
 
-Publique as duas rotas do backend desta revisão antes de distribuir o APK e mantenha o callback HTTPS em Supabase → Auth → URL Configuration. Google, GitHub e Discord precisam estar habilitados. O destino de navegação fica armazenado localmente, separado do redirect OAuth. O retorno também cobre recuperação e reenvio de confirmação. No Expo Go, login social fica desativado com orientação explícita: use e-mail/senha ou o APK próprio, pois esse cliente não registra o scheme do Stacklyst.
+Publish both backend routes from this revision before distributing the APK, and keep the HTTPS callback in Supabase → Auth → URL Configuration. Google, GitHub and Discord have to be enabled. The navigation destination is stored locally, separate from the OAuth redirect. The return also covers recovery and resending the confirmation. In Expo Go, social login is disabled with explicit guidance: use email/password or the project's own APK, because that client does not register the Stacklyst scheme.
 
-O ícone é opaco e escuro; o adaptive icon usa foreground separado com transparência. O splash nativo possui fundo preto configurado pelo plugin `expo-splash-screen`. Essas configurações exigem novo APK; o Expo Go mantém sua própria tela de carregamento.
+The icon is opaque and dark; the adaptive icon uses a separate transparent foreground. The native splash has a black background set by the `expo-splash-screen` plugin. These settings require a new APK; Expo Go keeps its own loading screen.
 
-## Gerar o APK com EAS Build
+## Generate the APK with EAS Build
 
-Os comandos abaixo são executados dentro de `apps/mobile`. Eles usam a conta Expo do responsável pelo aplicativo. Nenhum projeto, login ou build na nuvem é criado automaticamente pelo código.
+The commands below run inside `apps/mobile`. They use the Expo account of the person responsible for the app. The code does not create any project, login or cloud build automatically.
 
-1. Entre na sua conta e vincule o app ao seu projeto Expo. O `init` permite criar um projeto ou escolher um já existente e salva seu `projectId` na configuração.
+1. Sign in to your account and link the app to your Expo project. `init` lets you create a project or choose an existing one and saves its `projectId` in the configuration.
 
    ```powershell
    npx eas-cli@latest login
@@ -68,20 +68,20 @@ Os comandos abaixo são executados dentro de `apps/mobile`. Eles usam a conta Ex
    npx eas-cli@latest init
    ```
 
-2. Configure as variáveis públicas do ambiente `preview` no EAS. O `.env` local ignorado pelo Git não é enviado ao build remoto. Informe os mesmos valores usados acima:
+2. Set the public variables of the `preview` environment in EAS. The local `.env` ignored by Git is not sent to the remote build. Enter the same values used above:
 
    ```powershell
-   $stacklystSupabaseUrl = Read-Host 'URL pública do projeto Supabase'
-   $stacklystSupabaseKey = Read-Host 'Chave pública publishable do Supabase'
+   $stacklystSupabaseUrl = Read-Host 'Public URL of the Supabase project'
+   $stacklystSupabaseKey = Read-Host 'Supabase publishable key'
 
    npx eas-cli@latest env:set --name EXPO_PUBLIC_API_URL --value 'https://stacklyst.vercel.app' --environment preview --visibility plaintext
    npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --value "$stacklystSupabaseUrl" --environment preview --visibility plaintext
    npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value "$stacklystSupabaseKey" --environment preview --visibility plaintext
    ```
 
-   Para um APK de demonstração somente leitura, as três variáveis podem ficar ausentes. Para push, configure também `EXPO_PUBLIC_EAS_PROJECT_ID` com o ID retornado por `eas init` e as credenciais Android/FCM correspondentes ao seu projeto.
+   For a read-only demo APK, the three variables can be absent. For push, also set `EXPO_PUBLIC_EAS_PROJECT_ID` with the ID returned by `eas init` and the Android/FCM credentials of your project.
 
-3. Confira o código antes de enviar o build:
+3. Check the code before sending the build:
 
    ```powershell
    npm run typecheck
@@ -96,77 +96,77 @@ Os comandos abaixo são executados dentro de `apps/mobile`. Eles usam a conta Ex
    npm run check:release
    ```
 
-4. Gere o APK. Quando o EAS solicitar credenciais Android, selecione a keystore existente do app ou a geração de uma nova para a primeira distribuição:
+4. Generate the APK. When EAS asks for Android credentials, select the app's existing keystore or generate a new one for the first distribution:
 
    ```powershell
    npx eas-cli@latest build --platform android --profile preview
    ```
 
-   O [eas.json](eas.json) contém `preview.android.buildType: "apk"`, distribuição interna e ambiente `preview`. O hook `eas-build-post-install` recompila o editor antes do build.
+   [eas.json](eas.json) contains `preview.android.buildType: "apk"`, internal distribution and the `preview` environment. The `eas-build-post-install` hook compiles the editor again before the build.
 
-5. Abra o link de build informado pelo EAS, baixe o `.apk` e instale no Android. Com Android Platform Tools e depuração USB habilitada, outra opção é:
+5. Open the build link given by EAS, download the `.apk` and install it on Android. With Android Platform Tools and USB debugging enabled, another option is:
 
    ```powershell
    adb devices
-   adb install -r 'C:\caminho\Stacklyst.apk'
+   adb install -r 'C:\path\Stacklyst.apk'
    ```
 
-O APK do perfil `preview` funciona sem Metro. Esse fluxo gera uma instalação interna; publicação nas lojas e um AAB de produção são etapas separadas. A compilação Android na nuvem depende da conta Expo, da fila e das credenciais fornecidas nesse procedimento.
+The APK from the `preview` profile works without Metro. This flow produces an internal installation; publishing to the stores and a production AAB are separate steps. The Android cloud build depends on the Expo account, the queue and the credentials provided in this procedure.
 
-## APK local de teste no Windows
+## Local test APK on Windows
 
-O APK atual é `artifacts/Stacklyst-0.1.2-arm64.apk` (versionCode 3, ARM64, assinatura local de teste, sem Metro). O arquivo antigo `Stacklyst-preview-arm64.apk` foi gerado com uma URL de emulador e não deve ser distribuído. Para reproduzir com Android Studio/SDK instalados:
+The current APK is `artifacts/Stacklyst-0.1.2-arm64.apk` (versionCode 3, ARM64, local test signature, without Metro). The old file `Stacklyst-preview-arm64.apk` was generated with an emulator URL and must not be distributed. To reproduce it with Android Studio/SDK installed:
 
 ```powershell
 npm run build:apk:windows
 ```
 
-O script valida o callback publicado, a rota de preparação da conta e as configurações públicas do Supabase antes do build. Define a API HTTPS explicitamente, atualiza o projeto nativo sem limpar alterações, força a geração do bundle e examina o JavaScript dentro do APK antes de copiá-lo para `artifacts/`. Se encontrar a URL do emulador ou um callback que ainda leva ao site, interrompe a distribuição. O binário local usa a chave Android de teste e não substitui a assinatura de distribuição do EAS. A sessão nativa precisa ser validada no aparelho.
+The script validates the published callback, the account preparation route and Supabase's public settings before the build. It sets the HTTPS API explicitly, updates the native project without clearing changes, forces the bundle to be generated and examines the JavaScript inside the APK before copying it to `artifacts/`. If it finds the emulator URL or a callback that still leads to the site, it stops the distribution. The local binary uses the Android test key and does not replace the EAS distribution signature. The native session has to be validated on the device.
 
-`test:interactions` usa React/DOM para verificar comportamento, sem afirmar validação visual Android. Esse teste também precisa das dependências de desenvolvimento da raiz do repositório (`npm ci` na raiz).
+`test:interactions` uses React/DOM to check behavior, without claiming visual validation on Android. This test also needs the development dependencies from the repository root (`npm ci` at the root).
 
-## Organização
+## Organization
 
 ```text
 apps/mobile/
   app/
-    _layout.tsx              Provedores, tema e navegação principal
-    auth/                    Entrada, cadastro, recuperação e callback
+    _layout.tsx              Providers, theme and main navigation
+    auth/                    Login, sign-up, recovery and callback
     (app)/
-      (tabs)/                Início, Explorar, Aprender, Notificações, Mensagens
-      compose.tsx            Criação e edição de publicação
+      (tabs)/                Home, Explore, Learn, Notifications, Messages
+      compose.tsx            Creating and editing a post
       post/, profile/        Detalhes e perfis
-      lesson/, exercise/     Estudo e prática com editor de código
-      duel/, jobs/, events/  Recursos complementares existentes
+      lesson/, exercise/     Study and practice with a code editor
+      duel/, jobs/, events/  Existing complementary features
   src/
     components/              Screen, controles, estados, listas e drawer
-    features/                Feed, perfil, aprendizado e tipos de exploração
-    lib/                     API, sessão, preview, rascunhos, links e notificações
-    theme.tsx                Paletas, espaçamento, tipografia e preferência de tema
-    editor/                  Runtime do CodeMirror
+    features/                Feed, profile, learning and exploration types
+    lib/                     API, session, preview, drafts, links and notifications
+    theme.tsx                Palettes, spacing, typography and theme preference
+    editor/                  CodeMirror runtime
   scripts/
-    build-editor.mjs         Gera o HTML do editor
-    check-preview.mjs        Verifica fixtures e bloqueio de rede/escrita na demo
-    check-logout.mjs         Verifica saída local com falha/timeout de push
-    check-notifications.mjs  Verifica inicialização sem módulo nativo no Expo Go
-  app.json                   Identidade e configuração nativa
-  eas.json                   Perfis Android APK e produção
+    build-editor.mjs         Generates the editor HTML
+    check-preview.mjs        Checks fixtures and that the demo blocks network/writes
+    check-logout.mjs         Checks local sign-out when push fails or times out
+    check-notifications.mjs  Checks startup without the native module in Expo Go
+  app.json                   Identity and native configuration
+  eas.json                   Android APK and production profiles
 ```
 
-Mantenha essa pasta dentro do repositório: tipos públicos de aprendizado e exercícios são compartilhados com `src/lib` da plataforma.
+Keep this folder inside the repository: public learning and exercise types are shared with the platform's `src/lib`.
 
-## Escopo e limites
+## Scope and limits
 
-- A API da plataforma é reutilizada; não foi inventado outro backend. Feed, publicação, respostas, perfis, busca, favoritos, notificações, conversas, trilhas, exercícios e duelos possuem integrações existentes.
-- Perfil, prática, duelos, ranking, eventos, vagas e configurações ficam no drawer. Áreas de recrutamento, avaliação e administração dependem do papel da conta e continuam sujeitas à autorização do servidor.
-- O cabeçalho do início mostra somente o logo. Curtidas usam coração e o contrato existente de reação positiva. Notificações sem link abrem o perfil do autor; o avatar também tem ação própria.
-- A escolha claro/escuro/sistema fica somente em Configurações. Comunidades está desativada no aplicativo: seu atalho foi retirado e seu layout interrompe o acesso a lista, detalhes e criação. Eventos e vagas continuam ativos.
-- Lições têm alternativas maiores, dicas sob demanda, progresso e ação fixa de verificar/continuar. Avaliação e XP continuam no servidor. Exercícios mantêm editor, testes públicos e submissão com testes ocultos.
-- Mensagens têm busca de destinatários, atualização periódica da conversa e reenvio com identificador único. O backend requer a migração existente `20260916000000_mobile_state`; sua ausência causa erro ao consultar `Message.client_id`. Essa migração já foi aplicada no projeto publicado e seu checksum registrado no histórico Prisma.
-- A demonstração oferece exemplos de feed, detalhe, perfis, busca e conversas. Aprendizado, vagas, eventos e ranking não simulam progresso ou resultados reais. Escritas são recusadas antes de acessar a rede.
-- Uploads, execução de código, login social, progresso remoto, notificações push e integrações de recrutamento precisam ser verificados com conta real e backend configurado. Push também requer aparelho físico, APK e credenciais do serviço de push.
-- Não há promessa de funcionamento offline completo. Rascunhos locais e dados já carregados são preservados; publicação e sincronização exigem conexão.
-- Não foram adicionados recursos de IA. O app reutiliza os contratos de aprendizado disponíveis na plataforma.
-- Build EAS, testes em aparelho físico, distribuição e publicação nas lojas não são comprovados por uma exportação JavaScript. Consulte a seção de verificação em [ANALISE.md](ANALISE.md).
+- The platform API is reused; no other backend was invented. Feed, posting, replies, profiles, search, bookmarks, notifications, conversations, trails, exercises and duels have existing integrations.
+- Profile, practice, duels, ranking, events, jobs and settings are in the drawer. Recruiting, evaluation and administration areas depend on the account's role and remain subject to server authorization.
+- The home header shows only the logo. Likes use a heart and the existing positive reaction contract. Notifications without a link open the author's profile; the avatar also has its own action.
+- The light/dark/system choice is only in Settings. Communities are disabled in the app: their shortcut was removed and their layout blocks access to the list, details and creation. Events and jobs remain active.
+- Lessons have larger options, hints on demand, progress and a fixed check/continue action. Grading and XP stay on the server. Exercises keep the editor, public tests and submission with hidden tests.
+- Messages have recipient search, periodic conversation updates and resending with a unique identifier. The backend requires the existing migration `20260916000000_mobile_state`; without it, querying `Message.client_id` fails. That migration has already been applied to the published project and its checksum recorded in the Prisma history.
+- The demo offers examples of the feed, post details, profiles, search and conversations. Learning, jobs, events and ranking do not simulate real progress or results. Writes are refused before reaching the network.
+- Uploads, code execution, social login, remote progress, push notifications and recruiting integrations need to be checked with a real account and a configured backend. Push also requires a physical device, an APK and push service credentials.
+- There is no promise of full offline operation. Local drafts and data already loaded are preserved; posting and synchronizing require a connection.
+- No AI features were added. The app reuses the learning contracts available on the platform.
+- EAS builds, tests on a physical device, distribution and publishing to the stores are not proven by a JavaScript export. See the verification section in [ANALISE.md](ANALISE.md).
 
-Referências: [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/), [APK com EAS Build](https://docs.expo.dev/build-reference/apk/), [variáveis no EAS](https://docs.expo.dev/eas/environment-variables/) e [Supabase Auth para React Native](https://supabase.com/docs/guides/auth/quickstarts/react-native).
+References: [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/), [APK with EAS Build](https://docs.expo.dev/build-reference/apk/), [variables in EAS](https://docs.expo.dev/eas/environment-variables/) and [Supabase Auth for React Native](https://supabase.com/docs/guides/auth/quickstarts/react-native).

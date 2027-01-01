@@ -1,12 +1,12 @@
-# Desenvolvimento, segurança e operação
+# Development, security and operations
 
-## Preparação
+## Preparation
 
-Leia `package.json`, lockfiles e `AGENTS.md`. Consulte os guias da versão instalada de Next.js em `node_modules/next/dist/docs` antes de mudar APIs/convenções. Mobile tem instruções próprias em `apps/mobile/AGENTS.md`.
+Read `package.json`, the lockfiles and `AGENTS.md`. Consult the guides of the installed version of Next.js in `node_modules/next/dist/docs` before changing APIs/conventions. Mobile has its own instructions in `apps/mobile/AGENTS.md`.
 
-Copie `.env.example` para `.env.local`; configure seu ambiente. O inventário inclui somente nomes/comentários do template, nunca valores reais. `DATABASE_URL` atende runtime; `DIRECT_URL` destina-se às operações Prisma. Chaves privilegiadas não podem receber prefixo público nem entrar em Markdown, logs ou bundles.
+Copy `.env.example` to `.env.local`; configure your environment. The inventory includes only names/comments from the template, never real values. `DATABASE_URL` serves the runtime; `DIRECT_URL` is for Prisma operations. Privileged keys cannot have a public prefix or go into Markdown, logs or bundles.
 
-## Ciclo de desenvolvimento
+## Development cycle
 
 ```bash
 npm install
@@ -18,40 +18,40 @@ npm test
 npm run build
 ```
 
-`postbuild` executa smokes do juiz compilado e de certificados. Testes ignorados por configuração não são testes aprovados. Typecheck não comprova banco, compiladores remotos, login ou layout.
+`postbuild` runs smoke tests of the compiled judge and of certificates. Tests skipped by configuration are not passed tests. Typecheck does not prove the database, remote compilers, login or layout.
 
 ```bash
 npm run mobile:build-mundinho
 npm run mobile:typecheck
 ```
 
-Regenerar o HTML embarcado é necessário quando componentes/assets mudam. Isso não gera nem valida APK em aparelho físico.
+The embedded HTML has to be generated again when components/assets change. That does not generate or validate an APK on a physical device.
 
-## Banco e implantação
+## Database and deployment
 
-Confira estado das migrations antes de aplicar. Não substituir migrations revisadas por `db push` em produção nem executar `migrate reset` em banco com dados úteis. Seed cria/altera dados de demonstração; leia antes e escolha o ambiente.
+Check the state of the migrations before applying them. Do not replace reviewed migrations with `db push` in production, and do not run `migrate reset` on a database with useful data. The seed creates/changes demonstration data; read it first and choose the environment.
 
-Separe arquivos pendentes de outras tarefas. Não editar SQL aplicado sem tratar histórico/checksum. `docs/DEPLOYMENT.md` contém instruções anteriores: valide scripts e variáveis atuais antes de segui-las. Build local não significa deploy publicado; publicação não comprova todos os fluxos autenticados e provedores.
+Separate pending files that belong to other tasks. Do not edit applied SQL without handling the history/checksum. `docs/DEPLOYMENT.md` contains earlier instructions: validate the current scripts and variables before following them. A local build is not a published deployment; publishing does not prove every authenticated flow and provider.
 
-## Segurança
+## Security
 
-`auth.ts`, `auth-session.ts`, módulos `supabase` e middleware/proxy tratam sessão. Perfil editável não é autorização. Nunca aceite `userId`, papel, dano ou preço do cliente como autoridade. Preserve verificações de origem, participação, propriedade e bloqueios nas rotas apropriadas.
+`auth.ts`, `auth-session.ts`, the `supabase` modules and the middleware/proxy handle the session. An editable profile is not authorization. Never accept `userId`, role, damage or price from the client as authority. Preserve checks of origin, participation, ownership and blocks on the appropriate routes.
 
-Transações devem conter trabalho de banco limitado; execução externa fica fora. Recompensas precisam de unicidade e proteção contra concorrência. Push é efeito posterior ao commit, não prova de persistência.
+Transactions must contain limited database work; external execution stays outside. Rewards need uniqueness and protection against concurrency. Push is an effect after the commit, not proof of persistence.
 
-## Diagnóstico
+## Diagnosis
 
-| Sintoma             | Conferir                                               |
-| ------------------- | ------------------------------------------------------ |
-| Login falha         | Configuração, sessão, provedor e rede                  |
-| Lista vazia         | Autorização, filtros, paginação e publicação dos dados |
-| Atividade não salva | `submit`, avaliação e commit                           |
-| XP duplicado        | Primeira conclusão, chave e concorrência               |
-| Ranking inesperado  | Período, linguagem, fonte e desempate                  |
-| Convite ausente     | Amizade, bloqueio, validade, presença e polling        |
-| Duelo pendente      | Prazo, manutenção, submissões e resolução              |
-| Push ausente        | Registro, dispositivo e provedor separadamente         |
+| Symptom            | Check                                                          |
+| ------------------ | -------------------------------------------------------------- |
+| Login fails        | Configuration, session, provider and network                   |
+| Empty list         | Authorization, filters, pagination and publication of the data |
+| Activity not saved | `submit`, grading and commit                                   |
+| Duplicated XP      | First completion, key and concurrency                          |
+| Unexpected ranking | Period, language, source and tiebreak                          |
+| Missing invitation | Friendship, block, validity, presence and polling              |
+| Pending duel       | Deadline, maintenance, submissions and resolution              |
+| Missing push       | Record, device and provider, separately                        |
 
-## Manter este manual
+## Maintaining this manual
 
-Atualize o capítulo da regra e os testes correspondentes. Rode `node scripts/build-platform-reference.mjs` para renovar estrutura, símbolos, rotas, modelos e dependências. O gerador não explica algoritmos nem substitui leitura dos capítulos. Verifique os links locais após renomear arquivos.
+Update the chapter of the rule and the matching tests. Run `node scripts/build-platform-reference.mjs` to refresh structure, symbols, routes, models and dependencies. The generator does not explain algorithms or replace reading the chapters. Check the local links after renaming files.

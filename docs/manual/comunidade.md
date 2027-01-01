@@ -1,53 +1,53 @@
-# Página inicial e recursos pessoais
+# Home page and personal features
 
-## Raiz e feed
+## Root and feed
 
-`src/app/page.tsx` consulta `getAuthIdentity` e entrega identidade inicial a `HomeClient`; a rota é dinâmica. Raiz pública e `/feed` autenticado são superfícies distintas. Registro, login e recuperação possuem páginas e APIs próprias.
+`src/app/page.tsx` queries `getAuthIdentity` and gives the initial identity to `HomeClient`; the route is dynamic. The public root and the signed-in `/feed` are separate surfaces. Sign-up, login and recovery have their own pages and APIs.
 
-O editor em `src/components/composer` coleta conteúdo. Rotas validam e encaminham ao domínio. `post.service.ts` trata publicações; `post-access.service.ts` aplica acesso; `reaction.service.ts` trata reações; busca tem serviços e filtros próprios. Prévia de mídia local não comprova upload concluído.
+The editor in `src/components/composer` collects content. Routes validate and forward to the domain. `post.service.ts` handles posts; `post-access.service.ts` applies access; `reaction.service.ts` handles reactions; search has its own services and filters. A local media preview does not prove a completed upload.
 
-Para um post ausente, confira sessão, paginação, filtros, bloqueios, visibilidade e existência. Não remover controle de acesso para corrigir uma lista vazia.
+For a missing post, check session, pagination, filters, blocks, visibility and existence. Do not remove access control to fix an empty list.
 
-## Perfil e relações sociais
+## Profile and social relations
 
-`/profile/[username]` identifica a conta por URL. Nome de exibição personaliza a apresentação; não deve ser usado como identificador único. `profile-style.ts` resolve identidade visual compartilhada. A API de perfil valida campos e conserva configuração reservada.
+`/profile/[username]` identifies the account by URL. The display name personalizes the presentation; it must not be used as a unique identifier. `profile-style.ts` resolves the shared visual identity. The profile API validates fields and keeps reserved configuration.
 
-Seguir cria relação direcionada. Amizade mútua exige as duas direções. Recomendações não criam amizade automaticamente. `BlockService` restringe interações e consultas; o efeito vai além de ocultar um botão.
+Following creates a directed relation. Mutual friendship requires both directions. Recommendations do not create friendships automatically. `BlockService` restricts interactions and queries; its effect goes beyond hiding a button.
 
-## Títulos, badges e certificados
+## Titles, badges and certificates
 
-Título é personalização/conquista exibível. Badge e certificado verificável possuem critérios próprios. Um título comprado no RPG não comprova uma trilha concluída.
+A title is a displayable personalization/achievement. Badges and verifiable certificates have their own criteria. A title bought in the RPG does not prove a completed trail.
 
-`TitlesShowcaseView.tsx` apresenta títulos; `profile-customization.ts` e seu serviço definem catálogo, personalização e concessão. Confira testes de regras de títulos ao mudar requisitos ou seleção.
+`TitlesShowcaseView.tsx` presents titles; `profile-customization.ts` and its service define the catalog, personalization and granting. Check the title rule tests when changing requirements or selection.
 
-`credentials/catalog.ts` define critérios; `repository.ts` verifica evidências e emite/consulta; `integrity.ts` protege snapshot; `pdf.ts` gera documento; `badge-art.ts` e `language-logos.ts` compartilham arte. Consulta pública diferencia validade, revogação e falha de integridade. QR aponta à verificação. Assinatura visual não é assinatura criptográfica; estimativa de conteúdo não deve ser anunciada como horas reais medidas.
+`credentials/catalog.ts` defines criteria; `repository.ts` verifies evidence and issues/queries; `integrity.ts` protects the snapshot; `pdf.ts` generates the document; `badge-art.ts` and `language-logos.ts` share the art. The public query tells validity, revocation and integrity failure apart. The QR code points to verification. A visual signature is not a cryptographic signature; the content estimate must not be announced as real measured hours.
 
 ## Ranking
 
-`learning/rewards.ts` define nível, faixas e desempate geral por XP/nome/ID. `leaderboard.ts`, `period-leaderboard.ts`, `xp-periods.ts` e `language-xp.ts` separam total, período e linguagem. Rankings diferentes podem legitimamente dar posições distintas à mesma pessoa. Não derive período subtraindo um número arbitrário do total. Veja [períodos](../ranking-periods.md).
+`learning/rewards.ts` defines level, tiers and the general tiebreak by XP/name/ID. `leaderboard.ts`, `period-leaderboard.ts`, `xp-periods.ts` and `language-xp.ts` separate total, period and language. Different rankings can legitimately give the same person different positions. Do not derive a period by subtracting an arbitrary number from the total. See [periods](../ranking-periods.md).
 
-## Notificações
+## Notifications
 
-`NotificationService` cria e consulta registros por destinatário, com visibilidade/bloqueios. `/api/notifications` e `/api/notifications/unread-count` sustentam lista e contador. Tipo, recurso e ator ajudam a construir destino; abrir o destino ainda exige autorização.
+`NotificationService` creates and queries records per recipient, with visibility/blocks. `/api/notifications` and `/api/notifications/unread-count` support the list and the counter. Type, resource and actor help build the destination; opening the destination still requires authorization.
 
-Registro persistido, estado lido e push são coisas distintas. Falha de push não apaga o registro confirmado. Notificação antiga pode apontar para recurso que mudou de estado. Operações repetíveis devem usar a identidade estável de evento disponível no domínio para evitar duplicações.
+A persisted record, a read state and a push are different things. A push failure does not erase the confirmed record. An old notification can point to a resource whose state has changed. Repeatable operations should use the stable event identity available in the domain to avoid duplicates.
 
-## Bate-papo
+## Chat
 
-`/messages`, `/api/messages` e `/api/messages/chats` apresentam conversas e histórico. A API identifica participantes e aplica bloqueios. Reações de mensagem têm associação própria, distinta de reação em post. `pagination.ts` oferece cursores, que não concedem permissão.
+`/messages`, `/api/messages` and `/api/messages/chats` present conversations and history. The API identifies participants and applies blocks. Message reactions have their own association, separate from post reactions. `pagination.ts` offers cursors, which do not grant permission.
 
-Carregar histórico não comprova entrega de envio novo. Erro de rede deve permitir recuperação sem afirmar sucesso. Teste acesso com dois participantes e uma terceira identidade sem permissão.
+Loading history does not prove delivery of a new message. A network error must allow recovery without claiming success. Test access with two participants and a third identity without permission.
 
-## Itens salvos
+## Bookmarks
 
-`/bookmarks` consulta referências salvas. `client/post-bookmarks.ts` coordena integração do cliente; a rota de bookmark do post valida mutações. Salvar não cria cópia independente nem torna conteúdo privado público. Exclusão ou mudança de visibilidade pode afetar disponibilidade posterior.
+`/bookmarks` queries saved references. `client/post-bookmarks.ts` coordinates the client integration; the post's bookmark route validates mutations. Saving does not create an independent copy or make private content public. Deletion or a change of visibility can affect later availability.
 
-## Configurações
+## Settings
 
-`settings/page.tsx` organiza conta, aparência, sons, idioma, bloqueados e ações de conta. Estado local serve à edição; persistência depende da API. Atualizações precisam invalidar o cache de usuário quando necessário.
+`settings/page.tsx` organizes account, appearance, sounds, language, blocked people and account actions. Local state serves editing; persistence depends on the API. Updates have to invalidate the user cache when needed.
 
-`theme.ts` sincroniza tema; `LanguageContext` fornece idioma/traduções; preferências de som controlam feedback. Configuração visual não concede papel administrativo. Dados do avatar de perfil e do personagem RPG possuem contratos diferentes.
+`theme.ts` synchronizes the theme; `LanguageContext` provides language/translations; sound preferences control feedback. A visual setting does not grant an administrative role. Profile avatar data and RPG character data have different contracts.
 
-## Administração e privacidade
+## Administration and privacy
 
-`/admin`, `/api/admin` e `admin.service.ts` tratam gestão; `security-audit.ts` registra ações sensíveis. Papel de avaliador depende do fluxo de candidatura; acesso de recrutador ainda depende da empresa. Auditoria registra ator/ação/recurso, sem copiar tokens, senhas ou conteúdo privado completo.
+`/admin`, `/api/admin` and `admin.service.ts` handle management; `security-audit.ts` records sensitive actions. The evaluator role depends on the application flow; recruiter access also depends on the company. The audit records actor/action/resource, without copying tokens, passwords or full private content.

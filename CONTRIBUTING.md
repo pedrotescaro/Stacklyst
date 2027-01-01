@@ -1,84 +1,49 @@
-# Como Contribuir para o Stacklyst
+# Contributing to Stacklyst
 
-Obrigado por se interessar em contribuir para o Stacklyst! Este documento serve para orientar o processo de contribuição, garantindo que o código permaneça limpo, seguro e funcional.
+Thank you for helping. This guide covers how to report a problem, suggest an idea and send a change.
 
-## Diretrizes e Processos
+## Report a bug
 
-### 1. Relatando Bugs (Bug Reports)
+[Open an issue](https://github.com/pedrotescaro/Stacklyst/issues/new/choose) with the **Bug report** template. Include the steps to reproduce it, what you expected, what happened instead, your browser and system, and any relevant error message.
 
-Se você encontrar algum bug ou comportamento inesperado, por favor abra uma issue utilizando nosso template de **Relatório de Bug (Bug Report)**. Certifique-se de incluir:
+## Suggest an idea
 
-- Passos claros para reproduzir o problema.
-- Comportamento esperado vs. comportamento observado.
-- Informações sobre o ambiente (versão do Node.js, sistema operacional, navegador).
-- Logs de console ou mensagens de erro relevantes.
+Use the **Feature request** template. Explain the problem first, then how you imagine it working and what you do today. For a large change, wait for an answer before writing the code.
 
-### 2. Propondo Funcionalidades (Feature Requests)
+## Set up your machine
 
-Quer propor uma melhoria ou uma nova funcionalidade? Abra uma issue utilizando o template de **Solicitação de Funcionalidade (Feature Request)**. Explique:
+Follow [Run it locally](README.md#run-it-locally).
 
-- Qual é a dor ou o problema resolvido.
-- A solução proposta detalhada.
-- Possíveis alternativas consideradas.
+## Code style
 
-### 3. Configuração Local (Setup Local)
+- **Prettier:** two spaces, single quotes and semicolons. `npm run format` formats the whole project.
+- **ESLint:** the code has to pass without errors.
+- **Pre-commit:** Husky and lint-staged check every commit.
+- **Text on the screen:** every sentence needs a Portuguese and an English version.
 
-Para configurar o ambiente de desenvolvimento localmente, siga estes passos:
+## Commits
 
-1. Faça o clone do repositório:
-   ```bash
-   git clone https://github.com/pedrotescaro/Stacklyst.git
-   cd Stacklyst
-   ```
-2. Instale as dependências:
-   ```bash
-   npm install
-   ```
-3. Copie o arquivo `.env.example` para `.env.local` e preencha as variáveis de ambiente necessárias (Supabase, Upstash, OpenAI, etc.):
-   ```bash
-   cp .env.example .env.local
-   ```
-4. Execute as migrações do banco de dados e o seed:
-   ```bash
-   npx prisma migrate dev
-   npx prisma db seed
-   ```
-5. Inicie o servidor de desenvolvimento:
-   ```bash
-   npm run dev
-   ```
+Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), in English:
 
-### 4. Padrões de Código (ESLint & Prettier)
+- `feat(feed):` a new feature
+- `fix(duels):` a bug fix
+- `docs(readme):` documentation
+- `style(profile):` formatting or visual changes that keep the behavior
+- `refactor(auth):` code changes that neither fix a bug nor add a feature
+- `test(trails):` tests
+- `ci(workflows):` CI and CD
 
-Garantimos a consistência do código por meio de formatação e linting automatizados:
+## What we do not accept
 
-- **Prettier**: Usamos uma configuração padronizada (2 espaços de indentação, aspas duplas, ponto-e-vírgula). Execute `npm run format` para formatar todo o projeto.
-- **ESLint**: O código deve passar em todas as regras sem avisos ou erros.
-- **Pre-commit**: Usamos Husky e `lint-staged` para garantir que apenas códigos limpos e formatados sejam commitados.
+- Code that breaks the lint or the build
+- Commits with generic messages, such as "adjustments" or "fix"
+- Real credentials or API keys
+- Changes in scope that were not discussed in an issue
+- Very large pull requests without a clear description
 
-### 5. Padrão de Commits (Conventional Commits)
+## Review
 
-Seus commits devem seguir a especificação [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/):
-
-- `feat(componente):` para novas funcionalidades.
-- `fix(componente):` para correções de bugs.
-- `docs(docs):` para alterações na documentação.
-- `style(estilos):` para mudanças de formatação e estilo visual sem alteração de comportamento.
-- `refactor(codigo):` para alterações de código que não corrigem bugs nem adicionam funcionalidades.
-- `test(testes):` para adicionar ou corrigir testes.
-- `ci(fluxos):` para mudanças em configurações de CI/CD.
-
-### 6. O que NÃO Aceitamos
-
-- Código sem formatação adequada ou que quebre o build/lint.
-- Commits com mensagens genéricas (ex: "ajustes", "fix").
-- Alterações que exponham credenciais ou chaves de API reais.
-- Modificações de escopo não discutidas previamente em issues.
-- Pull Requests gigantescos e sem descrição clara.
-
-### 7. Processo de Revisão (Review Process)
-
-1. Crie uma branch específica para sua alteração: `git checkout -b feat/nome-da-feature` ou `git checkout -b fix/nome-do-bug`.
-2. Certifique-se de que os testes locais passam (`npm test`) e o build também funciona (`npm run build`).
-3. Abra um Pull Request utilizando o nosso template de Pull Request.
-4. Aguarde a validação da CI e o review de pelo menos um mantenedor antes do merge.
+1. Create a branch: `git checkout -b feat/feature-name` or `git checkout -b fix/bug-name`.
+2. Check that `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` pass.
+3. Open a pull request with the template.
+4. Wait for CI and for a review from at least one maintainer.

@@ -1,9 +1,9 @@
-# Títulos arredondados e preenchidos
+# Rounded, filled titles
 
-Atualização de 30/10/2026. O componente web compartilhado `ProfileTitle` usa formato de pílula e fundo opaco na cor original do título. O texto e o ícone recebem uma cor com contraste mínimo de 4,5:1. “Iniciante” continua sem ícone.
+Update of October 30, 2026. The shared web component `ProfileTitle` uses a pill shape and an opaque background in the title's original color. The text and the icon receive a color with a minimum contrast of 4.5:1. “Iniciante” (Beginner) still has no icon.
 
-A apresentação é compartilhada por perfil, prévia de personalização, postagens, respostas, notificações e ranking. Os títulos não dependem mais da cor de fundo da página para definir sua aparência.
+The presentation is shared by profile, personalization preview, posts, replies, notifications and ranking. Titles no longer depend on the page's background color to define their appearance.
 
-Validação: 53 testes existentes passaram nas nove áreas/componentes verificados, além do ESLint (sem erros, apenas avisos existentes sobre imagens), TypeScript do build, build de produção e smoke test do executor. A fixture local renderizou 35 badges, cobrindo o catálogo padrão, cores adicionais e nome longo, em 320, 390 e 1440 px nos temas claro e escuro. Todos tiveram fundo opaco e raio de 999 px; Axe não encontrou violações WCAG A/AA e não houve overflow horizontal. Capturas e métricas: `.impeccable/review/title-pills/`.
+Validation: 53 existing tests passed in the nine areas/components checked, in addition to ESLint (no errors, only existing warnings about images), TypeScript of the build, the production build and the executor's smoke test. The local fixture rendered 35 badges, covering the default catalog, additional colors and a long name, at 320, 390 and 1440 px in the light and dark themes. All had an opaque background and a 999 px radius; Axe found no WCAG A/AA violations and there was no horizontal overflow. Captures and metrics: `.impeccable/review/title-pills/`.
 
-A verificação visual usa os componentes reais em uma fixture local, sem E2E autenticado em produção. Não houve mudança de esquema ou dados persistidos.
+The visual check uses the real components in a local fixture, without authenticated E2E in production. There was no change to the schema or to persisted data.

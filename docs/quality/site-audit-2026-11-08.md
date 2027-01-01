@@ -1,162 +1,162 @@
-# Auditoria funcional do Stacklyst — 8 de novembro de 2026
+# Functional audit of Stacklyst: November 8, 2026
 
-Base analisada: `3179aa28ed43be5771ba428a42c206aa4ec95179`, com as correções de badge e consulta de feed descritas abaixo. Site consultado: https://stacklyst.vercel.app.
+Base analyzed: `3179aa28ed43be5771ba428a42c206aa4ec95179`, with the badge and feed query fixes described below. Site consulted: https://stacklyst.vercel.app.
 
-## Resultado e abrangência
+## Result and scope
 
-Foram executados testes de componentes, APIs e regras de domínio; testes com PostgreSQL descartável; consultas somente de leitura ao banco configurado; requisições HTTP ao site publicado; executores reais de código; e inspeção visual do PDF afetado.
+The audit ran tests of components, APIs and domain rules; tests with a disposable PostgreSQL; read-only queries to the configured database; HTTP requests to the published site; real code executors; and a visual inspection of the affected PDF.
 
-| Verificação                                                                       | Resultado final                                                  |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Suíte principal                                                                   | 1552 aprovados; 0 falhas; 53 testes opcionais separados          |
-| Integrações opcionais em PostgreSQL isolado                                       | 52 aprovados, em 19 arquivos                                     |
-| Coleção editorial publicada, somente leitura                                      | 1 aprovado                                                       |
-| Testes adicionais que reproduzem problemas de denúncia, duelo e expiração de vaga | 5 reproduções confirmadas                                        |
-| Filtros de feed, caracteres especiais, paginação e contagem no PostgreSQL         | 1 aprovado, com rollback                                         |
-| Certificado afetado e renderização sem fontes do sistema                          | 1 aprovado; PDF renderizado e inspecionado                       |
-| Executores reais                                                                  | JavaScript, TypeScript, Python, Rust, Go e Java aprovados        |
-| TypeScript e build de produção                                                    | Aprovados, incluindo smoke do juiz e dos certificados compilados |
-| Lint global                                                                       | Sem erros; 411 avisos na execução inicial                        |
-| Arte de personagens do Mundinho                                                   | Verificação aprovada                                             |
+| Check                                                                   | Final result                                                            |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Main suite                                                              | 1552 passed; 0 failures; 53 separate optional tests                     |
+| Optional integrations on an isolated PostgreSQL                         | 52 passed, in 19 files                                                  |
+| Published editorial collection, read-only                               | 1 passed                                                                |
+| Additional tests that reproduce report, duel and job expiry problems    | 5 reproductions confirmed                                               |
+| Feed filters, special characters, pagination and counting in PostgreSQL | 1 passed, with rollback                                                 |
+| Affected certificate and rendering without system fonts                 | 1 passed; PDF rendered and inspected                                    |
+| Real executors                                                          | JavaScript, TypeScript, Python, Rust, Go and Java passed                |
+| TypeScript and production build                                         | Passed, including the smoke test of the compiled judge and certificates |
+| Global lint                                                             | No errors; 411 warnings in the initial run                              |
+| Mundinho character art                                                  | Check passed                                                            |
 
-Os 53 testes opcionais da suíte principal foram exercitados separadamente: 52 no ambiente isolado e 1 por leitura da coleção já publicada. Os testes de reprodução de problemas confirmam o comportamento defeituoso atual; sua aprovação não significa que esses problemas foram corrigidos.
+The main suite's 53 optional tests were exercised separately: 52 in the isolated environment and 1 by reading the collection already published. The tests that reproduce problems confirm the current defective behavior; their passing does not mean those problems were fixed.
 
-### Cobertura por área
+### Coverage by area
 
-| Área                              | O que foi verificado                                                                                                                                       | Limite da evidência                                                                                                     |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Vagas e recrutamento              | Listagem pública, filtros, detalhes, candidatura e painel em testes de componentes; isolamento de empresas, etapas, feedback e notificações com PostgreSQL | Nenhuma candidatura foi enviada a uma empresa real durante a auditoria                                                  |
-| Denúncias e administração         | Proteção de acesso, exclusão de publicação denunciada, cascatas, registro de auditoria e preservação do último administrador                               | A criação de denúncias problemáticas foi reproduzida com dependências simuladas; não houve denúncia real contra usuário |
-| Lições e exercícios               | Catálogo, soluções de referência JS/TS no sandbox, execução em seis linguagens, gravação de progresso, concorrência e idempotência de XP                   | Programa simples e lições de smoke não cobrem todo código possível enviado por usuários                                 |
-| Duelos e avaliações               | Matchmaking, julgamento, critérios de empate, atomicidade, fila de avaliadores e notificações; execução dos módulos compilados                             | Não foi realizada uma partida entre duas sessões reais do site publicado                                                |
-| Eventos                           | Listagem e contratos das rotas; consulta real aos desafios do evento existente                                                                             | A rota de desafios retorna 500 em produção, conforme achado A01                                                         |
-| Feed, perfis, chat e notificações | Testes de componentes, paginação, busca, privacidade, bloqueio bidirecional, favoritos, mensagens e persistência em PostgreSQL                             | Sessão autenticada no navegador não foi percorrida visualmente                                                          |
-| Certificados e badges             | Integridade do registro, emissão idempotente, revogação, arte por linguagem, links e QR do PDF; correção e comparação visual do caso informado             | A aparência corrigida precisa ser servida pelo deployment que contém a alteração                                        |
-| Mundinho e arena                  | Regras, inventário, desafios, partida com estado autoritativo no PostgreSQL e verificação dos sprites                                                      | Não equivale a validação em todos os aparelhos físicos                                                                  |
+| Area                                   | What was checked                                                                                                                                       | Limit of the evidence                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Jobs and recruiting                    | Public listing, filters, details, application and panel in component tests; isolation of companies, stages, feedback and notifications with PostgreSQL | No application was sent to a real company during the audit                                                              |
+| Reports and administration             | Access protection, deletion of a reported post, cascades, audit record and preservation of the last administrator                                      | The creation of problematic reports was reproduced with simulated dependencies; there was no real report against a user |
+| Lessons and exercises                  | Catalog, JS/TS reference solutions in the sandbox, runs in six languages, progress recording, concurrency and XP idempotency                           | A simple program and smoke lessons do not cover every possible code submitted by users                                  |
+| Duels and evaluations                  | Matchmaking, judging, tiebreak criteria, atomicity, evaluator queue and notifications; running the compiled modules                                    | No match between two real sessions of the published site was held                                                       |
+| Events                                 | Listing and route contracts; a real query of the challenges of the existing event                                                                      | The challenges route returns 500 in production, according to finding A01                                                |
+| Feed, profiles, chat and notifications | Component tests, pagination, search, privacy, two-way blocking, favorites, messages and persistence in PostgreSQL                                      | An authenticated session in the browser was not walked through visually                                                 |
+| Certificates and badges                | Integrity of the record, idempotent issuing, revocation, art per language, links and QR of the PDF; fix and visual comparison of the reported case     | The corrected appearance has to be served by the deployment that contains the change                                    |
+| Mundinho and arena                     | Rules, inventory, challenges, a match with authoritative state in PostgreSQL and the sprite check                                                      | Not equivalent to validation on all physical devices                                                                    |
 
-## Problemas confirmados que permanecem abertos
+## Confirmed problems that remain open
 
-### A01 — Desafios de eventos retornam erro 500
+### A01: Event challenges return error 500
 
-**Prioridade: alta. Evidência: HTTP real e consulta ao banco.**
+**Priority: high. Evidence: real HTTP and a database query.**
 
-`GET /api/events/[evento existente]/challenges` respondeu `500 INTERNAL_ERROR`. A comparação dos 61 modelos Prisma com o banco configurado encontrou a ausência da tabela `EventChallenge`; nenhuma coluna esperada dos demais modelos ou valor esperado dos enums estava ausente. O histórico consultado não registra como aplicada a migration `20260914233000_add_event_challenges`.
+`GET /api/events/[evento existente]/challenges` (an existing event) answered `500 INTERNAL_ERROR`. The comparison of the 61 Prisma models with the configured database found that the `EventChallenge` table was missing; no expected column of the other models or expected value of the enums was missing. The history consulted does not record the migration `20260914233000_add_event_challenges` as applied.
 
-O serviço consulta diretamente essa tabela tanto para listar quanto para substituir desafios. A listagem geral de eventos responde 200, portanto ela não comprova que o detalhe de desafios funciona.
+The service queries that table directly both to list and to replace challenges. The general event listing answers 200, so it does not prove that the challenge detail works.
 
-Fontes: [serviço](../../src/services/event-challenge.service.ts#L43), [rota](../../src/app/api/events/[id]/challenges/route.ts#L7), [migration existente](../../prisma/migrations/20260914233000_add_event_challenges/migration.sql#L2).
+Sources: [service](../../src/services/event-challenge.service.ts#L43), [route](../../src/app/api/events/[id]/challenges/route.ts#L7), [existing migration](../../prisma/migrations/20260914233000_add_event_challenges/migration.sql#L2).
 
-**Ação recomendada:** reconciliar o histórico e o esquema do ambiente que atende o site usando a migration existente, e testar leitura e edição de desafios com um evento de teste. Nenhuma migration foi aplicada ao banco remoto nesta auditoria.
+**Recommended action:** reconcile the history and the schema of the environment that serves the site using the existing migration, and test reading and editing challenges with a test event. No migration was applied to the remote database in this audit.
 
-### A02 — Etapas técnicas das vagas não conduzem à atividade
+### A02: The technical stages of jobs do not lead to the activity
 
-**Prioridade: alta para o fluxo de recrutamento técnico. Classificação: lacuna funcional.**
+**Priority: high for the technical recruiting flow. Classification: functional gap.**
 
-O modelo aceita `challenge_id`, mas os pontos encontrados no código apenas recebem e armazenam esse valor. O candidato recebe orientação para consultar o feedback da empresa; a tela não oferece uma ação associada para iniciar/submeter o desafio da candidatura nem vincula o duelo à etapa. Na vaga existente consultada, as etapas técnicas também não possuem `challenge_id`.
+The model accepts `challenge_id`, but the points found in the code only receive and store that value. Candidates are told to check the company's feedback; the screen does not offer an associated action to start/submit the application's challenge and does not link the duel to the stage. In the existing job consulted, the technical stages do not have a `challenge_id` either.
 
-A candidatura, a mudança de etapa e o feedback funcionaram nos testes. O fluxo técnico completo, do convite à atividade até o retorno do resultado à candidatura, não está implementado nesses caminhos.
+The application, the stage change and the feedback worked in the tests. The complete technical flow, from the invitation to the activity to the result returning to the application, is not implemented in these paths.
 
-Fontes: [persistência da etapa](../../src/services/job.service.ts#L238), [orientações ao candidato](../../src/app/jobs/[id]/JobDetailContent.tsx#L61), [modelo](../../prisma/schema.prisma#L478).
+Sources: [stage persistence](../../src/services/job.service.ts#L238), [guidance to the candidate](../../src/app/jobs/[id]/JobDetailContent.tsx#L61), [model](../../prisma/schema.prisma#L478).
 
-**Ação recomendada:** definir a atividade de cada etapa, validar o vínculo e disponibilizar a ação ao candidato; registrar o resultado no processo seletivo com os controles de acesso correspondentes.
+**Recommended action:** define the activity of each stage, validate the link and make the action available to the candidate; record the result in the hiring process with the corresponding access controls.
 
-### A03 — Limite de execução dos duelos vira falha genérica
+### A03: The duel execution limit becomes a generic failure
 
-**Prioridade: média. Evidência: reprodução das rotas com o limitador excedido.**
+**Priority: medium. Evidence: reproduction of the routes with the limiter exceeded.**
 
-Na submissão, `RateLimitError` é capturado pelo `catch` genérico e se transforma em resposta 500. Na execução de teste, o erro sai da função sem uma resposta HTTP tratada. O usuário deveria receber 429 e uma orientação de espera, não uma mensagem genérica de falha do servidor.
+In the submission, `RateLimitError` is caught by the generic `catch` and becomes a 500 response. In the test run, the error leaves the function without a handled HTTP response. The user should receive a 429 and guidance to wait, not a generic server failure message.
 
-Fontes: [submissão](../../src/app/api/duels/[id]/solution/route.ts#L113), [execução](../../src/app/api/duels/[id]/run/route.ts#L23).
+Sources: [submission](../../src/app/api/duels/[id]/solution/route.ts#L113), [run](../../src/app/api/duels/[id]/run/route.ts#L23).
 
-**Ação recomendada:** padronizar o tratamento de erros dessas rotas e preservar status 429 e informações de nova tentativa. Não foi necessário exceder a quota de uma conta real para reproduzir o problema.
+**Recommended action:** standardize the error handling of these routes and preserve status 429 and the retry information. It was not necessary to exceed the quota of a real account to reproduce the problem.
 
-### A04 — Denúncias têm falhas de validação e concorrência
+### A04: Reports have validation and concurrency failures
 
-**Prioridade: média. Evidência: duas reproduções controladas.**
+**Priority: medium. Evidence: two controlled reproductions.**
 
-Enviar um motivo que não é string, como `{ "reason": 123 }`, chega a `reason.trim()` e retorna 500 em vez de 400. O caminho `findFirst` seguido de `create` também pode colidir com a restrição única quando duas requisições da mesma denúncia ocorrem juntas; a violação `P2002` é convertida em 500.
+Sending a reason that is not a string, such as `{ "reason": 123 }`, reaches `reason.trim()` and returns 500 instead of 400. The path of `findFirst` followed by `create` can also collide with the unique constraint when two requests for the same report happen together; the `P2002` violation is converted to 500.
 
-Fontes: [validação](../../src/app/api/posts/[id]/report/route.ts#L17), [consulta e criação](../../src/app/api/posts/[id]/report/route.ts#L31), [restrição única](../../prisma/schema.prisma#L1223).
+Sources: [validation](../../src/app/api/posts/[id]/report/route.ts#L17), [query and creation](../../src/app/api/posts/[id]/report/route.ts#L31), [unique constraint](../../prisma/schema.prisma#L1223).
 
-**Ação recomendada:** validar tipo e tamanho do motivo e usar uma operação idempotente sobre a chave única existente.
+**Recommended action:** validate the type and size of the reason and use an idempotent operation on the existing unique key.
 
-### A05 — Falta encerrar uma denúncia mantendo a publicação
+### A05: There is no way to close a report while keeping the post
 
-**Prioridade: média. Classificação: lacuna funcional de moderação.**
+**Priority: medium. Classification: functional moderation gap.**
 
-O painel oferece visualizar e excluir a publicação. A API administrativa oferece GET e DELETE associado à exclusão do post. Não existe ação para concluir uma análise improcedente preservando a publicação, com motivo e registro da decisão.
+The panel offers viewing and deleting the post. The administrative API offers GET and a DELETE associated with deleting the post. There is no action to conclude an unfounded report while preserving the post, with a reason and a record of the decision.
 
-Fontes: [API administrativa](../../src/app/api/admin/reports/route.ts#L18), [painel](../../src/app/admin/AdminContent.tsx#L813), [ação disponível no serviço](../../src/services/admin.service.ts#L252).
+Sources: [administrative API](../../src/app/api/admin/reports/route.ts#L18), [panel](../../src/app/admin/AdminContent.tsx#L813), [action available in the service](../../src/services/admin.service.ts#L252).
 
-**Ação recomendada:** acrescentar resolução da denúncia, separada da exclusão do conteúdo, e registrar a decisão de moderação.
+**Recommended action:** add a resolution of the report, separate from deleting the content, and record the moderation decision.
 
-### A06 — Filtros inválidos de vagas retornam 500 em produção
+### A06: Invalid job filters return 500 in production
 
-**Prioridade: média. Evidência: requisições HTTP reais.**
+**Priority: medium. Evidence: real HTTP requests.**
 
-`/api/jobs?level=INVALID` e `/api/jobs?status=INVALID` retornaram 500. Os parâmetros são convertidos por cast TypeScript, que não faz validação em runtime. A rota válida `/api/jobs` respondeu 200.
+`/api/jobs?level=INVALID` and `/api/jobs?status=INVALID` returned 500. The parameters are converted by a TypeScript cast, which does no validation at runtime. The valid route `/api/jobs` answered 200.
 
-Fonte: [parâmetros da listagem](../../src/app/api/jobs/route.ts#L45).
+Source: [listing parameters](../../src/app/api/jobs/route.ts#L45).
 
-**Ação recomendada:** validar enums antes da consulta e responder 400 para valores desconhecidos. O problema é de entrada da API; não foi demonstrado que as opções válidas da interface falhem.
+**Recommended action:** validate enums before the query and answer 400 for unknown values. The problem is in the API's input; it was not demonstrated that the interface's valid options fail.
 
-### A07 — Uma vaga vencida ainda aceita candidatura se o status permanecer OPEN
+### A07: An expired job still accepts applications if the status stays OPEN
 
-**Prioridade: média. Evidência: reprodução controlada; não há vaga vencida OPEN nos dados consultados.**
+**Priority: medium. Evidence: controlled reproduction; there is no expired OPEN job in the data consulted.**
 
-O serviço verificou apenas `status === 'OPEN'` e aceitou uma candidatura sintética para uma vaga cujo `expires_at` estava no passado. A existência do campo de vencimento não é respeitada nesse caminho.
+The service checked only `status === 'OPEN'` and accepted a synthetic application for a job whose `expires_at` was in the past. The expiry field is not respected in this path.
 
-Fontes: [aceitação de candidatura](../../src/services/job.service.ts#L278), [campo de expiração](../../prisma/schema.prisma#L469).
+Sources: [acceptance of an application](../../src/services/job.service.ts#L278), [expiry field](../../prisma/schema.prisma#L469).
 
-**Ação recomendada:** aplicar a mesma regra de vencimento na listagem, no detalhe e na gravação da candidatura.
+**Recommended action:** apply the same expiry rule in the listing, in the details and when writing the application.
 
-### A08 — O CI não é disparado por push direto na main
+### A08: The CI is not triggered by a direct push to main
 
-**Prioridade: média, operacional. Evidência: configuração do repositório.**
+**Priority: medium, operational. Evidence: repository configuration.**
 
-O workflow de CI está configurado apenas para `pull_request` com destino à main. Um push direto, como o usado na publicação anterior, dispara o deployment da Vercel, mas não essa suíte de testes do GitHub Actions.
+The CI workflow is configured only for `pull_request` targeting main. A direct push, like the one used in the earlier release, triggers the Vercel deployment, but not this GitHub Actions test suite.
 
-Fonte: [workflow](../../.github/workflows/ci.yml#L3).
+Source: [workflow](../../.github/workflows/ci.yml#L3).
 
-**Ação recomendada:** executar o CI também em `push` para a main ou exigir o fluxo de pull request com as verificações aplicáveis.
+**Recommended action:** also run the CI on `push` to main or require the pull request flow with the applicable checks.
 
-## Correções realizadas nesta sessão
+## Fixes made in this session
 
-### Badge no certificado
+### Badge on the certificate
 
-O certificado público indicado pelo usuário foi conferido: linguagem Python, tipo `practice`, legenda correta **PRÁTICA CONCLUÍDA**. O PDF remoto reproduzia a fita com quadradinhos.
+The public certificate pointed out by the user was checked: Python language, type `practice`, correct caption **PRÁTICA CONCLUÍDA** (Practice completed). The remote PDF reproduced the ribbon with little squares.
 
-A arte compartilhada usava `<text>` dentro do SVG que o servidor rasteriza. A correção substitui somente essa legenda por contornos vetoriais derivados de `Sora-Bold.ttf`, já incluída no projeto. Mantém o logo original da linguagem, cores, composição, acessibilidade pelo título da SVG e os dados imutáveis da credencial.
+The shared art used `<text>` inside the SVG that the server rasterizes. The fix replaces only that caption with vector outlines derived from `Sora-Bold.ttf`, already included in the project. It keeps the language's original logo, colors, composition, accessibility through the SVG title and the immutable data of the credential.
 
-Foi acrescentado um gerador reproduzível, com validação de glifos, largura e modo `--check`. As seis legendas foram testadas. O mesmo certificado foi regenerado, seu hash de integridade foi validado e o PDF foi renderizado com Poppler. A badge também produziu PNGs idênticos em processos com fontes normais e com configuração Fontconfig vazia.
+A reproducible generator was added, with validation of glyphs and width and a `--check` mode. The six captions were tested. The same certificate was regenerated, its integrity hash was validated and the PDF was rendered with Poppler. The badge also produced identical PNGs in processes with normal fonts and with an empty Fontconfig configuration.
 
-Arquivos: [renderizador](../../src/lib/credentials/badge-art.ts#L140), contornos gerados (`badge-lettering.ts`) e gerador (`build-credential-badge-lettering.mjs`), removidos depois com a fita das badges.
+Files: [renderer](../../src/lib/credentials/badge-art.ts#L140), generated outlines (`badge-lettering.ts`) and generator (`build-credential-badge-lettering.mjs`), removed later along with the badge ribbon.
 
-### Consulta vazia nos testes de busca
+### Empty query in the search tests
 
-A alteração anterior de feeds acrescentava `{}` ao array `AND` mesmo sem haver uma definição de feed. Isso quebrou duas expectativas estruturais em `post-search.test.ts`, mas não demonstrava perda dos filtros de busca ou privacidade. O serviço agora acrescenta condições de preferências apenas quando existe um feed selecionado. As expectativas originais são preservadas, sem enfraquecer os testes.
+The earlier feed change added `{}` to the `AND` array even without a feed definition. This broke two structural expectations in `post-search.test.ts`, but did not demonstrate a loss of the search or privacy filters. The service now adds preference conditions only when there is a selected feed. The original expectations are preserved, without weakening the tests.
 
-Fonte: [consulta](../../src/services/post.service.ts#L271).
+Source: [query](../../src/services/post.service.ts#L271).
 
-## Ambiente, limitações e evidências
+## Environment, limitations and evidence
 
-- O Docker/PostgreSQL de teste foi dedicado a esta auditoria, limitado ao localhost. As gravações e exclusões de teste ficaram nesse ambiente; as consultas ao banco configurado do projeto foram somente de leitura.
-- O controle do Chrome foi encerrado pela ferramenta porque ela não conseguiu confirmar a URL atual no Windows. A auditoria não inclui uma navegação visual autenticada de ponta a ponta em produção. Requisições HTTP sem sessão confirmaram 401 nas APIs administrativas e 307 para login nas páginas privadas consultadas.
-- A primeira execução geral teve 5 falhas: duas expectativas de busca e três timeouts. Os dois testes de PDF passaram isoladamente; o exemplo Python passou fora do sandbox. O ajuste de consulta e a execução final estão contabilizados acima.
-- Os testes funcionais passaram em seus ambientes, mas os achados A01–A08 permanecem abertos conforme a evidência individual. Em particular, tabelas presentes no banco descartável não comprovam que a migration foi aplicada ao site publicado.
-- Logs e JSONs de diagnóstico ficam em `.tmp/site-audit-*`. Eles incluem as execuções principal e de integração, respostas HTTP resumidas, inventário de esquema, executores e renderização do certificado. Credenciais de conexão e dados privados de candidatos não são reproduzidos neste relatório.
+- The test Docker/PostgreSQL was dedicated to this audit, limited to localhost. Test writes and deletions stayed in that environment; the queries to the project's configured database were read-only.
+- Chrome control was ended by the tool because it could not confirm the current URL on Windows. The audit does not include an end-to-end authenticated visual walkthrough in production. HTTP requests without a session confirmed 401 in the administrative APIs and 307 to the login on the private pages consulted.
+- The first general run had 5 failures: two search expectations and three timeouts. The two PDF tests passed in isolation; the Python example passed outside the sandbox. The query adjustment and the final run are counted above.
+- The functional tests passed in their environments, but findings A01–A08 remain open according to the individual evidence. In particular, tables present in the disposable database do not prove that the migration was applied to the published site.
+- Diagnostic logs and JSONs are in `.tmp/site-audit-*`. They include the main and integration runs, summarized HTTP responses, the schema inventory, executors and the rendering of the certificate. Connection credentials and candidates' private data are not reproduced in this report.
 
-Ordem sugerida de trabalho: restaurar desafios de eventos; completar o vínculo das etapas técnicas; corrigir as respostas de quota e denúncias; adicionar resolução improcedente; tratar filtros e expiração de vagas; ajustar o disparo do CI.
+Suggested order of work: restore event challenges; complete the link of the technical stages; fix the quota and report responses; add the unfounded resolution; handle filters and job expiry; adjust the CI trigger.
 
-## Resolução dos problemas da auditoria (A01 a A08)
+## Resolution of the audit's problems (A01 to A08)
 
-Todos os oito problemas identificados na auditoria foram corrigidos e validados:
+All eight problems identified in the audit were fixed and validated:
 
-- **A01 (Desafios de eventos):** Migration `20261108161652_restore_event_challenges` criada e aplicada com Row Level Security (RLS) habilitada e reconciliação no histórico do Prisma. A rota `/api/events/[id]/challenges` responde 200 com a coleção de desafios e limites.
-- **A02 (Etapas técnicas de vagas):** Implementado serviço `JobActivityService` e componentes `JobStageActivity` e `JobStageAssignments`, permitindo que recrutadores vinculem exercícios ou duelos a etapas seletivas, que candidatos iniciem e concluam suas atividades e que as notas persistam diretamente no processo seletivo.
-- **A03 (Quota de duelos 429):** Rotas de execução e submissão de duelos agora tratam `RateLimitError` propagando o status HTTP 429, cabeçalho `Retry-After` e mensagem legível ao usuário.
-- **A04 (Validação e concorrência em denúncias):** Esquema Zod adicionado para validar tipo e tamanho do motivo (1 a 1000 caracteres) e tratamento idempotente de concorrência sobre a restrição única.
-- **A05 (Resolução de denúncias sem exclusão):** Adicionada rota PATCH `/api/admin/reports` e ação no painel administrativo para encerrar denúncia improcedente com justificativa obrigatória e evento de auditoria, mantendo o post intacto.
-- **A06 (Filtros de vagas inválidos):** Parâmetros de consulta (`level`, `modality`, `contract`, `status`) validados via Zod na rota `/api/jobs`, rejeitando valores desconhecidos com HTTP 400.
-- **A07 (Expiração de vagas):** Verificação de `expires_at` integrada à listagem pública e ao envio de candidatura, rejeitando candidaturas para vagas vencidas com código `JOB_CLOSED` (HTTP 409).
-- **A08 (Disparo do CI):** Configurado evento `push: branches: [main]` no workflow `.github/workflows/ci.yml`.
+- **A01 (Event challenges):** Migration `20261108161652_restore_event_challenges` created and applied with Row Level Security (RLS) enabled and reconciliation in the Prisma history. The route `/api/events/[id]/challenges` answers 200 with the collection of challenges and limits.
+- **A02 (Technical stages of jobs):** Implemented the `JobActivityService` service and the `JobStageActivity` and `JobStageAssignments` components, letting recruiters link exercises or duels to hiring stages, candidates start and complete their activities, and scores persist directly in the hiring process.
+- **A03 (Duel quota 429):** The duel run and submission routes now handle `RateLimitError` by propagating HTTP status 429, the `Retry-After` header and a readable message to the user.
+- **A04 (Validation and concurrency in reports):** A Zod schema was added to validate the type and size of the reason (1 to 1000 characters), with idempotent handling of concurrency on the unique constraint.
+- **A05 (Resolving reports without deletion):** Added a PATCH route `/api/admin/reports` and an action in the administrative panel to close an unfounded report with a mandatory justification and an audit event, keeping the post intact.
+- **A06 (Invalid job filters):** Query parameters (`level`, `modality`, `contract`, `status`) validated through Zod in the `/api/jobs` route, rejecting unknown values with HTTP 400.
+- **A07 (Job expiry):** The `expires_at` check was integrated into the public listing and the submission of applications, rejecting applications to expired jobs with the code `JOB_CLOSED` (HTTP 409).
+- **A08 (CI trigger):** Configured the `push: branches: [main]` event in the `.github/workflows/ci.yml` workflow.

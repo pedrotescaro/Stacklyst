@@ -1,52 +1,52 @@
-# Áudio original do Blue Star RPG no Meu Mundinho
+# Original Blue Star RPG audio in Meu Mundinho
 
-O arquivo fornecido pelo usuário, `BlueStar_RPG.zip`, contém `data.win`, `options.ini` e `rpg.exe`. A extração lê somente os dados do ZIP; não executa o jogo. O segundo arquivo fornecido, `Tutorial 3 - RPG (Mais recente) (1).rar`, contém sprites PNG e não contém áudio.
+The file supplied by the user, `BlueStar_RPG.zip`, contains `data.win`, `options.ini` and `rpg.exe`. The extraction reads only the data of the ZIP; it does not run the game. The second file supplied, `Tutorial 3 - RPG (Mais recente) (1).rar`, contains PNG sprites and no audio.
 
-## Engenharia reversa e proveniência
+## Reverse engineering and provenance
 
-O `data.win` usa um contêiner GameMaker `FORM`. A análise dos chunks encontrou 22 descrições em `SOND` e 22 amostras WAV PCM incorporadas em `AUDO`. Cada descrição de som tem o nome original e, no deslocamento `+32`, o índice da amostra em `AUDO`. Os nomes não foram inferidos pelo conteúdo sonoro.
+`data.win` uses a GameMaker `FORM` container. The analysis of the chunks found 22 descriptions in `SOND` and 22 embedded WAV PCM samples in `AUDO`. Each sound description has the original name and, at offset `+32`, the index of the sample in `AUDO`. The names were not inferred from the sound content.
 
-O script `scripts/extract-bluestar-audio.py` verifica o envelope, os limites dos chunks, o grupo/índice da amostra e a assinatura WAV antes de converter os 13 recursos utilizados. A entrada `gml_Object_oGame_Create_0` referencia o som 17 (`musica_muito_balaco_baco`); os eventos do boss referenciam o som 19 (`boss_ta_legal`). A associação das faixas aos nomes originais também foi conferida diretamente em `SOND` → `AUDO`.
+The script `scripts/extract-bluestar-audio.py` checks the envelope, the chunk limits, the group/index of the sample and the WAV signature before converting the 13 resources used. The entry `gml_Object_oGame_Create_0` references sound 17 (`musica_muito_balaco_baco`); the boss events reference sound 19 (`boss_ta_legal`). The association of the tracks with the original names was also checked directly in `SOND` → `AUDO`.
 
-`public/assets/mundinho/audio/manifest.json` registra SHA-256 do ZIP, do `data.win`, do WAV original e do MP3 entregue, além de índice, offset, duração, canais e tamanho. O ZIP fornecido não contém arquivo de licença; o manifest registra proveniência, sem atribuir uma licença nova ao material.
+`public/assets/mundinho/audio/manifest.json` records the SHA-256 of the ZIP, of `data.win`, of the original WAV and of the delivered MP3, in addition to index, offset, duration, channels and size. The supplied ZIP does not contain a license file; the manifest records provenance, without assigning a new license to the material.
 
-Para reproduzir, na raiz do projeto, forneça um FFmpeg com demuxer WAV e encoder `libmp3lame`:
+To reproduce, at the root of the project, provide an FFmpeg with a WAV demuxer and the `libmp3lame` encoder:
 
 ```powershell
-python scripts/extract-bluestar-audio.py --source "C:\Users\PEDRO\Downloads\BlueStar_RPG.zip" --ffmpeg "CAMINHO\ffmpeg.exe"
+python scripts/extract-bluestar-audio.py --source "PATH\BlueStar_RPG.zip" --ffmpeg "PATH\ffmpeg.exe"
 ```
 
-As faixas usam MP3 de 128 kb/s e os efeitos de 96 kb/s, preservando canais e frequência de amostragem. São 2.567.669 bytes em 13 arquivos; os WAVs e o executável não são distribuídos com a aplicação.
+The tracks use 128 kb/s MP3 and the effects 96 kb/s, preserving channels and sample rate. They are 2,567,669 bytes in 13 files; the WAVs and the executable are not distributed with the application.
 
-## Aplicação no jogo
+## Use in the game
 
-| Momento no Meu Mundinho      | Nome original              | Arquivo         | Duração original |
-| ---------------------------- | -------------------------- | --------------- | ---------------- |
-| Exploração e batalhas comuns | `musica_muito_balaco_baco` | `world.mp3`     | 102,701 s        |
-| Guardião da Fenda            | `boss_ta_legal`            | `boss.mp3`      | 29,597 s         |
-| Derrota                      | `game_over`                | `defeat.mp3`    | 24,059 s         |
-| Início de confronto          | `Explosion17`              | `encounter.mp3` | 0,258 s          |
-| Seleção / erro de ataque     | `Blip_Select35`            | `select.mp3`    | 0,115 s          |
-| Ataque                       | `Laser_Shoot27`            | `attack.mp3`    | 0,431 s          |
-| Acerto                       | `hit0`                     | `hit.mp3`       | 1,750 s          |
-| Dano recebido                | `Hit_Hurt`                 | `hurt.mp3`      | 0,180 s          |
-| Cura                         | `Powerup`                  | `heal.mp3`      | 0,275 s          |
-| Vitória                      | `levelup`                  | `victory.mp3`   | 0,606 s          |
-| Fuga / poupar o boss         | `Powerup33`                | `flee.mp3`      | 0,371 s          |
-| Projéteis do boss            | `Laser_Shoot21`            | `volley.mp3`    | 0,240 s          |
-| Conversa com o boss          | `voice1`                   | `talk.mp3`      | 0,365 s          |
+| Moment in Meu Mundinho            | Original name              | File            | Original duration |
+| --------------------------------- | -------------------------- | --------------- | ----------------- |
+| Exploration and common battles    | `musica_muito_balaco_baco` | `world.mp3`     | 102,701 s         |
+| Guardião da Fenda (Rift Guardian) | `boss_ta_legal`            | `boss.mp3`      | 29,597 s          |
+| Defeat                            | `game_over`                | `defeat.mp3`    | 24,059 s          |
+| Start of a confrontation          | `Explosion17`              | `encounter.mp3` | 0,258 s           |
+| Selection / attack error          | `Blip_Select35`            | `select.mp3`    | 0,115 s           |
+| Attack                            | `Laser_Shoot27`            | `attack.mp3`    | 0,431 s           |
+| Hit                               | `hit0`                     | `hit.mp3`       | 1,750 s           |
+| Damage received                   | `Hit_Hurt`                 | `hurt.mp3`      | 0,180 s           |
+| Healing                           | `Powerup`                  | `heal.mp3`      | 0,275 s           |
+| Victory                           | `levelup`                  | `victory.mp3`   | 0,606 s           |
+| Flee / spare the boss             | `Powerup33`                | `flee.mp3`      | 0,371 s           |
+| Boss projectiles                  | `Laser_Shoot21`            | `volley.mp3`    | 0,240 s           |
+| Conversation with the boss        | `voice1`                   | `talk.mp3`      | 0,365 s           |
 
-A tabela descreve a adaptação dos efeitos aos eventos existentes do Meu Mundinho; não afirma que toda ação tem a mesma associação no jogo de origem. Seleção/erro e fuga/poupar compartilham amostras com volumes próprios.
+The table describes how the effects were adapted to the existing events of Meu Mundinho; it does not claim that every action has the same association in the source game. Selection/error and flee/spare share samples with their own volumes.
 
-`BattleAudio` substitui os osciladores sintéticos por amostras decodificadas em `AudioBuffer`. As músicas usam `AudioBufferSourceNode.loop`, com prioridade do boss e uma única faixa ativa. As amostras são carregadas somente depois de um gesto e ficam em cache na sessão; a música de derrota é carregada quando necessária. Falhas de download/decodificação não interrompem o jogo e a próxima interação pode tentar carregar a música novamente.
+`BattleAudio` replaces the synthetic oscillators with samples decoded into `AudioBuffer`. The music uses `AudioBufferSourceNode.loop`, with priority for the boss and a single active track. Samples are loaded only after a gesture and stay cached in the session; the defeat music is loaded when needed. Download/decoding failures do not interrupt the game and the next interaction can try to load the music again.
 
-Silenciar, enviar o app para segundo plano e desmontar a tela cancelam fontes e pedidos pendentes de reprodução. Navegar para outra cena cancela a música longa de derrota, preservando os efeitos curtos da transição. Reiniciar uma luta também cancela a derrota anterior, mesmo quando a tela continua sendo `boss` ou `battle`.
+Muting, sending the app to the background and unmounting the screen cancel sources and pending playback requests. Navigating to another scene cancels the long defeat music, preserving the short transition effects. Restarting a fight also cancels the earlier defeat, even when the screen is still `boss` or `battle`.
 
-O builder mobile incorpora os mesmos MP3 como dados locais. O decodificador transforma o base64 diretamente em bytes: a política `connect-src 'none'` do documento offline continua intacta.
+The mobile builder embeds the same MP3s as local data. The decoder turns the base64 directly into bytes: the offline document's `connect-src 'none'` policy remains intact.
 
-## Validação
+## Validation
 
-- Testes de ciclo de vida verificam desbloqueio por gesto, seleção das faixas, ausência de sobreposição, carregamentos fora de ordem, pausa/saída do boss, mute, segundo plano, descarte, transições, tentativas após falha e reinício após derrota.
-- O teste dos recursos confere os hashes de todos os MP3 e a associação do boss ao som 19 / áudio 1 e do mundo ao som 17 / áudio 14.
-- O navegador Chromium decodificou os MP3 reais e executou os componentes `World` e `VeilBoss`, incluindo mudança de faixa, mute, segundo plano e retorno ao mapa. Evidência: `artifacts/mundinho/rock-audio-repair/browser-check.json`.
-- A validação local do documento mobile não equivale a teste de reprodução em aparelho Android/iOS.
+- Lifecycle tests check unlocking by gesture, track selection, no overlap, out of order loading, pausing/leaving the boss, mute, background, disposal, transitions, attempts after a failure and restart after defeat.
+- The resource test checks the hashes of all MP3s and the association of the boss with sound 19 / audio 1 and of the world with sound 17 / audio 14.
+- The Chromium browser decoded the real MP3s and ran the `World` and `VeilBoss` components, including a track change, mute, background and return to the map. Evidence: `artifacts/mundinho/rock-audio-repair/browser-check.json`.
+- The local validation of the mobile document is not equivalent to a playback test on an Android/iOS device.

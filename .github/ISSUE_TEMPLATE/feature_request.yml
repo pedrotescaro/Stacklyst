@@ -1,41 +1,41 @@
-name: 'feature_request'
-description: 'Sugira uma melhoria ou nova funcionalidade para a plataforma.'
+name: 'Feature request'
+description: 'Suggest an improvement or a new feature for the platform.'
 title: '[FEAT]: '
 labels: ['enhancement']
 body:
   - type: markdown
     attributes:
       value: |
-        Tem uma ideia incrível para o Stacklyst? Conte-nos sobre ela!
+        Do you have an idea for Stacklyst? Tell us about it!
   - type: textarea
     id: problem
     attributes:
-      label: 'Esta sugestão resolve algum problema?'
-      description: 'Descreva a dor ou limitação que motivou sua sugestão de melhoria.'
-      placeholder: 'Ex: É difícil acompanhar se minhas respostas no fórum foram visualizadas...'
+      label: 'What problem does it solve?'
+      description: 'Describe the pain or limitation behind your suggestion.'
+      placeholder: 'E.g. It is hard to tell whether my answers have been seen...'
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: 'Qual é a solução proposta?'
-      description: 'Explique como você imagina que essa funcionalidade deve funcionar e ser visualizada.'
-      placeholder: 'Ex: Adicionar uma bolinha vermelha de notificação em tempo real...'
+      label: 'What is the proposed solution?'
+      description: 'Explain how you imagine this feature working and looking.'
+      placeholder: 'E.g. Add a red notification dot in real time...'
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: 'Alternativas Consideradas'
-      description: 'Você pensou em caminhos ou soluções alternativas? Descreva-os aqui.'
-      placeholder: 'Ex: Poderíamos mandar e-mails semanais, mas prefiro notificações in-app...'
+      label: 'Alternatives considered'
+      description: 'Did you think of other ways to solve it? Describe them here.'
+      placeholder: 'E.g. We could send weekly emails, but I prefer in-app notifications...'
     validations:
       required: false
   - type: textarea
     id: context
     attributes:
-      label: 'Contexto Adicional'
-      description: 'Qualquer outra imagem, print, ou informação sobre sua sugestão.'
-      placeholder: 'Ex: Link de referência, mockups ou fluxogramas...'
+      label: 'More context'
+      description: 'Any other image, screenshot or information about your suggestion.'
+      placeholder: 'E.g. A reference link, mockups or flowcharts...'
     validations:
       required: false

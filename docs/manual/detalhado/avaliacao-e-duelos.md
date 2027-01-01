@@ -1,93 +1,93 @@
-# Avaliação de código, duelos e revisão humana
+# Code evaluation, duels and human review
 
-## Contratos independentes
+## Independent contracts
 
-| Contexto          | Entrada avaliada           | Critério                            | Efeito possível                           |
-| ----------------- | -------------------------- | ----------------------------------- | ----------------------------------------- |
-| Lição             | Resposta da etapa          | Gabarito/contrato configurado       | Progresso e primeiro crédito elegível     |
-| Exercício         | Código de função/programa  | Casos de teste e retorno esperado   | Execução, submissão e primeira conclusão  |
-| Duelo competitivo | Soluções dos participantes | Correção e comparação ordenada      | Resultado, revisão e XP de vitória        |
-| Mundinho          | Programa de cenário        | Traço e estruturas executadas       | Golpe, turno e combate                    |
-| Revisão humana    | Parecer autorizado         | Elegibilidade e contrato do parecer | Registro de decisão e recompensa prevista |
+| Context          | Evaluated input            | Criterion                               | Possible effect                           |
+| ---------------- | -------------------------- | --------------------------------------- | ----------------------------------------- |
+| Lesson           | Answer to a step           | Configured answer key/contract          | Progress and first eligible credit        |
+| Exercise         | Code of a function/program | Test cases and expected return value    | Run, submission and first completion      |
+| Competitive duel | Participants' solutions    | Correctness and ordered comparison      | Result, review and win XP                 |
+| Mundinho         | Scenario program           | Trace and executed structures           | Attack, turn and combat                   |
+| Human review     | Authorized verdict         | Eligibility and contract of the verdict | Record of the decision and planned reward |
 
-Não existe uma única função de “nota de programação” que decide todos esses contextos. O mesmo código pode estar correto para um contrato e errado para outro.
+There is no single “programming grade” function that decides all these contexts. The same code can be correct for one contract and wrong for another.
 
-## Execução de código
+## Running code
 
-[code-execution/server.ts](../../../src/lib/code-execution/server.ts) prepara a linguagem e escolhe o caminho de execução. JS usa sandbox QuickJS; TS envolve transformação antes da execução correspondente. Outras linguagens dependem dos provedores e configurações disponíveis, como Judge0 e Wandbox.
+[code-execution/server.ts](../../../src/lib/code-execution/server.ts) prepares the language and chooses the execution path. JS uses a QuickJS sandbox; TS involves a transformation before the corresponding run. Other languages depend on the available providers and settings, such as Judge0 and Wandbox.
 
-O preparo pode envolver um programa incompleto numa estrutura esperada pela linguagem: classe `Main`, `main`, imports ou cabeçalhos. Isso melhora a usabilidade, mas não transforma qualquer fragmento em programa correto. O retorno distingue `ok`, `output`, `error`, `unavailable` e tempo de execução.
+Preparation can wrap an incomplete program in a structure expected by the language: a `Main` class, `main`, imports or headers. This improves usability, but does not turn any fragment into a correct program. The return value distinguishes `ok`, `output`, `error`, `unavailable` and run time.
 
-Os adaptadores usam timeout e tratam resposta do provedor. Falha HTTP, indisponibilidade e erro de compilação são situações diferentes. O servidor não deve executar código do aluno dentro do processo normal com `eval` irrestrito.
+The adapters use a timeout and handle the provider's response. An HTTP failure, unavailability and a compilation error are different situations. The server must not run student code inside the normal process with unrestricted `eval`.
 
-## Harness e testes
+## Harness and tests
 
-[exercises/evaluator.ts](../../../src/lib/exercises/evaluator.ts) constrói o programa de avaliação, prepara invocações e identifica resultados por marcadores. Saída extra do aluno não deve substituir o resultado estruturado esperado pelo avaliador.
+[exercises/evaluator.ts](../../../src/lib/exercises/evaluator.ts) builds the evaluation program, prepares invocations and identifies results by markers. Extra output from the student must not replace the structured result expected by the evaluator.
 
-Casos de teste têm entrada, saída esperada, ordem e indicação de sigilo. `run` usa prévia pública; submissão pode incluir ocultos. O DTO público não entrega gabarito de teste oculto. Um caso também pode especificar invocação, portanto o contrato não precisa ser apenas “ler stdin e imprimir”.
+Test cases have an input, an expected output, an order and a secrecy flag. `run` uses a public preview; a submission can include hidden ones. The public DTO does not deliver the answer key of a hidden test. A case can also specify an invocation, so the contract does not have to be just “read stdin and print”.
 
-Para interpretar uma falha, siga: nome/assinatura da função → entrada → transformação → tipo do retorno → comparação → execução/parse → disponibilidade. Console correto com retorno incorreto é um exemplo comum de programa que ainda não cumpre o contrato.
+To interpret a failure, follow: function name/signature → input → transformation → return type → comparison → run/parse → availability. A correct console with an incorrect return value is a common example of a program that does not meet the contract yet.
 
-## Convite e compromisso competitivo
+## Invitation and competitive commitment
 
-O duelo competitivo é diferente da arena privada do Mundinho. As constantes atuais definem 72 horas para convite direto, 24 horas para uma janela pública quando autorizada e duas horas para a partida após início. Manutenção trata expiração e encerramento conforme estado.
+The competitive duel is different from Mundinho's private arena. The current constants define 72 hours for a direct invitation, 24 hours for a public window when authorized and two hours for the match after it starts. Maintenance handles expiry and closing according to the state.
 
-Aceitar estabelece compromisso de participação. Recusar/ignorar convite não deve ser contabilizado como abandono de uma partida aceita. A política controla sequência de abandonos e cooldown de 24 horas após três consecutivos. Envio válido no fluxo correspondente reseta a sequência conforme a política implementada.
+Accepting establishes a commitment to take part. Declining/ignoring an invitation must not be counted as abandoning an accepted match. The policy controls the sequence of abandonments and a 24-hour cooldown after three in a row. A valid submission in the corresponding flow resets the sequence according to the implemented policy.
 
-## Executar e submeter
+## Running and submitting
 
-A rota de execução oferece feedback de testes. A rota de solução registra submissão competitiva, com usuário pertencente ao duelo e estado/prazo compatível. Não basta enviar `duelId` e um vencedor desejado.
+The run route offers test feedback. The solution route records a competitive submission, with a user who belongs to the duel and a compatible state/deadline. Sending a `duelId` and a desired winner is not enough.
 
-O registro de uma execução e a escolha da melhor submissão são responsabilidades diferentes. [chooseBestDuelSubmission](../../../src/lib/duels/resolution-policy.ts) seleciona a solução representativa de cada usuário com critérios que consideram validade e correção, em vez de tomar simplesmente o último texto salvo.
+Recording a run and choosing the best submission are different responsibilities. [chooseBestDuelSubmission](../../../src/lib/duels/resolution-policy.ts) selects each user's representative solution with criteria that consider validity and correctness, instead of simply taking the last saved text.
 
-## Ordem da decisão automática
+## Order of the automatic decision
 
-1. Indisponibilidade do juiz é tratada como condição operacional própria.
-2. Ausência de submissões ou ausência de resultados válidos pode encerrar sem vencedor.
-3. Correção e proporção de testes aprovados antecedem eficiência.
-4. Se resultados equivalentes ainda não são ambos aceitos, pode haver empate técnico.
-5. Se ambos foram aceitos e a sintaxe normalizada coincide, encaminha revisão humana.
-6. Para soluções aceitas diferentes, complexidade estimada só compara quando há confiança prevista nas duas.
-7. Linhas úteis/instruções sintáticas são o critério posterior.
-8. Persistindo equivalência, encerra em empate automático.
+1. Judge unavailability is treated as its own operational condition.
+2. No submissions or no valid results can end the duel without a winner.
+3. Correctness and the proportion of passed tests come before efficiency.
+4. If equivalent results are not both accepted yet, there can be a technical tie.
+5. If both were accepted and the normalized syntax matches, it goes to human review.
+6. For different accepted solutions, estimated complexity only compares when both have the required confidence.
+7. Useful lines/syntactic statements are the later criterion.
+8. If equivalence persists, it ends in an automatic tie.
 
-Runtime e score histórico podem compor dados explicativos, mas não substituem essa ordem. O [documento de política](../../quality/duel-judging-policy.md) aprofunda o algoritmo vigente.
+Runtime and the historical score can be part of explanatory data, but do not replace this order. The [policy document](../../quality/duel-judging-policy.md) goes deeper into the current algorithm.
 
-## Limites da análise
+## Limits of the analysis
 
-Normalização sintática reduz diferenças de formatação e representação, mas igualdade normalizada não prova plágio. Estimativa estática de Big-O não é uma prova formal e pode ter confiança limitada. Linhas úteis não medem sozinhas legibilidade. Tempo em provedores distintos não é comparação controlada de desempenho.
+Syntactic normalization reduces differences of formatting and representation, but normalized equality does not prove plagiarism. A static Big-O estimate is not a formal proof and can have limited confidence. Useful lines do not measure readability by themselves. Time on different providers is not a controlled performance comparison.
 
-Esses limites precisam aparecer também na apresentação acadêmica: “o sistema estima e compara conforme a política” é uma descrição precisa; “o sistema prova a melhor solução possível” não é.
+These limits also have to appear in the academic presentation: “the system estimates and compares according to the policy” is a precise description; “the system proves the best possible solution” is not.
 
-## Persistência e recompensas
+## Persistence and rewards
 
-[resolution.ts](../../../src/lib/duels/resolution.ts) coordena resolução e gravação. Atualização condicional do estado e transação protegem contra fechamentos concorrentes. XP de vitória é 50, concedido uma vez pelo fluxo de resultado; derrota não é débito de XP.
+[resolution.ts](../../../src/lib/duels/resolution.ts) coordinates resolution and writing. A conditional state update and a transaction protect against concurrent closings. Win XP is 50, granted once by the result flow; a loss is not an XP debit.
 
-Notificações e entrega push não devem ser usadas como prova de que o resultado foi ou não gravado. Recuperar uma notificação pendente não reabre um duelo nem concede uma segunda recompensa.
+Notifications and push delivery must not be used as proof of whether the result was written. Recovering a pending notification does not reopen a duel or grant a second reward.
 
-## Candidatura a avaliador
+## Evaluator application
 
-[EvaluatorService.checkEligibility](../../../src/services/evaluator.service.ts) verifica progresso real da trilha ou XP suficiente. A política atual exige uma trilha completa ou pelo menos 1.000 XP. A candidatura também exige motivação normalizada de no mínimo 80 caracteres e tecnologias elegíveis.
+[EvaluatorService.checkEligibility](../../../src/services/evaluator.service.ts) checks real trail progress or sufficient XP. The current policy requires a complete trail or at least 1,000 XP. The application also requires a normalized motivation of at least 80 characters and eligible technologies.
 
-Aprovação é ato administrativo com justificativa e registros correspondentes. Não é consequência automática de escrever “sou avaliador” na bio ou equipar um título. Rejeição, nova candidatura e moderação têm estados próprios no serviço.
+Approval is an administrative act with a justification and corresponding records. It is not an automatic consequence of writing “I am an evaluator” in the bio or equipping a title. Rejection, a new application and moderation have their own states in the service.
 
-## Reputação e autorização para revisar
+## Reputation and authorization to review
 
-A reputação inicial no fluxo de aprovação é 100. Os limites da política são 80 para faixa ativa e 60 para suspensão. Avisos e reativação alteram o estado segundo o serviço; o papel nominal não elimina a checagem desse estado.
+The initial reputation in the approval flow is 100. The policy limits are 80 for the active range and 60 for suspension. Warnings and reactivation change the state according to the service; the nominal role does not remove the check of that state.
 
-Antes do parecer, o serviço confere identidade, papel, situação, tecnologia e conflito. Participante não pode avaliar seu próprio duelo. Os campos numéricos e o feedback devem respeitar o contrato. Revisão concluída rende 10 XP ao avaliador no fluxo de recompensa autorizado.
+Before the verdict, the service checks identity, role, status, technology and conflict. A participant cannot evaluate their own duel. The numeric fields and the feedback must respect the contract. A completed review earns the evaluator 10 XP in the authorized reward flow.
 
-## Verificações recomendadas
+## Recommended checks
 
-| Cenário                               | Resultado a conferir                     |
-| ------------------------------------- | ---------------------------------------- |
-| Correta versus incorreta              | Correção prevalece sobre código menor    |
-| Aceitas com normalização igual        | Revisão humana, sem acusação automática  |
-| Diferentes com eficiência equivalente | Empate quando os critérios se esgotam    |
-| Compilador indisponível               | Não inventar derrota pedagógica/abandono |
-| Dois fechamentos simultâneos          | Um resultado e um crédito elegível       |
-| Terceiro enviando solução             | Acesso negado                            |
-| Avaliador participante                | Conflito rejeitado                       |
-| Avaliador suspenso ou sem tecnologia  | Parecer não autorizado                   |
+| Scenario                                      | Result to check                               |
+| --------------------------------------------- | --------------------------------------------- |
+| Correct versus incorrect                      | Correctness prevails over shorter code        |
+| Accepted with equal normalization             | Human review, without an automatic accusation |
+| Different with equivalent efficiency          | Tie when the criteria run out                 |
+| Compiler unavailable                          | Do not invent a learning failure/abandonment  |
+| Two simultaneous closings                     | One result and one eligible credit            |
+| Third party sending a solution                | Access denied                                 |
+| Participating evaluator                       | Conflict rejected                             |
+| Evaluator suspended or without the technology | Verdict not authorized                        |
 
-Veja [sequências](sequencias.md) e [código comentado](codigo-comentado.md) para acompanhar rotas, juiz, política e gravação.
+See the [sequences](sequencias.md) and the [commented code](codigo-comentado.md) to follow routes, judge, policy and writing.

@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 'Suporte e Segurança'
+  - name: 'Support and security'
     url: 'mailto:pedro@stacklyst.dev'
-    about: 'Para dúvidas confidenciais ou reportar falhas de segurança críticas.'
+    about: 'For confidential questions or to report critical security flaws.'

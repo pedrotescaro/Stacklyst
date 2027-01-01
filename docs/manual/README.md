@@ -1,31 +1,31 @@
-# Manual técnico e funcional do Stacklyst
+# Stacklyst technical and functional manual
 
-Referência do código local em 3 de novembro de 2026. Descreve implementação, não comprova publicação nem configuração de produção. Os capítulos explicam comportamentos; os inventários extraem estrutura do repositório, sem deduzir regras só pelo nome de uma função.
+Reference for the local code on November 3, 2026. It describes the implementation; it does not prove publication or production configuration. The chapters explain behavior; the inventories extract structure from the repository, without deducing rules from a function's name alone.
 
-## Documentação aprofundada
+## In-depth documentation
 
-A [edição detalhada de novembro](detalhado/README.md) reúne requisitos, regras de negócio, casos de uso, explicação da programação, recortes reais de código, DERs por domínio e sequências completas. Inclui um roteiro de apresentação baseado no material acadêmico fornecido.
+The [detailed November edition](detalhado/README.md) brings together requirements, business rules, use cases, an explanation of the programming, real code excerpts, ERDs by domain and full sequences. It includes a presentation script based on the academic material provided.
 
-## Roteiro de leitura
+## Reading guide
 
-1. [Arquitetura e leitura do código](arquitetura.md).
-2. [Trilhas, currículo, exercícios e progresso](trilhas.md), núcleo pedagógico do site.
-3. [Mundinho, economia, criaturas e multiplayer](mundinho.md).
-4. [Duelos e avaliação automática/humana](avaliacao.md).
-5. [Página inicial, comunidade e recursos pessoais](comunidade.md).
-6. [Vagas e recrutamento](recrutamento.md).
-7. [Eventos e hackathons](eventos.md).
-8. [Desenvolvimento, segurança e operação](operacao.md).
+1. [Architecture and reading the code](arquitetura.md).
+2. [Trails, curriculum, exercises and progress](trilhas.md), the site's learning core.
+3. [Mundinho, economy, creatures and multiplayer](mundinho.md).
+4. [Duels and automatic/human evaluation](avaliacao.md).
+5. [Home page, community and personal features](comunidade.md).
+6. [Jobs and recruiting](recrutamento.md).
+7. [Events and hackathons](eventos.md).
+8. [Development, security and operations](operacao.md).
 
-## Referências pesquisáveis
+## Searchable references
 
-- [Arquivos, símbolos e dependências locais](referencias/README.md).
-- [APIs e páginas](referencias/apis.md).
-- [Banco: modelos, campos, relações e enums](referencias/banco.md).
-- [Tecnologias, dependências, comandos e ambiente](referencias/tecnologias.md).
+- [Files, symbols and local dependencies](referencias/README.md).
+- [APIs and pages](referencias/apis.md).
+- [Database: models, fields, relations and enums](referencias/banco.md).
+- [Technologies, dependencies, commands and environment](referencias/tecnologias.md).
 
-O escopo inclui web, aprendizagem, comunidade, administração e a integração mobile. Não pretende explicar linha a linha dependências de terceiros, arquivos gerados ou cada texto de aula. O catálogo permite localizar a maior parte do código de implementação; os capítulos aprofundam processos e decisões. Testes e relatórios antigos são evidências com data, não resultados automaticamente atuais.
+The scope covers the web, learning, community, administration and the mobile integration. It does not aim to explain third-party dependencies, generated files or every lesson text line by line. The catalog makes it possible to find most of the implementation code; the chapters go deeper into processes and decisions. Old tests and reports are dated evidence, not automatically current results.
 
-Atualize o capítulo funcional quando mudar uma regra. Execute `node scripts/build-platform-reference.mjs` para renovar os inventários. Não substitua a revisão das regras por geração automática de listas.
+Update the functional chapter when a rule changes. Run `node scripts/build-platform-reference.mjs` to refresh the inventories. Do not replace the review of the rules with automatically generated lists.
 
-Execute `node scripts/check-platform-docs.mjs` para conferir os destinos dos links locais. Os inventários são estruturais: os comentários transcritos pertencem aos autores do código e devem ser confrontados com a implementação quando houver divergência.
+Run `node scripts/check-platform-docs.mjs` to check the destinations of the local links. The inventories are structural: the transcribed comments belong to the authors of the code and must be checked against the implementation when they diverge.

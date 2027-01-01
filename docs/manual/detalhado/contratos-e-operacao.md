@@ -1,95 +1,95 @@
-# Contratos, segurança, falhas e operação
+# Contracts, security, failures and operations
 
-## Caminho de uma requisição
+## The path of a request
 
-Interface → rota → identidade → validação → autorização do recurso → regra de domínio → persistência/efeitos → serialização → resposta. Nem todos os arquivos seguem exatamente a mesma distribuição, mas essas responsabilidades precisam ser localizadas antes de alterar o fluxo.
+Interface → route → identity → validation → resource authorization → domain rule → persistence/effects → serialization → response. Not every file follows exactly the same distribution, but these responsibilities have to be located before changing the flow.
 
-[apiHandler](../../../src/lib/api-handler.ts) envolve rotas compatíveis, resolve sessão quando habilitado, oferece contexto e padroniza parte dos erros. Também cria request ID e associa informações de rate limit à execução por `AsyncLocalStorage`. A presença do wrapper não garante que a rota exigiu usuário: confira a condição do próprio endpoint.
+[apiHandler](../../../src/lib/api-handler.ts) wraps compatible routes, resolves the session when enabled, offers context and standardizes part of the errors. It also creates a request ID and associates rate limit information with the run through `AsyncLocalStorage`. The presence of the wrapper does not guarantee that the route required a user: check the condition of the endpoint itself.
 
-## Identidade e banco
+## Identity and database
 
-[auth-session.ts](../../../src/lib/auth-session.ts) participa da leitura de sessão; [auth.ts](../../../src/lib/auth.ts) resolve o usuário de domínio e oferece exigências de acesso. A implementação pode usar Prisma e fallback pela API de dados quando a conexão do banco falha em determinadas condições.
+[auth-session.ts](../../../src/lib/auth-session.ts) takes part in reading the session; [auth.ts](../../../src/lib/auth.ts) resolves the domain user and offers access requirements. The implementation can use Prisma and a fallback through the data API when the database connection fails under certain conditions.
 
-O ID validado pelo provedor precisa corresponder ao usuário usado no domínio. Metadata editável de perfil, nome de exibição e papel enviado no corpo não são prova de autorização. Checagens de administrador, avaliador, dono e participante pertencem ao servidor.
+The ID validated by the provider has to match the user used in the domain. Editable profile metadata, display name and a role sent in the body are not proof of authorization. Administrator, evaluator, owner and participant checks belong to the server.
 
-O runtime prioriza `DATABASE_URL` quando configurada; `DIRECT_URL` atende fluxos Prisma/administrativos e fallback previsto. Uma porta do banco inacessível e uma sessão inválida são falhas diferentes, mesmo quando ambas impedem uma página de carregar.
+The runtime prioritizes `DATABASE_URL` when configured; `DIRECT_URL` serves Prisma/administrative flows and the planned fallback. An unreachable database port and an invalid session are different failures, even when both prevent a page from loading.
 
-## Contratos públicos e internos
+## Public and internal contracts
 
-Um modelo Prisma descreve o registro persistido. Um DTO público é uma seleção segura e útil de dados. Exemplos de dados internos que exigem cuidado: soluções, respostas esperadas ocultas, feedback privado de candidatura, tokens, preferências privadas de chat e detalhes operacionais.
+A Prisma model describes the persisted record. A public DTO is a safe and useful selection of data. Examples of internal data that require care: solutions, hidden expected answers, private application feedback, tokens, private chat preferences and operational details.
 
-TypeScript ajuda durante desenvolvimento. Zod e verificações de domínio validam a entrada real. Mesmo após schema aprovado, podem faltar autorização, saldo, capacidade ou pré-requisito. Nunca trate `safeParse(...).success` como aprovação completa da ação.
+TypeScript helps during development. Zod and domain checks validate the real input. Even after an approved schema, authorization, balance, capacity or a prerequisite may be missing. Never treat `safeParse(...).success` as full approval of the action.
 
-## Erros HTTP
+## HTTP errors
 
-| Status | Interpretação típica neste código          | O que conferir                                   |
-| ------ | ------------------------------------------ | ------------------------------------------------ |
-| 400    | Forma/valor de entrada inválido            | Schema, tipo e campos exigidos                   |
-| 401    | Sessão ausente/inválida                    | Identidade e recuperação de acesso               |
-| 403    | Sem permissão ou requisito                 | Propriedade, papel, nível, pré-requisito         |
-| 404    | Recurso não encontrado para o fluxo        | ID, existência e política de exposição           |
-| 409    | Conflito de estado, capacidade ou operação | Versão, duplicidade, encerramento e concorrência |
-| 429    | Limite de pedidos atingido                 | Janela e headers de limite                       |
-| 500    | Erro não classificado no wrapper           | Logs associados ao request ID                    |
-| 503    | Dependência indisponível                   | Executor, conexão ou serviço externo             |
+| Status | Typical interpretation in this code      | What to check                               |
+| ------ | ---------------------------------------- | ------------------------------------------- |
+| 400    | Invalid input shape/value                | Schema, type and required fields            |
+| 401    | Missing/invalid session                  | Identity and access recovery                |
+| 403    | No permission or requirement             | Ownership, role, level, prerequisite        |
+| 404    | Resource not found for the flow          | ID, existence and exposure policy           |
+| 409    | Conflict of state, capacity or operation | Version, duplicate, closing and concurrency |
+| 429    | Request limit reached                    | Limit window and headers                    |
+| 500    | Error not classified in the wrapper      | Logs associated with the request ID         |
+| 503    | Dependency unavailable                   | Executor, connection or external service    |
 
-O [catálogo extraído de erros](erros-do-codigo.md) apresenta literais encontrados na fonte. Não é uma promessa de que toda rota sempre usa o mesmo envelope: há endpoints que retornam `NextResponse.json` diretamente. Consulte o adaptador concreto.
+The [extracted error catalog](erros-do-codigo.md) presents literals found in the source. It is not a promise that every route always uses the same envelope: some endpoints return `NextResponse.json` directly. Consult the specific adapter.
 
-## Concorrência e idempotência
+## Concurrency and idempotency
 
-| Operação             | Recurso disputado              | Proteção relevante                                   |
-| -------------------- | ------------------------------ | ---------------------------------------------------- |
-| Crédito pedagógico   | Total/histórico do usuário     | Transação, lock `learning:<id>` e primeira conclusão |
-| Baú                  | Evento de resgate diário       | Chave única usuário/dia e extrato                    |
-| Capacidade de evento | Quantidade de vagas do evento  | Lock por evento e checagem na transação              |
-| Fechamento de duelo  | Estado e recompensa da partida | Atualização condicional e transação                  |
-| Sala multiplayer     | Participantes, versão e turno  | Locks de sala/usuário e revalidação                  |
-| Importação editorial | Conteúdo da coleção            | Namespace, IDs estáveis e lock do publicador         |
+| Operation        | Resource in dispute            | Relevant protection                                    |
+| ---------------- | ------------------------------ | ------------------------------------------------------ |
+| Learning credit  | The user's total/history       | Transaction, `learning:<id>` lock and first completion |
+| Chest            | Daily claim event              | Unique user/day key and statement                      |
+| Event capacity   | Number of places in the event  | Per-event lock and check inside the transaction        |
+| Closing a duel   | State and reward of the match  | Conditional update and transaction                     |
+| Multiplayer room | Participants, version and turn | Room/user locks and revalidation                       |
+| Editorial import | Content of the collection      | Namespace, stable IDs and publisher lock               |
 
-Uma transação protege suas operações de banco, não a Internet inteira. Compilar código, fazer upload ou entregar push pode falhar independentemente. Não mantenha um lock de banco durante espera de compilador se o fluxo pode executar externamente e revalidar ao voltar.
+A transaction protects its database operations, not the whole Internet. Compiling code, uploading or delivering a push can fail independently. Do not hold a database lock while waiting for the compiler if the flow can run externally and revalidate when it returns.
 
-## Rede e recuperação
+## Network and recovery
 
-Erros recuperáveis precisam preservar o que já foi confirmado. Uma submissão antiga que volta depois de mudar o turno não deve causar dano novo. Uma notificação que falhou não deve desfazer a candidatura confirmada. Uma execução indisponível não deve conceder progresso nem consumir uma chance pedagógica como se o aluno tivesse errado.
+Recoverable errors have to preserve what was already confirmed. An old submission that returns after the turn changes must not cause new damage. A failed notification must not undo a confirmed application. An unavailable run must not grant progress or spend a learning chance as if the student had made a mistake.
 
-O cliente deve distinguir enviar, aguardando, confirmado, falhou e estado desatualizado. “Tente de novo” só é seguro quando a operação reconhece repetição ou quando a interface consegue identificar que o primeiro pedido não foi confirmado.
+The client must distinguish sending, waiting, confirmed, failed and outdated state. “Try again” is safe only when the operation recognizes repetition or when the interface can tell that the first request was not confirmed.
 
-## Rate limit, logs e auditoria
+## Rate limit, logs and auditing
 
-`ratelimit.ts` usa Redis quando configurado e fallback local por instância. Fallback local não é um limite global distribuído entre todas as instâncias. As rotas escolhem seus limites; os exemplos de 30/min de lição e mensagens não são uma regra universal para todas as APIs.
+`ratelimit.ts` uses Redis when configured and a local fallback per instance. The local fallback is not a global limit distributed across all instances. Routes choose their limits; the 30/min examples for lessons and messages are not a universal rule for every API.
 
-Logs operacionais ajudam a depurar indisponibilidade. `SecurityAuditEvent` registra operações sensíveis do domínio. Os registros devem permitir investigação sem copiar credenciais ou todo o conteúdo privado. Request ID ajuda a correlacionar uma resposta com a execução que a produziu.
+Operational logs help debug unavailability. `SecurityAuditEvent` records sensitive domain operations. The records must allow investigation without copying credentials or all the private content. The request ID helps correlate a response with the run that produced it.
 
-## Banco, migrations e seeds
+## Database, migrations and seeds
 
-`schema.prisma` e migrations descrevem a evolução. A situação do schema local não comprova aplicação em produção. Confira histórico/checksum e ambiente antes de migrar. Não substitua esse processo por um reset de produção para “alinhar tudo”.
+`schema.prisma` and the migrations describe the evolution. The state of the local schema does not prove application in production. Check history/checksum and environment before migrating. Do not replace that process with a production reset to “align everything”.
 
-O seed de desenvolvimento atual limpa tabelas. A comunidade editorial tem importador incremental próprio. Ambos podem criar dados, mas seus escopos são radicalmente diferentes. Para documentação, não há necessidade de executar nenhum dos dois.
+The current development seed clears tables. The editorial community has its own incremental importer. Both can create data, but their scopes are radically different. For documentation, neither has to run.
 
-## Testes e significado das evidências
+## Tests and what the evidence means
 
-| Verificação                | O que demonstra                               | O que não demonstra sozinha                       |
-| -------------------------- | --------------------------------------------- | ------------------------------------------------- |
-| Typecheck                  | Compatibilidade estática dos tipos compilados | Contratos reais de rede e autorização completa    |
-| Teste unitário             | Comportamento isolado nos casos cobertos      | Banco real e concorrência entre processos         |
-| Integração com rollback    | Consultas/regras no banco configurado         | Homologação irrestrita da produção                |
-| Build                      | Geração do pacote no ambiente local           | Publicação e funcionamento de provedores externos |
-| Screenshot/interação local | Apresentação e comportamento observado        | Todos os dispositivos físicos                     |
-| Status de deploy           | Provedor concluiu a implantação               | Todos os fluxos autenticados foram testados       |
+| Check                        | What it demonstrates                               | What it does not demonstrate by itself          |
+| ---------------------------- | -------------------------------------------------- | ----------------------------------------------- |
+| Typecheck                    | Static compatibility of the compiled types         | Real network contracts and full authorization   |
+| Unit test                    | Isolated behavior in the cases covered             | Real database and concurrency between processes |
+| Integration with rollback    | Queries/rules in the configured database           | Unrestricted approval of production             |
+| Build                        | Generation of the package in the local environment | Publication and operation of external providers |
+| Local screenshot/interaction | Presentation and behavior observed                 | Every physical device                           |
+| Deploy status                | The provider completed the deployment              | Every authenticated flow was tested             |
 
-Esta tarefa documental não precisa repetir testes caros da aplicação quando não altera sua execução. Os controles pertinentes são consistência de fontes, links, trechos, diagramas e ausência de credenciais no material produzido.
+This documentation task does not need to repeat the application's expensive tests when it does not change its execution. The relevant checks are the consistency of sources, links, excerpts and diagrams, and the absence of credentials in the material produced.
 
 ## Mobile
 
-O cliente Expo usa contratos e estado próprios em `apps/mobile`. Os endpoints mobile reaproveitam partes do domínio e têm adaptadores de sessão e serialização. O documento gerado do Mundinho precisa ser atualizado quando muda a experiência embarcada; mudar apenas Markdown não exige regenerar arte ou APK.
+The Expo client uses its own contracts and state in `apps/mobile`. The mobile endpoints reuse parts of the domain and have session and serialization adapters. Mundinho's generated document has to be updated when the embedded experience changes; changing only Markdown does not require regenerating art or an APK.
 
-## Manutenção da documentação
+## Maintaining the documentation
 
-1. Atualize explicação e regra identificada.
-2. Ajuste o catálogo de casos de uso se o fluxo mudou.
-3. Atualize a sequência e os recortes associados.
-4. Regenere inventários e diagramas derivados.
-5. Confira links e leia uma amostra dos trechos contra a fonte.
-6. Registre a data/base e o que foi efetivamente verificado.
+1. Update the explanation and the identified rule.
+2. Adjust the use case catalog if the flow changed.
+3. Update the associated sequence and excerpts.
+4. Regenerate the derived inventories and diagrams.
+5. Check links and read a sample of the excerpts against the source.
+6. Record the date/base and what was actually verified.
 
-Não copie `.env.local`, connection strings com senha, service keys ou tokens para exemplos. Nomes de variáveis bastam para explicar a operação.
+Do not copy `.env.local`, connection strings with passwords, service keys or tokens into examples. Variable names are enough to explain the operation.

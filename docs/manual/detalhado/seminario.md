@@ -1,79 +1,79 @@
-# Uso da documentação no seminário
+# Using the documentation in the seminar
 
-## O que foi aproveitado do material fornecido
+## What was used from the material provided
 
-A lousa e a transcrição organizam a apresentação em duas escalas: visão geral uma vez e explicação específica por participante. Cada recorte deve ligar interface, requisitos, regras, modelagem, sequência, código e demonstração. A entrega escrita deve cobrir também funções que não caibam na exposição oral.
+The board and the transcript organize the presentation on two scales: an overview once and a specific explanation by each participant. Each slice must connect interface, requirements, rules, modeling, sequence, code and demonstration. The written delivery must also cover functions that do not fit in the oral presentation.
 
-A entrega anterior identifica Pedro Antonio Silvestre Tescaro, Guilherme Alves de Campos e Paulo Henrique Leal dos Santos, nessa ordem proposta para aprendizagem, publicação de vaga e candidatura. Esta revisão conserva essa continuidade, com referência à entrega de 20/10/2026; não presume uma nova distribuição comunicada pelo grupo.
+The previous delivery identifies Pedro Antonio Silvestre Tescaro, Guilherme Alves de Campos and Paulo Henrique Leal dos Santos, in that proposed order for learning, publishing a job and applying. This revision keeps that continuity, with reference to the delivery of October 20, 2026; it does not assume a new distribution communicated by the group.
 
-## Ordem lógica sugerida
+## Suggested logical order
 
-| Bloco                       | Objetivo                                           | Material e preparação                                        |
-| --------------------------- | -------------------------------------------------- | ------------------------------------------------------------ |
-| Abertura                    | Explicar problema, atores e jornada                | Visão do sistema, atividade do negócio e panorama de casos   |
-| Identidade e arquitetura    | Explicar como tela chama servidor e quem pode agir | Guia de programação, classes de responsabilidade e DER geral |
-| Aprendizagem                | Demonstrar o núcleo da proposta                    | Curso, lição, etapa, `run`, `submit`, progresso e XP         |
-| Reconhecimento e comunidade | Mostrar como evidência e identidade aparecem       | Perfil, título, credencial, post e notificação               |
-| Competição                  | Diferenciar juiz de duelo e combate RPG            | Duelo ou Mundinho/PvP com dois participantes preparados      |
-| Oportunidades               | Consumir perfis e progresso em outro contexto      | Empresa, vaga, candidatura e funil; evento se houver tempo   |
-| Fechamento                  | Mostrar limites e decisões de engenharia           | Atomicidade, proteção de dados e evidências de testes        |
+| Block                     | Goal                                                  | Material and preparation                                          |
+| ------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| Opening                   | Explain the problem, actors and journey               | System view, business activity and overview of the cases          |
+| Identity and architecture | Explain how a screen calls the server and who can act | Programming guide, responsibility classes and general ERD         |
+| Learning                  | Demonstrate the core of the proposal                  | Course, lesson, step, `run`, `submit`, progress and XP            |
+| Recognition and community | Show how evidence and identity appear                 | Profile, title, credential, post and notification                 |
+| Competition               | Distinguish the duel judge from RPG combat            | Duel or Mundinho/PvP with two prepared participants               |
+| Opportunities             | Use profiles and progress in another context          | Company, job, application and pipeline; an event if there is time |
+| Closing                   | Show limits and engineering decisions                 | Atomicity, data protection and test evidence                      |
 
-Os blocos podem ser repartidos entre integrantes. A sequência evita demonstrar uma candidatura antes de existir vaga, ou revisão humana antes de existir avaliador e duelo elegível.
+The blocks can be divided among the members. The sequence avoids demonstrating an application before there is a job, or a human review before there is an evaluator and an eligible duel.
 
-## Roteiro de cada funcionalidade
+## Script for each feature
 
-1. Abra a tela e explique quem a utiliza e para quê.
-2. Aponte os requisitos funcionais, as propriedades de qualidade e as regras relevantes pelos IDs deste manual.
-3. Mostre as responsabilidades de código e as tabelas daquele recorte.
-4. Percorra a sequência completa sem mergulhar em todas as linhas.
-5. Escolha dois ou três trechos reais e explique entrada, validação, autorização, decisão e efeito.
-6. Execute a ação demonstrada e confira o resultado persistido visível.
-7. Mostre uma alternativa importante: repetição, bloqueio, resposta incorreta ou falta de requisito.
+1. Open the screen and explain who uses it and what for.
+2. Point to the functional requirements, the quality properties and the relevant rules by their IDs in this manual.
+3. Show the code responsibilities and the tables of that slice.
+4. Go through the full sequence without diving into every line.
+5. Choose two or three real excerpts and explain input, validation, authorization, decision and effect.
+6. Run the demonstrated action and check the visible persisted result.
+7. Show an important alternative: repetition, a block, an incorrect answer or a missing requirement.
 
-Não apresente somente um arquivo de serviço sem explicar a interface e o objetivo. Também não apresente somente botões sem explicar como o servidor confirma a regra.
+Do not present only a service file without explaining the interface and the goal. Also do not present only buttons without explaining how the server confirms the rule.
 
-## Diagramas gerais e específicos
+## General and specific diagrams
 
-O [modelo de responsabilidades](modelagem.md) não pretende fingir que todos os serviços são classes JavaScript: vários são objetos literais e funções. Explique essa correspondência ao apresentar uma visão de classes conceitual.
+The [responsibility model](modelagem.md) does not intend to pretend that all services are JavaScript classes: several are object literals and functions. Explain this correspondence when presenting a conceptual class view.
 
-O DER deriva do schema e contém relações com chaves. MER é o modelo de entidades e relacionamentos; DER é uma representação diagramática. A presença de FK depende do nível conceitual/lógico/físico escolhido, e não é por si uma definição universal que separa as siglas. Para atender à organização da disciplina, use a visão de banco com PK/FK e explique seus vínculos, evitando duplicar slides sem informação nova.
+The DER (entity-relationship diagram) derives from the schema and contains relations with keys. MER is the entity-relationship model; DER is a diagrammatic representation. The presence of an FK depends on the chosen conceptual/logical/physical level, and is not by itself a universal definition that separates the two acronyms. To follow the organization of the course, use the database view with PK/FK and explain its links, avoiding duplicate slides without new information.
 
-## Recortes de sequência e código
+## Sequence and code slices
 
-| Demonstração      | Trechos especialmente úteis                                      |
-| ----------------- | ---------------------------------------------------------------- |
-| Lição             | Rota de tentativa, `assessLessonStep`, `saveLessonAssessment`    |
-| Exercício         | Avaliador, execução e `recordExerciseSubmission`                 |
-| Baú               | `dayKey`, `credit`, ramo da ação `chest`                         |
-| PvP               | `chooseArenaAttack`, `advanceArenaTurn`, conferências em `arena` |
-| Duelo             | Política `decideDuelResolution` e persistência de resultado      |
-| Vaga              | `applyForJob`, `requireCompanyAccess`, `updateApplicationStage`  |
-| Evento            | `participate` e lock de capacidade                               |
-| Perfil/credencial | Conciliação de conquista versus emissão de credencial            |
+| Demonstration      | Especially useful excerpts                                      |
+| ------------------ | --------------------------------------------------------------- |
+| Lesson             | Attempt route, `assessLessonStep`, `saveLessonAssessment`       |
+| Exercise           | Evaluator, execution and `recordExerciseSubmission`             |
+| Chest              | `dayKey`, `credit`, branch of the `chest` action                |
+| PvP                | `chooseArenaAttack`, `advanceArenaTurn`, checks in `arena`      |
+| Duel (Duelo)       | The `decideDuelResolution` policy and persistence of the result |
+| Job (Vaga)         | `applyForJob`, `requireCompanyAccess`, `updateApplicationStage` |
+| Event (Evento)     | `participate` and the capacity lock                             |
+| Profile/credential | Achievement reconciliation versus credential issuing            |
 
-Os [recortes gerados](codigo-comentado.md) conservam origem e linhas; o arquivo completo deve estar disponível para responder perguntas.
+The [generated excerpts](codigo-comentado.md) keep origin and lines; the full file must be available to answer questions.
 
-## Dados preparados
+## Prepared data
 
-Prepare contas de demonstração e papéis adequados. Use atividades e objetos controlados: lição com resposta conhecida, outro usuário para interação, vaga aberta, evento em datas válidas e adversário disponível. Se uma informação não será explicada, pode estar previamente criada, mas diga que é dado preparado.
+Prepare demonstration accounts and adequate roles. Use controlled activities and objects: a lesson with a known answer, another user for interaction, an open job, an event on valid dates and an available opponent. If a piece of information will not be explained, it can be created beforehand, but say that it is prepared data.
 
-Não prometa que um compilador externo estará disponível sem plano alternativo. Uma evidência gravada pode apoiar a explicação, desde que seja identificada como evidência de outra execução e não apresentada como resultado ao vivo.
+Do not promise that an external compiler will be available without an alternative plan. Recorded evidence can support the explanation, as long as it is identified as evidence of another run and not presented as a live result.
 
-## Tempo e divisão
+## Time and division
 
-O material fornecido menciona até uma hora. Esse é o contexto informado, não uma regra técnica do produto. Distribua o tempo por complexidade e dependência; reserve espaço para mudança de conta, carregamento e perguntas. Evite um integrante consumir a abertura inteira e outro mostrar apenas uma tela.
+The material provided mentions up to one hour. That is the context informed, not a technical rule of the product. Distribute the time by complexity and dependency; reserve room for switching accounts, loading and questions. Avoid one member using up the whole opening and another showing only one screen.
 
-Todos precisam conseguir explicar a teoria e o código de seu recorte, inclusive quem trabalhou principalmente na documentação. O objetivo do encadeamento é permitir essa compreensão sem decorar o projeto inteiro linha por linha.
+Everyone has to be able to explain the theory and the code of their slice, including those who worked mainly on the documentation. The goal of the chain is to allow that understanding without memorizing the whole project line by line.
 
-## Checklist de entrega
+## Delivery checklist
 
-- Casos de uso escritos cobrem todos os módulos, não só os escolhidos para os slides.
-- Diagramas gerais e vistas específicas estão coerentes com a mesma base.
-- Regras citadas têm fonte e não confundem desejo futuro com implementação.
-- Sequências terminam na confirmação/erro, não apenas na chamada à API.
-- Dados de demonstração não envolvem membros reais sem autorização.
-- Credenciais e capturas não expõem segredos ou dados privados.
-- Relatórios antigos conservam sua data; esta edição não os declara atualizados automaticamente.
-- O ensaio permite executar início, resultado e pelo menos uma alternativa importante.
+- Written use cases cover all modules, not only those chosen for the slides.
+- General diagrams and specific views are consistent with the same base.
+- Cited rules have a source and do not confuse a future wish with implementation.
+- Sequences end at the confirmation/error, not only at the API call.
+- Demonstration data does not involve real members without authorization.
+- Credentials and captures do not expose secrets or private data.
+- Old reports keep their date; this edition does not automatically declare them updated.
+- The rehearsal covers the start, the result and at least one important alternative.
 
-As entregas históricas de Word, PDF, slides e Astah permanecem no [diretório da disciplina](../../laboratorio-engenharia-software/README.md). Esta edição é a documentação Markdown atualizada que pode orientar uma revisão futura desses artefatos.
+The historical Word, PDF, slide and Astah deliveries remain in the [course directory](../../laboratorio-engenharia-software/README.md). This edition is the updated Markdown documentation that can guide a future revision of those artifacts.

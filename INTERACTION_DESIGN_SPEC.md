@@ -4,9 +4,9 @@ Complete interaction system specification for DevDeck — a gamified social netw
 
 ---
 
-## BLOCO 1 — GAMEFEEL CORE (Twitter-like)
+## BLOCK 1 — GAMEFEEL CORE (Twitter-like)
 
-### 1.1 Optimistic UI no Post
+### 1.1 Optimistic UI in the Post
 
 **CSS Classes & Keyframes:**
 
@@ -85,7 +85,7 @@ On error, the optimistic post fades out with a 300ms transition and a toast appe
 
 ---
 
-### 1.2 Reações com Física
+### 1.2 Reactions with Physics
 
 **CSS Classes & Keyframes:**
 
@@ -158,7 +158,7 @@ If the reaction fails to sync with the server, the animation plays in reverse (p
 
 ---
 
-### 1.3 Sistema de Reações Expandidas (🔥 ❤️ 😂 👏 💡)
+### 1.3 Expanded Reaction System (🔥 ❤️ 😂 👏 💡)
 
 **CSS Classes & Keyframes:**
 
@@ -217,7 +217,7 @@ If the picker fails to open or the reaction doesn't save, the picker closes grac
 
 ---
 
-### 1.4 XP Flutuante
+### 1.4 Floating XP
 
 **CSS Classes & Keyframes:**
 
@@ -387,9 +387,9 @@ If animations fail, show a static badge and toast. The level up is still recorde
 
 ---
 
-## BLOCO 2 — COMPOSE / CRIAÇÃO DE POST
+## BLOCK 2 — COMPOSE / POST CREATION
 
-### 2.1 Expansão do Compose
+### 2.1 Compose Expansion
 
 **CSS Classes & Keyframes:**
 
@@ -446,7 +446,7 @@ If the expansion animation fails, the textarea defaults to the expanded height. 
 
 ---
 
-### 2.2 Seletor de Tipo de Post
+### 2.2 Post Type Selector
 
 **CSS Classes & Keyframes:**
 
@@ -531,7 +531,7 @@ If the toggle animation fails, both options remain visible. Default to "Dúvida 
 
 ---
 
-### 2.3 Contador de Caracteres
+### 2.3 Character Counter
 
 **CSS Classes & Keyframes:**
 
@@ -590,7 +590,7 @@ If the counter fails to update, the publish button still enforces the limit serv
 
 ---
 
-### 2.4 Descarte de Rascunho
+### 2.4 Draft Discard
 
 **CSS Classes & Keyframes:**
 
@@ -631,7 +631,7 @@ If the bottom sheet fails to open, the modal closes immediately and the draft is
 
 ---
 
-### 2.5 Menções @username
+### 2.5 @username Mentions
 
 **CSS Classes & Keyframes:**
 
@@ -718,7 +718,7 @@ If the search fails, the dropdown doesn't appear and the user can continue typin
 
 ---
 
-## BLOCO 3 — FEED & SCROLL
+## BLOCK 3 — FEED & SCROLL
 
 ### 3.1 Loading States
 
@@ -788,7 +788,7 @@ If loading fails, the skeleton is replaced with an error state or empty state. T
 
 ---
 
-### 3.2 Novos Posts
+### 3.2 New Posts
 
 **CSS Classes & Keyframes:**
 
@@ -916,7 +916,7 @@ If loading fails, show a "Carregar mais" button at the bottom. Stop infinite scr
 
 ---
 
-### 3.4 Busca em Tempo Real
+### 3.4 Real-Time Search
 
 **CSS Classes & Keyframes:**
 
@@ -987,7 +987,7 @@ If the search fails, show the empty state with a generic message. The highlight 
 
 ---
 
-### 3.5 Abas Feed / Quizzes
+### 3.5 Feed / Quizzes Tabs
 
 **CSS Classes & Keyframes:**
 
@@ -1084,9 +1084,9 @@ If the tab switch fails, the content remains on the current tab. The crossfade a
 
 ---
 
-## BLOCO 4 — SOCIAL CORE
+## BLOCK 4 — SOCIAL CORE
 
-### 4.1 Seguir / Unfollow
+### 4.1 Follow / Unfollow
 
 **CSS Classes & Keyframes:**
 
@@ -1183,7 +1183,7 @@ If the follow/unfollow fails, the button reverts to its previous state silently.
 
 ---
 
-### 4.2 Repost / Compartilhar
+### 4.2 Repost / Share
 
 **CSS Classes & Keyframes:**
 
@@ -1494,7 +1494,7 @@ If the badge animation fails, show a static badge. If message stagger fails, sho
 
 ---
 
-### 4.5 Notificações em Tempo Real
+### 4.5 Real-Time Notifications
 
 **CSS Classes & Keyframes:**
 
@@ -1600,9 +1600,9 @@ If the shake animation fails, show a static badge. If the stagger fails, show al
 
 ---
 
-## BLOCO 5 — GAMIFICAÇÃO (DevDeck-specific)
+## BLOCK 5 — GAMIFICATION (DevDeck-specific)
 
-### 5.1 Quiz Diário
+### 5.1 Daily Quiz
 
 **CSS Classes & Keyframes:**
 
@@ -1733,7 +1733,7 @@ If the answer submission fails, the card resets to allow retry. The glow ring is
 
 ---
 
-### 5.2 Trilhas por Linguagem
+### 5.2 Trails by Language
 
 **CSS Classes & Keyframes:**
 
@@ -1948,9 +1948,9 @@ If the leaderboard fails to update, show the last known state. Position change a
 
 ---
 
-## BLOCO 6 — DESCOBERTA & COMUNIDADES
+## BLOCK 6 — DISCOVERY & COMMUNITIES
 
-### 6.1 Página Explorar
+### 6.1 Explore Page
 
 **CSS Classes & Keyframes:**
 
@@ -2150,7 +2150,7 @@ If the trending update fails, keep the last known order. Swap animations are ski
 
 ---
 
-### 6.3 Comunidades por Linguagem
+### 6.3 Communities by Language
 
 **CSS Classes & Keyframes:**
 
@@ -2248,7 +2248,7 @@ If joining fails, the button reverts to its previous state. Theme colors fall ba
 
 ---
 
-## BLOCO 7 — ESTADOS & MICRO-COPY
+## BLOCK 7 — STATES & MICROCOPY
 
 ### Copy Constants File
 
@@ -2325,7 +2325,7 @@ If copy fails to load, fall back to generic English messages. Ensure all copy is
 
 ---
 
-## BLOCO 8 — ACESSIBILIDADE & PERFORMANCE
+## BLOCK 8 — ACCESSIBILITY & PERFORMANCE
 
 ### 8.1 Reduced Motion Support
 

@@ -1,59 +1,59 @@
-# Arquitetura e leitura do código
+# Architecture and reading the code
 
-## Produto e camadas
+## Product and layers
 
-Stacklyst conecta estudo de programação, prática, comunidade, competição e oportunidades profissionais. Aprendizagem é o núcleo do progresso. Exercícios, duelos competitivos e PvP do Mundinho têm avaliadores e recompensas próprios.
+Stacklyst connects studying programming, practice, community, competition and professional opportunities. Learning is the core of progress. Exercises, competitive duels and Mundinho PvP have their own evaluators and rewards.
 
-| Local                                   | Responsabilidade                                                 |
+| Place                                   | Responsibility                                                   |
 | --------------------------------------- | ---------------------------------------------------------------- |
-| `src/app`                               | Páginas, layouts e endpoints do App Router                       |
-| `src/components`                        | Componentes de interface e interações reutilizáveis              |
-| `src/hooks`, `src/contexts`             | Efeitos, estado compartilhado e preferências                     |
-| `src/services`                          | Casos de uso de posts, vagas, eventos, avaliação e administração |
-| `src/lib`                               | Regras de domínio, persistência, validação e infraestrutura      |
-| `prisma/schema.prisma`                  | Entidades, relações, índices e unicidades                        |
-| `prisma/migrations`                     | Evolução versionada do banco                                     |
-| `apps/mobile`                           | Cliente Expo e ponte nativa do Mundinho                          |
-| `scripts`, `public/assets`, `artifacts` | Ferramentas, recursos de produção e fontes editáveis             |
+| `src/app`                               | App Router pages, layouts and endpoints                          |
+| `src/components`                        | Reusable interface components and interactions                   |
+| `src/hooks`, `src/contexts`             | Effects, shared state and preferences                            |
+| `src/services`                          | Use cases for posts, jobs, events, evaluation and administration |
+| `src/lib`                               | Domain rules, persistence, validation and infrastructure         |
+| `prisma/schema.prisma`                  | Entities, relations, indexes and uniqueness                      |
+| `prisma/migrations`                     | Versioned evolution of the database                              |
+| `apps/mobile`                           | Expo client and Mundinho's native bridge                         |
+| `scripts`, `public/assets`, `artifacts` | Tools, production assets and editable sources                    |
 
-## Caminho de uma requisição
+## The path of a request
 
-Uma interação coleta dados na interface, chama uma rota, resolve a sessão, valida o payload e aplica o caso de uso. O serviço consulta o domínio e persiste alterações; a resposta confirmada atualiza a tela. A regra pode estar em uma função pura, um serviço ou um repositório, dependendo da área.
+An interaction collects data in the interface, calls a route, resolves the session, validates the payload and applies the use case. The service queries the domain and persists changes; the confirmed response updates the screen. The rule can be in a pure function, a service or a repository, depending on the area.
 
-Exemplo: responder uma atividade chama a rota de tentativa, que identifica a etapa do catálogo, avalia a resposta e só então grava a primeira conclusão elegível e o XP. O navegador não envia um booleano confiável de “acertou”, nem decide recompensa.
+Example: answering an activity calls the attempt route, which identifies the step in the catalog, grades the answer and only then writes the first eligible completion and the XP. The browser does not send a trusted “got it right” boolean, nor does it decide the reward.
 
-`auth.ts` resolve identidade; `api-handler.ts` centraliza contexto e erros; `errors.ts` distingue validação, acesso e indisponibilidade. `ratelimit.ts` usa Redis quando configurado e fallback local por instância. Uma permissão na tela nunca substitui a verificação da API.
+`auth.ts` resolves identity; `api-handler.ts` centralizes context and errors; `errors.ts` distinguishes validation, access and unavailability. `ratelimit.ts` uses Redis when configured and a local fallback per instance. A permission on the screen never replaces the API check.
 
-## Convenções
+## Conventions
 
-- `page.tsx`: página. `layout.tsx`: estrutura compartilhada. `route.ts`: métodos HTTP.
-- `.tsx`: TypeScript com JSX. `.ts`: contratos e implementação sem JSX. `.mjs`: JavaScript em módulos.
-- `'use client'`: componente interativo no navegador. `server-only`: fronteira que impede importar infraestrutura sensível no cliente.
-- `@/`: alias para `src/`, conforme o TypeScript do projeto.
-- `Service`: caso de uso. `repository`: consultas/gravações do domínio. `schema`: validação de estrutura, frequentemente com Zod.
-- Tipos TypeScript não validam JSON em runtime. Dados externos precisam de validação real.
-- `async`/`await`: operações assíncronas. `Promise.all`: agregação de tarefas independentes; não garante atomicidade.
+- `page.tsx`: page. `layout.tsx`: shared structure. `route.ts`: HTTP methods.
+- `.tsx`: TypeScript with JSX. `.ts`: contracts and implementation without JSX. `.mjs`: JavaScript modules.
+- `'use client'`: component that is interactive in the browser. `server-only`: boundary that prevents sensitive infrastructure from being imported in the client.
+- `@/`: alias for `src/`, according to the project's TypeScript settings.
+- `Service`: use case. `repository`: domain queries/writes. `schema`: structure validation, often with Zod.
+- TypeScript types do not validate JSON at runtime. External data needs real validation.
+- `async`/`await`: asynchronous operations. `Promise.all`: aggregation of independent tasks; it does not guarantee atomicity.
 
-## Glossário
+## Glossary
 
-| Termo              | Significado                                                                    |
-| ------------------ | ------------------------------------------------------------------------------ |
-| Payload/DTO        | Dados transportados; não precisa expor todo o modelo persistido                |
-| Transação          | Grupo de alterações confirmado ou revertido em conjunto                        |
-| Commit/rollback    | Confirmar/desfazer a transação                                                 |
-| Idempotência       | Repetir uma operação sem duplicar seu efeito                                   |
-| Lock               | Serialização de operações concorrentes                                         |
-| Race condition     | Resultado dependente de uma ordem incorreta entre pedidos simultâneos          |
-| FK/unique/índice   | Referência entre registros/restrição de não duplicidade/caminho de busca       |
-| RLS                | Controle de acesso a linhas no PostgreSQL                                      |
-| State/ref          | Estado que provoca renderização/referência mutável sem renderização automática |
-| Cursor             | Continuação de consulta paginada; não é autorização                            |
-| Harness/sandbox    | Programa que envolve a solução/ambiente limitado de execução                   |
-| AST/Big-O          | Representação sintática/ordem de crescimento estimada do custo                 |
-| Snapshot/polling   | Retrato do estado confirmado/consultas periódicas                              |
-| Sprite/atlas/frame | Imagem de jogo/conjunto de células/quadro de animação                          |
-| XP/PV/role         | Experiência/pontos de vida/papel de autorização                                |
+| Term               | Meaning                                                                     |
+| ------------------ | --------------------------------------------------------------------------- |
+| Payload/DTO        | Transported data; it does not need to expose the whole persisted model      |
+| Transaction        | Group of changes confirmed or reverted together                             |
+| Commit/rollback    | Confirm/undo the transaction                                                |
+| Idempotency        | Repeating an operation without duplicating its effect                       |
+| Lock               | Serialization of concurrent operations                                      |
+| Race condition     | Result that depends on an incorrect order between simultaneous requests     |
+| FK/unique/index    | Reference between records/uniqueness constraint/search path                 |
+| RLS                | Row-level access control in PostgreSQL                                      |
+| State/ref          | State that triggers rendering/mutable reference without automatic rendering |
+| Cursor             | Continuation of a paginated query; it is not authorization                  |
+| Harness/sandbox    | Program that wraps the solution/limited execution environment               |
+| AST/Big-O          | Syntactic representation/estimated order of cost growth                     |
+| Snapshot/polling   | Picture of the confirmed state/periodic queries                             |
+| Sprite/atlas/frame | Game image/set of cells/animation frame                                     |
+| XP/HP/role         | Experience/health points/authorization role                                 |
 
-## Como localizar uma regra
+## How to find a rule
 
-Comece pela página, encontre o transporte ou `fetch`, abra a rota e siga os imports até serviço/repositório. Confira o modelo e o teste do domínio. Ao ler uma função, identifique entrada, validação, efeitos, retorno e erros. Um nome como `save` expressa intenção; só a implementação e o commit comprovam persistência.
+Start at the page, find the transport or `fetch`, open the route and follow the imports to the service/repository. Check the domain's model and test. When reading a function, identify input, validation, effects, return value and errors. A name such as `save` expresses intent; only the implementation and the commit prove persistence.

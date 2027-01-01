@@ -1,25 +1,25 @@
-# Distribuição das páginas no desktop
+# Page layout on desktop
 
-O conjunto inteiro de navegação, conteúdo e coluna direita fica centralizado a partir de 768 px. A sidebar encosta no conteúdo, sem uma margem automática entre as duas divisórias. A coluna direita preserva o padding dos seus painéis. A largura máxima limita a expansão em monitores grandes e no zoom reduzido.
+The whole set of navigation, content and right column is centered from 768 px. The sidebar touches the content, without an automatic margin between the two dividers. The right column preserves the padding of its panels. The maximum width limits expansion on large monitors and at reduced zoom.
 
-| Viewport em CSS px | Navegação | Conteúdo disponível | Máximo do conjunto |
-| ------------------ | --------- | ------------------- | ------------------ |
-| 768–1279           | 76 px     | 720 px              | 796 px             |
-| 1280–1535          | 250 px    | 1100 px             | 1350 px            |
-| 1536 ou mais       | 265 px    | 1100 px             | 1365 px            |
+| Viewport in CSS px | Navigation | Available content | Maximum of the set |
+| ------------------ | ---------- | ----------------- | ------------------ |
+| 768–1279           | 76 px      | 720 px            | 796 px             |
+| 1280–1535          | 250 px     | 1100 px           | 1350 px            |
+| 1536 or more       | 265 px     | 1100 px           | 1365 px            |
 
-Quando a viewport é menor, o conjunto encolhe à largura disponível. Conversas, configurações, avatar e detalhes do duelo usam `dd-platform-shell--workspace`, com até 1100 px de conteúdo também nas larguras intermediárias, para preservar os painéis lado a lado.
+When the viewport is smaller, the set shrinks to the available width. Conversations, settings, avatar and duel details use `dd-platform-shell--workspace`, with up to 1100 px of content also at intermediate widths, to preserve the side by side panels.
 
-As dimensões pertencem a `src/app/globals.css`. Cada página usa `dd-platform-body` no wrapper ao lado da Sidebar e `dd-platform-main` na coluna que preenche o espaço restante. Um main que já é irmão direto da Sidebar pode usar ambas as classes. Os componentes não precisam de offsets horizontais fixos. O shell não recebe transform, filtro ou novo overflow que mude o comportamento de diálogos e elementos sticky.
+The dimensions belong to `src/app/globals.css`. Each page uses `dd-platform-body` on the wrapper next to the Sidebar and `dd-platform-main` on the column that fills the remaining space. A main that is already a direct sibling of the Sidebar can use both classes. Components do not need fixed horizontal offsets. The shell receives no transform, filter or new overflow that would change the behavior of dialogs and sticky elements.
 
-O contrato está aplicado em Feed, Ranking, Perfil, Títulos, Notificações, Itens salvos, detalhe de publicação, Explorar, Comunidades e detalhe, Configurações, Conversas, Avatar, Duelos e detalhe, Trilhas e Mundinho. As páginas de administração, avaliações, eventos, vagas, candidatura de avaliador e recrutamento herdam o mesmo comportamento de `PlatformPageShell`. Os estados de carregamento das rotas que já tinham esse shell também compartilham suas dimensões. As interfaces públicas e as telas independentes de exercícios mantêm seus próprios layouts centralizados.
+The contract is applied in Feed, Ranking, Profile, Titles, Notifications, Bookmarks, post details, Explore, Communities and their details, Settings, Conversations, Avatar, Duels and their details, Trails and Mundinho. The administration, evaluations, events, jobs, evaluator application and recruiting pages inherit the same behavior from `PlatformPageShell`. The loading states of the routes that already had that shell also share its dimensions. Public interfaces and the independent exercise screens keep their own centered layouts.
 
-Todas as novas regras do frame começam em 768 px. As classes e regras de navegação móvel, safe areas, ferramentas e painéis abaixo desse breakpoint são preservadas.
+All new frame rules start at 768 px. The classes and rules for mobile navigation, safe areas, tools and panels below that breakpoint are preserved.
 
-## Verificação
+## Check
 
-A suíte completa passou com 1169 testes e 44 testes ignorados. ESLint terminou sem erros; os avisos existentes do projeto permanecem.
+The full suite passed with 1169 tests and 44 skipped tests. ESLint finished without errors; the project's existing warnings remain.
 
-A conferência local usa componentes reais de Feed, `PlatformPageShell`, Perfil, Duelos, Trilhas, Explorar e Comunidades, além de uma reprodução dos wrappers de Conversas. As respostas de API nessa fixture são controladas. Isso valida distribuição e interação local, sem afirmar uma sessão autenticada em produção ou uma consulta real ao Spotify.
+The local check uses real components from Feed, `PlatformPageShell`, Profile, Duels, Trails, Explore and Communities, plus a reproduction of the Conversations wrappers. The API responses in that fixture are controlled. This validates local distribution and interaction, without claiming an authenticated production session or a real Spotify query.
 
-Foram conferidos 33 cenários de distribuição: oito superfícies em 390, 1024 e 1920 px, mais o Feed em 767, 768, 1279, 1280, 1440 e 1536 px e em viewports equivalentes a zoom de 75%, 65% e 125% de uma tela de 1920 px. Não houve vão entre sidebar e conteúdo, sobra interna após as colunas ou rolagem horizontal. As margens externas são medidas na largura efetiva do body, descontando a reserva da scrollbar. Nos cenários móveis, retirar as novas classes de frame não mudou a geometria dos elementos. A fixture foi removida após a conferência.
+33 distribution scenarios were checked: eight surfaces at 390, 1024 and 1920 px, plus the Feed at 767, 768, 1279, 1280, 1440 and 1536 px and at viewports equivalent to 75%, 65% and 125% zoom of a 1920 px screen. There was no gap between sidebar and content, internal leftover space after the columns or horizontal scrolling. The outer margins are measured against the effective width of the body, discounting the scrollbar's reserved space. In the mobile scenarios, removing the new frame classes did not change the geometry of the elements. The fixture was removed after the check.

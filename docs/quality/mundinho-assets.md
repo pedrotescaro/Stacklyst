@@ -1,55 +1,55 @@
-# Assets do Meu Mundinho
+# Meu Mundinho assets
 
-Referência de composição: última imagem enviada pelo usuário (`codex-clipboard-b24b8d45-cd87-4478-949c-959eb60a2ea4.png`). A referência não foi recortada nem distribuída como asset do produto. Cenário, personagem e criaturas são originais; os logotipos das linguagens são marcas de terceiros distribuídas pelo Devicon.
+Composition reference: the last image sent by the user (`codex-clipboard-b24b8d45-cd87-4478-949c-959eb60a2ea4.png`). The reference was not cropped or distributed as a product asset. The scenery, character and creatures are original; the language logos are third-party brands distributed by Devicon.
 
-## Produzidos
+## Produced
 
-| ID | Origem / estratégia | Arquivo | Dimensões / formato / transparência | QA e desvios |
-|---|---|---|---|---|
-| floresta | Geração original por `image_gen`; cenário limpo, sem interface. Prompt literal em `mundinho-forest-prompt.txt` e no chunk `impeccable:prompt` do PNG. | `public/assets/mundinho/forest.png` | 1536 × 1024, PNG, opaco; 3,53 MB | `accepted`: aberto e inspecionado. Casa, clareira, trilha, árvores, água e baú preservam o papel visual da referência; composição original. Não contém texto ou chrome de interface. O arquivo merece orçamento de carregamento por seu tamanho. |
-| atlas-avatar | Exportação da geometria autoral de `src/components/mundinho/PixelArt.tsx` por `scripts/generate-mundinho-atlas.mjs`; não usa sprites de jogos existentes. | `artifacts/mundinho/sprites/avatar-atlas.png` + `.json` | 168 × 128, PNG RGBA; 24 × 32 por célula; quatro direções × sete estados | `needs_parent_review`: transparência e posições verificadas visualmente. Estados: idle, dois passos, interação, ataque, dano e vitória. O atlas é um entregável exportado; a interface mantém a composição SVG em camadas. Os quadros de combate exportados ainda precisam ser vinculados à animação em runtime para serem considerados animações entregues no produto. |
-| atlas-criaturas | Exportação da geometria autoral de `PixelCreature`, mesmo script acima. | `artifacts/mundinho/sprites/creatures-atlas.png` + `.json` | 144 × 24, PNG RGBA; seis células de 24 × 24 | `accepted` para exportação estática: seis criaturas visíveis e alpha correto. Não representa uma spritesheet animada de criaturas. |
+| ID             | Origin / strategy                                                                                                                                                | File                                                       | Dimensions / format / transparency                                    | QA and deviations                                                                                                                                                                                                                                                                                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| forest         | Original generation by `image_gen`; clean scenery, without interface. Literal prompt in `mundinho-forest-prompt.txt` and in the PNG's `impeccable:prompt` chunk. | `public/assets/mundinho/forest.png`                        | 1536 × 1024, PNG, opaque; 3.53 MB                                     | `accepted`: opened and inspected. House, clearing, path, trees, water and chest preserve the visual role of the reference; original composition. It contains no text or interface chrome. The file deserves a loading budget because of its size.                                                                                                              |
+| avatar-atlas   | Export of the original geometry of `src/components/mundinho/PixelArt.tsx` by `scripts/generate-mundinho-atlas.mjs`; it does not use sprites from existing games. | `artifacts/mundinho/sprites/avatar-atlas.png` + `.json`    | 168 × 128, PNG RGBA; 24 × 32 per cell; four directions × seven states | `needs_parent_review`: transparency and positions checked visually. States: idle, two steps, interaction, attack, damage and victory. The atlas is an exported deliverable; the interface keeps the layered SVG composition. The exported combat frames still have to be linked to the runtime animation to be considered animations delivered in the product. |
+| creature-atlas | Export of the original geometry of `PixelCreature`, same script as above.                                                                                        | `artifacts/mundinho/sprites/creatures-atlas.png` + `.json` | 144 × 24, PNG RGBA; six cells of 24 × 24                              | `accepted` for static export: six visible creatures and correct alpha. It does not represent an animated creature spritesheet.                                                                                                                                                                                                                                 |
 
-O script pode ser executado na raiz com `node scripts/generate-mundinho-atlas.mjs`; usa `esbuild` instalado no app mobile e `sharp`/React do projeto. Depois de regenerar, executar novamente a incorporação de proveniência, pois a rasterização recria os arquivos.
+The script can be run at the root with `node scripts/generate-mundinho-atlas.mjs`; it uses `esbuild` installed in the mobile app and the project's `sharp`/React. After regenerating, run the provenance embedding again, since rasterization recreates the files.
 
-## Diretos
+## Direct
 
-| ID | Fonte verificada | Destino | Formato | QA |
-|---|---|---|---|---|
-| Python | `node_modules/devicon/icons/python/python-original.svg` | `public/assets/mundinho/python.svg` | SVG, viewBox nativo, transparente | `accepted`: cópia integral |
-| JavaScript | `node_modules/devicon/icons/javascript/javascript-original.svg` | `public/assets/mundinho/js.svg` | SVG, viewBox nativo | `accepted`: cópia integral |
-| TypeScript | `node_modules/devicon/icons/typescript/typescript-original.svg` | `public/assets/mundinho/ts.svg` | SVG, viewBox nativo | `accepted`: cópia integral |
-| Rust | `node_modules/devicon/icons/rust/rust-original.svg` | `public/assets/mundinho/rust.svg` | SVG, viewBox nativo, transparente | `accepted`: cópia integral; a marca preta precisa de fundo claro no card escuro |
-| Go | `node_modules/devicon/icons/go/go-original.svg` | `public/assets/mundinho/go.svg` | SVG, viewBox nativo, transparente | `accepted`: cópia integral |
-| Java | `node_modules/devicon/icons/java/java-original.svg` | `public/assets/mundinho/java.svg` | SVG, viewBox nativo, transparente | `accepted`: cópia integral |
+| ID         | Verified source                                                 | Destination                         | Format                           | QA                                                                               |
+| ---------- | --------------------------------------------------------------- | ----------------------------------- | -------------------------------- | -------------------------------------------------------------------------------- |
+| Python     | `node_modules/devicon/icons/python/python-original.svg`         | `public/assets/mundinho/python.svg` | SVG, native viewBox, transparent | `accepted`: full copy                                                            |
+| JavaScript | `node_modules/devicon/icons/javascript/javascript-original.svg` | `public/assets/mundinho/js.svg`     | SVG, native viewBox              | `accepted`: full copy                                                            |
+| TypeScript | `node_modules/devicon/icons/typescript/typescript-original.svg` | `public/assets/mundinho/ts.svg`     | SVG, native viewBox              | `accepted`: full copy                                                            |
+| Rust       | `node_modules/devicon/icons/rust/rust-original.svg`             | `public/assets/mundinho/rust.svg`   | SVG, native viewBox, transparent | `accepted`: full copy; the black brand needs a light background on the dark card |
+| Go         | `node_modules/devicon/icons/go/go-original.svg`                 | `public/assets/mundinho/go.svg`     | SVG, native viewBox, transparent | `accepted`: full copy                                                            |
+| Java       | `node_modules/devicon/icons/java/java-original.svg`             | `public/assets/mundinho/java.svg`   | SVG, native viewBox, transparent | `accepted`: full copy                                                            |
 
-Licença Devicon copiada para `public/assets/mundinho/LICENSE-devicon.txt`. Não há logotipos de HTML/CSS nesta entrega porque os cards de trilhas atuais do pai enumeram Python, JavaScript, TypeScript, Rust, Go e Java. A presença dessas linguagens em batalhas não implica um curso novo.
+Devicon license copied to `public/assets/mundinho/LICENSE-devicon.txt`. There are no HTML/CSS logos in this delivery because the parent's current trail cards list Python, JavaScript, TypeScript, Rust, Go and Java. The presence of those languages in battles does not imply a new course.
 
-## Semânticos
+## Semantic
 
-| ID | Implementação / responsabilidade | QA |
-|---|---|---|
-| avatar em camadas | `PixelAvatar`: SVG de retângulos em grade de 24 × 32, cores de pele/olhos/cabelo/roupas e acessórios parametrizados. CSS controla escala e animação. Posicionar sobre a floresta no banner, mapa, batalha e prévia do editor. Usar `image-rendering: pixelated` se os atlas forem consumidos. | `needs_parent_review`: a referência tem mais detalhe de personagem; vistas laterais atuais mudam principalmente rosto e espelhamento. |
-| criaturas | `PixelCreature`: seis variações autorais em grade de 24 × 24. Cor, folhas, antenas e chama diferenciam os inimigos; SVG deve permanecer nítido em todas as escalas. | `accepted` para geometria; movimento de criaturas ainda é responsabilidade de runtime. |
-| moeda | `Coin`: SVG dourado com duas faces concêntricas e marca angular própria, reaproveitado em saldo, preço e check-in. Quantidade permanece texto semântico. | `accepted` como vetor; não substitui a validação de saldo. |
-| navegação e controles | Botões, títulos, rótulos, barras de progresso, cartas, bordas e arredondamentos continuam HTML/CSS. Ícones de ações vêm do sistema Lucide. Nenhum texto de interface deve ser queimado na floresta. | `needs_parent_review` no render final da interface. |
-| colisões e tilemap | A floresta é um cenário único pintado. Camadas de colisões e entidades são dados de jogo separados. | `needs_parent_review`: este PNG não é um atlas de tiles do terreno. Não descrevê-lo como tilemap com assets individuais. |
+| ID                      | Implementation / responsibility                                                                                                                                                                                                                                                                     | QA                                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| layered avatar          | `PixelAvatar`: an SVG of rectangles on a 24 × 32 grid, with parameterized skin/eye/hair/clothing colors and accessories. CSS controls scale and animation. Position it over the forest in the banner, map, battle and editor preview. Use `image-rendering: pixelated` if the atlases are consumed. | `needs_parent_review`: the reference has more character detail; the current side views change mainly the face and the mirroring. |
+| creatures               | `PixelCreature`: six original variations on a 24 × 24 grid. Color, leaves, antennae and flame differentiate the enemies; the SVG must stay sharp at all scales.                                                                                                                                     | `accepted` for geometry; creature movement is still a runtime responsibility.                                                    |
+| coin                    | `Coin`: a golden SVG with two concentric faces and its own angular mark, reused in balance, price and check-in. The quantity is still semantic text.                                                                                                                                                | `accepted` as a vector; it does not replace validation of the balance.                                                           |
+| navigation and controls | Buttons, titles, labels, progress bars, cards, borders and rounded corners are still HTML/CSS. Action icons come from the Lucide system. No interface text should be burned into the forest.                                                                                                        | `needs_parent_review` in the final render of the interface.                                                                      |
+| collisions and tilemap  | The forest is a single painted scenery. Layers of collisions and entities are separate game data.                                                                                                                                                                                                   | `needs_parent_review`: this PNG is not an atlas of terrain tiles. Do not describe it as a tilemap with individual assets.        |
 
-## Ordem de execução
+## Execution order
 
-1. Gerar cenário original limpo (concluído pelo agente principal).
-2. Incorporar prompt literal no cenário, copiar logotipos e licença (concluído).
-3. Exportar atlas de personagem e criaturas a partir da geometria compartilhada e incorporar sua origem (concluído).
-4. Integrar animações, avaliar colisões sobre o cenário e comparar screenshots de web/mobile com a composição pedida (responsabilidade do agente principal).
+1. Generate clean original scenery (completed by the main agent).
+2. Embed the literal prompt in the scenery, copy the logos and the license (completed).
+3. Export the character and creature atlases from the shared geometry and embed their origin (completed).
+4. Integrate animations, evaluate collisions over the scenery and compare web/mobile screenshots with the requested composition (responsibility of the main agent).
 
-## Bloqueios e limites
+## Blockers and limits
 
-Nenhum bloqueio de acesso a assets. Não foram gerados tiles individuais de cenário nem animações de criaturas. Atlas exportados não comprovam reprodução de todas as animações no runtime. O fundo de floresta tem 3,53 MB e deve ser carregado somente na superfície relevante. SVG de Rust requer contraste tratado no componente.
+No blocker for access to assets. No individual scenery tiles or creature animations were generated. Exported atlases do not prove playback of all animations at runtime. The forest background is 3.53 MB and should be loaded only on the relevant surface. The Rust SVG requires contrast handled in the component.
 
-## Premissas e verificação
+## Assumptions and verification
 
-- As imagens de referência orientam a composição; não são assets finais e não foram copiadas para `public`.
-- Cenário original: identidade visual própria, não cópia de Meow ou outro jogo.
-- Interface e controles continuam semânticos; nenhum emoji substitui sprites.
-- `embed-prompt.mjs --scan public/assets/mundinho artifacts/mundinho/sprites`: **3 rasters, 0 sem proveniência**.
-- Floresta e ambos os atlas foram abertos localmente para inspeção visual. O manifest não certifica o layout final nem o comportamento do jogo.
+- The reference images guide the composition; they are not final assets and were not copied to `public`.
+- Original scenery: its own visual identity, not a copy of Meow or another game.
+- Interface and controls are still semantic; no emoji replaces sprites.
+- `embed-prompt.mjs --scan public/assets/mundinho artifacts/mundinho/sprites`: **3 rasters, 0 without provenance**.
+- The forest and both atlases were opened locally for visual inspection. The manifest does not certify the final layout or the behavior of the game.

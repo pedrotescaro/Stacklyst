@@ -1,27 +1,27 @@
-# Vagas, empresas e recrutamento
+# Jobs, companies and recruiting
 
-## Modelo e entradas
+## Model and entry points
 
-Empresa tem responsável; vaga pertence à empresa e pode ter etapas ordenadas. Candidatura liga usuário, vaga, status e etapa atual. Perfil técnico e feedback interno não são automaticamente dados públicos.
+A company has someone responsible for it; a job belongs to the company and can have ordered stages. An application links a user, a job, a status and the current stage. Technical profile and internal feedback are not automatically public data.
 
-Entradas web: `/jobs`, `/jobs/[id]`, `/recruiter`. APIs relacionadas: jobs, companies e equivalentes mobile. Caso de uso principal: `services/job.service.ts`. `lib/mobile/company-access.ts` também protege operações web de empresa; seu nome de pasta não limita seu uso ao aplicativo.
+Web entry points: `/jobs`, `/jobs/[id]`, `/recruiter`. Related APIs: jobs, companies and their mobile equivalents. Main use case: `services/job.service.ts`. `lib/mobile/company-access.ts` also protects the company's web operations; its folder name does not limit its use to the app.
 
-## Buscar e candidatar-se
+## Searching and applying
 
-`listJobs` filtra busca, nível, modalidade, contrato, tecnologia, empresa e status. Sem status explícito, procura vagas abertas. `getJobById` agrega empresa, etapas e candidatura do usuário quando identificado.
+`listJobs` filters by search, level, work mode, contract, technology, company and status. Without an explicit status, it looks for open jobs. `getJobById` aggregates company, stages and the user's application when identified.
 
-`applyForJob` rejeita duplicação e vaga inexistente/fechada. Cria candidatura `APPLIED` ligada à primeira etapa, quando existente. Os enums reais de status/modalidade/contrato estão no [banco](referencias/banco.md); a interface não deve inventar strings que o contrato não aceita.
+`applyForJob` rejects duplicates and a job that does not exist/is closed. It creates an `APPLIED` application linked to the first stage, when there is one. The real status/work mode/contract enums are in the [database](referencias/banco.md); the interface must not invent strings that the contract does not accept.
 
-## Gestão do funil
+## Managing the pipeline
 
-Listar candidaturas exige recrutador/administrador e acesso à empresa. Conhecer o ID da vaga não basta. `requireCompanyAccess` evita que o papel de recrutador dê acesso a todas as empresas.
+Listing applications requires a recruiter/administrator and access to the company. Knowing the job's ID is not enough. `requireCompanyAccess` prevents the recruiter role from giving access to every company.
 
-`updateApplicationStage` muda etapa, status, feedback e nota técnica em transação com auditoria. A rota deve verificar ator, empresa e compatibilidade de etapa antes de chamar o método; o método isolado não substitui todo o controle de acesso.
+`updateApplicationStage` changes stage, status, feedback and technical score in a transaction with auditing. The route must check actor, company and stage compatibility before calling the method; the method alone does not replace all access control.
 
-Depois do commit, tenta notificar o candidato. Falha dessa tentativa é registrada, sem significar rollback da candidatura. Não repetir uma movimentação apenas por ausência de push.
+After the commit, it tries to notify the candidate. A failure of that attempt is recorded and does not mean a rollback of the application. Do not repeat a move only because a push is missing.
 
-## Privacidade e manutenção
+## Privacy and maintenance
 
-A lista pública de vagas não deve expor feedback interno. Dados privados de candidaturas dependem da identidade e da rota. Testes de referência: `recruitment-privacy.test.ts`, `job.service.test.ts` e `job-notifications.test.ts` em `src/services/__tests__`.
+The public job list must not expose internal feedback. Private application data depends on the identity and the route. Reference tests: `recruitment-privacy.test.ts`, `job.service.test.ts` and `job-notifications.test.ts` in `src/services/__tests__`.
 
-Este fluxo registra candidaturas e decisões. Não documentar contratação automática por IA, entrevista executada ou integração com RH externo sem implementação. Novo tipo de etapa exige atualizar enum/validação, criação da vaga, interface e transições.
+This flow records applications and decisions. Do not document automatic hiring by AI, interviews held or integration with external HR without an implementation. A new type of stage requires updating the enum/validation, job creation, interface and transitions.

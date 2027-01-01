@@ -1,21 +1,21 @@
-# Cadastro, confirmação e recuperação de senha
+# Sign-up, confirmation and password recovery
 
-O cadastro usa `supabase.auth.signUp`, sem confirmação administrativa e sem JWT secundário antes de comprovar a posse do e-mail. O login oferece recuperação de senha e reenvio de confirmação. `/api/auth/confirm-email` só confirma com OTP ou hash válido; `action: resend` apenas envia outro e-mail.
+Sign-up uses `supabase.auth.signUp`, without administrative confirmation and without a secondary JWT before the ownership of the email is proven. Login offers password recovery and resending the confirmation. `/api/auth/confirm-email` only confirms with a valid OTP or hash; `action: resend` only sends another email.
 
-## Configuração do projeto Supabase
+## Supabase project configuration
 
-1. Em Authentication / Providers / Email, habilite confirmação de e-mail. Configure um serviço SMTP real em Authentication / Email / SMTP para entregar mensagens aos usuários do produto.
-2. Configure o Site URL com a origem pública HTTPS. Adicione à lista de Redirect URLs as URLs exatas `https://SEU-DOMINIO/api/auth/callback?next=/onboarding` e `https://SEU-DOMINIO/api/auth/callback?next=/reset-password`, além das origens locais de desenvolvimento utilizadas.
-3. Para permitir abrir os links em outro navegador/dispositivo, personalize os templates para verificar o hash diretamente no callback. O template de confirmação deve usar `{{ .SiteURL }}/api/auth/callback?token_hash={{ .TokenHash }}&type=signup&next=/onboarding`. O de recuperação deve usar `{{ .SiteURL }}/api/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`.
+1. In Authentication / Providers / Email, enable email confirmation. Configure a real SMTP service in Authentication / Email / SMTP to deliver messages to the product's users.
+2. Configure the Site URL with the public HTTPS origin. Add to the Redirect URLs list the exact URLs `https://SEU-DOMINIO/api/auth/callback?next=/onboarding` and `https://SEU-DOMINIO/api/auth/callback?next=/reset-password`, in addition to the local development origins in use.
+3. To allow links to be opened in another browser/device, customize the templates to verify the hash directly in the callback. The confirmation template must use `{{ .SiteURL }}/api/auth/callback?token_hash={{ .TokenHash }}&type=signup&next=/onboarding`. The recovery one must use `{{ .SiteURL }}/api/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`.
 
-Com o template padrão de PKCE, o link é verificado por código e depende do navegador que iniciou o fluxo. O callback aceita ambos os formatos, valida o destino local e remove os tokens da URL após verificar.
+With the default PKCE template, the link is verified by code and depends on the browser that started the flow. The callback accepts both formats, validates the local destination and removes the tokens from the URL after verifying.
 
-## Verificação em ambiente publicado
+## Verification in the published environment
 
-Com uma conta de teste autorizada, cadastrar um endereço, comprovar recebimento, tentar entrar antes de confirmar, abrir o link, concluir o onboarding, sair, solicitar recuperação, abrir o novo link, trocar a senha e verificar que a senha antiga falha. Um link vencido ou reutilizado deve falhar. Não registrar os links ou senhas na evidência.
+With an authorized test account, register an address, prove that the email arrives, try to log in before confirming, open the link, complete onboarding, log out, request recovery, open the new link, change the password and check that the old password fails. An expired or reused link must fail. Do not record the links or passwords in the evidence.
 
-O endpoint de redefinição exige uma sessão Supabase válida e um comprovante HttpOnly assinado, com finalidade exclusiva de recuperação e validade de 15 minutos. Apenas um token de recuperação verificado ou um código PKCE com `redirectType: recovery` emite esse comprovante. Uma sessão comum não habilita o formulário nem esse endpoint. O segredo de aplicação `JWT_SECRET` já utilizado pelo produto deve estar configurado em produção.
+The reset endpoint requires a valid Supabase session and a signed HttpOnly proof, with recovery as its only purpose and a validity of 15 minutes. Only a verified recovery token or a PKCE code with `redirectType: recovery` issues that proof. A regular session does not enable the form or this endpoint. The application secret `JWT_SECRET`, already used by the product, must be configured in production.
 
-Os testes automatizados locais cobrem a chamada real ao contrato do SDK, as fronteiras de confirmação, callbacks, rejeição de token expirado, ausência de bypass administrativo, persistência por usuário e filtragem do feed antes da paginação. O recebimento na caixa de entrada e a configuração SMTP do ambiente publicado exigem esta verificação externa; os testes simulados não constituem essa evidência.
+The local automated tests cover the real call to the SDK contract, the confirmation boundaries, callbacks, rejection of an expired token, the absence of an administrative bypass, persistence per user and filtering of the feed before pagination. Arrival in the inbox and the SMTP configuration of the published environment require this external verification; the simulated tests are not that evidence.
 
-Referências oficiais: [recuperação de senha](https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail), [SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [templates](https://supabase.com/docs/guides/auth/auth-email-templates) e [SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+Official references: [password recovery](https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail), [SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [templates](https://supabase.com/docs/guides/auth/auth-email-templates) and [SMTP](https://supabase.com/docs/guides/auth/auth-smtp).

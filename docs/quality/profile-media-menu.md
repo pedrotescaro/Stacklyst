@@ -1,6 +1,6 @@
 # Grouped profile media
 
-The desktop profile now has five tabs: Postagens, Mídias, Curtidas, Respostas and Estatísticas. Mídias opens the same Videos/Photos choice used on mobile. The desktop label remains Mídias after selection; mobile preserves its selected media label and compact navigation. Both layouts share the menu rendering and retain their separate existing media API requests, search and direct photo/video tab links.
+The desktop profile now has five tabs: Postagens (Posts), Mídias (Media), Curtidas (Likes), Respostas (Replies) and Estatísticas (Statistics). Mídias opens the same Videos/Photos choice used on mobile. The desktop label remains Mídias after selection; mobile preserves its selected media label and compact navigation. Both layouts share the menu rendering and retain their separate existing media API requests, search and direct photo/video tab links.
 
 Only one menu is mounted at a time. Selecting a type closes the popup and restores focus to its trigger. Escape and outside clicks dismiss it; desktop options support arrow/Home/End navigation, and the popup closes on resize so it does not remain in a hidden breakpoint. Media panels reference the grouped tab for their accessible label.
 

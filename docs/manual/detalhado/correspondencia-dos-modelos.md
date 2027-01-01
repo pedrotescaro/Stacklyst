@@ -1,57 +1,57 @@
-# Correspondência dos modelos com a implementação
+# Correspondence between the models and the implementation
 
-Os nomes em português são conceitos e responsabilidades do domínio. As operações conceituais não afirmam que exista uma função TypeScript com a mesma grafia. Esta tabela localiza os modelos e os contratos reais para a leitura do código.
+The Portuguese names used in the diagrams are domain concepts and responsibilities. The conceptual operations do not claim that there is a TypeScript function with the same spelling. This table locates the real models and contracts for reading the code.
 
-| Classe no diagrama | Referência técnica |
-| --- | --- |
-| Usuário | User |
-| Trilha | src/lib/learning |
-| Lição | src/lib/learning/catalog.ts |
-| Atividade | Quiz / Exercise |
-| Tentativa | QuizAttempt / ExerciseSubmission |
-| Credencial | LearningCredential |
-| Duelo | Duel |
-| Solução | DuelSubmission |
-| Parecer | DuelEvaluation |
-| Perfil de avaliador | EvaluatorProfile |
-| Publicação | Post |
-| Comentário | Answer |
-| Perfil | User / ProfileCustomization |
-| Empresa | Company |
-| Vaga | Job |
-| Etapa da seleção | JobRecruitmentStage |
-| Candidatura | JobApplication |
-| Evento | Event |
-| Inscrição | EventParticipant |
-| Desafio de evento | EventChallenge |
-| Mensagem | Message |
-| Notificação | Notification |
-| Preferência | User metadata / MobileState |
+| Class in the diagram                    | Technical reference              |
+| --------------------------------------- | -------------------------------- |
+| User                                    | User                             |
+| Trail (Trilha)                          | src/lib/learning                 |
+| Lesson                                  | src/lib/learning/catalog.ts      |
+| Activity (Atividade)                    | Quiz / Exercise                  |
+| Attempt (Tentativa)                     | QuizAttempt / ExerciseSubmission |
+| Credential (Credencial)                 | LearningCredential               |
+| Duel (Duelo)                            | Duel                             |
+| Solution (Solução)                      | DuelSubmission                   |
+| Verdict (Parecer)                       | DuelEvaluation                   |
+| Evaluator profile (Perfil de avaliador) | EvaluatorProfile                 |
+| Post (Publicação)                       | Post                             |
+| Comment (Comentário)                    | Answer                           |
+| Profile                                 | User / ProfileCustomization      |
+| Company (Empresa)                       | Company                          |
+| Job (Vaga)                              | Job                              |
+| Selection stage (Etapa da seleção)      | JobRecruitmentStage              |
+| Application (Candidatura)               | JobApplication                   |
+| Event (Evento)                          | Event                            |
+| Registration (Inscrição)                | EventParticipant                 |
+| Event challenge (Desafio de evento)     | EventChallenge                   |
+| Message (Mensagem)                      | Message                          |
+| Notification (Notificação)              | Notification                     |
+| Preference (Preferência)                | User metadata / MobileState      |
 
-## Tabelas relacionais
+## Relational tables
 
-| Nome em português | Modelo Prisma |
-| --- | --- |
-| Usuário | User |
-| Progresso da linguagem | LanguageTrail |
-| Atividade | Quiz |
-| Tentativa | QuizAttempt |
-| Credencial | LearningCredential |
-| Publicação | Post |
-| Comentário | Answer |
-| Mensagem | Message |
-| Notificação | Notification |
-| Empresa | Company |
-| Vaga | Job |
-| Etapa da seleção | JobRecruitmentStage |
-| Candidatura | JobApplication |
-| Duelo | Duel |
-| Solução enviada | DuelSubmission |
-| Parecer | DuelEvaluation |
-| Perfil de avaliador | EvaluatorProfile |
-| Evento | Event |
-| Inscrição | EventParticipant |
-| Desafio de evento | EventChallenge |
-| Personalização | ProfileCustomization |
-| Título conquistado | UserProfileAchievement |
-| Título disponível | ProfileAchievementCatalog |
+| Name in Portuguese                         | Prisma model              |
+| ------------------------------------------ | ------------------------- |
+| User                                       | User                      |
+| Language progress (Progresso da linguagem) | LanguageTrail             |
+| Activity (Atividade)                       | Quiz                      |
+| Attempt (Tentativa)                        | QuizAttempt               |
+| Credential (Credencial)                    | LearningCredential        |
+| Post (Publicação)                          | Post                      |
+| Comment (Comentário)                       | Answer                    |
+| Message (Mensagem)                         | Message                   |
+| Notification (Notificação)                 | Notification              |
+| Company (Empresa)                          | Company                   |
+| Job (Vaga)                                 | Job                       |
+| Selection stage (Etapa da seleção)         | JobRecruitmentStage       |
+| Application (Candidatura)                  | JobApplication            |
+| Duel (Duelo)                               | Duel                      |
+| Submitted solution (Solução enviada)       | DuelSubmission            |
+| Verdict (Parecer)                          | DuelEvaluation            |
+| Evaluator profile (Perfil de avaliador)    | EvaluatorProfile          |
+| Event (Evento)                             | Event                     |
+| Registration (Inscrição)                   | EventParticipant          |
+| Event challenge (Desafio de evento)        | EventChallenge            |
+| Personalization (Personalização)           | ProfileCustomization      |
+| Earned title (Título conquistado)          | UserProfileAchievement    |
+| Available title (Título disponível)        | ProfileAchievementCatalog |

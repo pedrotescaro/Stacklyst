@@ -1,6 +1,6 @@
-# Dicionário do banco
+# Database dictionary
 
-Extraído do schema Prisma local para o escopo funcional documentado. Estruturas residuais fora desse escopo não são apresentadas como recursos atuais; o schema continua sendo o inventário físico completo. Tipo seguido de `?` permite ausência; `[]` representa coleção. `@id` identifica; `@unique` impede repetição; `@relation` vincula modelos; `@@map` informa a tabela física. O schema não comprova aplicação da migration no banco.
+Extracted from the local Prisma schema for the documented functional scope. Residual structures outside this scope are not presented as current features; the schema remains the complete physical inventory. A type followed by `?` allows absence; `[]` represents a collection. `@id` identifies; `@unique` prevents repetition; `@relation` links models; `@@map` gives the physical table. The schema does not prove that the migration was applied to the database.
 
 ## enum Language
 
@@ -178,83 +178,90 @@ Extraído do schema Prisma local para o escopo funcional documentado. Estruturas
 
 ## model User
 
-| Campo                     | Tipo                     | Restrições, relações e defaults |
-| ------------------------- | ------------------------ | ------------------------------- |
-| arenas_hosted             | RpgArenaRoom[]           | @relation("ArenaHost")          |
-| arenas_joined             | RpgArenaRoom[]           | @relation("ArenaGuest")         |
-| arena_invitations         | RpgArenaRoom[]           | @relation("ArenaInvitee")       |
-| rpg_player                | RpgPlayer?               |                                 |
-| profile_customization     | ProfileCustomization?    |                                 |
-| profile_achievements      | UserProfileAchievement[] |                                 |
-| learning_credentials      | LearningCredential[]     |                                 |
-| mobile_state              | MobileState[]            |                                 |
-| mobile_devices            | MobileDevice[]           |                                 |
-| id                        | String                   | @id @default(uuid())            |
-| username                  | String                   | @unique                         |
-| email                     | String                   | @unique                         |
-| avatar_url                | String?                  |                                 |
-| avatar_config             | Json?                    |                                 |
-| bio                       | String?                  |                                 |
-| institution               | String?                  |                                 |
-| github_username           | String?                  |                                 |
-| discord_username          | String?                  |                                 |
-| banner_url                | String?                  |                                 |
-| pronouns                  | String?                  |                                 |
-| birthday                  | DateTime?                |                                 |
-| username_changed_at       | DateTime?                |                                 |
-| total_xp                  | Int                      | @default(0)                     |
-| streak_days               | Int                      | @default(0)                     |
-| role                      | UserRole                 | @default(USER)                  |
-| consecutive_duel_abandons | Int                      | @default(0)                     |
-| duel_cooldown_until       | DateTime?                |                                 |
-| last_active_at            | DateTime?                |                                 |
-| created_at                | DateTime                 | @default(now())                 |
-| trails                    | LanguageTrail[]          |                                 |
-| posts                     | Post[]                   |                                 |
-| post_media                | PostMedia[]              |                                 |
-| poll_votes                | PostPollVote[]           |                                 |
-| answers                   | Answer[]                 |                                 |
-| quiz_attempts             | QuizAttempt[]            |                                 |
-| badges                    | UserBadge[]              |                                 |
-| duels_as_challenger       | Duel[]                   | @relation("challenger")         |
-| duels_as_opponent         | Duel[]                   | @relation("opponent")           |
-| duels_won                 | Duel[]                   | @relation("duel_winner")        |
-| duel_solutions            | DuelSolution[]           |                                 |
-| duel_submissions          | DuelSubmission[]         |                                 |
-| duel_votes                | DuelVote[]               |                                 |
-| post_votes                | PostVote[]               |                                 |
-| answer_votes              | AnswerVote[]             |                                 |
-| sent_messages             | Message[]                | @relation("sent_messages")      |
-| received_messages         | Message[]                | @relation("received_messages")  |
-| bookmarks                 | Bookmark[]               |                                 |
-| notifications             | Notification[]           |                                 |
-| notifications_acted       | Notification[]           | @relation("NotificationActor")  |
-| reports                   | Report[]                 |                                 |
-| followers                 | Follow[]                 | @relation("Followers")          |
-| following                 | Follow[]                 | @relation("Following")          |
-| blocks_made               | UserBlock[]              | @relation("Blocker")            |
-| blocks_received           | UserBlock[]              | @relation("Blocked")            |
-| reactions                 | Reaction[]               |                                 |
-| message_reactions         | MessageReaction[]        |                                 |
-| evaluator_profile         | EvaluatorProfile?        |                                 |
-| evaluator_applications    | EvaluatorApplication[]   |                                 |
-| companies_owned           | Company[]                |                                 |
-| job_applications          | JobApplication[]         |                                 |
-| duel_evaluations          | DuelEvaluation[]         |                                 |
-| events_created            | Event[]                  |                                 |
-| event_participants        | EventParticipant[]       |                                 |
-| duel_requests_sent        | DuelRequest[]            | @relation("duel_requests_sent") |
-| duel_requests_recv        | DuelRequest[]            | @relation("duel_requests_recv") |
-| node_progress             | UserNodeProgress[]       |                                 |
-| exercise_runs             | ExerciseRun[]            |                                 |
-| exercise_submissions      | ExerciseSubmission[]     |                                 |
-| learning_events           | LearningEvent[]          |                                 |
+| Field                     | Type                     | Constraints, relations and defaults |
+| ------------------------- | ------------------------ | ----------------------------------- |
+| arenas_hosted             | RpgArenaRoom[]           | @relation("ArenaHost")              |
+| arenas_joined             | RpgArenaRoom[]           | @relation("ArenaGuest")             |
+| arena_invitations         | RpgArenaRoom[]           | @relation("ArenaInvitee")           |
+| rpg_player                | RpgPlayer?               |                                     |
+| profile_customization     | ProfileCustomization?    |                                     |
+| profile_achievements      | UserProfileAchievement[] |                                     |
+| learning_credentials      | LearningCredential[]     |                                     |
+| mobile_state              | MobileState[]            |                                     |
+| mobile_devices            | MobileDevice[]           |                                     |
+| enade_attempts            | EnadeAttempt[]           |                                     |
+| enade_answers             | EnadeAnswer[]            |                                     |
+| enade_review_items        | EnadeReviewItem[]        |                                     |
+| enade_study_progress      | EnadeStudyProgress[]     |                                     |
+| enade_favorites           | EnadeFavorite[]          |                                     |
+| enade_daily_activity      | EnadeDailyActivity[]     |                                     |
+| id                        | String                   | @id @default(uuid())                |
+| username                  | String                   | @unique                             |
+| email                     | String                   | @unique                             |
+| avatar_url                | String?                  |                                     |
+| avatar_config             | Json?                    |                                     |
+| bio                       | String?                  |                                     |
+| institution               | String?                  |                                     |
+| github_username           | String?                  |                                     |
+| discord_username          | String?                  |                                     |
+| banner_url                | String?                  |                                     |
+| pronouns                  | String?                  |                                     |
+| birthday                  | DateTime?                |                                     |
+| username_changed_at       | DateTime?                |                                     |
+| total_xp                  | Int                      | @default(0)                         |
+| streak_days               | Int                      | @default(0)                         |
+| role                      | UserRole                 | @default(USER)                      |
+| consecutive_duel_abandons | Int                      | @default(0)                         |
+| duel_cooldown_until       | DateTime?                |                                     |
+| last_active_at            | DateTime?                |                                     |
+| created_at                | DateTime                 | @default(now())                     |
+| trails                    | LanguageTrail[]          |                                     |
+| posts                     | Post[]                   |                                     |
+| post_media                | PostMedia[]              |                                     |
+| poll_votes                | PostPollVote[]           |                                     |
+| answers                   | Answer[]                 |                                     |
+| quiz_attempts             | QuizAttempt[]            |                                     |
+| badges                    | UserBadge[]              |                                     |
+| duels_as_challenger       | Duel[]                   | @relation("challenger")             |
+| duels_as_opponent         | Duel[]                   | @relation("opponent")               |
+| duels_won                 | Duel[]                   | @relation("duel_winner")            |
+| duel_solutions            | DuelSolution[]           |                                     |
+| duel_submissions          | DuelSubmission[]         |                                     |
+| duel_votes                | DuelVote[]               |                                     |
+| post_votes                | PostVote[]               |                                     |
+| answer_votes              | AnswerVote[]             |                                     |
+| sent_messages             | Message[]                | @relation("sent_messages")          |
+| received_messages         | Message[]                | @relation("received_messages")      |
+| bookmarks                 | Bookmark[]               |                                     |
+| answer_bookmarks          | AnswerBookmark[]         |                                     |
+| notifications             | Notification[]           |                                     |
+| notifications_acted       | Notification[]           | @relation("NotificationActor")      |
+| reports                   | Report[]                 |                                     |
+| followers                 | Follow[]                 | @relation("Followers")              |
+| following                 | Follow[]                 | @relation("Following")              |
+| blocks_made               | UserBlock[]              | @relation("Blocker")                |
+| blocks_received           | UserBlock[]              | @relation("Blocked")                |
+| reactions                 | Reaction[]               |                                     |
+| message_reactions         | MessageReaction[]        |                                     |
+| evaluator_profile         | EvaluatorProfile?        |                                     |
+| evaluator_applications    | EvaluatorApplication[]   |                                     |
+| companies_owned           | Company[]                |                                     |
+| job_applications          | JobApplication[]         |                                     |
+| duel_evaluations          | DuelEvaluation[]         |                                     |
+| events_created            | Event[]                  |                                     |
+| event_participants        | EventParticipant[]       |                                     |
+| duel_requests_sent        | DuelRequest[]            | @relation("duel_requests_sent")     |
+| duel_requests_recv        | DuelRequest[]            | @relation("duel_requests_recv")     |
+| node_progress             | UserNodeProgress[]       |                                     |
+| exercise_runs             | ExerciseRun[]            |                                     |
+| exercise_submissions      | ExerciseSubmission[]     |                                     |
+| learning_events           | LearningEvent[]          |                                     |
 
-Configuração do modelo: `@@index([total_xp(sort: Desc)])`; `@@index([role])`.
+Model configuration: `@@index([total_xp(sort: Desc)])`; `@@index([role])`.
 
 ## model UserBlock
 
-| Campo     | Tipo     | Restrições, relações e defaults                                                |
+| Field     | Type     | Constraints, relations and defaults                                            |
 | --------- | -------- | ------------------------------------------------------------------------------ |
 | blockerId | String   |                                                                                |
 | blockedId | String   |                                                                                |
@@ -262,11 +269,11 @@ Configuração do modelo: `@@index([total_xp(sort: Desc)])`; `@@index([role])`.
 | blocker   | User     | @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade) |
 | blocked   | User     | @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@id([blockerId, blockedId])`; `@@index([blockedId])`; `@@map("user_blocks")`.
+Model configuration: `@@id([blockerId, blockedId])`; `@@index([blockedId])`; `@@map("user_blocks")`.
 
 ## model RpgPlayer
 
-| Campo         | Tipo             | Restrições, relações e defaults                                  |
+| Field         | Type             | Constraints, relations and defaults                              |
 | ------------- | ---------------- | ---------------------------------------------------------------- |
 | userId        | String           | @id                                                              |
 | coins         | Int              | @default(0)                                                      |
@@ -281,11 +288,11 @@ Configuração do modelo: `@@id([blockerId, blockedId])`; `@@index([blockedId])`
 | transactions  | RpgTransaction[] |                                                                  |
 | battles       | RpgBattle[]      |                                                                  |
 
-Configuração do modelo: `@@map("rpg_players")`.
+Model configuration: `@@map("rpg_players")`.
 
 ## model RpgTransaction
 
-| Campo     | Tipo      | Restrições, relações e defaults                                      |
+| Field     | Type      | Constraints, relations and defaults                                  |
 | --------- | --------- | -------------------------------------------------------------------- |
 | id        | String    | @id @default(uuid())                                                 |
 | userId    | String    |                                                                      |
@@ -295,11 +302,11 @@ Configuração do modelo: `@@map("rpg_players")`.
 | createdAt | DateTime  | @default(now())                                                      |
 | player    | RpgPlayer | @relation(fields: [userId], references: [userId], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([userId, key])`; `@@index([userId, createdAt(sort: Desc)])`; `@@map("rpg_transactions")`.
+Model configuration: `@@unique([userId, key])`; `@@index([userId, createdAt(sort: Desc)])`; `@@map("rpg_transactions")`.
 
 ## model RpgBattle
 
-| Campo      | Tipo      | Restrições, relações e defaults                                      |
+| Field      | Type      | Constraints, relations and defaults                                  |
 | ---------- | --------- | -------------------------------------------------------------------- |
 | id         | String    | @id @default(uuid())                                                 |
 | userId     | String    |                                                                      |
@@ -321,11 +328,11 @@ Configuração do modelo: `@@unique([userId, key])`; `@@index([userId, createdAt
 | updatedAt  | DateTime  | @updatedAt                                                           |
 | player     | RpgPlayer | @relation(fields: [userId], references: [userId], onDelete: Cascade) |
 
-Configuração do modelo: `@@index([userId, createdAt(sort: Desc)])`; `@@map("rpg_battles")`.
+Model configuration: `@@index([userId, createdAt(sort: Desc)])`; `@@map("rpg_battles")`.
 
 ## model RpgArenaRoom
 
-| Campo           | Tipo      | Restrições, relações e defaults                                                     |
+| Field           | Type      | Constraints, relations and defaults                                                 |
 | --------------- | --------- | ----------------------------------------------------------------------------------- |
 | id              | String    | @id @default(uuid())                                                                |
 | hostId          | String    | @unique                                                                             |
@@ -345,11 +352,11 @@ Configuração do modelo: `@@index([userId, createdAt(sort: Desc)])`; `@@map("rp
 | guest           | User?     | @relation("ArenaGuest", fields: [guestId], references: [id], onDelete: SetNull)     |
 | invitee         | User?     | @relation("ArenaInvitee", fields: [inviteeId], references: [id], onDelete: SetNull) |
 
-Configuração do modelo: `@@index([inviteeId, inviteExpiresAt])`; `@@map("rpg_arena_rooms")`.
+Model configuration: `@@index([inviteeId, inviteExpiresAt])`; `@@map("rpg_arena_rooms")`.
 
 ## model ProfileCustomization
 
-| Campo       | Tipo     | Restrições, relações e defaults                                  |
+| Field       | Type     | Constraints, relations and defaults                              |
 | ----------- | -------- | ---------------------------------------------------------------- |
 | userId      | String   | @id                                                              |
 | preferences | Json     | @default("{}")                                                   |
@@ -358,22 +365,22 @@ Configuração do modelo: `@@index([inviteeId, inviteExpiresAt])`; `@@map("rpg_a
 | updatedAt   | DateTime | @updatedAt @db.Timestamptz(3)                                    |
 | user        | User     | @relation(fields: [userId], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@map("profile_customizations")`.
+Model configuration: `@@map("profile_customizations")`.
 
 ## model ProfileAchievementCatalog
 
-| Campo     | Tipo     | Restrições, relações e defaults |
-| --------- | -------- | ------------------------------- |
-| id        | String   | @id                             |
-| value     | Json     |                                 |
-| version   | Int      | @default(1)                     |
-| updatedAt | DateTime | @updatedAt @db.Timestamptz(3)   |
+| Field     | Type     | Constraints, relations and defaults |
+| --------- | -------- | ----------------------------------- |
+| id        | String   | @id                                 |
+| value     | Json     |                                     |
+| version   | Int      | @default(1)                         |
+| updatedAt | DateTime | @updatedAt @db.Timestamptz(3)       |
 
-Configuração do modelo: `@@map("profile_achievement_catalogs")`.
+Model configuration: `@@map("profile_achievement_catalogs")`.
 
 ## model UserProfileAchievement
 
-| Campo         | Tipo      | Restrições, relações e defaults                                  |
+| Field         | Type      | Constraints, relations and defaults                              |
 | ------------- | --------- | ---------------------------------------------------------------- |
 | userId        | String    |                                                                  |
 | achievementId | String    |                                                                  |
@@ -382,11 +389,11 @@ Configuração do modelo: `@@map("profile_achievement_catalogs")`.
 | announcedAt   | DateTime? | @db.Timestamptz(3)                                               |
 | user          | User      | @relation(fields: [userId], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@id([userId, achievementId])`; `@@index([userId, unlockedAt(sort: Desc)])`; `@@map("user_profile_achievements")`.
+Model configuration: `@@id([userId, achievementId])`; `@@index([userId, unlockedAt(sort: Desc)])`; `@@map("user_profile_achievements")`.
 
 ## model LearningCredential
 
-| Campo             | Tipo      | Restrições, relações e defaults                                  |
+| Field             | Type      | Constraints, relations and defaults                              |
 | ----------------- | --------- | ---------------------------------------------------------------- |
 | id                | String    | @id @default(uuid())                                             |
 | userId            | String    |                                                                  |
@@ -400,11 +407,11 @@ Configuração do modelo: `@@id([userId, achievementId])`; `@@index([userId, unl
 | revocationReason  | String?   |                                                                  |
 | user              | User      | @relation(fields: [userId], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([userId, definitionId, definitionVersion])`; `@@index([userId, issuedAt(sort: Desc)])`; `@@map("learning_credentials")`.
+Model configuration: `@@unique([userId, definitionId, definitionVersion])`; `@@index([userId, issuedAt(sort: Desc)])`; `@@map("learning_credentials")`.
 
 ## model EvaluatorApplication
 
-| Campo          | Tipo            | Restrições, relações e defaults                                   |
+| Field          | Type            | Constraints, relations and defaults                               |
 | -------------- | --------------- | ----------------------------------------------------------------- |
 | id             | String          | @id @default(uuid())                                              |
 | user_id        | String          |                                                                   |
@@ -417,11 +424,11 @@ Configuração do modelo: `@@unique([userId, definitionId, definitionVersion])`;
 | reviewed_at    | DateTime?       |                                                                   |
 | user           | User            | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@index([status, created_at])`.
+Model configuration: `@@index([status, created_at])`.
 
 ## model EvaluatorProfile
 
-| Campo             | Tipo                   | Restrições, relações e defaults                                   |
+| Field             | Type                   | Constraints, relations and defaults                               |
 | ----------------- | ---------------------- | ----------------------------------------------------------------- |
 | id                | String                 | @id @default(uuid())                                              |
 | user_id           | String                 | @unique                                                           |
@@ -434,11 +441,11 @@ Configuração do modelo: `@@index([status, created_at])`.
 | updated_at        | DateTime               | @updatedAt                                                        |
 | user              | User                   | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: .
+Model configuration: .
 
 ## model Company
 
-| Campo       | Tipo     | Restrições, relações e defaults                                    |
+| Field       | Type     | Constraints, relations and defaults                                |
 | ----------- | -------- | ------------------------------------------------------------------ |
 | id          | String   | @id @default(uuid())                                               |
 | owner_id    | String   |                                                                    |
@@ -454,11 +461,11 @@ Configuração do modelo: .
 | jobs        | Job[]    |                                                                    |
 | events      | Event[]  |                                                                    |
 
-Configuração do modelo: `@@index([slug])`.
+Model configuration: `@@index([slug])`.
 
 ## model Job
 
-| Campo         | Tipo                  | Restrições, relações e defaults                                      |
+| Field         | Type                  | Constraints, relations and defaults                                  |
 | ------------- | --------------------- | -------------------------------------------------------------------- |
 | id            | String                | @id @default(uuid())                                                 |
 | company_id    | String                |                                                                      |
@@ -481,11 +488,11 @@ Configuração do modelo: `@@index([slug])`.
 | stages        | JobRecruitmentStage[] |                                                                      |
 | applications  | JobApplication[]      |                                                                      |
 
-Configuração do modelo: `@@index([status, created_at])`.
+Model configuration: `@@index([status, created_at])`.
 
 ## model JobRecruitmentStage
 
-| Campo        | Tipo                 | Restrições, relações e defaults                                  |
+| Field        | Type                 | Constraints, relations and defaults                              |
 | ------------ | -------------------- | ---------------------------------------------------------------- |
 | id           | String               | @id @default(uuid())                                             |
 | job_id       | String               |                                                                  |
@@ -497,11 +504,11 @@ Configuração do modelo: `@@index([status, created_at])`.
 | job          | Job                  | @relation(fields: [job_id], references: [id], onDelete: Cascade) |
 | applications | JobApplication[]     |                                                                  |
 
-Configuração do modelo: `@@index([job_id, order])`.
+Model configuration: `@@index([job_id, order])`.
 
 ## model JobApplication
 
-| Campo           | Tipo                 | Restrições, relações e defaults                                    |
+| Field           | Type                 | Constraints, relations and defaults                                |
 | --------------- | -------------------- | ------------------------------------------------------------------ |
 | id              | String               | @id @default(uuid())                                               |
 | job_id          | String               |                                                                    |
@@ -516,11 +523,11 @@ Configuração do modelo: `@@index([job_id, order])`.
 | user            | User                 | @relation(fields: [user_id], references: [id], onDelete: Cascade)  |
 | stage           | JobRecruitmentStage? | @relation(fields: [stage_id], references: [id], onDelete: SetNull) |
 
-Configuração do modelo: `@@unique([job_id, user_id])`; `@@index([job_id, status])`.
+Model configuration: `@@unique([job_id, user_id])`; `@@index([job_id, status])`.
 
 ## model LanguageTrail
 
-| Campo            | Tipo      | Restrições, relações e defaults                                   |
+| Field            | Type      | Constraints, relations and defaults                               |
 | ---------------- | --------- | ----------------------------------------------------------------- |
 | id               | String    | @id @default(uuid())                                              |
 | user_id          | String    |                                                                   |
@@ -531,38 +538,38 @@ Configuração do modelo: `@@unique([job_id, user_id])`; `@@index([job_id, statu
 | last_activity_at | DateTime? |                                                                   |
 | user             | User      | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([user_id, language])`.
+Model configuration: `@@unique([user_id, language])`.
 
 ## model KnowledgeNode
 
-| Campo             | Tipo               | Restrições, relações e defaults    |
-| ----------------- | ------------------ | ---------------------------------- |
-| id                | String             | @id @default(uuid())               |
-| slug              | String             | @unique                            |
-| title             | String             |                                    |
-| description       | String             |                                    |
-| type              | KnowledgeNodeType  |                                    |
-| category          | String             |                                    |
-| language          | Language?          |                                    |
-| difficulty        | Int                |                                    |
-| xp_reward         | Int                |                                    |
-| estimated_minutes | Int?               |                                    |
-| position_x        | Int                |                                    |
-| position_y        | Int                |                                    |
-| is_published      | Boolean            | @default(false)                    |
-| created_at        | DateTime           | @default(now()) @db.Timestamptz(3) |
-| updated_at        | DateTime           | @updatedAt @db.Timestamptz(3)      |
-| outgoing_edges    | KnowledgeEdge[]    | @relation("KnowledgeEdgeSource")   |
-| incoming_edges    | KnowledgeEdge[]    | @relation("KnowledgeEdgeTarget")   |
-| path_nodes        | LearningPathNode[] |                                    |
-| exercises         | Exercise[]         |                                    |
-| user_progress     | UserNodeProgress[] |                                    |
+| Field             | Type               | Constraints, relations and defaults |
+| ----------------- | ------------------ | ----------------------------------- |
+| id                | String             | @id @default(uuid())                |
+| slug              | String             | @unique                             |
+| title             | String             |                                     |
+| description       | String             |                                     |
+| type              | KnowledgeNodeType  |                                     |
+| category          | String             |                                     |
+| language          | Language?          |                                     |
+| difficulty        | Int                |                                     |
+| xp_reward         | Int                |                                     |
+| estimated_minutes | Int?               |                                     |
+| position_x        | Int                |                                     |
+| position_y        | Int                |                                     |
+| is_published      | Boolean            | @default(false)                     |
+| created_at        | DateTime           | @default(now()) @db.Timestamptz(3)  |
+| updated_at        | DateTime           | @updatedAt @db.Timestamptz(3)       |
+| outgoing_edges    | KnowledgeEdge[]    | @relation("KnowledgeEdgeSource")    |
+| incoming_edges    | KnowledgeEdge[]    | @relation("KnowledgeEdgeTarget")    |
+| path_nodes        | LearningPathNode[] |                                     |
+| exercises         | Exercise[]         |                                     |
+| user_progress     | UserNodeProgress[] |                                     |
 
-Configuração do modelo: `@@index([is_published, category])`; `@@index([language])`; `@@map("knowledge_nodes")`.
+Model configuration: `@@index([is_published, category])`; `@@index([language])`; `@@map("knowledge_nodes")`.
 
 ## model KnowledgeEdge
 
-| Campo          | Tipo              | Restrições, relações e defaults                                                                 |
+| Field          | Type              | Constraints, relations and defaults                                                             |
 | -------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
 | id             | String            | @id @default(uuid())                                                                            |
 | source_node_id | String            |                                                                                                 |
@@ -572,29 +579,29 @@ Configuração do modelo: `@@index([is_published, category])`; `@@index([languag
 | source_node    | KnowledgeNode     | @relation("KnowledgeEdgeSource", fields: [source_node_id], references: [id], onDelete: Cascade) |
 | target_node    | KnowledgeNode     | @relation("KnowledgeEdgeTarget", fields: [target_node_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([source_node_id, target_node_id, relation])`; `@@index([source_node_id])`; `@@index([target_node_id])`; `@@map("knowledge_edges")`.
+Model configuration: `@@unique([source_node_id, target_node_id, relation])`; `@@index([source_node_id])`; `@@index([target_node_id])`; `@@map("knowledge_edges")`.
 
 ## model LearningPath
 
-| Campo             | Tipo               | Restrições, relações e defaults    |
-| ----------------- | ------------------ | ---------------------------------- |
-| id                | String             | @id @default(uuid())               |
-| slug              | String             | @unique                            |
-| title             | String             |                                    |
-| description       | String             |                                    |
-| accent_color      | String             |                                    |
-| estimated_minutes | Int?               |                                    |
-| is_featured       | Boolean            | @default(false)                    |
-| is_published      | Boolean            | @default(false)                    |
-| created_at        | DateTime           | @default(now()) @db.Timestamptz(3) |
-| updated_at        | DateTime           | @updatedAt @db.Timestamptz(3)      |
-| nodes             | LearningPathNode[] |                                    |
+| Field             | Type               | Constraints, relations and defaults |
+| ----------------- | ------------------ | ----------------------------------- |
+| id                | String             | @id @default(uuid())                |
+| slug              | String             | @unique                             |
+| title             | String             |                                     |
+| description       | String             |                                     |
+| accent_color      | String             |                                     |
+| estimated_minutes | Int?               |                                     |
+| is_featured       | Boolean            | @default(false)                     |
+| is_published      | Boolean            | @default(false)                     |
+| created_at        | DateTime           | @default(now()) @db.Timestamptz(3)  |
+| updated_at        | DateTime           | @updatedAt @db.Timestamptz(3)       |
+| nodes             | LearningPathNode[] |                                     |
 
-Configuração do modelo: `@@index([is_published, is_featured])`; `@@map("learning_paths")`.
+Model configuration: `@@index([is_published, is_featured])`; `@@map("learning_paths")`.
 
 ## model LearningPathNode
 
-| Campo             | Tipo          | Restrições, relações e defaults                                             |
+| Field             | Type          | Constraints, relations and defaults                                         |
 | ----------------- | ------------- | --------------------------------------------------------------------------- |
 | id                | String        | @id @default(uuid())                                                        |
 | learning_path_id  | String        |                                                                             |
@@ -603,11 +610,11 @@ Configuração do modelo: `@@index([is_published, is_featured])`; `@@map("learni
 | learning_path     | LearningPath  | @relation(fields: [learning_path_id], references: [id], onDelete: Cascade)  |
 | knowledge_node    | KnowledgeNode | @relation(fields: [knowledge_node_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([learning_path_id, knowledge_node_id])`; `@@unique([learning_path_id, position])`; `@@index([knowledge_node_id])`; `@@map("learning_path_nodes")`.
+Model configuration: `@@unique([learning_path_id, knowledge_node_id])`; `@@unique([learning_path_id, position])`; `@@index([knowledge_node_id])`; `@@map("learning_path_nodes")`.
 
 ## model Exercise
 
-| Campo             | Tipo                 | Restrições, relações e defaults                                             |
+| Field             | Type                 | Constraints, relations and defaults                                         |
 | ----------------- | -------------------- | --------------------------------------------------------------------------- |
 | id                | String               | @id @default(uuid())                                                        |
 | slug              | String               | @unique                                                                     |
@@ -635,11 +642,11 @@ Configuração do modelo: `@@unique([learning_path_id, knowledge_node_id])`; `@@
 | submissions       | ExerciseSubmission[] |                                                                             |
 | events            | LearningEvent[]      |                                                                             |
 
-Configuração do modelo: `@@index([knowledge_node_id, is_published])`; `@@index([language, difficulty])`; `@@map("exercises")`.
+Model configuration: `@@index([knowledge_node_id, is_published])`; `@@index([language, difficulty])`; `@@map("exercises")`.
 
 ## model ExerciseTestCase
 
-| Campo           | Tipo     | Restrições, relações e defaults                                       |
+| Field           | Type     | Constraints, relations and defaults                                   |
 | --------------- | -------- | --------------------------------------------------------------------- |
 | id              | String   | @id @default(uuid())                                                  |
 | exercise_id     | String   |                                                                       |
@@ -651,11 +658,11 @@ Configuração do modelo: `@@index([knowledge_node_id, is_published])`; `@@index
 | position        | Int      |                                                                       |
 | exercise        | Exercise | @relation(fields: [exercise_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([exercise_id, position])`; `@@index([exercise_id, is_hidden])`; `@@map("exercise_test_cases")`.
+Model configuration: `@@unique([exercise_id, position])`; `@@index([exercise_id, is_hidden])`; `@@map("exercise_test_cases")`.
 
 ## model UserNodeProgress
 
-| Campo               | Tipo                    | Restrições, relações e defaults                                             |
+| Field               | Type                    | Constraints, relations and defaults                                         |
 | ------------------- | ----------------------- | --------------------------------------------------------------------------- |
 | id                  | String                  | @id @default(uuid())                                                        |
 | user_id             | String                  |                                                                             |
@@ -671,11 +678,11 @@ Configuração do modelo: `@@unique([exercise_id, position])`; `@@index([exercis
 | user                | User                    | @relation(fields: [user_id], references: [id], onDelete: Cascade)           |
 | knowledge_node      | KnowledgeNode           | @relation(fields: [knowledge_node_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([user_id, knowledge_node_id])`; `@@index([user_id, status])`; `@@index([knowledge_node_id])`; `@@map("user_node_progress")`.
+Model configuration: `@@unique([user_id, knowledge_node_id])`; `@@index([user_id, status])`; `@@index([knowledge_node_id])`; `@@map("user_node_progress")`.
 
 ## model ExerciseRun
 
-| Campo           | Tipo           | Restrições, relações e defaults                                       |
+| Field           | Type           | Constraints, relations and defaults                                   |
 | --------------- | -------------- | --------------------------------------------------------------------- |
 | id              | String         | @id @default(uuid())                                                  |
 | exercise_id     | String         |                                                                       |
@@ -691,11 +698,11 @@ Configuração do modelo: `@@unique([user_id, knowledge_node_id])`; `@@index([us
 | exercise        | Exercise       | @relation(fields: [exercise_id], references: [id], onDelete: Cascade) |
 | user            | User           | @relation(fields: [user_id], references: [id], onDelete: Cascade)     |
 
-Configuração do modelo: `@@index([user_id, exercise_id, created_at(sort: Desc)])`; `@@index([exercise_id])`; `@@map("exercise_runs")`.
+Model configuration: `@@index([user_id, exercise_id, created_at(sort: Desc)])`; `@@index([exercise_id])`; `@@map("exercise_runs")`.
 
 ## model ExerciseSubmission
 
-| Campo            | Tipo                     | Restrições, relações e defaults                                       |
+| Field            | Type                     | Constraints, relations and defaults                                   |
 | ---------------- | ------------------------ | --------------------------------------------------------------------- |
 | id               | String                   | @id @default(uuid())                                                  |
 | exercise_id      | String                   |                                                                       |
@@ -715,11 +722,11 @@ Configuração do modelo: `@@index([user_id, exercise_id, created_at(sort: Desc)
 | exercise         | Exercise                 | @relation(fields: [exercise_id], references: [id], onDelete: Cascade) |
 | user             | User                     | @relation(fields: [user_id], references: [id], onDelete: Cascade)     |
 
-Configuração do modelo: `@@index([user_id, exercise_id, created_at(sort: Desc)])`; `@@index([exercise_id, status])`; `@@map("exercise_submissions")`.
+Model configuration: `@@index([user_id, exercise_id, created_at(sort: Desc)])`; `@@index([exercise_id, status])`; `@@map("exercise_submissions")`.
 
 ## model LearningEvent
 
-| Campo           | Tipo              | Restrições, relações e defaults                                       |
+| Field           | Type              | Constraints, relations and defaults                                   |
 | --------------- | ----------------- | --------------------------------------------------------------------- |
 | id              | String            | @id @default(uuid())                                                  |
 | user_id         | String            |                                                                       |
@@ -731,11 +738,11 @@ Configuração do modelo: `@@index([user_id, exercise_id, created_at(sort: Desc)
 | user            | User              | @relation(fields: [user_id], references: [id], onDelete: Cascade)     |
 | exercise        | Exercise?         | @relation(fields: [exercise_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@index([user_id, event_type, created_at(sort: Desc)])`; `@@index([exercise_id])`; `@@map("learning_events")`.
+Model configuration: `@@index([user_id, event_type, created_at(sort: Desc)])`; `@@index([exercise_id])`; `@@map("learning_events")`.
 
 ## model Post
 
-| Campo        | Tipo        | Restrições, relações e defaults                                     |
+| Field        | Type        | Constraints, relations and defaults                                 |
 | ------------ | ----------- | ------------------------------------------------------------------- |
 | id           | String      | @id @default(uuid())                                                |
 | author_id    | String      |                                                                     |
@@ -762,11 +769,11 @@ Configuração do modelo: `@@index([user_id, event_type, created_at(sort: Desc)]
 | poll         | PostPoll?   |                                                                     |
 | media        | PostMedia[] |                                                                     |
 
-Configuração do modelo: `@@unique([author_id, client_id])`; `@@index([created_at(sort: Desc), id(sort: Desc)])`.
+Model configuration: `@@unique([author_id, client_id])`; `@@index([created_at(sort: Desc), id(sort: Desc)])`.
 
 ## model PostMedia
 
-| Campo        | Tipo     | Restrições, relações e defaults                                    |
+| Field        | Type     | Constraints, relations and defaults                                |
 | ------------ | -------- | ------------------------------------------------------------------ |
 | id           | String   | @id @default(uuid())                                               |
 | owner_id     | String   |                                                                    |
@@ -778,11 +785,11 @@ Configuração do modelo: `@@unique([author_id, client_id])`; `@@index([created_
 | owner        | User     | @relation(fields: [owner_id], references: [id], onDelete: Cascade) |
 | post         | Post?    | @relation(fields: [post_id], references: [id], onDelete: Cascade)  |
 
-Configuração do modelo: `@@index([owner_id, created_at])`; `@@index([post_id])`.
+Model configuration: `@@index([owner_id, created_at])`; `@@index([post_id])`.
 
 ## model PostPoll
 
-| Campo      | Tipo             | Restrições, relações e defaults                                   |
+| Field      | Type             | Constraints, relations and defaults                               |
 | ---------- | ---------------- | ----------------------------------------------------------------- |
 | id         | String           | @id @default(uuid())                                              |
 | post_id    | String           | @unique                                                           |
@@ -792,11 +799,11 @@ Configuração do modelo: `@@index([owner_id, created_at])`; `@@index([post_id])
 | options    | PostPollOption[] |                                                                   |
 | votes      | PostPollVote[]   |                                                                   |
 
-Configuração do modelo: .
+Model configuration: .
 
 ## model PostPollOption
 
-| Campo    | Tipo           | Restrições, relações e defaults                                   |
+| Field    | Type           | Constraints, relations and defaults                               |
 | -------- | -------------- | ----------------------------------------------------------------- |
 | id       | String         | @id @default(uuid())                                              |
 | poll_id  | String         |                                                                   |
@@ -805,11 +812,11 @@ Configuração do modelo: .
 | poll     | PostPoll       | @relation(fields: [poll_id], references: [id], onDelete: Cascade) |
 | votes    | PostPollVote[] |                                                                   |
 
-Configuração do modelo: `@@unique([poll_id, position])`.
+Model configuration: `@@unique([poll_id, position])`.
 
 ## model PostPollVote
 
-| Campo     | Tipo           | Restrições, relações e defaults                                     |
+| Field     | Type           | Constraints, relations and defaults                                 |
 | --------- | -------------- | ------------------------------------------------------------------- |
 | id        | String         | @id @default(uuid())                                                |
 | poll_id   | String         |                                                                     |
@@ -819,32 +826,33 @@ Configuração do modelo: `@@unique([poll_id, position])`.
 | option    | PostPollOption | @relation(fields: [option_id], references: [id], onDelete: Cascade) |
 | user      | User           | @relation(fields: [user_id], references: [id], onDelete: Cascade)   |
 
-Configuração do modelo: `@@unique([poll_id, user_id])`; `@@index([option_id])`; `@@index([user_id])`.
+Model configuration: `@@unique([poll_id, user_id])`; `@@index([option_id])`; `@@index([user_id])`.
 
 ## model Answer
 
-| Campo        | Tipo         | Restrições, relações e defaults                                                      |
-| ------------ | ------------ | ------------------------------------------------------------------------------------ |
-| id           | String       | @id @default(uuid())                                                                 |
-| post_id      | String       |                                                                                      |
-| author_id    | String       |                                                                                      |
-| parent_id    | String?      |                                                                                      |
-| body         | String       |                                                                                      |
-| code_snippet | String?      |                                                                                      |
-| is_accepted  | Boolean      | @default(false)                                                                      |
-| upvotes      | Int          | @default(0)                                                                          |
-| created_at   | DateTime     | @default(now())                                                                      |
-| post         | Post         | @relation(fields: [post_id], references: [id], onDelete: Cascade)                    |
-| author       | User         | @relation(fields: [author_id], references: [id], onDelete: Cascade)                  |
-| parent       | Answer?      | @relation("AnswerReplies", fields: [parent_id], references: [id], onDelete: Cascade) |
-| replies      | Answer[]     | @relation("AnswerReplies")                                                           |
-| votes        | AnswerVote[] |                                                                                      |
+| Field        | Type             | Constraints, relations and defaults                                                  |
+| ------------ | ---------------- | ------------------------------------------------------------------------------------ |
+| id           | String           | @id @default(uuid())                                                                 |
+| post_id      | String           |                                                                                      |
+| author_id    | String           |                                                                                      |
+| parent_id    | String?          |                                                                                      |
+| body         | String           |                                                                                      |
+| code_snippet | String?          |                                                                                      |
+| is_accepted  | Boolean          | @default(false)                                                                      |
+| upvotes      | Int              | @default(0)                                                                          |
+| created_at   | DateTime         | @default(now())                                                                      |
+| post         | Post             | @relation(fields: [post_id], references: [id], onDelete: Cascade)                    |
+| author       | User             | @relation(fields: [author_id], references: [id], onDelete: Cascade)                  |
+| parent       | Answer?          | @relation("AnswerReplies", fields: [parent_id], references: [id], onDelete: Cascade) |
+| replies      | Answer[]         | @relation("AnswerReplies")                                                           |
+| votes        | AnswerVote[]     |                                                                                      |
+| bookmarks    | AnswerBookmark[] |                                                                                      |
 
-Configuração do modelo: `@@index([parent_id])`.
+Model configuration: `@@index([parent_id])`; `@@index([post_id])`; `@@index([author_id, post_id])`.
 
 ## model Quiz
 
-| Campo         | Tipo          | Restrições, relações e defaults                                   |
+| Field         | Type          | Constraints, relations and defaults                               |
 | ------------- | ------------- | ----------------------------------------------------------------- |
 | id            | String        | @id @default(uuid())                                              |
 | post_id       | String?       |                                                                   |
@@ -857,11 +865,11 @@ Configuração do modelo: `@@index([parent_id])`.
 | post          | Post?         | @relation(fields: [post_id], references: [id], onDelete: Cascade) |
 | attempts      | QuizAttempt[] |                                                                   |
 
-Configuração do modelo: `@@index([is_daily, created_at])`; `@@index([scheduled_for])`.
+Model configuration: `@@index([is_daily, created_at])`; `@@index([scheduled_for])`; `@@index([post_id])`.
 
 ## model QuizAttempt
 
-| Campo          | Tipo     | Restrições, relações e defaults                                   |
+| Field          | Type     | Constraints, relations and defaults                               |
 | -------------- | -------- | ----------------------------------------------------------------- |
 | id             | String   | @id @default(uuid())                                              |
 | user_id        | String   |                                                                   |
@@ -873,11 +881,11 @@ Configuração do modelo: `@@index([is_daily, created_at])`; `@@index([scheduled
 | user           | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 | quiz           | Quiz     | @relation(fields: [quiz_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([user_id, quiz_id])`.
+Model configuration: `@@unique([user_id, quiz_id])`.
 
 ## model DuelRequest
 
-| Campo             | Tipo              | Restrições, relações e defaults                                                                         |
+| Field             | Type              | Constraints, relations and defaults                                                                     |
 | ----------------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
 | id                | String            | @id @default(uuid())                                                                                    |
 | sender_id         | String            |                                                                                                         |
@@ -895,11 +903,11 @@ Configuração do modelo: `@@unique([user_id, quiz_id])`.
 | receiver          | User              | @relation("duel_requests_recv", fields: [receiver_id], references: [id], onDelete: Cascade)             |
 | published_duel    | Duel?             | @relation("PublishedDuelFromRequest", fields: [published_duel_id], references: [id], onDelete: SetNull) |
 
-Configuração do modelo: `@@index([receiver_id, status])`; `@@index([status, expires_at])`.
+Model configuration: `@@index([receiver_id, status])`; `@@index([status, expires_at])`.
 
 ## model Duel
 
-| Campo              | Tipo             | Restrições, relações e defaults                                                       |
+| Field              | Type             | Constraints, relations and defaults                                                   |
 | ------------------ | ---------------- | ------------------------------------------------------------------------------------- |
 | id                 | String           | @id @default(uuid())                                                                  |
 | challenger_id      | String           |                                                                                       |
@@ -926,11 +934,11 @@ Configuração do modelo: `@@index([receiver_id, status])`; `@@index([status, ex
 | evaluations        | DuelEvaluation[] |                                                                                       |
 | source_request     | DuelRequest?     | @relation("PublishedDuelFromRequest")                                                 |
 
-Configuração do modelo: `@@index([status, match_deadline])`; `@@index([language, status, created_at])`.
+Model configuration: `@@index([status, match_deadline])`; `@@index([language, status, created_at])`.
 
 ## model DuelSolution
 
-| Campo        | Tipo     | Restrições, relações e defaults                                   |
+| Field        | Type     | Constraints, relations and defaults                               |
 | ------------ | -------- | ----------------------------------------------------------------- |
 | id           | String   | @id @default(uuid())                                              |
 | duel_id      | String   |                                                                   |
@@ -944,11 +952,11 @@ Configuração do modelo: `@@index([status, match_deadline])`; `@@index([languag
 | duel         | Duel     | @relation(fields: [duel_id], references: [id], onDelete: Cascade) |
 | user         | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([duel_id, user_id])`.
+Model configuration: `@@unique([duel_id, user_id])`.
 
 ## model DuelSubmission
 
-| Campo            | Tipo                 | Restrições, relações e defaults                                   |
+| Field            | Type                 | Constraints, relations and defaults                               |
 | ---------------- | -------------------- | ----------------------------------------------------------------- |
 | id               | String               | @id @default(uuid())                                              |
 | duel_id          | String               |                                                                   |
@@ -966,11 +974,11 @@ Configuração do modelo: `@@unique([duel_id, user_id])`.
 | duel             | Duel                 | @relation(fields: [duel_id], references: [id], onDelete: Cascade) |
 | user             | User                 | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@index([duel_id, user_id, created_at(sort: Desc)])`.
+Model configuration: `@@index([duel_id, user_id, created_at(sort: Desc)])`.
 
 ## model DuelVote
 
-| Campo       | Tipo     | Restrições, relações e defaults                                   |
+| Field       | Type     | Constraints, relations and defaults                               |
 | ----------- | -------- | ----------------------------------------------------------------- |
 | id          | String   | @id @default(uuid())                                              |
 | duel_id     | String   |                                                                   |
@@ -980,11 +988,11 @@ Configuração do modelo: `@@index([duel_id, user_id, created_at(sort: Desc)])`.
 | duel        | Duel     | @relation(fields: [duel_id], references: [id], onDelete: Cascade) |
 | user        | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([duel_id, user_id])`.
+Model configuration: `@@unique([duel_id, user_id])`.
 
 ## model DuelEvaluation
 
-| Campo           | Tipo           | Restrições, relações e defaults                                        |
+| Field           | Type           | Constraints, relations and defaults                                    |
 | --------------- | -------------- | ---------------------------------------------------------------------- |
 | id              | String         | @id @default(uuid())                                                   |
 | duel_id         | String         |                                                                        |
@@ -1000,11 +1008,11 @@ Configuração do modelo: `@@unique([duel_id, user_id])`.
 | duel            | Duel           | @relation(fields: [duel_id], references: [id], onDelete: Cascade)      |
 | evaluator       | User?          | @relation(fields: [evaluator_id], references: [id], onDelete: SetNull) |
 
-Configuração do modelo: `@@index([duel_id])`.
+Model configuration: `@@index([duel_id])`.
 
 ## model Event
 
-| Campo            | Tipo               | Restrições, relações e defaults                                      |
+| Field            | Type               | Constraints, relations and defaults                                  |
 | ---------------- | ------------------ | -------------------------------------------------------------------- |
 | id               | String             | @id @default(uuid())                                                 |
 | creator_id       | String             |                                                                      |
@@ -1026,11 +1034,11 @@ Configuração do modelo: `@@index([duel_id])`.
 | participants     | EventParticipant[] |                                                                      |
 | challenges       | EventChallenge[]   |                                                                      |
 
-Configuração do modelo: `@@index([status, start_date])`.
+Model configuration: `@@index([status, start_date])`.
 
 ## model EventChallenge
 
-| Campo           | Tipo     | Restrições, relações e defaults                                    |
+| Field           | Type     | Constraints, relations and defaults                                |
 | --------------- | -------- | ------------------------------------------------------------------ |
 | id              | String   | @id @default(uuid())                                               |
 | event_id        | String   |                                                                    |
@@ -1044,11 +1052,11 @@ Configuração do modelo: `@@index([status, start_date])`.
 | updated_at      | DateTime | @updatedAt                                                         |
 | event           | Event    | @relation(fields: [event_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([event_id, position])`; `@@index([event_id])`.
+Model configuration: `@@unique([event_id, position])`; `@@index([event_id])`.
 
 ## model EventParticipant
 
-| Campo     | Tipo     | Restrições, relações e defaults                                    |
+| Field     | Type     | Constraints, relations and defaults                                |
 | --------- | -------- | ------------------------------------------------------------------ |
 | id        | String   | @id @default(uuid())                                               |
 | event_id  | String   |                                                                    |
@@ -1059,25 +1067,25 @@ Configuração do modelo: `@@unique([event_id, position])`; `@@index([event_id])
 | event     | Event    | @relation(fields: [event_id], references: [id], onDelete: Cascade) |
 | user      | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade)  |
 
-Configuração do modelo: `@@unique([event_id, user_id])`; `@@index([event_id, score(sort: Desc)])`.
+Model configuration: `@@unique([event_id, user_id])`; `@@index([event_id, score(sort: Desc)])`.
 
 ## model Badge
 
-| Campo       | Tipo        | Restrições, relações e defaults |
-| ----------- | ----------- | ------------------------------- |
-| id          | String      | @id @default(uuid())            |
-| slug        | String      | @unique                         |
-| label       | String      |                                 |
-| description | String      |                                 |
-| icon        | String      |                                 |
-| color       | String      |                                 |
-| users       | UserBadge[] |                                 |
+| Field       | Type        | Constraints, relations and defaults |
+| ----------- | ----------- | ----------------------------------- |
+| id          | String      | @id @default(uuid())                |
+| slug        | String      | @unique                             |
+| label       | String      |                                     |
+| description | String      |                                     |
+| icon        | String      |                                     |
+| color       | String      |                                     |
+| users       | UserBadge[] |                                     |
 
-Configuração do modelo: .
+Model configuration: .
 
 ## model UserBadge
 
-| Campo     | Tipo     | Restrições, relações e defaults                                    |
+| Field     | Type     | Constraints, relations and defaults                                |
 | --------- | -------- | ------------------------------------------------------------------ |
 | id        | String   | @id @default(uuid())                                               |
 | user_id   | String   |                                                                    |
@@ -1086,11 +1094,11 @@ Configuração do modelo: .
 | user      | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade)  |
 | badge     | Badge    | @relation(fields: [badge_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([user_id, badge_id])`.
+Model configuration: `@@unique([user_id, badge_id])`.
 
 ## model PostVote
 
-| Campo      | Tipo     | Restrições, relações e defaults                                   |
+| Field      | Type     | Constraints, relations and defaults                               |
 | ---------- | -------- | ----------------------------------------------------------------- |
 | id         | String   | @id @default(uuid())                                              |
 | post_id    | String   |                                                                   |
@@ -1100,11 +1108,11 @@ Configuração do modelo: `@@unique([user_id, badge_id])`.
 | post       | Post     | @relation(fields: [post_id], references: [id], onDelete: Cascade) |
 | user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([post_id, user_id])`.
+Model configuration: `@@unique([post_id, user_id])`; `@@index([user_id, value, post_id])`.
 
 ## model AnswerVote
 
-| Campo      | Tipo     | Restrições, relações e defaults                                     |
+| Field      | Type     | Constraints, relations and defaults                                 |
 | ---------- | -------- | ------------------------------------------------------------------- |
 | id         | String   | @id @default(uuid())                                                |
 | answer_id  | String   |                                                                     |
@@ -1114,11 +1122,11 @@ Configuração do modelo: `@@unique([post_id, user_id])`.
 | answer     | Answer   | @relation(fields: [answer_id], references: [id], onDelete: Cascade) |
 | user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade)   |
 
-Configuração do modelo: `@@unique([answer_id, user_id])`.
+Model configuration: `@@unique([answer_id, user_id])`.
 
 ## model Message
 
-| Campo       | Tipo              | Restrições, relações e defaults                                                            |
+| Field       | Type              | Constraints, relations and defaults                                                        |
 | ----------- | ----------------- | ------------------------------------------------------------------------------------------ |
 | client_id   | String?           |                                                                                            |
 | id          | String            | @id @default(uuid())                                                                       |
@@ -1133,11 +1141,11 @@ Configuração do modelo: `@@unique([answer_id, user_id])`.
 | receiver    | User              | @relation("received_messages", fields: [receiver_id], references: [id], onDelete: Cascade) |
 | reactions   | MessageReaction[] |                                                                                            |
 
-Configuração do modelo: `@@unique([sender_id, client_id])`; `@@index([created_at])`; `@@index([sender_id, receiver_id, created_at(sort: Desc), id(sort: Desc)])`; `@@index([receiver_id, sender_id, created_at(sort: Desc), id(sort: Desc)])`.
+Model configuration: `@@unique([sender_id, client_id])`; `@@index([created_at])`; `@@index([sender_id, receiver_id, created_at(sort: Desc), id(sort: Desc)])`; `@@index([receiver_id, sender_id, created_at(sort: Desc), id(sort: Desc)])`.
 
 ## model MobileState
 
-| Campo      | Tipo     | Restrições, relações e defaults                                   |
+| Field      | Type     | Constraints, relations and defaults                               |
 | ---------- | -------- | ----------------------------------------------------------------- |
 | user_id    | String   |                                                                   |
 | key        | String   |                                                                   |
@@ -1146,11 +1154,11 @@ Configuração do modelo: `@@unique([sender_id, client_id])`; `@@index([created_
 | updated_at | DateTime | @updatedAt                                                        |
 | user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@id([user_id, key])`.
+Model configuration: `@@id([user_id, key])`.
 
 ## model MobileDevice
 
-| Campo      | Tipo     | Restrições, relações e defaults                                   |
+| Field      | Type     | Constraints, relations and defaults                               |
 | ---------- | -------- | ----------------------------------------------------------------- |
 | token      | String   | @id                                                               |
 | user_id    | String   |                                                                   |
@@ -1158,11 +1166,11 @@ Configuração do modelo: `@@id([user_id, key])`.
 | updated_at | DateTime | @updatedAt                                                        |
 | user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@index([user_id, enabled])`.
+Model configuration: `@@index([user_id, enabled])`.
 
 ## model MessageReaction
 
-| Campo      | Tipo     | Restrições, relações e defaults                                      |
+| Field      | Type     | Constraints, relations and defaults                                  |
 | ---------- | -------- | -------------------------------------------------------------------- |
 | id         | String   | @id @default(uuid())                                                 |
 | message_id | String   |                                                                      |
@@ -1172,11 +1180,11 @@ Configuração do modelo: `@@index([user_id, enabled])`.
 | message    | Message  | @relation(fields: [message_id], references: [id], onDelete: Cascade) |
 | user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade)    |
 
-Configuração do modelo: `@@unique([message_id, user_id, emoji])`; `@@index([message_id])`; `@@index([user_id])`.
+Model configuration: `@@unique([message_id, user_id, emoji])`; `@@index([message_id])`; `@@index([user_id])`.
 
 ## model Bookmark
 
-| Campo      | Tipo     | Restrições, relações e defaults                                   |
+| Field      | Type     | Constraints, relations and defaults                               |
 | ---------- | -------- | ----------------------------------------------------------------- |
 | id         | String   | @id @default(uuid())                                              |
 | user_id    | String   |                                                                   |
@@ -1185,7 +1193,20 @@ Configuração do modelo: `@@unique([message_id, user_id, emoji])`; `@@index([me
 | user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 | post       | Post     | @relation(fields: [post_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([user_id, post_id])`; `@@index([created_at])`.
+Model configuration: `@@unique([user_id, post_id])`; `@@index([created_at])`.
+
+## model AnswerBookmark
+
+| Field      | Type     | Constraints, relations and defaults                                 |
+| ---------- | -------- | ------------------------------------------------------------------- |
+| id         | String   | @id @default(uuid())                                                |
+| user_id    | String   |                                                                     |
+| answer_id  | String   |                                                                     |
+| created_at | DateTime | @default(now())                                                     |
+| user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade)   |
+| answer     | Answer   | @relation(fields: [answer_id], references: [id], onDelete: Cascade) |
+
+Model configuration: `@@unique([user_id, answer_id])`; `@@index([created_at])`.
 
 ## enum NotificationType
 
@@ -1210,7 +1231,7 @@ Configuração do modelo: `@@unique([user_id, post_id])`; `@@index([created_at])
 
 ## model Notification
 
-| Campo        | Tipo             | Restrições, relações e defaults                                                        |
+| Field        | Type             | Constraints, relations and defaults                                                    |
 | ------------ | ---------------- | -------------------------------------------------------------------------------------- |
 | id           | String           | @id @default(cuid())                                                                   |
 | userId       | String           |                                                                                        |
@@ -1223,11 +1244,11 @@ Configuração do modelo: `@@unique([user_id, post_id])`; `@@index([created_at])
 | user         | User             | @relation(fields: [userId], references: [id], onDelete: Cascade)                       |
 | actor        | User?            | @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull) |
 
-Configuração do modelo: `@@index([userId, createdAt(sort: Desc)])`.
+Model configuration: `@@index([userId, createdAt(sort: Desc)])`.
 
 ## model Report
 
-| Campo      | Tipo     | Restrições, relações e defaults                                   |
+| Field      | Type     | Constraints, relations and defaults                               |
 | ---------- | -------- | ----------------------------------------------------------------- |
 | id         | String   | @id @default(uuid())                                              |
 | user_id    | String   |                                                                   |
@@ -1237,25 +1258,25 @@ Configuração do modelo: `@@index([userId, createdAt(sort: Desc)])`.
 | user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 | post       | Post     | @relation(fields: [post_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([user_id, post_id])`; `@@index([created_at])`.
+Model configuration: `@@unique([user_id, post_id])`; `@@index([created_at])`.
 
 ## model SecurityAuditEvent
 
-| Campo        | Tipo     | Restrições, relações e defaults    |
-| ------------ | -------- | ---------------------------------- |
-| id           | String   | @id @default(uuid())               |
-| actor_id     | String?  |                                    |
-| action       | String   |                                    |
-| resource_id  | String   |                                    |
-| metadata     | Json     | @default("{}")                     |
-| created_at   | DateTime | @default(now()) @db.Timestamptz(3) |
-| retain_until | DateTime | @db.Timestamptz(3)                 |
+| Field        | Type     | Constraints, relations and defaults |
+| ------------ | -------- | ----------------------------------- |
+| id           | String   | @id @default(uuid())                |
+| actor_id     | String?  |                                     |
+| action       | String   |                                     |
+| resource_id  | String   |                                     |
+| metadata     | Json     | @default("{}")                      |
+| created_at   | DateTime | @default(now()) @db.Timestamptz(3)  |
+| retain_until | DateTime | @db.Timestamptz(3)                  |
 
-Configuração do modelo: `@@index([retain_until])`; `@@index([resource_id, created_at(sort: Desc)])`; `@@map("security_audit_events")`.
+Model configuration: `@@index([retain_until])`; `@@index([resource_id, created_at(sort: Desc)])`; `@@map("security_audit_events")`.
 
 ## model Follow
 
-| Campo       | Tipo     | Restrições, relações e defaults                                                    |
+| Field       | Type     | Constraints, relations and defaults                                                |
 | ----------- | -------- | ---------------------------------------------------------------------------------- |
 | followerId  | String   |                                                                                    |
 | followingId | String   |                                                                                    |
@@ -1263,11 +1284,11 @@ Configuração do modelo: `@@index([retain_until])`; `@@index([resource_id, crea
 | follower    | User     | @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)  |
 | following   | User     | @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@id([followerId, followingId])`; `@@index([followerId])`; `@@index([followingId])`.
+Model configuration: `@@id([followerId, followingId])`; `@@index([followerId])`; `@@index([followingId])`.
 
 ## model Reaction
 
-| Campo      | Tipo     | Restrições, relações e defaults                                   |
+| Field      | Type     | Constraints, relations and defaults                               |
 | ---------- | -------- | ----------------------------------------------------------------- |
 | id         | String   | @id @default(uuid())                                              |
 | post_id    | String   |                                                                   |
@@ -1277,17 +1298,196 @@ Configuração do modelo: `@@id([followerId, followingId])`; `@@index([followerI
 | post       | Post     | @relation(fields: [post_id], references: [id], onDelete: Cascade) |
 | user       | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
 
-Configuração do modelo: `@@unique([post_id, user_id])`; `@@index([post_id])`.
+Model configuration: `@@unique([post_id, user_id])`; `@@index([post_id])`; `@@index([user_id, post_id])`.
 
 ## model QuizLibrary
 
-| Campo         | Tipo     | Restrições, relações e defaults |
-| ------------- | -------- | ------------------------------- |
-| id            | String   | @id @default(uuid())            |
-| question      | String   |                                 |
-| options       | Json     |                                 |
-| correct_index | Int      |                                 |
-| tags          | String[] |                                 |
-| created_at    | DateTime | @default(now())                 |
+| Field         | Type     | Constraints, relations and defaults |
+| ------------- | -------- | ----------------------------------- |
+| id            | String   | @id @default(uuid())                |
+| question      | String   |                                     |
+| options       | Json     |                                     |
+| correct_index | Int      |                                     |
+| tags          | String[] |                                     |
+| created_at    | DateTime | @default(now())                     |
 
-Configuração do modelo: .
+Model configuration: .
+
+## enum EnadeAttemptKind
+
+- `STANDARD // a full official edition`
+- `CUSTOM // configured by the learner`
+- `WRONG_ONLY // the questions missed in an earlier attempt`
+- `REVIEW // spaced-repetition review from the error notebook`
+- `TOPIC // practice focused on one library subject`
+- `PRACTICE // a single question opened from the question bank`
+
+## enum EnadeAttemptStatus
+
+- `IN_PROGRESS`
+- `FINISHED`
+- `ABANDONED`
+
+## enum EnadeReviewStatus
+
+- `OPEN`
+- `RECOVERED`
+
+## enum EnadeFavoriteKind
+
+- `ARTICLE`
+- `QUESTION`
+
+## model EnadeAttempt
+
+| Field          | Type               | Constraints, relations and defaults                                                       |
+| -------------- | ------------------ | ----------------------------------------------------------------------------------------- |
+| id             | String             | @id @default(uuid())                                                                      |
+| user_id        | String             |                                                                                           |
+| kind           | EnadeAttemptKind   |                                                                                           |
+| mode           | String             | // exam: answers revealed after finishing · training: immediate feedback                  |
+| status         | EnadeAttemptStatus | @default(IN_PROGRESS)                                                                     |
+| title          | String             |                                                                                           |
+| source_year    | Int?               |                                                                                           |
+| topic          | String?            |                                                                                           |
+| parent_id      | String?            |                                                                                           |
+| client_ref     | String?            |                                                                                           |
+| state          | Json               |                                                                                           |
+| question_count | Int                |                                                                                           |
+| answered_count | Int                | @default(0)                                                                               |
+| scored_count   | Int                | @default(0)                                                                               |
+| correct_count  | Int                | @default(0)                                                                               |
+| wrong_count    | Int                | @default(0)                                                                               |
+| blank_count    | Int                | @default(0)                                                                               |
+| elapsed_ms     | Int                | @default(0)                                                                               |
+| version        | Int                | @default(1)                                                                               |
+| started_at     | DateTime           |                                                                                           |
+| finished_at    | DateTime?          |                                                                                           |
+| created_at     | DateTime           | @default(now())                                                                           |
+| updated_at     | DateTime           | @updatedAt                                                                                |
+| user           | User               | @relation(fields: [user_id], references: [id], onDelete: Cascade)                         |
+| parent         | EnadeAttempt?      | @relation("EnadeAttemptRepeat", fields: [parent_id], references: [id], onDelete: SetNull) |
+| repeats        | EnadeAttempt[]     | @relation("EnadeAttemptRepeat")                                                           |
+| answers        | EnadeAnswer[]      |                                                                                           |
+
+Model configuration: `@@unique([user_id, client_ref])`; `@@index([user_id, status, updated_at(sort: Desc)])`; `@@index([user_id, finished_at(sort: Desc)])`; `@@map("enade_attempts")`.
+
+## model EnadeAnswer
+
+| Field       | Type         | Constraints, relations and defaults                                  |
+| ----------- | ------------ | -------------------------------------------------------------------- |
+| id          | String       | @id @default(uuid())                                                 |
+| attempt_id  | String       |                                                                      |
+| user_id     | String       |                                                                      |
+| question_id | String       |                                                                      |
+| year        | Int          |                                                                      |
+| section     | String       |                                                                      |
+| topic       | String?      |                                                                      |
+| selected    | String?      |                                                                      |
+| correct     | Boolean?     |                                                                      |
+| answered_at | DateTime     | @default(now())                                                      |
+| attempt     | EnadeAttempt | @relation(fields: [attempt_id], references: [id], onDelete: Cascade) |
+| user        | User         | @relation(fields: [user_id], references: [id], onDelete: Cascade)    |
+
+Model configuration: `@@unique([attempt_id, question_id])`; `@@index([user_id, question_id])`; `@@index([user_id, answered_at(sort: Desc)])`; `@@index([user_id, topic])`; `@@map("enade_answers")`.
+
+## model EnadeReviewItem
+
+| Field            | Type              | Constraints, relations and defaults                               |
+| ---------------- | ----------------- | ----------------------------------------------------------------- |
+| user_id          | String            |                                                                   |
+| question_id      | String            |                                                                   |
+| topic            | String?           |                                                                   |
+| status           | EnadeReviewStatus | @default(OPEN)                                                    |
+| wrong_count      | Int               | @default(0)                                                       |
+| correct_count    | Int               | @default(0)                                                       |
+| streak           | Int               | @default(0)                                                       |
+| ease             | Float             | @default(2.5)                                                     |
+| interval_days    | Int               | @default(0)                                                       |
+| last_selected    | String?           |                                                                   |
+| last_attempt_id  | String?           |                                                                   |
+| first_wrong_at   | DateTime          |                                                                   |
+| last_wrong_at    | DateTime          |                                                                   |
+| last_reviewed_at | DateTime?         |                                                                   |
+| recovered_at     | DateTime?         |                                                                   |
+| due_at           | DateTime          |                                                                   |
+| updated_at       | DateTime          | @updatedAt                                                        |
+| user             | User              | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
+
+Model configuration: `@@id([user_id, question_id])`; `@@index([user_id, status, due_at])`; `@@map("enade_review_items")`.
+
+## model EnadeStudyProgress
+
+| Field         | Type      | Constraints, relations and defaults                               |
+| ------------- | --------- | ----------------------------------------------------------------- |
+| user_id       | String    |                                                                   |
+| article_slug  | String    |                                                                   |
+| studied       | Boolean   | @default(false)                                                   |
+| studied_at    | DateTime? |                                                                   |
+| read_ms       | Int       | @default(0)                                                       |
+| quiz_best     | Int?      |                                                                   |
+| quiz_total    | Int?      |                                                                   |
+| first_read_at | DateTime  | @default(now())                                                   |
+| last_read_at  | DateTime  | @default(now())                                                   |
+| user          | User      | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
+
+Model configuration: `@@id([user_id, article_slug])`; `@@index([user_id, last_read_at(sort: Desc)])`; `@@map("enade_study_progress")`.
+
+## model EnadeFavorite
+
+| Field      | Type              | Constraints, relations and defaults                               |
+| ---------- | ----------------- | ----------------------------------------------------------------- |
+| user_id    | String            |                                                                   |
+| kind       | EnadeFavoriteKind |                                                                   |
+| ref        | String            |                                                                   |
+| created_at | DateTime          | @default(now())                                                   |
+| user       | User              | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
+
+Model configuration: `@@id([user_id, kind, ref])`; `@@index([user_id, created_at(sort: Desc)])`; `@@map("enade_favorites")`.
+
+## model EnadeDailyActivity
+
+| Field              | Type     | Constraints, relations and defaults                               |
+| ------------------ | -------- | ----------------------------------------------------------------- |
+| user_id            | String   |                                                                   |
+| day                | DateTime | @db.Date                                                          |
+| reading_ms         | Int      | @default(0)                                                       |
+| practice_ms        | Int      | @default(0)                                                       |
+| questions_answered | Int      | @default(0)                                                       |
+| questions_correct  | Int      | @default(0)                                                       |
+| articles_studied   | Int      | @default(0)                                                       |
+| user               | User     | @relation(fields: [user_id], references: [id], onDelete: Cascade) |
+
+Model configuration: `@@id([user_id, day])`; `@@map("enade_daily_activity")`.
+
+## model GraphOutbox
+
+| Field          | Type      | Constraints, relations and defaults                           |
+| -------------- | --------- | ------------------------------------------------------------- |
+| id             | BigInt    | @id @default(autoincrement())                                 |
+| entity         | String    |                                                               |
+| op             | String    |                                                               |
+| key            | Json      |                                                               |
+| created_at     | DateTime  | @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3) |
+| available_at   | DateTime  | @default(now()) @db.Timestamptz(3)                            |
+| processed_at   | DateTime? | @db.Timestamptz(3)                                            |
+| attempts       | Int       | @default(0)                                                   |
+| last_error     | String?   |                                                               |
+| dead_letter_at | DateTime? | @db.Timestamptz(3)                                            |
+
+Model configuration: `@@map("graph_outbox")`.
+
+## model GraphBackfill
+
+| Field            | Type      | Constraints, relations and defaults |
+| ---------------- | --------- | ----------------------------------- |
+| id               | Int       | @id                                 |
+| run_id           | String    |                                     |
+| watermark        | BigInt    |                                     |
+| step             | Int       |                                     |
+| cursor           | Json?     |                                     |
+| copied           | BigInt    | @default(0)                         |
+| finished_at      | DateTime? | @db.Timestamptz(3)                  |
+| applied_revision | BigInt?   |                                     |
+
+Model configuration: `@@map("graph_backfill")`.

@@ -73,7 +73,7 @@ try {
 }
 await fs.writeFile(
   path.join(base, 'diagramas', 'README.md'),
-  '# Diagramas renderizados\n\nSVGs para abrir e ampliar. As fontes Mermaid continuam nos capítulos e nos arquivos `.mmd` dos DERs.\n\n' +
+  "# Rendered diagrams\n\nSVGs to open and enlarge. The Mermaid sources remain in the chapters and in the ERDs' `.mmd` files.\n\n" +
     rendered.map((n) => '- [' + n + '](' + n + '.svg)').join('\n') +
     '\n'
 );

@@ -1,62 +1,62 @@
-# Mundinho: exploração, aparência, economia e combate
+# Mundinho: exploration, appearance, economy and combat
 
-## Responsabilidades
+## Responsibilities
 
-`AdventureHub.tsx` coordena telas e ações; `World.tsx` simula movimento/câmera/interações; `PixelArt.tsx` monta sprites; `Portrait.tsx` apresenta retratos; `WorldDialogue.tsx` cuida de conversas. CSS e assets desenham; `src/lib/mundinho/repository.ts` decide moedas, inventário e combate contra criaturas.
+`AdventureHub.tsx` coordinates screens and actions; `World.tsx` simulates movement/camera/interactions; `PixelArt.tsx` assembles sprites; `Portrait.tsx` presents portraits; `WorldDialogue.tsx` handles conversations. CSS and assets draw; `src/lib/mundinho/repository.ts` decides coins, inventory and combat against creatures.
 
-`types.ts` contém contratos e catálogos. `world.ts` usa `geometry.json` para dimensões, obstáculos, cenário e profundidade. `worldDepth` ordena objetos pela posição dos pés. Copa e tronco têm funções diferentes: não transforme toda a imagem da árvore em área sólida.
+`types.ts` contains contracts and catalogs. `world.ts` uses `geometry.json` for dimensions, obstacles, scenery and depth. `worldDepth` orders objects by the position of their feet. Treetop and trunk have different roles: do not turn the whole tree image into a solid area.
 
-## Exploração
+## Exploration
 
-WASD/setas ou controle de toque movem o personagem. E/Espaço e botão de ação interagem com alvo próximo. Diálogos pausam movimento e devolvem foco ao fechar. A câmera acompanha a mesma simulação do personagem.
+WASD/arrows or the touch control move the character. E/Space and the action button interact with a nearby target. Dialogues pause movement and return focus when closed. The camera follows the same simulation as the character.
 
-A clareira contém Ada, placa, baú e buraco da arena. Criaturas originais possuem aparição periódica; encontros 4, 5 e 10 ficam visíveis. Requisito de nível é conferido também no servidor. Ao voltar da arena, a posição fica fora do buraco para evitar retorno involuntário.
+The clearing contains Ada, a sign, a chest and the arena hole. Original creatures appear periodically; encounters 4, 5 and 10 stay visible. The level requirement is also checked on the server. When returning from the arena, the position is outside the hole to avoid going back in by accident.
 
-## Avatar e itens
+## Avatar and items
 
-`RpgPlayer.avatar` conserva pele, olhos, cabelo, roupa, acessórios e opções como gênero e cor personalizada. Cada camada aponta para uma linha do atlas. Retrato, imagem do perfil e personagem pequeno não são um único arquivo intercambiável.
+`RpgPlayer.avatar` keeps skin, eyes, hair, clothes, accessories and options such as gender and custom color. Each layer points to a row of the atlas. Portrait, profile image and small character are not a single interchangeable file.
 
-Compra e equipamento conferem catálogo/inventário no servidor. Trocar um índice no cliente não concede posse. `equipment.ts` calcula vida, proteção e sorte; cosméticos têm papel visual. Alterações de equipamentos durante combate seguem restrições próprias.
+Buying and equipping check the catalog/inventory on the server. Changing an index in the client does not grant ownership. `equipment.ts` calculates health, protection and luck; cosmetics have a visual role. Equipment changes during combat follow their own restrictions.
 
-## Moedas e baú
+## Coins and chest
 
-Saldo fica em `RpgPlayer`; `RpgTransaction` registra lançamentos com chave única por usuário/operação. Atividades, check-in, missões e vitórias possuem critérios próprios. O extrato explica a origem do saldo.
+The balance is in `RpgPlayer`; `RpgTransaction` records entries with a unique key per user/operation. Activities, check-in, missions and wins have their own criteria. The statement explains where the balance came from.
 
-O baú paga 10 moedas por dia pelo relógio do banco e dia de Brasília. Fica fechado antes, anima depois da confirmação e permanece aberto naquele dia. Pedidos repetidos não pagam novamente. Falha de rede não deve confirmar crédito. Consulte [baú diário](../quality/mundinho-daily-chest.md).
+The chest pays 10 coins a day according to the database clock and the Brasília day. It is closed beforehand, animates after confirmation and stays open for that day. Repeated requests do not pay again. A network failure must not confirm a credit. See [daily chest](../quality/mundinho-daily-chest.md).
 
-## Criaturas e avaliação
+## Creatures and evaluation
 
-Iniciar batalha salva criatura, linguagem, nível e vida máxima. O catálogo cobre níveis 1 a 5 e o Titã do Vazio nível 10 com 240 PV. O nível do jogador vem do XP oficial; não substitui o nível do inimigo.
+Starting a battle saves the creature, language, level and maximum health. The catalog covers levels 1 to 5 and the level 10 Titã do Vazio (Void Titan) with 240 HP. The player's level comes from the official XP; it does not replace the enemy's level.
 
-`rules.ts` resolve golpes/contra-ataques. `codeChallenges.ts` define cenários por linguagem e estágio pedagógico; `codeChallengeStructures.ts` verifica estruturas executadas. Palavras em comentários não satisfazem requisito de condicional/repetição. `CodeBattle.tsx` edita, executa e reproduz o traço.
+`rules.ts` resolves attacks/counterattacks. `codeChallenges.ts` defines scenarios by language and learning stage; `codeChallengeStructures.ts` checks the structures that ran. Words in comments do not satisfy a conditional/repetition requirement. `CodeBattle.tsx` edits, runs and plays back the trace.
 
-Estágio pedagógico e nível da criatura são diferentes: os estágios até 3 representam sequência, condicionais e repetição. Criatura nível 10 não implica dez estágios sintáticos. Sorte, golpes diretos e exercícios têm tratamento próprio no servidor; a interface não decide o dano.
+Learning stage and creature level are different: the stages up to 3 represent sequence, conditionals and repetition. A level 10 creature does not imply ten syntactic stages. Luck, direct attacks and exercises have their own handling on the server; the interface does not decide the damage.
 
 ## Multiplayer
 
-O buraco leva à arena privada para dois. Amigos precisam se seguir mutuamente e não estar bloqueados. O anfitrião convida, o outro aceita na interface, e ambos confirmam o início. Cada participante conserva a linguagem escolhida ao entrar no Mundinho.
+The hole leads to the private arena for two. Friends have to follow each other and not be blocked. The host invites, the other person accepts in the interface, and both confirm the start. Each participant keeps the language chosen when entering Mundinho.
 
-`arena.ts` verifica identidade, participação, amizade, movimento, turno e execução; `arena-rules.ts` reúne regras puras; `arena-types.ts` define contratos; `MultiplayerArena.tsx` apresenta lobby/presença/combate. A ação `arena` passa pela API `/api/mundinho`, usando o usuário da sessão.
+`arena.ts` checks identity, participation, friendship, movement, turn and execution; `arena-rules.ts` gathers pure rules; `arena-types.ts` defines contracts; `MultiplayerArena.tsx` presents lobby/presence/combat. The `arena` action goes through the `/api/mundinho` API, using the session's user.
 
-Presença usa snapshots HTTP, não uma conexão WebSocket. Posição e direção são validadas; nomes e roupas vêm do banco. Versões monotônicas impedem respostas antigas de sobrescrever estado novo. Aceites usam bloqueios em ordem consistente para impedir entrada concorrente em salas diferentes.
+Presence uses HTTP snapshots, not a WebSocket connection. Position and direction are validated; names and clothes come from the database. Monotonic versions prevent old responses from overwriting new state. Acceptances use locks in a consistent order to prevent concurrent entry into different rooms.
 
-A arena usa a mesma janela de jogo da floresta. O botão “Convidar amigo” / “Adversário e batalha” abre um pop-up com avatar, nome, linguagem, nível e os bônus capturados na partida, além de convite e confirmação/revanche. Escape ou Fechar devolve o foco ao mapa; a movimentação pausa durante o pop-up.
+The arena uses the same game window as the forest. The “Convidar amigo” (Invite a friend) / “Adversário e batalha” (Opponent and battle) button opens a pop-up with avatar, name, language, level and the bonuses captured in the match, as well as the invitation and the confirmation/rematch. Escape or Close returns focus to the map; movement pauses while the pop-up is open.
 
-Cada jogador tem 100 PV mais os bônus de relíquia. Os mesmos três golpes dos bugs estão disponíveis: Aplicar conceito (30 de dano), Depurar (18 de dano e cura de até 20 PV) e Refatorar (45 de dano e 8 PV de desgaste). A proteção do alvo reduz o dano (mínimo 1). Cura respeita a vida máxima, falhar no exercício não aplica os efeitos, e desgaste pode derrotar o atacante. A chance base de exercício é 25%; amuletos a reduzem e Caça-bugs equipado a zera. Os bônus de ambos são fixados pelo servidor no início da partida. O servidor guarda o golpe escolhido até resolver o exercício, sem permitir trocar a habilidade ou refazer o sorteio; executar é prévia, submeter encerra o turno. Há dois minutos por turno. Cada rodada adapta o mesmo cenário às linguagens. Equipamentos funcionam no PvP; não há XP/moedas por esse modo. Vitória, empate, desistência, desconexão e revanche possuem regras persistidas.
+Each player has 100 HP plus the relic bonuses. The same three attacks used against bugs are available: Aplicar conceito (Apply concept, 30 damage), Depurar (Debug, 18 damage and healing of up to 20 HP) and Refatorar (Refactor, 45 damage and 8 HP of wear). The target's protection reduces damage (minimum 1). Healing respects maximum health, failing the exercise does not apply the effects, and wear can defeat the attacker. The base chance of an exercise is 25%; amulets reduce it, and an equipped Caça-bugs (Bug Hunter) brings it to zero. Both players' bonuses are fixed by the server at the start of the match. The server keeps the chosen attack until the exercise is resolved, without allowing the skill to be swapped or the draw to be repeated; running is a preview, submitting ends the turn. There are two minutes per turn. Each round adapts the same scenario to the languages. Equipment works in PvP; this mode gives no XP/coins. Win, tie, forfeit, disconnection and rematch have persisted rules.
 
-A batalha usa `battle-background.png`, compartilhado com criaturas: você embaixo à esquerda olhando à direita; adversário acima à direita olhando para baixo, mostrando o rosto. A posição é relativa ao observador, não ao papel de anfitrião. O cenário subterrâneo permanece no lobby.
+The battle uses `battle-background.png`, shared with creatures: you at the bottom left facing right; the opponent at the top right facing down, showing their face. The position is relative to the observer, not to the host role. The underground scenery stays in the lobby.
 
-Consulte [protocolo multiplayer e persistência](../quality/mundinho-multiplayer.md) para limites, tempos, migration e evidências de teste.
+See the [multiplayer and persistence protocol](../quality/mundinho-multiplayer.md) for limits, timings, migration and test evidence.
 
-## Arte, som e mobile
+## Art, sound and mobile
 
-Scripts `build-mundinho-*` e `refine-mundinho-sprites.mjs` geram/exportam recursos. `artifacts/mundinho` conserva fontes editáveis; `public/assets/mundinho` contém produção. Arena e buraco são exportados pelo LibreSprite. Regenerar atlas exige conferir células, transparência e metadados consumidos pela interface.
+The `build-mundinho-*` and `refine-mundinho-sprites.mjs` scripts generate/export assets. `artifacts/mundinho` keeps editable sources; `public/assets/mundinho` contains production files. Arena and hole are exported by LibreSprite. Regenerating an atlas requires checking cells, transparency and the metadata consumed by the interface.
 
-`battleAudio.ts` administra sons/preferências. Movimento reduzido mantém confirmação sem exigir animações longas. No aplicativo, `build-mundinho.mjs` empacota componentes/assets e `AdventureScreen.tsx` encaminha chamadas pela ponte autenticada. Arte embarcada não torna multiplayer disponível sem rede.
+`battleAudio.ts` manages sounds/preferences. Reduced motion keeps confirmation without requiring long animations. In the app, `build-mundinho.mjs` packages components/assets and `AdventureScreen.tsx` forwards calls through the authenticated bridge. Embedded art does not make multiplayer available offline.
 
-## Mudanças comuns
+## Common changes
 
-- Criatura: catálogo, posição alcançável, sprite, requisito, vida, dano e consistência mapa/servidor.
-- Recompensa: catálogo, chave estável, extrato, transação e replay concorrente.
-- Desafio: versões por linguagem, instrumentação, traço correto/incorreto e falha do executor.
-- Multiplayer: duas identidades, convite alheio, expiração, bloqueio, reconexão, golpe duplicado e aceites simultâneos.
+- Creature: catalog, reachable position, sprite, requirement, health, damage and map/server consistency.
+- Reward: catalog, stable key, statement, transaction and concurrent replay.
+- Challenge: versions by language, instrumentation, correct/incorrect trace and executor failure.
+- Multiplayer: two identities, someone else's invitation, expiry, block, reconnection, duplicated attack and simultaneous acceptances.

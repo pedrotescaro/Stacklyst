@@ -1,16 +1,7 @@
-# Ranking por período
+# Ranking by period
 
-Os períodos diário, semanal (segunda a domingo) e mensal usam o calendário de
-America/Sao_Paulo. A API mantém a consulta acumulada quando `period` é omitido.
+The daily, weekly (Monday to Sunday) and monthly periods use the America/Sao_Paulo calendar. The API keeps the all-time query when `period` is omitted.
 
-Ganhos e estornos são gravados na mesma transação do XP em buckets diários
-`server-xp:YYYY-MM-DD:GLOBAL` e, quando aplicável, por linguagem na MobileState.
-Os exercícios com primeira conclusão e XP registrado anteriores a 28/10/2026
-às 15:42 UTC são recuperados pelas submissões. Outras atividades anteriores
-não possuem histórico temporal completo. Não há redistribuição ou migração dos
-totais acumulados. Estornos afetam o dia em
-que ocorreram; saldos negativos não aparecem como participantes premiados.
+Gains and reversals are written in the same transaction as the XP, in daily buckets `server-xp:YYYY-MM-DD:GLOBAL` and, when applicable, per language in MobileState. Exercises first completed with recorded XP before 2026-10-28 15:42 UTC are recovered from the submissions. Other earlier activities have no complete history over time. Accumulated totals are neither redistributed nor migrated. Reversals affect the day on which they happened; negative balances do not appear as awarded participants.
 
-Os buckets são exclusivamente do servidor: a API de estado permite apenas chaves
-de preferências e rascunhos; a tabela tem RLS sem política de escrita de clientes.
-Novas fontes de XP devem usar recordPeriodXp dentro da transação da recompensa.
+The buckets belong exclusively to the server: the state API allows only preference and draft keys; the table has RLS with no client write policy. New sources of XP must use recordPeriodXp inside the reward's transaction.

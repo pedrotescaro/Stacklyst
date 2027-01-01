@@ -1,24 +1,24 @@
-# Coleção de títulos
+# Title collection
 
-A página `/achievements` usa a mesma estrutura das notificações: navegação compartilhada, coluna central e lateral de apoio no desktop. No celular, a coleção mantém cabeçalho compacto, filtros que cabem na tela e uma lista contínua com divisores. Cada título mostra selo, posse, descrição e uma caixa “Como obter”. Os selos reutilizam `ProfileTitle` com as cores reais do catálogo e contraste calculado; a página acompanha os temas claro e escuro.
+The `/achievements` page uses the same structure as notifications: shared navigation, a central column and a supporting sidebar on desktop. On the phone, the collection keeps a compact header, filters that fit the screen and a continuous list with dividers. Each title shows its seal, ownership, description and a “Como obter” (How to get it) box. The seals reuse `ProfileTitle` with the catalog's real colors and a calculated contrast; the page follows the light and dark themes.
 
-As instruções são calculadas a partir da regra de cada título. Elas explicitam quantidades, mínimos de caracteres, repetição de conteúdo, destinatário dos comentários, limites diários, hashtags exatas e os períodos dos eventos. Os limites de contagem por dia usam UTC, como as consultas existentes. As datas de eventos e o título mensal indicam o horário de Brasília. Requisitos ausentes ou eventos indisponíveis são identificados, sem inventar uma forma alternativa de desbloqueio.
+The instructions are calculated from each title's rule. They make explicit the quantities, minimum characters, content repetition, recipient of the comments, daily limits, exact hashtags and event periods. Per-day count limits use UTC, like the existing queries. Event dates and the monthly title indicate Brasília time. Missing requirements or unavailable events are identified, without inventing an alternative way to unlock them.
 
-## Novos títulos
+## New titles
 
-- **Muuuu:** um comentário ou resposta original, com pelo menos 12 caracteres, direcionado a outro membro, no dia 1 de qualquer mês em `America/Sao_Paulo`. O histórico também conta. Comentários próprios, curtos ou repetidos não qualificam.
-- **Estrela:** uma postagem válida com a hashtag exata `#estrela`, em qualquer data.
-- **Pastel:** uma postagem válida com a hashtag exata `#pastel`, em qualquer data.
-- **Abóbora:** uma postagem válida com a hashtag do evento Halloween 2026 durante o período configurado.
+- **Muuuu:** an original comment or reply, with at least 12 characters, addressed to another member, on day 1 of any month in `America/Sao_Paulo`. History also counts. One's own, short or repeated comments do not qualify.
+- **Estrela** (Star): a valid post with the exact hashtag `#estrela`, on any date.
+- **Pastel:** a valid post with the exact hashtag `#pastel`, on any date.
+- **Abóbora** (Pumpkin): a valid post with the Halloween 2026 event hashtag during the configured period.
 
-Postagens válidas têm título de pelo menos quatro caracteres e corpo de pelo menos 40. Hashtags aceitam diferenças entre maiúsculas e minúsculas, mas não correspondências parciais como `#estrelaExtra`. Conteúdo repetido é deduplicado e o limite permanece cinco postagens por dia UTC.
+Valid posts have a title of at least four characters and a body of at least 40. Hashtags accept differences between upper and lower case, but not partial matches such as `#estrelaExtra`. Repeated content is deduplicated and the limit remains five posts per UTC day.
 
-Os novos IDs são acrescentados a catálogos antigos sem substituir entradas personalizadas ou remover conquistas já recebidas. O editor administrativo permite configurar os novos tipos de meta e a hashtag exigida. Não há alteração do schema do banco.
+The new IDs are added to old catalogs without replacing customized entries or removing achievements already received. The administrative editor lets people configure the new goal types and the required hashtag. There is no change to the database schema.
 
-Equipar e retirar atualiza a versão de preferências devolvida pelo servidor, impede gravações concorrentes, informa conflitos e restaura o estado anterior quando necessário. A identidade compartilhada é atualizada após o salvamento.
+Equipping and removing updates the preference version returned by the server, prevents concurrent writes, reports conflicts and restores the earlier state when necessary. The shared identity is updated after saving.
 
-## Verificação
+## Check
 
-A conferência do navegador cobriu 320, 390, 430, 768 e 1440 px, claro/escuro, ausência de rolagem horizontal, filtros, busca e duas gravações sucessivas com versões diferentes. A revisão visual independente aprovou a organização em relação às referências fornecidas.
+The browser check covered 320, 390, 430, 768 and 1440 px, light/dark, no horizontal scrolling, filters, search and two successive writes with different versions. The independent visual review approved the organization in relation to the references supplied.
 
-O teste `src/services/__tests__/title-rules.postgres.test.ts` é opcional e usa `STACKLYST_TITLE_RULES_POSTGRES=1`. Ele verifica as consultas reais com dados sintéticos, fronteiras de meia-noite em Brasília, comentários históricos, exclusões e hashtags, sempre encerrando a transação com rollback. Nenhum usuário ou conteúdo de teste permanece no banco.
+The test `src/services/__tests__/title-rules.postgres.test.ts` is optional and uses `STACKLYST_TITLE_RULES_POSTGRES=1`. It checks the real queries with synthetic data, midnight boundaries in Brasília, historical comments, deletions and hashtags, always ending the transaction with a rollback. No test user or content stays in the database.

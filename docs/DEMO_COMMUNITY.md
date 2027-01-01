@@ -1,54 +1,54 @@
-# Comunidade editorial de demonstração
+# Editorial demonstration community
 
-Esta coleção adiciona perfis fictícios e conteúdo de programação ao Stacklyst. Cada bio identifica o perfil como demonstração. As vozes, nomes de exibição, temas e combinações visuais são distintos; não representam pessoas ou contas externas com nomes semelhantes.
+This collection adds fictional profiles and programming content to Stacklyst. Each bio identifies the profile as a demonstration. The voices, display names, themes and visual combinations are distinct; they do not represent people or external accounts with similar names.
 
-## Conteúdo
+## Content
 
-- 10 perfis com avatar, nome colorido em negrito, moldura, título, tags e banner em gradiente.
-- 12 threads: event loop, `__slots__`, arrays e agrupamento, streaming de CSV, Send/Sync, fetch/cancelamento, argumentos padrão, validação com TypeScript, TaskGroup, Map/Set, decorators e Promises.
-- 8 posts avulsos, 37 continuações numeradas e 24 mensagens de discussão contextualizadas.
-- Cada thread termina com referências primárias. Exemplos com saída esperada têm verificações executáveis em Python, JavaScript e TypeScript.
+- 10 profiles with an avatar, a colored bold name, a frame, a title, tags and a gradient banner.
+- 12 threads: event loop, `__slots__`, arrays and grouping, CSV streaming, Send/Sync, fetch/cancellation, default arguments, validation with TypeScript, TaskGroup, Map/Set, decorators and Promises.
+- 8 standalone posts, 37 numbered continuations and 24 discussion messages in context.
+- Each thread ends with primary references. Examples with an expected output have executable checks in Python, JavaScript and TypeScript.
 
-Os títulos e o XP ilustram o catálogo nas contas de demonstração. Não são evidências de formação ou certificados. Não são fabricados likes, visualizações, seguidores, avaliações ou interações com usuários reais. Senhas novas são aleatórias, independentes e não são impressas. O importador não envia convites, e-mails ou notificações.
+The titles and XP illustrate the catalog on the demonstration accounts. They are not evidence of training or certificates. No likes, views, followers, reviews or interactions with real users are fabricated. New passwords are random, independent and never printed. The importer does not send invitations, emails or notifications.
 
-## Publicação incremental
+## Incremental publishing
 
-Use o banco já configurado em `.env.local`. `DATABASE_URL` usa o pooler quando disponível; `DIRECT_URL` é fallback. Para provisionar contas novas, configure `NEXT_PUBLIC_SUPABASE_URL` e uma chave administrativa do Supabase no ambiente local. Nunca coloque essas credenciais no repositório.
+Use the database already configured in `.env.local`. `DATABASE_URL` uses the pooler when available; `DIRECT_URL` is the fallback. To provision new accounts, set `NEXT_PUBLIC_SUPABASE_URL` and a Supabase administrative key in the local environment. Never put those credentials in the repository.
 
 ```sh
 npm ci
 npm run community:seed
 ```
 
-Sem argumentos, o comando apenas consulta e mostra o plano. Para aplicar:
+Without arguments, the command only queries and shows the plan. To apply it:
 
 ```sh
 npm run community:seed -- --apply
 ```
 
-O importador verifica os nomes reservados contra os e-mails exatos de [demo-profile-assets.json](../prisma/demo-profile-assets.json). Uma colisão com uma conta comum interrompe a operação. A publicação PostgreSQL é uma transação com bloqueio consultivo para serializar importações. A criação de identidades no Auth ocorre antes dessa transação; caso ela falhe, uma nova execução reconhece as identidades já provisionadas, sem excluí-las nem recriá-las.
+The importer checks the reserved names against the exact emails in [demo-profile-assets.json](../prisma/demo-profile-assets.json). A collision with a regular account stops the operation. The PostgreSQL publishing step is one transaction with an advisory lock that serializes imports. Identities are created in Auth before that transaction; if it fails, a new run recognizes the identities already provisioned, without deleting or recreating them.
 
-Posts usam `client_id` no namespace `stacklyst-editorial-v1`; as respostas têm UUIDs derivados da coleção, do post e da posição. Reexecutar atualiza o conteúdo gerenciado sem multiplicar linhas, alterar as datas de publicações existentes ou apagar conteúdo externo. A progressão de contas existentes é preservada; somente contas novas recebem o XP ilustrativo inicial. Curtidas, visualizações e respostas reais existentes são preservadas.
+Posts use `client_id` in the `stacklyst-editorial-v1` namespace; replies have UUIDs derived from the collection, the post and the position. Running it again updates the managed content without multiplying rows, changing the dates of existing posts or deleting external content. The progress of existing accounts is preserved; only new accounts receive the initial illustrative XP. Existing real likes, views and replies are preserved.
 
-O código-fonte também serve ao seed de desenvolvimento, mas **`prisma db seed` continua sendo destrutivo**: limpa tabelas antes de criar o ambiente de exemplo. Não use esse comando para enriquecer um banco existente.
+The source code also feeds the development seed, but **`prisma db seed` is still destructive**: it clears tables before creating the sample environment. Do not use that command to enrich an existing database.
 
-## Encadeamento
+## Threading
 
-O post é `(1/N)`. A parte `(2/N)` é uma resposta ao post; cada continuação seguinte aponta por `parent_id` para a anterior, com horário posterior. São no máximo cinco partes: a última fica dentro dos três níveis de replies carregados pela página atual. A pergunta de outro perfil é uma resposta separada ao post, e o autor responde a ela; isso mantém a conversa fora da sequência numerada.
+The post is `(1/N)`. Part `(2/N)` is a reply to the post; each following continuation points to the previous one through `parent_id`, with a later time. There are at most five parts: the last one stays within the three levels of replies loaded by the current page. A question from another profile is a separate reply to the post, and the author replies to it; this keeps the conversation out of the numbered sequence.
 
-As datas são distribuídas ao longo da coleção. Quando executada antes do último horário editorial definido, toda a sequência é deslocada para o passado; não são criados posts futuros. As datas permanecem fixas nas próximas execuções.
+The dates are spread across the collection. When it runs before the last editorial time defined, the whole sequence is shifted into the past; no future posts are created. The dates stay fixed on the next runs.
 
-## Fontes e manutenção
+## Sources and maintenance
 
-- [Perfis, textos e exemplos](../prisma/demo-community/content.ts): fonte editorial única, com referências por thread.
-- [Persistência e validação](../prisma/demo-community/publish.ts): estilos do catálogo, importação incremental e IDs estáveis.
-- [Comando de publicação](../scripts/publish-demo-community.ts): plano padrão, provisionamento Auth e conferência final.
-- [Seed de desenvolvimento](../prisma/seed.ts): usa a mesma coleção após os exemplos legados.
+- [Profiles, texts and examples](../prisma/demo-community/content.ts): single editorial source, with references per thread.
+- [Persistence and validation](../prisma/demo-community/publish.ts): catalog styles, incremental import and stable IDs.
+- [Publishing command](../scripts/publish-demo-community.ts): default plan, Auth provisioning and final check.
+- [Development seed](../prisma/seed.ts): uses the same collection after the legacy examples.
 
 ```sh
 npx vitest run prisma/demo-community/content.test.ts
 ```
 
-Para ensaiar a persistência em PostgreSQL, configure `RUN_COMMUNITY_DB_TEST=1` e execute `prisma/demo-community/publish.database.test.ts` com Vitest. O teste publica duas vezes dentro de uma transação e desfaz tudo ao final; verifica quantidades, horários, encadeamento e preservação de posts fora da coleção.
+To rehearse the persistence in PostgreSQL, set `RUN_COMMUNITY_DB_TEST=1` and run `prisma/demo-community/publish.database.test.ts` with Vitest. The test publishes twice inside a transaction and rolls everything back at the end; it checks quantities, times, threading and the preservation of posts outside the collection.
 
-As fotos usam os URLs de demonstração do manifesto. Uma conferência HTTP confirma disponibilidade no momento da publicação; disponibilidade futura depende do provedor. Links GitHub/Discord não são inventados para os novos personagens.
+The photos use the demonstration URLs from the manifest. An HTTP check confirms availability at publishing time; future availability depends on the provider. GitHub/Discord links are not invented for the new characters.

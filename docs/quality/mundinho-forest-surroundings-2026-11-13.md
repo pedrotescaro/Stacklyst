@@ -1,19 +1,19 @@
-# Meu Mundinho — floresta ao redor do mapa
+# Meu Mundinho: forest around the map
 
-> Atualização de 31/12/2026: a floresta ao redor agora sai de `scripts/build-mundinho-world.mjs`. Veja [a arte nova do Mundinho](mundinho-art-2026-12-31.md).
+> Update of December 31, 2026: the surrounding forest now comes from `scripts/build-mundinho-world.mjs`. See [Mundinho's new art](mundinho-art-2026-12-31.md).
 
-O modo de mapa completo preserva a proporção da clareira, deixando espaço acima/abaixo ou nas laterais conforme a janela. Esse espaço agora usa uma continuação decorativa da floresta, com o mesmo gramado e as mesmas árvores do cenário.
+Full map mode preserves the proportion of the clearing, leaving space above/below or at the sides depending on the window. That space now uses a decorative continuation of the forest, with the same grass and the same trees as the scenery.
 
-`scripts/build-bluestar-world.py` gera `blue-forest-fringe.png`, uma textura opaca de 512 × 384 px com árvores extraídas do atlas existente e cópias nas bordas para repetição contínua. Uma semente separada preserva os recursos anteriores: a comparação SHA-256 dos PNGs `blue-*` antes/depois confirmou que nenhum deles mudou.
+`scripts/build-bluestar-world.py` generates `blue-forest-fringe.png`, an opaque 512 × 384 px texture with trees extracted from the existing atlas and copies at the edges for continuous repetition. A separate seed preserves the earlier resources: the SHA-256 comparison of the `blue-*` PNGs before/after confirmed that none of them changed.
 
-O fundo da viewport acompanha a escala e os deslocamentos da câmera de `World.tsx`, inclusive ao alternar a visão completa. Como é um fundo CSS, não intercepta toques nem entra na ordem visual das entidades. O tamanho do mundo e suas colisões permanecem os mesmos. A arena mantém sua apresentação própria. O builder mobile incorpora o novo PNG para uso offline.
+The viewport background follows the scale and the offsets of the `World.tsx` camera, including when toggling the full view. Since it is a CSS background, it does not intercept touches or enter the visual order of the entities. The size of the world and its collisions stay the same. The arena keeps its own presentation. The mobile builder embeds the new PNG for offline use.
 
-## Validação
+## Validation
 
-- 23 testes existentes de mundo e colisão aprovados.
-- ESLint de `World.tsx` sem erros e formatação dos arquivos alterados aprovada.
-- Build móvel aprovado, com 5977 KiB.
-- Chromium: conferidos desktop estreito, desktop largo e celular. O fundo acompanha escala/origem do mapa, os controles abrem o guia e alternar o mapa mantém a posição do jogador. Nenhum erro JavaScript foi observado; o fundo da arena permanece sem textura de floresta.
-- Capturas e medidas: `artifacts/mundinho/forest-surroundings/`.
+- 23 existing world and collision tests passed.
+- ESLint of `World.tsx` without errors and formatting of the changed files passed.
+- Mobile build passed, with 5977 KiB.
+- Chromium: narrow desktop, wide desktop and phone were checked. The background follows the scale/origin of the map, the controls open the guide and toggling the map keeps the player's position. No JavaScript error was observed; the arena background remains without the forest texture.
+- Captures and measurements: `artifacts/mundinho/forest-surroundings/`.
 
-A revisão usa componentes locais reais em uma página de verificação isolada; não valida implantação nem aparelho físico.
+The review uses real local components on an isolated verification page; it does not validate the deployment or a physical device.

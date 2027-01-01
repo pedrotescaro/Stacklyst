@@ -1,26 +1,26 @@
-# Mundinho: retratos, corpo e combate — 13/11/2026
+# Mundinho: portraits, body and combat (November 13, 2026)
 
-Registro da implementação e das verificações locais sobre a base sincronizada em `a58a244`. A implantação em produção não foi validada.
+Record of the implementation and of the local checks on the base synchronized at `a58a244`. The production deployment was not validated.
 
-## Aparência e interface
+## Appearance and interface
 
-O busto de 96 × 112 px foi redesenhado conforme a referência anime: rosto curvo, olhos menores com brilho, cabelo orgânico e pescoço curto. O editor usa larguras de 192 px no desktop, 144 px até 600 px de viewport e 96 px até 380 px. A prévia giratória continua usando o componente do personagem pequeno; rotação e controles de silhueta passam à largura completa no celular.
+The 96 × 112 px bust was redrawn according to the anime reference: curved face, smaller eyes with shine, organic hair and a short neck. The editor uses widths of 192 px on desktop, 144 px up to a 600 px viewport and 96 px up to 380 px. The rotating preview still uses the small character component; the rotation and silhouette controls take the full width on the phone.
 
-O corpo de 32 × 32 px tem cabeça arredondada e tronco compacto. A composição conserva nove peles, doze roupas, seis penteados, cinco cores de olhos, seis opções de acessórios e duas silhuetas, com os índices existentes. Corpo e roupa têm oito poses de ataque, incluindo braço e espada. Os atlas atuais de criaturas, `forest-ground`, `forest-scenery` e habitats foram preservados iguais à base remota; não integram o diff desta tarefa.
+The 32 × 32 px body has a rounded head and a compact torso. The composition keeps nine skins, twelve outfits, six hairstyles, five eye colors, six accessory options and two silhouettes, with the existing indexes. Body and clothes have eight attack poses, including arm and sword. The current atlases of creatures, `forest-ground`, `forest-scenery` and habitats were preserved the same as the remote base; they are not part of this task's diff.
 
-A correção posterior das mangas removeu os ombros de pele que ultrapassavam o contorno da roupa, sobretudo no uniforme marinheiro feminino. A base do retrato mantém rosto e pescoço; cada roupa fornece seus próprios ombros. O contrato dos PNGs verifica as 216 combinações de pele, roupa e silhueta para impedir pele fora das mangas, preservando a conexão do pescoço. A comparação está em `artifacts/mundinho/portrait-refinement/shoulders-before-after.png` (antes à esquerda, depois à direita); os atlas e o bundle móvel foram regenerados.
+The later correction of the sleeves removed the skin shoulders that went past the outline of the clothes, especially in the female sailor uniform. The base of the portrait keeps face and neck; each outfit provides its own shoulders. The PNG contract checks the 216 combinations of skin, clothes and silhouette to prevent skin outside the sleeves, preserving the connection of the neck. The comparison is in `artifacts/mundinho/portrait-refinement/shoulders-before-after.png` (before on the left, after on the right); the atlases and the mobile bundle were regenerated.
 
-## Fontes e regeneração
+## Sources and regeneration
 
-| Família | Desenho e gerador | Fonte editável e saída |
-| --- | --- | --- |
-| Retratos | `scripts/lib/mundinho-portrait-art.mjs`; acessórios em `scripts/build-mundinho-portraits.mjs` | `artifacts/mundinho/libresprite/portraits/portrait-*.ase`; `public/assets/mundinho/portrait-*.png` |
-| Corpo, roupa, olhos e cabelo do mapa | `scripts/lib/mundinho-world-body-art.mjs`, `scripts/lib/mundinho-world-hero-art.mjs`; `scripts/refine-mundinho-sprites.mjs --characters-only` | `artifacts/mundinho/libresprite/refined/hero-*.ase`; camadas correspondentes em `public/assets/mundinho/hero-*.png` |
-| Efeitos de combate | Arte original em `scripts/build-mundinho-combat-effects.mjs`, com o arco da espada informado pela referência de seis poses fornecida pelo proprietário | `artifacts/mundinho/libresprite/combat-effects/combat-effects.ase`; `public/assets/mundinho/combat-effects.png` |
+| Family                                  | Drawing and generator                                                                                                                         | Editable source and output                                                                                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Portraits                               | `scripts/lib/mundinho-portrait-art.mjs`; accessories in `scripts/build-mundinho-portraits.mjs`                                                | `artifacts/mundinho/libresprite/portraits/portrait-*.ase`; `public/assets/mundinho/portrait-*.png`               |
+| Body, clothes, eyes and hair on the map | `scripts/lib/mundinho-world-body-art.mjs`, `scripts/lib/mundinho-world-hero-art.mjs`; `scripts/refine-mundinho-sprites.mjs --characters-only` | `artifacts/mundinho/libresprite/refined/hero-*.ase`; corresponding layers in `public/assets/mundinho/hero-*.png` |
+| Combat effects                          | Original art in `scripts/build-mundinho-combat-effects.mjs`, with the sword arc informed by the six-pose reference supplied by the owner      | `artifacts/mundinho/libresprite/combat-effects/combat-effects.ase`; `public/assets/mundinho/combat-effects.png`  |
 
-O atlas de efeitos possui seis quadros de 64 × 64 px em cada uma de 27 linhas: nove famílias × preparação, impacto e cura. O contrato está em `src/lib/mundinho/combat-effects.json`: 350 ms na preparação, 450 ms no impacto/cura e quadro estático com movimento reduzido. `BattleEffects.tsx` seleciona a sequência; `battle-effects.css` troca os quadros discretamente. O herói usa oito quadros em 350 ms; as criaturas mantêm repouso nos quadros 0–3 e ataque nos quadros 4–7.
+The effects atlas has six frames of 64 × 64 px in each of 27 rows: nine families × preparation, impact and healing. The contract is in `src/lib/mundinho/combat-effects.json`: 350 ms for the preparation, 450 ms for the impact/healing and a static frame with reduced motion. `BattleEffects.tsx` selects the sequence; `battle-effects.css` changes the frames discretely. The hero uses eight frames in 350 ms; the creatures keep resting in frames 0–3 and attack in frames 4–7.
 
-O construtor central `scripts/mundinho-sprites/build.mjs` encaminha herói e retratos aos geradores próprios; cenário, criaturas e acessórios do herói mantêm o pipeline atual em `artifacts/mundinho/libresprite-v2/`. Ele exporta pelo LibreSprite com perfil temporário de `APPDATA` e registra a origem em `artifacts/mundinho/sprite-build-manifest.json`. Instruções: `scripts/mundinho-sprites/README.md`.
+The central builder `scripts/mundinho-sprites/build.mjs` forwards hero and portraits to their own generators; scenery, creatures and hero accessories keep the current pipeline in `artifacts/mundinho/libresprite-v2/`. It exports through LibreSprite with a temporary `APPDATA` profile and records the origin in `artifacts/mundinho/sprite-build-manifest.json`. Instructions: `scripts/mundinho-sprites/README.md`.
 
 ```powershell
 node scripts/mundinho-sprites/build.mjs --dry-run
@@ -31,17 +31,17 @@ npm run test:mundinho-sprites
 npm run mobile:build-mundinho
 ```
 
-## Falha ao carregar
+## Loading failure
 
-A investigação reproduziu Prisma `P2028` após aproximadamente 20,6 s. `src/lib/mundinho/repository.ts` agora lê as contagens de aprendizagem antes de bloquear o jogador e mantém a conferência/crédito sob o bloqueio. A transação usa `maxWait` de 10 s e timeout de 30 s dentro do orçamento de 60 s da rota. `src/app/api/mundinho/route.ts` traduz `P2028` e falhas transitórias de conexão em resposta 503 `MUNDINHO_UNAVAILABLE`, com mensagem em português ou inglês. Essa resposta comunica indisponibilidade; não garante que o banco responderá no prazo.
+The investigation reproduced Prisma `P2028` after approximately 20.6 s. `src/lib/mundinho/repository.ts` now reads the learning counts before locking the player and keeps the check/credit under the lock. The transaction uses a `maxWait` of 10 s and a timeout of 30 s within the route's 60 s budget. `src/app/api/mundinho/route.ts` translates `P2028` and transient connection failures into a 503 response `MUNDINHO_UNAVAILABLE`, with a message in Portuguese or English. That response communicates unavailability; it does not guarantee that the database will answer in time.
 
-Três leituras com jogador real concluíram em aproximadamente 22,6/5,3/5,0 s durante a investigação; todas as transações dessa verificação foram revertidas. Não houve migração de schema ou alteração persistida nos dados do jogador.
+Three reads with a real player finished in approximately 22.6/5.3/5.0 s during the investigation; all transactions of that check were rolled back. There was no schema migration or persisted change to the player's data.
 
-## Verificação e limites
+## Verification and limits
 
-- A execução local relacionada ao Mundinho terminou com 205 testes aprovados e um ignorado; o contrato de sprites passou.
-- A checagem TypeScript das rotas/componentes afetados passou com configuração temporária. O `npm run typecheck` global continua com erros em arquivos temporários ignorados do Enade e tipos gerados antigos de desenvolvimento; esse resultado não equivale à aprovação global do projeto.
-- ESLint não encontrou erros no escopo alterado e manteve um aviso preexistente de imagem. O bundle móvel de aproximadamente 2 MiB foi regenerado; não foi validado em aparelho.
-- Capturas: `artifacts/mundinho/portrait-reference/editor-desktop.jpg`, `editor-mobile.jpg`, `battle-desktop.jpg` e `world-desktop.jpg`. São componentes reais montados em fixture com dados sintéticos de jogador. A captura móvel válida é a da viewport; a captura de página inteira apresentou corte à direita. O navegador integrado redirecionou a página autenticada para o login; as capturas não comprovam um fluxo autenticado completo.
-- A inspeção do DOM confirmou `hero-swing` de 350 ms e a sequência PNG. O suporte a movimento reduzido foi conferido no código, sem emulação dessa preferência no navegador.
-- A revisão independente aprovou o resultado no escopo de componentes/fixture, com os três achados anteriores resolvidos e sem novo achado material no corpo/combate. Isso não comprova build web completo, fluxo autenticado, aparelho físico ou produção.
+- The local run related to Mundinho ended with 205 tests passed and one skipped; the sprite contract passed.
+- The TypeScript check of the affected routes/components passed with a temporary configuration. The global `npm run typecheck` still has errors in ignored temporary Enade files and old generated development types; that result is not equivalent to global approval of the project.
+- ESLint found no errors in the changed scope and kept an existing image warning. The mobile bundle of approximately 2 MiB was regenerated; it was not validated on a device.
+- Captures: `artifacts/mundinho/portrait-reference/editor-desktop.jpg`, `editor-mobile.jpg`, `battle-desktop.jpg` and `world-desktop.jpg`. They are real components mounted in a fixture with synthetic player data. The valid mobile capture is the viewport one; the full-page capture was cut off on the right. The integrated browser redirected the authenticated page to the login; the captures do not prove a complete authenticated flow.
+- The DOM inspection confirmed the 350 ms `hero-swing` and the PNG sequence. Support for reduced motion was checked in the code, without emulating that preference in the browser.
+- The independent review approved the result in the components/fixture scope, with the three earlier findings resolved and no new material finding in the body/combat. This does not prove a full web build, an authenticated flow, a physical device or production.

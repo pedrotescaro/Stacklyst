@@ -1,21 +1,21 @@
-# Baú diário da clareira
+# Daily chest of the clearing
 
-> Atualização de 31/12/2026: o baú e a placa agora saem de `scripts/build-mundinho-creatures.mjs`. Veja [a arte nova do Mundinho](mundinho-art-2026-12-31.md).
+> Update of December 31, 2026: the chest and the signpost now come from `scripts/build-mundinho-creatures.mjs`. See [Mundinho's new art](mundinho-art-2026-12-31.md).
 
-O baú concede 10 moedas uma vez por dia por jogador. A data vem do relógio do banco, no fuso `America/Sao_Paulo`. O resgate usa `chest:forest:AAAA-MM-DD`, a transação existente de saldo/extrato e o bloqueio da linha do jogador. Repetir o pedido retorna `awarded: false`, sem repetir o crédito. Um resgate antigo em `chest:forest:first` feito no mesmo dia também é respeitado.
+The chest grants 10 coins once a day per player. The date comes from the database clock, in the `America/Sao_Paulo` time zone. The claim uses `chest:forest:AAAA-MM-DD`, the existing balance/statement transaction and the lock on the player's row. Repeating the request returns `awarded: false`, without repeating the credit. An old claim in `chest:forest:first` made on the same day is also respected.
 
-O estado `chest` da API informa dia, disponibilidade e recompensa; pedidos de resgate também informam se houve um novo crédito. A interface só confirma moedas após essa resposta. O baú fica fechado antes do resgate, executa a abertura uma vez e permanece aberto naquele dia, inclusive ao voltar ao mapa ou recarregar. O refresh existente do Mundinho busca o novo dia a cada minuto e ao voltar à janela.
+The API's `chest` state reports day, availability and reward; claim requests also report whether there was a new credit. The interface only confirms coins after that response. The chest is closed before the claim, runs the opening once and stays open that day, including when returning to the map or reloading. Mundinho's existing refresh looks for the new day every minute and when returning to the window.
 
-## Arte
+## Art
 
-- `scripts/lib/mundinho-chest-art.mjs`: pixel art original de madeira e latão, com oito quadros de 48 × 48 px, moeda e brilho transitórios.
-- `node scripts/build-mundinho-props.mjs`: cria o documento editável e usa o LibreSprite para salvar/exportar os assets.
-- `artifacts/mundinho/libresprite/props/chest.ase`: fonte editável com sombra, baú e efeitos em camadas.
-- `public/assets/mundinho/chest.png`: atlas RGBA de 384 × 48 px usado pelo mapa.
-- `chest-closed.png` e `chest-open.png`, na mesma pasta: estados estáticos extraídos sem redimensionamento do atlas exportado pelo LibreSprite.
+- `scripts/lib/mundinho-chest-art.mjs`: original pixel art of wood and brass, with eight frames of 48 × 48 px and a transient coin and shine.
+- `node scripts/build-mundinho-props.mjs`: creates the editable document and uses LibreSprite to save/export the assets.
+- `artifacts/mundinho/libresprite/props/chest.ase`: editable source with shadow, chest and effects in layers.
+- `public/assets/mundinho/chest.png`: 384 × 48 px RGBA atlas used by the map.
+- `chest-closed.png` and `chest-open.png`, in the same folder: static states extracted without resizing from the atlas exported by LibreSprite.
 
-A abertura usa CSS `steps(7)` por 700 ms, seguida da confirmação de saldo. Movimento reduzido mostra o estado final e a confirmação sem aguardar a animação. A animação não é repetida quando o resgate já ocorreu em outra sessão.
+The opening uses CSS `steps(7)` for 700 ms, followed by the balance confirmation. Reduced motion shows the final state and the confirmation without waiting for the animation. The animation is not repeated when the claim already happened in another session.
 
-## Verificação local
+## Local verification
 
-Testes cobrem crédito, repetição, recarga, histórico limitado, transição do resgate antigo, meia-noite de Brasília, independência do check-in, falha de transporte e nova tentativa. A conferência em Chromium com o componente real do mapa e transporte simulado cobre desktop de 1280 px, celular de 390 px, avanço da animação, estado aberto, repetição, movimento reduzido e ausência de overflow/erros JavaScript. Essa conferência não comprova um resgate autenticado em produção.
+Tests cover the credit, repetition, reload, limited history, transition from the old claim, midnight in Brasília, independence from the check-in, a transport failure and a new attempt. The Chromium check with the real map component and a simulated transport covers 1280 px desktop, 390 px phone, the animation's progress, the open state, repetition, reduced motion and no overflow/JavaScript errors. This check does not prove an authenticated claim in production.

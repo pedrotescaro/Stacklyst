@@ -1,165 +1,165 @@
-# Trilhas por dentro: do currículo ao progresso persistido
+# Inside the trails: from the curriculum to persisted progress
 
-## 1. O que cada camada representa
+## 1. What each layer represents
 
-As trilhas combinam duas organizações de conteúdo. O currículo de lições organiza sequências de atividades com IDs e pré-requisitos. O grafo de conhecimentos organiza nós e caminhos compartilhados. O usuário pode enxergar ambos por componentes de mapa/jornada; isso não torna seus registros intercambiáveis.
+Trails combine two ways of organizing content. The lesson curriculum organizes sequences of activities with IDs and prerequisites. The knowledge graph organizes shared nodes and paths. The user can see both through map/journey components; that does not make their records interchangeable.
 
-| Elemento           | Responsabilidade                                          | Fonte principal                                    |
-| ------------------ | --------------------------------------------------------- | -------------------------------------------------- |
-| Curso              | Agrupar uma experiência por linguagem/tema                | `learning/catalog-types.ts`, catálogo              |
-| Lição              | Reunir etapas, objetivos e pré-requisitos                 | `learning/catalog.ts`, foundations/specializations |
-| Etapa              | Definir uma interação avaliada ou explicação              | `lessons/types.ts`                                 |
-| Nó de conhecimento | Representar competência no grafo                          | `KnowledgeNode`                                    |
-| Aresta             | Expressar relação obrigatória, recomendada ou relacionada | `KnowledgeEdge`                                    |
-| Caminho            | Selecionar e ordenar nós                                  | `LearningPath`, `LearningPathNode`                 |
-| Exercício          | Definir problema, função, testes e política de ajuda      | `Exercise`, `ExerciseTestCase`                     |
-| Execução           | Guardar uma prévia executada                              | `ExerciseRun`                                      |
-| Submissão          | Guardar uma avaliação enviada para conclusão              | `ExerciseSubmission`                               |
-| Progresso          | Registrar situação do usuário no nó                       | `UserNodeProgress`                                 |
-| Tentativa de etapa | Vincular usuário à resposta de uma etapa                  | `QuizAttempt`, por compatibilidade histórica       |
+| Element        | Responsibility                                       | Main source                                        |
+| -------------- | ---------------------------------------------------- | -------------------------------------------------- |
+| Course         | Group an experience by language/topic                | `learning/catalog-types.ts`, catalog               |
+| Lesson         | Bring together steps, goals and prerequisites        | `learning/catalog.ts`, foundations/specializations |
+| Step           | Define a graded interaction or an explanation        | `lessons/types.ts`                                 |
+| Knowledge node | Represent a competence in the graph                  | `KnowledgeNode`                                    |
+| Edge           | Express a mandatory, recommended or related relation | `KnowledgeEdge`                                    |
+| Path           | Select and order nodes                               | `LearningPath`, `LearningPathNode`                 |
+| Exercise       | Define problem, function, tests and help policy      | `Exercise`, `ExerciseTestCase`                     |
+| Execution      | Store an executed preview                            | `ExerciseRun`                                      |
+| Submission     | Store a graded attempt sent for completion           | `ExerciseSubmission`                               |
+| Progress       | Record the user's status in the node                 | `UserNodeProgress`                                 |
+| Step attempt   | Link a user to the answer of a step                  | `QuizAttempt`, for historical compatibility        |
 
-O nome `QuizAttempt` pode induzir a erro: a tabela também guarda acertos de etapas do currículo. Um relatório precisa usar o ID e a origem para distinguir quiz diário, lição e recibos especiais.
+The name `QuizAttempt` can be misleading: the table also stores correct answers of curriculum steps. A report has to use the ID and the origin to tell apart the daily quiz, a lesson and special receipts.
 
-## 2. Entrada na interface
+## 2. Entry in the interface
 
-A página [trails/page.tsx](../../../src/app/trails/page.tsx) prepara a experiência. `TrailsContent` coordena seleção e apresentação; os componentes de mapa, caminho e jornada apresentam os dados. Preferências de curso/modo e o tamanho disponível podem mudar qual visualização aparece.
+The page [trails/page.tsx](../../../src/app/trails/page.tsx) prepares the experience. `TrailsContent` coordinates selection and presentation; the map, path and journey components present the data. Course/mode preferences and the available size can change which view appears.
 
-Não se deve tomar uma animação ou um nó colorido como autoridade do progresso. O componente recebe estado do domínio e traduz esse estado para apresentação. Para investigar uma tela desatualizada, confira a resposta da API e a transformação de dados antes de mudar regras pedagógicas.
+An animation or a colored node must not be taken as the authority on progress. The component receives state from the domain and translates that state for presentation. To investigate an outdated screen, check the API response and the data transformation before changing learning rules.
 
-## 3. Disponibilidade do grafo
+## 3. Graph availability
 
-A função [deriveKnowledgeStatus](../../../src/lib/learning/progress.ts) recebe estado persistido, estados de requisitos obrigatórios e indicação de próximo recomendado.
+The function [deriveKnowledgeStatus](../../../src/lib/learning/progress.ts) receives the persisted state, the states of mandatory requirements and an indication of the next recommended item.
 
-1. Se o estado persistido é `MASTERED`, `COMPLETED` ou `IN_PROGRESS`, preserva-o.
-2. Caso ainda haja requisito obrigatório sem conclusão/domínio, deriva `NOT_STARTED`.
-3. Com requisitos satisfeitos, deriva `RECOMMENDED` para a próxima indicação.
-4. Nos demais casos, deriva `AVAILABLE`.
+1. If the persisted state is `MASTERED`, `COMPLETED` or `IN_PROGRESS`, it preserves it.
+2. If there is still a mandatory requirement without completion/mastery, it derives `NOT_STARTED`.
+3. With the requirements met, it derives `RECOMMENDED` for the next indication.
+4. In the remaining cases, it derives `AVAILABLE`.
 
-Isso evita apagar um histórico por uma nova recomendação. Também mostra por que “recomendado” não significa “obrigatório”: são decisões diferentes.
+This avoids erasing history because of a new recommendation. It also shows why “recommended” does not mean “mandatory”: they are different decisions.
 
-`calculatePathProgress` conta nós em `COMPLETED` ou `MASTERED`, divide pelo total e arredonda o percentual. Caminho vazio retorna 0%, não divisão por zero. A próxima indicação é o primeiro nó ainda não concluído na ordem do caminho. O mesmo nó em percursos diferentes não deve exigir duas conclusões independentes.
+`calculatePathProgress` counts nodes in `COMPLETED` or `MASTERED`, divides by the total and rounds the percentage. An empty path returns 0%, not a division by zero. The next indication is the first node not yet completed in the order of the path. The same node in different paths must not require two independent completions.
 
-## 4. Acesso a uma lição
+## 4. Access to a lesson
 
-[requireLessonAccess](../../../src/lib/learning/lesson-progress.ts) consulta as etapas corretas das lições pré-requisito e da própria lição. Se a lição atual já está completa legitimamente, permite revisão mesmo após alteração do currículo. Caso contrário, a ausência de pré-requisitos gera `LESSON_LOCKED` com status 403.
+[requireLessonAccess](../../../src/lib/learning/lesson-progress.ts) queries the correct steps of the prerequisite lessons and of the lesson itself. If the current lesson is already legitimately complete, it allows review even after the curriculum changes. Otherwise, missing prerequisites produce `LESSON_LOCKED` with status 403.
 
-Há uma distinção importante: uma etapa existir no catálogo não implica que toda conta pode submetê-la imediatamente. A rota deve resolver a lição, localizar a etapa e aplicar a regra de acesso antes da avaliação.
+There is an important distinction: a step existing in the catalog does not imply that every account can submit it immediately. The route must resolve the lesson, find the step and apply the access rule before grading.
 
-## 5. Contrato de resposta
+## 5. Answer contract
 
-A [API de tentativa](../../../src/app/api/lessons/%5BlessonId%5D/attempt/route.ts) exige sessão e aplica limite de 30 pedidos por minuto por usuário nesse fluxo. `lessonAnswerSchema` limita os dados:
+The [attempt API](../../../src/app/api/lessons/%5BlessonId%5D/attempt/route.ts) requires a session and applies a limit of 30 requests per minute per user in this flow. `lessonAnswerSchema` limits the data:
 
-| Campo            | Uso                          | Limite atual                           |
-| ---------------- | ---------------------------- | -------------------------------------- |
-| `stepId`         | Identificar etapa da lição   | 1–200 caracteres                       |
-| `action`         | Distinguir `run` de `submit` | Padrão `submit`                        |
-| `selectedOption` | Escolha objetiva             | Inteiro 0–30, quando informado         |
-| `code`           | Solução de código            | Até 20.000 caracteres                  |
-| `blanks`         | Respostas de lacunas         | Valor de até 1.000 caracteres          |
-| `tokens`         | Blocos ordenados             | Até 100 tokens de até 1.000 caracteres |
-| `order`          | Ordem de IDs                 | Até 100 itens de até 200 caracteres    |
-| `pairs`          | Correspondência              | Valor de até 1.000 caracteres          |
-| `command`        | Atividade de terminal        | Até 2.000 caracteres                   |
+| Field            | Use                             | Current limit                              |
+| ---------------- | ------------------------------- | ------------------------------------------ |
+| `stepId`         | Identify a step of the lesson   | 1–200 characters                           |
+| `action`         | Distinguish `run` from `submit` | Default `submit`                           |
+| `selectedOption` | Objective choice                | Integer 0–30, when provided                |
+| `code`           | Code solution                   | Up to 20,000 characters                    |
+| `blanks`         | Answers to blanks               | Value of up to 1,000 characters            |
+| `tokens`         | Ordered blocks                  | Up to 100 tokens of up to 1,000 characters |
+| `order`          | Order of IDs                    | Up to 100 items of up to 200 characters    |
+| `pairs`          | Matching                        | Value of up to 1,000 characters            |
+| `command`        | Terminal activity               | Up to 2,000 characters                     |
 
-O schema valida forma e limites. Depois disso, a etapa correta precisa ser encontrada na lição e avaliada segundo seu tipo. Um payload válido ainda pode conter uma resposta errada.
+The schema validates shape and limits. After that, the right step has to be found in the lesson and graded according to its type. A valid payload can still contain a wrong answer.
 
-## 6. Avaliação por tipo
+## 6. Grading by type
 
-[assessLessonStep](../../../src/lib/learning/assessment.ts) não trata tudo como impressão de texto.
+[assessLessonStep](../../../src/lib/learning/assessment.ts) does not treat everything as text output.
 
-| Tipo                                       | Critério efetivo                                                                                                  |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `concept_explanation`                      | Conteúdo explicativo; resultado de avaliação positivo não o torna uma atividade obrigatória equivalente às demais |
-| `multiple_choice` / `output_prediction`    | Índice escolhido igual ao índice esperado                                                                         |
-| `code_completion`                          | Cada lacuna precisa coincidir com uma alternativa esperada, após trim                                             |
-| `drag_drop`                                | Sequência de tokens igual à sequência esperada                                                                    |
-| `ordering`                                 | Ordem de IDs igual à ordem dos itens por `correctIndex`                                                           |
-| `matching`                                 | Cada chave esquerda deve apontar ao correspondente direito                                                        |
-| `terminal`                                 | Comando após trim igual ao comando esperado                                                                       |
-| `code_editor` / `debug` / `boss_challenge` | Execução contra contrato de avaliação ou contra saída explicitamente configurada                                  |
+| Type                                       | Effective criterion                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `concept_explanation`                      | Explanatory content; a positive grading result does not make it a mandatory activity equivalent to the others |
+| `multiple_choice` / `output_prediction`    | Chosen index equal to the expected index                                                                      |
+| `code_completion`                          | Each blank has to match an expected alternative, after trim                                                   |
+| `drag_drop`                                | Sequence of tokens equal to the expected sequence                                                             |
+| `ordering`                                 | Order of IDs equal to the order of the items by `correctIndex`                                                |
+| `matching`                                 | Each left key must point to its right counterpart                                                             |
+| `terminal`                                 | Command after trim equal to the expected command                                                              |
+| `code_editor` / `debug` / `boss_challenge` | Run against the grading contract or against an explicitly configured output                                   |
 
-Uma etapa de código sem testes aplicáveis ou saída esperada não deve ser considerada concluída apenas porque o programa rodou. A rota distingue indisponibilidade do executor e responde com `RUNNER_UNAVAILABLE`/503 antes de persistir progresso.
+A code step without applicable tests or expected output must not be considered complete just because the program ran. The route identifies executor unavailability and answers with `RUNNER_UNAVAILABLE`/503 before persisting progress.
 
-## 7. Prévia e submissão
+## 7. Preview and submission
 
 ```mermaid
 flowchart TD
-    Envio[Receber resposta validada] --> Acesso[Conferir lição, etapa e acesso]
-    Acesso --> Avaliar[Avaliar contrato no servidor]
-    Avaliar --> Falha{Executor indisponível?}
-    Falha -->|Sim| Retentar[503 sem progresso alterado]
-    Falha -->|Não| Acao{run ou submit?}
-    Acao -->|run| Previa[Retornar resultado e XP zero]
-    Acao -->|submit| Transacao[Persistir sob transação e lock]
-    Transacao --> Primeira{Primeiro acerto elegível?}
-    Primeira -->|Sim| Credito[Gravar acerto e XP da etapa]
-    Primeira -->|Não| SemDuplicar[Preservar histórico sem novo crédito]
-    Credito --> Credenciais[Conferir conclusão e credenciais]
-    SemDuplicar --> Resposta[Devolver estado confirmado]
+    Envio[Receive validated answer] --> Acesso[Check lesson, step and access]
+    Acesso --> Avaliar[Grade the contract on the server]
+    Avaliar --> Falha{Executor unavailable?}
+    Falha -->|Yes| Retentar[503 with progress unchanged]
+    Falha -->|No| Acao{run or submit?}
+    Acao -->|run| Previa[Return the result and zero XP]
+    Acao -->|submit| Transacao[Persist under transaction and lock]
+    Transacao --> Primeira{First eligible correct answer?}
+    Primeira -->|Yes| Credito[Record the correct answer and the step XP]
+    Primeira -->|No| SemDuplicar[Preserve history without new credit]
+    Credito --> Credenciais[Check completion and credentials]
+    SemDuplicar --> Resposta[Return the confirmed state]
     Credenciais --> Resposta
 ```
 
-Testes ocultos entram no contrato de submissão quando definidos. Em `run`, a prévia filtra os casos públicos. Console e saída são feedback, não recibo de conclusão.
+Hidden tests enter the submission contract when defined. In `run`, the preview filters the public cases. Console and output are feedback, not a completion receipt.
 
-## 8. Primeira conclusão e transação
+## 8. First completion and transaction
 
-[saveLessonAssessment](../../../src/lib/learning/lesson-progress.ts) abre `learningTransaction` e usa o lock `learning:<userId>`, compartilhado com outras recompensas pedagógicas. Isso protege tanto dois envios da mesma etapa quanto créditos de atividades diferentes concorrendo sobre o total do usuário.
+[saveLessonAssessment](../../../src/lib/learning/lesson-progress.ts) opens `learningTransaction` and uses the lock `learning:<userId>`, shared with other learning rewards. This protects both two submissions of the same step and credits from different activities competing over the user's total.
 
-A função consulta tentativas da lição, identifica a etapa e calcula `firstCompletion = isCorrect && !previous?.is_correct`. O XP é `max(0, step.xp)` apenas nessa primeira conclusão. Uma tentativa anteriormente errada pode passar a correta e receber o crédito elegível; uma já correta não volta a render XP.
+The function queries the lesson's attempts, identifies the step and calculates `firstCompletion = isCorrect && !previous?.is_correct`. The XP is `max(0, step.xp)` only on that first completion. A previously wrong attempt can become correct and receive the eligible credit; one that is already correct does not earn XP again.
 
-Quando necessário, cria o registro `Quiz` correspondente à etapa. A tentativa é criada ou promovida a correta. O crédito é aplicado com `awardXPInTransaction`, e a resposta reúne `xpEarned`, `firstCompletion`, `completedStepIds`, `lessonCompleted` e `totalXp`.
+When necessary, it creates the `Quiz` record that corresponds to the step. The attempt is created or promoted to correct. The credit is applied with `awardXPInTransaction`, and the response gathers `xpEarned`, `firstCompletion`, `completedStepIds`, `lessonCompleted` and `totalXp`.
 
-Etapas obrigatórias para fechamento excluem `concept_explanation`. A lição é considerada completa quando todas as etapas restantes estão corretas e existe pelo menos uma etapa obrigatória. Se houve uma nova conclusão que fecha a lição, a reconciliação de credenciais ocorre no fluxo transacional.
+The steps required for closing exclude `concept_explanation`. The lesson is considered complete when all remaining steps are correct and there is at least one mandatory step. If there was a new completion that closes the lesson, credential reconciliation happens in the transactional flow.
 
-## 9. Exercícios persistidos
+## 9. Persisted exercises
 
-O subsistema em [exercises/repository.ts](../../../src/lib/exercises/repository.ts) tem acesso, workspace, execução, submissão e eventos de ajuda próprios. Ele não deve ser confundido com a API de tentativa de lição, embora compartilhe execução e conceitos de progresso.
+The subsystem in [exercises/repository.ts](../../../src/lib/exercises/repository.ts) has its own access, workspace, run, submission and help events. It must not be confused with the lesson attempt API, although it shares code execution and progress concepts.
 
-`requireExerciseAccess` confere o nó e requisitos. `getExerciseForEvaluation` pode buscar casos ocultos para uso interno; a versão pública não deve entregá-los. `recordExerciseRun` registra a prévia. `recordExerciseSubmission` valida o resultado, serializa a recompensa e registra primeira conclusão. `recordAssistanceEvent` registra ajuda conforme o contrato.
+`requireExerciseAccess` checks the node and the requirements. `getExerciseForEvaluation` can fetch hidden cases for internal use; the public version must not deliver them. `recordExerciseRun` records the preview. `recordExerciseSubmission` validates the result, serializes the reward and records the first completion. `recordAssistanceEvent` records help according to the contract.
 
-A primeira conclusão é um fato persistido (`first_completion`), não uma inferência de que “esta foi a primeira vez que vi o botão verde”. Progresso, XP e relatórios devem usar esse fato sem contar repetidamente cada execução de código.
+The first completion is a persisted fact (`first_completion`), not an inference that “this was the first time I saw the green button”. Progress, XP and reports must use that fact without repeatedly counting each code run.
 
-## 10. Ajuda e domínio
+## 10. Help and mastery
 
-Os modos são `GUIDED`, `STANDARD`, `HARD` e `NO_ASSIST`. No cálculo atual de [progression.ts](../../../src/lib/exercises/progression.ts), todos multiplicam XP por 1 e adicionam 0 ao domínio. Isso impede documentar bônus maiores apenas porque o modo se chama difícil.
+The modes are `GUIDED`, `STANDARD`, `HARD` and `NO_ASSIST`. In the current calculation of [progression.ts](../../../src/lib/exercises/progression.ts), all of them multiply XP by 1 and add 0 to mastery. This prevents documenting larger bonuses just because the mode is called hard.
 
-O domínio calculado usa proporção de exercícios concluídos, limitada a 100. A derivação de conclusão retorna `IN_PROGRESS` quando faltam exercícios e `COMPLETED` quando o conjunto é concluído. O comentário da implementação ressalta que ajuda autodeclarada não mede domínio independente.
+The calculated mastery uses the proportion of completed exercises, limited to 100. The completion derivation returns `IN_PROGRESS` when exercises are missing and `COMPLETED` when the set is complete. The implementation comment points out that self-declared help does not measure independent mastery.
 
-## 11. XP, nível e painéis
+## 11. XP, level and panels
 
-`awardXPInTransaction` atualiza o total e a linguagem quando aplicável, além das movimentações por período usadas pelo ranking. Um valor negativo não deve ser enviado ao helper geral como se fosse recompensa. Fluxos de reversão têm tratamento próprio.
+`awardXPInTransaction` updates the total and the language when applicable, in addition to the movements by period used by the ranking. A negative value must not be sent to the general helper as if it were a reward. Reversal flows have their own handling.
 
-O currículo declara o tipo da etapa e pode personalizar XP. Os painéis devem usar evidências confirmadas, não estimar conclusão a partir da quantidade de cliques. O mesmo vale para “Meus estudos”: preferência declarada de estudo e atividade efetivamente concluída são informações diferentes.
+The curriculum declares the type of the step and can customize XP. Panels must use confirmed evidence, not estimate completion from the number of clicks. The same applies to “Meus estudos” (My studies): a declared study preference and an activity actually completed are different information.
 
-## 12. Credenciais
+## 12. Credentials
 
-[credentials/catalog.ts](../../../src/lib/credentials/catalog.ts) define metas e requisitos. O repositório confere etapas corretas e exercícios aprovados; a credencial emitida guarda definição e versão, evidências e dados de integridade. Requisitos antigos legitimamente alcançados permanecem consultáveis por snapshot após evolução do currículo.
+[credentials/catalog.ts](../../../src/lib/credentials/catalog.ts) defines goals and requirements. The repository checks correct steps and approved exercises; the issued credential stores the definition and version, evidence and integrity data. Old requirements that were legitimately met remain available through the snapshot after the curriculum evolves.
 
-Consultar credencial pública não deve conceder uma nova. Gerar PDF representa o registro válido encontrado, com QR apontando à verificação. Título de perfil, XP e arte do certificado não substituem a conferência das evidências exigidas.
+Consulting a public credential must not grant a new one. Generating a PDF represents the valid record that was found, with a QR code pointing to the verification. A profile title, XP and the certificate art do not replace checking the required evidence.
 
-## 13. Como acrescentar uma lição
+## 13. How to add a lesson
 
-1. Defina o objetivo observável e o curso correto.
-2. Escolha ID estável da lição e confira como `defineLesson` produz IDs de etapa.
-3. Declare pré-requisitos existentes e evite ciclos.
-4. Escolha tipos de interação e configure seus gabaritos/contratos internos.
-5. Separe exemplos públicos de casos ocultos relevantes.
-6. Confira a serialização de `publicLesson` para não expor soluções.
-7. Teste caminho correto, incorreto, repetido, bloqueado e indisponibilidade.
-8. Confira efeito em requisitos de credenciais, histórico e visualização mobile.
+1. Define the observable goal and the right course.
+2. Choose a stable lesson ID and check how `defineLesson` produces step IDs.
+3. Declare existing prerequisites and avoid cycles.
+4. Choose interaction types and configure their internal answer keys/contracts.
+5. Separate public examples from relevant hidden cases.
+6. Check the `publicLesson` serialization so solutions are not exposed.
+7. Test the correct, incorrect, repeated and locked paths, and unavailability.
+8. Check the effect on credential requirements, history and the mobile view.
 
-Não se deve renumerar etapas publicadas apenas para organizar melhor o arquivo sem analisar registros existentes. Compatibilidade de IDs é parte da manutenção pedagógica, não detalhe de apresentação.
+Published steps must not be renumbered just to organize the file better without analyzing existing records. ID compatibility is part of maintaining the learning content, not a presentation detail.
 
-## 14. Diagnóstico prático
+## 14. Practical diagnosis
 
-| Sintoma                                    | Investigar primeiro                                                       |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| Lição aparece trancada                     | Pré-requisitos no catálogo e tentativas corretas que o servidor encontrou |
-| Código imprime e não passa                 | Contrato da função, tipo do retorno e casos ocultos                       |
-| Resposta passa, mas XP é zero              | `run`, repetição correta, XP configurado e elegibilidade                  |
-| Outra pessoa acessa atividade bloqueada    | Autorização e requisitos na rota/repositório, não somente a tela          |
-| Percentual do caminho parece errado        | Conjunto de nós, compartilhamento e estados considerados concluídos       |
-| Certificado não aparece                    | Meta concreta, primeira conclusão, reconciliação, versão e validade       |
-| Atualização do currículo mudou o histórico | IDs, `legacyStepIds`, requisitos e snapshots                              |
+| Symptom                                   | Investigate first                                                           |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| Lesson appears locked                     | Prerequisites in the catalog and the correct attempts that the server found |
+| Code prints but does not pass             | Function contract, return type and hidden cases                             |
+| Answer passes, but XP is zero             | `run`, correct repetition, configured XP and eligibility                    |
+| Another person accesses a locked activity | Authorization and requirements in the route/repository, not only the screen |
+| Path percentage looks wrong               | Set of nodes, sharing and states considered complete                        |
+| Certificate does not appear               | Concrete goal, first completion, reconciliation, version and validity       |
+| Curriculum update changed the history     | IDs, `legacyStepIds`, requirements and snapshots                            |
 
-Os testes de catálogo, progresso, persistência de lições e avaliação ficam nos diretórios `__tests__` das áreas correspondentes. Os [recortes de implementação](codigo-comentado.md) mostram trechos exatos para acompanhar o fluxo sem depender de nomes memorizados.
+The tests for the catalog, progress, lesson persistence and grading are in the `__tests__` directories of the corresponding areas. The [implementation excerpts](codigo-comentado.md) show exact passages to follow the flow without depending on memorized names.

@@ -1,271 +1,358 @@
-# Código: estado-infra
+# Code: state and infrastructure
 
-[Índice](README.md) · [Manual](../README.md)
+[Index](README.md) · [Manual](../README.md)
 
 ## src/contexts/LanguageContext.tsx
 
-Fonte: [src/contexts/LanguageContext.tsx](../../../src/contexts/LanguageContext.tsx)
+Source: [src/contexts/LanguageContext.tsx](../../../src/contexts/LanguageContext.tsx)
 
-Contexto/provedor de estado compartilhado entre componentes.
+Context/provider of state shared between components.
 
-Símbolos localizados: `getInitialLanguage`, `LanguageProvider`, `useLanguage`.
+Symbols found: `getInitialLanguage`, `LanguageProvider`, `useLanguage`.
 
-Dependências locais declaradas: `@/i18n/translations`.
+Declared local dependencies: `@/i18n/translations`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
-Testes associados pelo nome: [src/contexts/**tests**/LanguageContext.test.tsx](../../../src/contexts/__tests__/LanguageContext.test.tsx). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/contexts/**tests**/LanguageContext.test.tsx](../../../src/contexts/__tests__/LanguageContext.test.tsx). Other integration tests may cover this module.
+
+## src/contexts/MusicPlayerContext.tsx
+
+Source: [src/contexts/MusicPlayerContext.tsx](../../../src/contexts/MusicPlayerContext.tsx)
+
+Context/provider of state shared between components.
+
+Symbols found: `isSameTrack`, `MusicPlayerProvider`, `useMusicPlayer`, `useMusicPlayerControls`, `ActiveTrack`, `PlaybackSource`.
+
+Declared local dependencies: `@/lib/spotify-web-playback`, `@/lib/client/spotify-connection`.
+
+External integrations/imports: `react`.
+
+Contract comments in the source:
+
+> `account`: full tracks through the listener's own connected Spotify Premium
+> account (Web Playback SDK). `preview`: Spotify's 30-second preview, played in
+> our own player for everyone else.
+
+> Spotify has no preview for the current track (or it failed to load).
+
+> The last position we saw counts as "at the end" within this margin. Position
+> polls arrive once per second, so the final one lands up to ~1s before the end.
+
+> Plays once inside a tap so Safari lets this element start audio later on.
+
+> The current track plays its preview in our audio element.
+
+> Preview URL loaded in the audio element; events from anything else are ignored.
+
+> Set when the track played to the end, until the listener plays again.
+
+> Runs inside the tap so later play() calls still work after awaiting fetch.
+
+> No Premium playback for this track: play its preview in our own player.
+
+> The track played once to the end: stop there instead of letting Spotify's
+> autoplay continue with another song, and rewind so play starts it again.
+
+Tests associated by name: [src/contexts/**tests**/MusicPlayerContext.test.tsx](../../../src/contexts/__tests__/MusicPlayerContext.test.tsx). Other integration tests may cover this module.
 
 ## src/hooks/use-auto-resize-textarea.ts
 
-Fonte: [src/hooks/use-auto-resize-textarea.ts](../../../src/hooks/use-auto-resize-textarea.ts)
+Source: [src/hooks/use-auto-resize-textarea.ts](../../../src/hooks/use-auto-resize-textarea.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useAutoResizeTextarea`.
+Symbols found: `useAutoResizeTextarea`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Keeps a textarea's height in sync with its content, growing up to `maxHeight`.
 > Based on the KokonutUI AI Input pattern (`useAutoResizeTextarea`).
 
 ## src/hooks/useCharCounter.ts
 
-Fonte: [src/hooks/useCharCounter.ts](../../../src/hooks/useCharCounter.ts)
+Source: [src/hooks/useCharCounter.ts](../../../src/hooks/useCharCounter.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useCharCounter`.
+Symbols found: `useCharCounter`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useComposeExpansion.ts
 
-Fonte: [src/hooks/useComposeExpansion.ts](../../../src/hooks/useComposeExpansion.ts)
+Source: [src/hooks/useComposeExpansion.ts](../../../src/hooks/useComposeExpansion.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useComposeExpansion`.
+Symbols found: `useComposeExpansion`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useDuelRealtime.ts
 
-Fonte: [src/hooks/useDuelRealtime.ts](../../../src/hooks/useDuelRealtime.ts)
+Source: [src/hooks/useDuelRealtime.ts](../../../src/hooks/useDuelRealtime.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useDuelRealtime`, `DuelPlayerPresence`, `OpponentLiveState`.
+Symbols found: `useDuelRealtime`, `DuelPlayerPresence`, `OpponentLiveState`.
 
-Dependências locais declaradas: `@/lib/supabase/client`.
+Declared local dependencies: `@/lib/supabase/client`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useHydrationSafeRelativeTime.ts
 
-Fonte: [src/hooks/useHydrationSafeRelativeTime.ts](../../../src/hooks/useHydrationSafeRelativeTime.ts)
+Source: [src/hooks/useHydrationSafeRelativeTime.ts](../../../src/hooks/useHydrationSafeRelativeTime.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useHydrationSafeRelativeTime`.
+Symbols found: `useHydrationSafeRelativeTime`.
 
-Dependências locais declaradas: `@/lib/date`.
+Declared local dependencies: `@/contexts/LanguageContext`, `@/lib/date`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useInfiniteScroll.ts
 
-Fonte: [src/hooks/useInfiniteScroll.ts](../../../src/hooks/useInfiniteScroll.ts)
+Source: [src/hooks/useInfiniteScroll.ts](../../../src/hooks/useInfiniteScroll.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useInfiniteScroll`.
+Symbols found: `useInfiniteScroll`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useLevelUp.ts
 
-Fonte: [src/hooks/useLevelUp.ts](../../../src/hooks/useLevelUp.ts)
+Source: [src/hooks/useLevelUp.ts](../../../src/hooks/useLevelUp.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useLevelUp`.
+Symbols found: `useLevelUp`.
 
-Dependências locais declaradas: `./useReducedMotion`.
+Declared local dependencies: `./useReducedMotion`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useLongPress.ts
 
-Fonte: [src/hooks/useLongPress.ts](../../../src/hooks/useLongPress.ts)
+Source: [src/hooks/useLongPress.ts](../../../src/hooks/useLongPress.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useLongPress`.
+Symbols found: `useLongPress`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useOptimisticPost.ts
 
-Fonte: [src/hooks/useOptimisticPost.ts](../../../src/hooks/useOptimisticPost.ts)
+Source: [src/hooks/useOptimisticPost.ts](../../../src/hooks/useOptimisticPost.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useOptimisticPost`.
+Symbols found: `useOptimisticPost`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/usePlatformPresence.ts
 
-Fonte: [src/hooks/usePlatformPresence.ts](../../../src/hooks/usePlatformPresence.ts)
+Source: [src/hooks/usePlatformPresence.ts](../../../src/hooks/usePlatformPresence.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `usePlatformPresence`.
+Symbols found: `usePlatformPresence`.
 
-Dependências locais declaradas: `@/lib/platform-presence`.
+Declared local dependencies: `@/lib/platform-presence`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
+
+## src/hooks/usePostBookmark.ts
+
+Source: [src/hooks/usePostBookmark.ts](../../../src/hooks/usePostBookmark.ts)
+
+Hook that reuses state, effects or interface integration.
+
+Symbols found: `useBookmark`, `usePostBookmark`, `useAnswerBookmark`.
+
+Declared local dependencies: `@/lib/client/post-bookmarks`.
+
+External integrations/imports: `react`.
+
+Contract comments in the source:
+
+> Each reply has its own saved state, so saving one never saves the rest of the thread.
+
+## src/hooks/usePostPin.ts
+
+Source: [src/hooks/usePostPin.ts](../../../src/hooks/usePostPin.ts)
+
+Hook that reuses state, effects or interface integration.
+
+Symbols found: `usePostPin`.
+
+Declared local dependencies: `@/lib/client/post-pins`.
+
+External integrations/imports: `react`.
+
+Contract comments in the source:
+
+> Pinned state of one post, kept in sync with every other surface showing it.
+> Pinning a post unpins the owner's previous one, so other pins of theirs reset.
 
 ## src/hooks/usePostTypeToggle.ts
 
-Fonte: [src/hooks/usePostTypeToggle.ts](../../../src/hooks/usePostTypeToggle.ts)
+Source: [src/hooks/usePostTypeToggle.ts](../../../src/hooks/usePostTypeToggle.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `usePostTypeToggle`.
+Symbols found: `usePostTypeToggle`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/usePrivateChat.ts
 
-Fonte: [src/hooks/usePrivateChat.ts](../../../src/hooks/usePrivateChat.ts)
+Source: [src/hooks/usePrivateChat.ts](../../../src/hooks/usePrivateChat.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `usePrivateChat`.
+Symbols found: `usePrivateChat`.
 
-Dependências locais declaradas: `@/lib/profile-customization`.
+Declared local dependencies: `@/lib/profile-customization`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useReactionBurst.ts
 
-Fonte: [src/hooks/useReactionBurst.ts](../../../src/hooks/useReactionBurst.ts)
+Source: [src/hooks/useReactionBurst.ts](../../../src/hooks/useReactionBurst.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useReactionBurst`.
+Symbols found: `useReactionBurst`.
 
-Dependências locais declaradas: `./useReducedMotion`.
+Declared local dependencies: `./useReducedMotion`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useReducedMotion.ts
 
-Fonte: [src/hooks/useReducedMotion.ts](../../../src/hooks/useReducedMotion.ts)
+Source: [src/hooks/useReducedMotion.ts](../../../src/hooks/useReducedMotion.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useReducedMotion`.
+Symbols found: `useReducedMotion`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
+
+## src/hooks/useSavedAccounts.ts
+
+Source: [src/hooks/useSavedAccounts.ts](../../../src/hooks/useSavedAccounts.ts)
+
+Hook that reuses state, effects or interface integration.
+
+Symbols found: `useSavedAccounts`, `AccountInfo`.
+
+Declared local dependencies: `@/lib/client/current-user`.
+
+External integrations/imports: `react`.
 
 ## src/hooks/useSearchWithDebounce.ts
 
-Fonte: [src/hooks/useSearchWithDebounce.ts](../../../src/hooks/useSearchWithDebounce.ts)
+Source: [src/hooks/useSearchWithDebounce.ts](../../../src/hooks/useSearchWithDebounce.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useSearchWithDebounce`.
+Symbols found: `useSearchWithDebounce`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useSoundEffects.ts
 
-Fonte: [src/hooks/useSoundEffects.ts](../../../src/hooks/useSoundEffects.ts)
+Source: [src/hooks/useSoundEffects.ts](../../../src/hooks/useSoundEffects.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `getAudioContext`, `preloadAndDecode`, `playInstantBuffer`, `playInstantCorrectChime`, `playInstantIncorrectBuzz`, `getPreloadedAudio`, `playSoundPreview`, `useSoundEffects`, `SoundType`.
+Symbols found: `playSoundPreview`, `useSoundPreference`, `useSoundEffects`.
 
-Integrações/imports externos: `react`.
+Declared local dependencies: `../lib/platform-sounds`.
 
-Comentários de contrato presentes na fonte:
+External integrations/imports: `react`.
 
-> Plays a short, explicit confirmation sound regardless of the saved sound
-> preference. Settings uses this from the same click that changes the setting,
-> so people can hear what enabling or disabling platform effects means.
+Contract comments in the source:
+
+> Explicit settings preview, including when the saved preference is disabled.
+
+> The saved "Efeitos sonoros" setting, kept in sync when Settings changes it.
 
 ## src/hooks/useTextToSpeech.ts
 
-Fonte: [src/hooks/useTextToSpeech.ts](../../../src/hooks/useTextToSpeech.ts)
+Source: [src/hooks/useTextToSpeech.ts](../../../src/hooks/useTextToSpeech.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useTextToSpeech`.
+Symbols found: `useTextToSpeech`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/hooks/useXPFloat.ts
 
-Fonte: [src/hooks/useXPFloat.ts](../../../src/hooks/useXPFloat.ts)
+Source: [src/hooks/useXPFloat.ts](../../../src/hooks/useXPFloat.ts)
 
-Hook para reutilizar estado, efeitos ou integração de interface.
+Hook that reuses state, effects or interface integration.
 
-Símbolos localizados: `useXPFloat`.
+Symbols found: `useXPFloat`.
 
-Dependências locais declaradas: `./useReducedMotion`.
+Declared local dependencies: `./useReducedMotion`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/i18n/translations.ts
 
-Fonte: [src/i18n/translations.ts](../../../src/i18n/translations.ts)
+Source: [src/i18n/translations.ts](../../../src/i18n/translations.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `Language`, `Translations`, `translations`.
+Symbols found: `Language`, `Translations`, `translations`.
 
 ## src/i18n/useLocalizedText.ts
 
-Fonte: [src/i18n/useLocalizedText.ts](../../../src/i18n/useLocalizedText.ts)
+Source: [src/i18n/useLocalizedText.ts](../../../src/i18n/useLocalizedText.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `useLocalizedText`.
+Symbols found: `useLocalizedText`.
 
-Dependências locais declaradas: `@/contexts/LanguageContext`.
+Declared local dependencies: `@/contexts/LanguageContext`.
 
-Integrações/imports externos: `react`.
+External integrations/imports: `react`.
 
 ## src/proxy.ts
 
-Fonte: [src/proxy.ts](../../../src/proxy.ts)
+Source: [src/proxy.ts](../../../src/proxy.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `proxy`, `config`.
+Symbols found: `proxy`, `config`.
 
-Dependências locais declaradas: `@/lib/supabase/middleware`, `@/lib/supabase/bearer`, `@/lib/errors`.
+Declared local dependencies: `@/lib/supabase/middleware`, `@/lib/supabase/bearer`, `@/lib/errors`.
 
-Integrações/imports externos: `next/server`.
+External integrations/imports: `next/server`.
 
 ## src/services/admin.service.ts
 
-Fonte: [src/services/admin.service.ts](../../../src/services/admin.service.ts)
+Source: [src/services/admin.service.ts](../../../src/services/admin.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `getDashboardMetrics`, `listUsers`, `updateUserRole`, `listReports`, `deleteReportedPost`, `AdminService`.
+Symbols found: `getDashboardMetrics`, `listUsers`, `updateUserRole`, `listReports`, `dismissReport`, `deleteReportedPost`, `AdminService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/logger`, `@/lib/errors`, `@/lib/security-audit`, `@/lib/event-status`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/logger`, `@/lib/errors`, `@/lib/security-audit`, `@/lib/event-status`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Get general platform executive metrics for the admin dashboard.
 
@@ -275,55 +362,67 @@ Comentários de contrato presentes na fonte:
 
 > List reports for content moderation.
 
+> Resolve a false positive while keeping the post and retaining the decision.
+
 > Delete reported post and resolve report.
 
 ## src/services/block.service.ts
 
-Fonte: [src/services/block.service.ts](../../../src/services/block.service.ts)
+Source: [src/services/block.service.ts](../../../src/services/block.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `hasBlock`, `assertCanInteract`, `block`, `unblock`, `list`, `visibleUserWhere`, `BlockService`.
+Symbols found: `hasBlock`, `assertCanInteract`, `block`, `unblock`, `list`, `visibleUserWhere`, `BlockService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Compose inside AND so username, search and following filters stay intact.
 
-Testes associados pelo nome: [src/services/**tests**/block.service.test.ts](../../../src/services/__tests__/block.service.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/services/**tests**/block.service.test.ts](../../../src/services/__tests__/block.service.test.ts). Other integration tests may cover this module.
+
+## src/services/chat-privacy.service.ts
+
+Source: [src/services/chat-privacy.service.ts](../../../src/services/chat-privacy.service.ts)
+
+Domain use case that brings together rules, persistence and associated effects.
+
+Symbols found: `readPreferences`, `getChatPrivacy`, `saveChatPrivacy`, `getConversationAccess`, `assertCanSendMessage`.
+
+Declared local dependencies: `@/lib/chat-privacy`, `@/lib/errors`, `@/lib/platform-presence`, `@/lib/prisma`.
 
 ## src/services/daily-quiz.service.ts
 
-Fonte: [src/services/daily-quiz.service.ts](../../../src/services/daily-quiz.service.ts)
+Source: [src/services/daily-quiz.service.ts](../../../src/services/daily-quiz.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `generateDailyQuiz`.
+Symbols found: `generateDailyQuiz`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/logger`, `@/lib/errors`, `@/lib/post-quiz`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/logger`, `@/lib/errors`, `@/lib/post-quiz`.
 
-Integrações/imports externos: `server-only`.
+External integrations/imports: `server-only`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Publish at most one reviewed, post-related question per UTC day, without AI.
 
 ## src/services/duel.service.ts
 
-Fonte: [src/services/duel.service.ts](../../../src/services/duel.service.ts)
+Source: [src/services/duel.service.ts](../../../src/services/duel.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `findMatchmakingOpponent`, `createDuelRequest`, `respondDuelRequest`, `getUserRankTier`, `DuelService`.
+Symbols found: `findMatchmakingOpponent`, `createDuelRequest`, `respondDuelRequest`, `getUserRankTier`, `DuelService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `./block.service`, `@/lib/logger`, `@/lib/duel-problems`, `./notification.service`, `@/lib/learning/rewards`, `@/lib/duels/problems`, `@/lib/duels/constants`, `@/lib/duels/invitations`, `@/lib/duels/participation-policy`, `@/lib/errors`.
+Declared local dependencies: `@/lib/prisma`, `./block.service`, `@/lib/logger`, `@/lib/duel-problems`, `./notification.service`, `@/lib/learning/rewards`, `@/lib/duels/problems`, `@/lib/duels/constants`, `@/lib/duels/invitations`, `@/lib/duels/participation-policy`, `@/lib/errors`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Find compatible opponent for matchmaking with progressive tier expansion.
 
@@ -333,15 +432,15 @@ Comentários de contrato presentes na fonte:
 
 ## src/services/evaluator.service.ts
 
-Fonte: [src/services/evaluator.service.ts](../../../src/services/evaluator.service.ts)
+Source: [src/services/evaluator.service.ts](../../../src/services/evaluator.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `checkEligibility`, `applyForEvaluator`, `listApplications`, `reviewApplication`, `moderateEvaluator`, `submitDuelEvaluation`, `recoverPendingNotifications`, `EvaluatorService`.
+Symbols found: `checkEligibility`, `applyForEvaluator`, `listApplications`, `reviewApplication`, `moderateEvaluator`, `submitDuelEvaluation`, `recoverPendingNotifications`, `EvaluatorService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/logger`, `@/lib/trailsData`, `@/lib/learning/catalog`, `@/lib/xp`, `@/lib/evaluators/policy`, `@/lib/errors`, `@/lib/security-audit`, `@/lib/evaluators/notifications`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/logger`, `@/lib/trailsData`, `@/lib/learning/catalog`, `@/lib/xp`, `@/lib/evaluators/policy`, `@/lib/errors`, `@/lib/security-audit`, `@/lib/evaluators/notifications`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Check if a user meets the minimum requirements to become an evaluator.
 > Requirement: User must have completed at least 1 full trail (all levels and unit checkpoints) OR has >= 1000 total XP.
@@ -358,29 +457,29 @@ Comentários de contrato presentes na fonte:
 
 ## src/services/event-challenge.service.ts
 
-Fonte: [src/services/event-challenge.service.ts](../../../src/services/event-challenge.service.ts)
+Source: [src/services/event-challenge.service.ts](../../../src/services/event-challenge.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `list`, `replaceSet`, `findEvent`, `EventChallengeService`.
+Symbols found: `list`, `replaceSet`, `findEvent`, `EventChallengeService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`, `@/lib/event-challenges`, `@/lib/logger`, `@/lib/event-status`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `@/lib/event-challenges`, `@/lib/logger`, `@/lib/event-status`.
 
-Testes associados pelo nome: [src/services/**tests**/event-challenge.service.test.ts](../../../src/services/__tests__/event-challenge.service.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/services/**tests**/event-challenge.service.test.ts](../../../src/services/__tests__/event-challenge.service.test.ts). Other integration tests may cover this module.
 
 ## src/services/event.service.ts
 
-Fonte: [src/services/event.service.ts](../../../src/services/event.service.ts)
+Source: [src/services/event.service.ts](../../../src/services/event.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `listEvents`, `getEventById`, `getEventBySlug`, `createEvent`, `participate`, `cancelParticipation`, `deleteEvent`, `EventService`.
+Symbols found: `listEvents`, `getEventById`, `getEventBySlug`, `createEvent`, `participate`, `cancelParticipation`, `deleteEvent`, `EventService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/logger`, `@/lib/learning/rewards`, `@/lib/errors`, `@/lib/event-status`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/logger`, `@/lib/learning/rewards`, `@/lib/errors`, `@/lib/event-status`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > List all platform events with filtering and user participation status.
 
@@ -396,51 +495,129 @@ Comentários de contrato presentes na fonte:
 
 > Delete an event by creator or admin.
 
+## src/services/feed-preferences.service.ts
+
+Source: [src/services/feed-preferences.service.ts](../../../src/services/feed-preferences.service.ts)
+
+Domain use case that brings together rules, persistence and associated effects.
+
+Symbols found: `loadFeedDefinition`, `feedDefinitionWhere`.
+
+Declared local dependencies: `@/lib/prisma`, `@/lib/onboarding`, `@/lib/feed-preferences`, `@/lib/errors`.
+
+External integrations/imports: `@prisma/client`.
+
+Contract comments in the source:
+
+> Apply exclusions before pagination, so hidden posts never produce short or missing pages.
+
+## src/services/follow-recommendation-shadow.ts
+
+Source: [src/services/follow-recommendation-shadow.ts](../../../src/services/follow-recommendation-shadow.ts)
+
+Domain use case that brings together rules, persistence and associated effects.
+
+Symbols found: `recordFollowRecommendationShadow`.
+
+Declared local dependencies: `@/lib/follow-recommendations`, `@/lib/logger`, `./graph-follow-recommendation.service`.
+
+External integrations/imports: `node:util`.
+
+Tests associated by name: [src/services/**tests**/follow-recommendation-shadow.test.ts](../../../src/services/__tests__/follow-recommendation-shadow.test.ts). Other integration tests may cover this module.
+
 ## src/services/follow-recommendation.service.ts
 
-Fonte: [src/services/follow-recommendation.service.ts](../../../src/services/follow-recommendation.service.ts)
+Source: [src/services/follow-recommendation.service.ts](../../../src/services/follow-recommendation.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `getFollowRecommendations`.
+Symbols found: `eligibleUsers`, `followRecommendationSignals`, `getFollowRecommendations`, `hydrateFollowRecommendations`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/profile-style`, `@/lib/follow-recommendations`, `./block.service`, `./post-access.service`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/profile-style`, `@/lib/follow-recommendations`, `./block.service`, `./post-access.service`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
 ## src/services/follow.service.ts
 
-Fonte: [src/services/follow.service.ts](../../../src/services/follow.service.ts)
+Source: [src/services/follow.service.ts](../../../src/services/follow.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `toggleFollow`, `FollowService`.
+Symbols found: `toggleFollow`, `FollowService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `./block.service`, `@/lib/errors`, `@/lib/logger`, `./profile-customization.service`.
+Declared local dependencies: `@/lib/prisma`, `./block.service`, `@/lib/errors`, `@/lib/logger`, `./profile-customization.service`.
+
+## src/services/graph-follow-recommendation.service.ts
+
+Source: [src/services/graph-follow-recommendation.service.ts](../../../src/services/graph-follow-recommendation.service.ts)
+
+Domain use case that brings together rules, persistence and associated effects.
+
+Symbols found: `projectionRevision`, `classify`, `probeGraphFollowRecommendations`, `getFollowRecommendationsWithGraph`.
+
+Declared local dependencies: `@/lib/graph/client`, `@/lib/graph/follow-candidates`, `@/lib/follow-recommendations`, `@/lib/prisma`, `./follow-recommendation.service`.
+
+External integrations/imports: `@prisma/client`, `neo4j-driver`, `zod`.
+
+Contract comments in the source:
+
+> Measure the hybrid path without another PostgreSQL ranking run on failure.
+
+> Experimental entry point. The public handler continues to use the PostgreSQL service.
+
+## src/services/hashtag.service.ts
+
+Source: [src/services/hashtag.service.ts](../../../src/services/hashtag.service.ts)
+
+Domain use case that brings together rules, persistence and associated effects.
+
+Symbols found: `popular`, `PopularHashtag`, `HashtagService`.
+
+Declared local dependencies: `@/lib/prisma`.
+
+Contract comments in the source:
+
+> A hashtag starts after a non-word boundary (so URL fragments like `/#x` and
+> HTML entities like `&#123;` are ignored), begins with a letter, and is at most
+> 50 characters. Accented letters are included through the POSIX classes.
+
+> Most used hashtags in public posts the viewer is allowed to see.
 
 ## src/services/index.ts
 
-Fonte: [src/services/index.ts](../../../src/services/index.ts)
+Source: [src/services/index.ts](../../../src/services/index.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+Symbols found: no recognized named declaration; read the composition of the file.
 
-Dependências locais declaradas: `./xp.service`, `./notification.service`, `./post.service`, `./quiz.service`, `./reaction.service`, `./search.service`, `./follow.service`.
+Declared local dependencies: `./xp.service`, `./notification.service`, `./post.service`, `./quiz.service`, `./reaction.service`, `./search.service`, `./follow.service`.
+
+## src/services/job-activity.service.ts
+
+Source: [src/services/job-activity.service.ts](../../../src/services/job-activity.service.ts)
+
+Domain use case that brings together rules, persistence and associated effects.
+
+Symbols found: `duelAssignment`, `getRecruitmentActivities`, `assignRecruitmentActivity`, `recruitmentActivity`, `syncRecruitmentResultsSafely`, `isTechnicalStage`.
+
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `@/lib/mobile/company-access`, `@/lib/job-availability`, `@/lib/duels/problems`, `@/lib/duels/constants`, `@/lib/duels/participation-policy`, `@/lib/security-audit`, `@/lib/logger`.
+
+External integrations/imports: `server-only`, `zod`.
 
 ## src/services/job.service.ts
 
-Fonte: [src/services/job.service.ts](../../../src/services/job.service.ts)
+Source: [src/services/job.service.ts](../../../src/services/job.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `listJobs`, `getJobApplications`, `getJobById`, `createJob`, `applyForJob`, `updateApplicationStage`, `createCompany`, `JobService`.
+Symbols found: `listJobs`, `getJobApplications`, `getJobById`, `createJob`, `applyForJob`, `updateApplicationStage`, `createCompany`, `updateCompany`, `deleteCompany`, `deleteJob`, `JobService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/mobile/company-access`, `@/lib/logger`, `./notification.service`, `@/lib/security-audit`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/mobile/company-access`, `@/lib/logger`, `./notification.service`, `@/lib/security-audit`, `@/lib/job-availability`, `@/lib/errors`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > List jobs with rich filters (technology, level, modality, contract).
 
@@ -457,77 +634,101 @@ Comentários de contrato presentes na fonte:
 
 > Create or register a company profile.
 
-Testes associados pelo nome: [src/services/**tests**/job.service.test.ts](../../../src/services/__tests__/job.service.test.ts). Outros testes de integração podem cobrir este módulo.
+> Update the registration data of a company managed by the actor.
+> Only the owning Recruiter or an Admin may change it; the slug stays stable.
+
+> Delete a company managed by the actor.
+> A company that still has job openings cannot be deleted: removing it would also
+> remove those openings and every application they received.
+
+> Delete a job opportunity.
+> Only accessible by Recruiter (owner of the company) or Admin.
+
+Tests associated by name: [src/services/**tests**/job.service.test.ts](../../../src/services/__tests__/job.service.test.ts). Other integration tests may cover this module.
+
+## src/services/mention-notifications.ts
+
+Source: [src/services/mention-notifications.ts](../../../src/services/mention-notifications.ts)
+
+Domain use case that brings together rules, persistence and associated effects.
+
+Symbols found: `postUsernames`, `visit`, `notifyMentions`.
+
+Declared local dependencies: `@/lib/editor/markdown`, `@/lib/post-composer`, `@/lib/mention-text`, `@/services/block.service`.
+
+External integrations/imports: `@tiptap/core`, `@prisma/client`.
+
+Tests associated by name: [src/services/**tests**/mention-notifications.test.ts](../../../src/services/__tests__/mention-notifications.test.ts). Other integration tests may cover this module.
 
 ## src/services/notification.service.ts
 
-Fonte: [src/services/notification.service.ts](../../../src/services/notification.service.ts)
+Source: [src/services/notification.service.ts](../../../src/services/notification.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `create`, `getUserNotifications`, `markAllAsRead`, `deleteNotification`, `deleteAll`, `getUnreadCount`, `resolveLinkedPostId`, `resolveProfileUsername`, `mapApiType`, `getNotificationTitle`, `getNotificationContent`, `getNotificationLink`, `CreateNotificationInput`, `NotificationService`.
+Symbols found: `create`, `getUserNotifications`, `markAllAsRead`, `deleteNotification`, `deleteAll`, `getUnreadCount`, `resolveLinkedPostId`, `resolveProfileUsername`, `mapApiType`, `getNotificationTitle`, `getNotificationContent`, `getNotificationLink`, `CreateNotificationInput`, `NotificationService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `./block.service`, `@/lib/mobile/push`, `@/lib/pagination`, `./post-access.service`, `@/lib/profile-customization`, `@/lib/evaluators/notifications`.
+Declared local dependencies: `@/lib/prisma`, `./block.service`, `@/lib/mobile/push`, `@/lib/pagination`, `./post-access.service`, `@/lib/profile-customization`, `@/lib/evaluators/notifications`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
 ## src/services/post-access.service.ts
 
-Fonte: [src/services/post-access.service.ts](../../../src/services/post-access.service.ts)
+Source: [src/services/post-access.service.ts](../../../src/services/post-access.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `visiblePostWhere`, `assertPostAccess`, `assertPostAudience`.
+Symbols found: `visiblePostWhere`, `assertPostAccess`, `assertPostAudience`.
 
-Dependências locais declaradas: `@/services/block.service`, `@/lib/prisma`, `@/lib/errors`.
+Declared local dependencies: `@/services/block.service`, `@/lib/prisma`, `@/lib/errors`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Apply in SQL before selecting post content, including nested replies and media.
 
 ## src/services/post.service.ts
 
-Fonte: [src/services/post.service.ts](../../../src/services/post.service.ts)
+Source: [src/services/post.service.ts](../../../src/services/post.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `create`, `getFeed`, `countNewer`, `PostService`.
+Symbols found: `create`, `getFeed`, `countNewer`, `PostService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/services/block.service`, `@/lib/validators`, `@/lib/pagination`, `./xp.service`, `./notification.service`, `@/lib/logger`, `@/lib/quiz-public`, `./profile-customization.service`, `./post-access.service`, `@/lib/post-poll`, `@/lib/errors`, `@/lib/feed-ranking`.
+Declared local dependencies: `@/services/mention-notifications`, `@/lib/prisma`, `@/services/block.service`, `@/lib/validators`, `@/lib/pagination`, `./xp.service`, `./notification.service`, `@/lib/logger`, `@/lib/quiz-public`, `./profile-customization.service`, `./post-access.service`, `@/lib/post-poll`, `@/lib/errors`, `@/lib/post-content`, `./feed-preferences.service`, `@/lib/feed-ranking`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
 ## src/services/profile-activity.service.ts
 
-Fonte: [src/services/profile-activity.service.ts](../../../src/services/profile-activity.service.ts)
+Source: [src/services/profile-activity.service.ts](../../../src/services/profile-activity.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `visibleProfileReplyWhere`, `activityCursorWhere`, `getProfilePublicationCounts`, `getProfileActivity`.
+Symbols found: `visibleProfileReplyWhere`, `activityCursorWhere`, `getProfilePublicationCounts`, `getProfileActivity`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/errors`, `@/lib/pagination`, `@/lib/quiz-public`, `./block.service`, `./post-access.service`, `@/lib/post-poll`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/errors`, `@/lib/pagination`, `@/lib/quiz-public`, `./block.service`, `./post-access.service`, `@/lib/post-poll`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > One ordering across both tables, including rows created at the same instant.
 
 ## src/services/profile-customization.service.ts
 
-Fonte: [src/services/profile-customization.service.ts](../../../src/services/profile-customization.service.ts)
+Source: [src/services/profile-customization.service.ts](../../../src/services/profile-customization.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `editableProfile`, `getProfileCatalog`, `saveProfileCatalog`, `profileActivityMetrics`, `hashtagPostMetrics`, `eventIsActive`, `eventHashtagPattern`, `eventMetrics`, `unlockedDefinitions`, `reconcileInTransaction`, `reconcileProfileAchievements`, `syncProfileAchievementsSafely`, `getProfileCustomization`, `getPublicProfileCustomization`, `saveProfileCustomization`, `findProfileCustomizationByUsername`, `saveProfileCustomizationSchema`.
+Symbols found: `editableProfile`, `getProfileCatalog`, `saveProfileCatalog`, `profileActivityMetrics`, `hashtagPostMetrics`, `eventIsActive`, `eventHashtagPattern`, `eventMetrics`, `unlockedDefinitions`, `reconcileInTransaction`, `reconcileProfileAchievements`, `syncProfileAchievementsSafely`, `getProfileCustomization`, `getPublicProfileCustomization`, `saveProfileCustomization`, `findProfileCustomizationByUsername`, `saveProfileCustomizationSchema`.
 
-Dependências locais declaradas: `@/lib/profile-frames`, `@/lib/prisma`, `@/lib/errors`, `@/lib/logger`, `@/lib/profile-customization`, `@/lib/profile-music`, `@/lib/profile-upload`, `@/lib/learning/catalog`.
+Declared local dependencies: `@/services/mention-notifications`, `@/lib/profile-frames`, `@/lib/prisma`, `@/lib/errors`, `@/lib/logger`, `@/lib/profile-customization`, `@/lib/profile-music`, `@/lib/profile-upload`, `@/lib/klipy`, `@/lib/learning/catalog`.
 
-Integrações/imports externos: `@prisma/client`, `zod`.
+External integrations/imports: `@prisma/client`, `zod`.
 
-Comentários de contrato presentes na fonte:
+Contract comments in the source:
 
 > Server-only counters. Deleted activities disappear from progress; existing awards remain earned.
 
@@ -535,72 +736,106 @@ Comentários de contrato presentes na fonte:
 
 ## src/services/quiz.service.ts
 
-Fonte: [src/services/quiz.service.ts](../../../src/services/quiz.service.ts)
+Source: [src/services/quiz.service.ts](../../../src/services/quiz.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `validateQuizAnswer`, `QuizService`.
+Symbols found: `validateQuizAnswer`, `QuizService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `./block.service`, `@/lib/learning/lesson-progress`, `@/lib/learning/catalog`, `@/lib/errors`, `@/lib/lessons/types`, `@/lib/trailsData`, `@/lib/config`, `@/lib/lessons/registry`, `./daily-quiz.service`, `./post-access.service`.
+Declared local dependencies: `@/lib/prisma`, `./block.service`, `@/lib/learning/lesson-progress`, `@/lib/learning/catalog`, `@/lib/errors`, `@/lib/lessons/types`, `@/lib/trailsData`, `@/lib/config`, `@/lib/lessons/registry`, `./daily-quiz.service`, `./post-access.service`.
 
-Testes associados pelo nome: [src/services/**tests**/quiz.service.test.ts](../../../src/services/__tests__/quiz.service.test.ts). Outros testes de integração podem cobrir este módulo.
+Tests associated by name: [src/services/**tests**/quiz.service.test.ts](../../../src/services/__tests__/quiz.service.test.ts). Other integration tests may cover this module.
 
 ## src/services/reaction.service.ts
 
-Fonte: [src/services/reaction.service.ts](../../../src/services/reaction.service.ts)
+Source: [src/services/reaction.service.ts](../../../src/services/reaction.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `toggleReaction`, `ReactionService`.
+Symbols found: `toggleReaction`, `ReactionService`.
 
-Dependências locais declaradas: `@/lib/learning/xp-periods`, `@/lib/prisma`, `./block.service`, `@/lib/errors`, `@/lib/xp`, `@/lib/learning/rewards`, `@/lib/logger`, `./post-access.service`.
+Declared local dependencies: `@/lib/learning/xp-periods`, `@/lib/prisma`, `./block.service`, `@/lib/errors`, `@/lib/xp`, `@/lib/learning/rewards`, `@/lib/logger`, `./post-access.service`.
 
 ## src/services/search.service.ts
 
-Fonte: [src/services/search.service.ts](../../../src/services/search.service.ts)
+Source: [src/services/search.service.ts](../../../src/services/search.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `searchPosts`, `searchUsers`, `SearchService`.
+Symbols found: `searchPosts`, `searchUsers`, `SearchService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `./block.service`, `@/lib/errors`, `@/lib/logger`.
+Declared local dependencies: `@/lib/prisma`, `./block.service`, `@/lib/errors`, `@/lib/logger`, `@/lib/profile-style`, `@/lib/follow-recommendations`.
+
+External integrations/imports: `@prisma/client`.
 
 ## src/services/xp.service.ts
 
-Fonte: [src/services/xp.service.ts](../../../src/services/xp.service.ts)
+Source: [src/services/xp.service.ts](../../../src/services/xp.service.ts)
 
-Caso de uso do domínio, integrando regras, persistência e efeitos associados.
+Domain use case that brings together rules, persistence and associated effects.
 
-Símbolos localizados: `awardXP`, `awardXPInTransaction`, `XpService`.
+Symbols found: `awardXP`, `awardXPInTransaction`, `XpService`.
 
-Dependências locais declaradas: `@/lib/prisma`, `@/lib/xp`, `@/lib/learning/rewards`, `./notification.service`, `@/lib/logger`.
+Declared local dependencies: `@/lib/prisma`, `@/lib/xp`, `@/lib/learning/rewards`, `./notification.service`, `@/lib/logger`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.
+
+## src/test/audio-mock.ts
+
+Source: [src/test/audio-mock.ts](../../../src/test/audio-mock.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `installFakeAudio`, `FakeAudio`, `constructor`, `removeAttribute`, `startPlaying`, `advanceTo`, `finish`.
+
+External integrations/imports: `vitest`.
+
+Contract comments in the source:
+
+> jsdom has no media playback; this stands in for `new Audio()`.
+
+> Source of every play() call, so tests can ignore the silent unlock clip.
+
+> Simulates the browser starting playback of the loaded preview.
 
 ## src/test/server-only.ts
 
-Fonte: [src/test/server-only.ts](../../../src/test/server-only.ts)
+Source: [src/test/server-only.ts](../../../src/test/server-only.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+Symbols found: no recognized named declaration; read the composition of the file.
 
 ## src/test/setup.ts
 
-Fonte: [src/test/setup.ts](../../../src/test/setup.ts)
+Source: [src/test/setup.ts](../../../src/test/setup.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `observe`, `unobserve`, `disconnect`.
+Symbols found: `observe`, `unobserve`, `disconnect`.
 
-Integrações/imports externos: `@testing-library/jest-dom`, `vitest`.
+Declared local dependencies: `@/lib/client/page-cache`.
+
+External integrations/imports: `@testing-library/jest-dom`, `vitest`.
+
+## src/test/spotify-sdk-mock.ts
+
+Source: [src/test/spotify-sdk-mock.ts](../../../src/test/spotify-sdk-mock.ts)
+
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
+
+Symbols found: `createSpotifySdkHarness`.
+
+Declared local dependencies: `@/lib/spotify-web-playback`.
+
+External integrations/imports: `vitest`.
 
 ## src/types/api.ts
 
-Fonte: [src/types/api.ts](../../../src/types/api.ts)
+Source: [src/types/api.ts](../../../src/types/api.ts)
 
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+Support module: see its symbols, comments and dependencies for its exact role in the flow.
 
-Símbolos localizados: `CreatePostRequest`, `AuthorResponse`, `PostResponse`, `PaginatedResponse`, `SearchResultResponse`, `XPResult`, `NotificationResponse`.
+Symbols found: `CreatePostRequest`, `AuthorResponse`, `PostResponse`, `PaginatedResponse`, `SearchResultResponse`, `XPResult`, `NotificationResponse`.
 
-Integrações/imports externos: `@prisma/client`.
+External integrations/imports: `@prisma/client`.

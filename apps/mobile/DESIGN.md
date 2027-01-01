@@ -1,6 +1,6 @@
 ---
 name: Stacklyst mobile
-description: Interface nativa para leitura, participação e prática focada.
+description: Native interface for reading, participation and focused practice.
 colors:
   dark-background: '#000000'
   dark-surface: '#111316'
@@ -103,148 +103,148 @@ components:
 
 **Creative North Star: "Stacklyst social native"**
 
-Interface nativa para leitura, participação e estudo, com estrutura social inspirada no X e identidade própria do Stacklyst. A referência orienta navegação e densidade; marca, logo e conteúdo pertencem ao projeto.
+Native interface for reading, taking part and studying, with a social structure inspired by X and Stacklyst's own identity. The reference guides navigation and density; brand, logo and content belong to the project.
 
-A prática concentra uma atividade e uma próxima ação por vez: ler, responder, verificar no servidor, compreender o resultado e continuar. O contrato de direção está no comentário inicial de `src/features/learning/LessonSession.tsx`. Preservar o logo original e o mascote existente em `assets/robot.png`; esta superfície reutiliza esses ativos.
+Practice focuses on one activity and one next action at a time: read, answer, check on the server, understand the result and continue. The direction contract is in the opening comment of `src/features/learning/LessonSession.tsx`. Preserve the original logo and the existing mascot in `assets/robot.png`; this surface reuses those assets.
 
 **Key Characteristics:**
 
-- Fundo contínuo, divisórias discretas e hierarquia legível.
-- Azul para ações sociais; verde para ação e feedback de aprendizagem.
-- Uma atividade por vez, opções amplas e próxima ação persistente.
-- Estados acessíveis e confirmação do servidor para resultados reais.
+- Continuous background, discreet dividers and legible hierarchy.
+- Blue for social actions; green for learning actions and feedback.
+- One activity at a time, large options and a persistent next action.
+- Accessible states and server confirmation for real results.
 
-Este registro descreve o código nativo em `apps/mobile`. A avaliação visual em dispositivo permanece pendente de recaptura; os exemplos do sidecar são representações HTML dos componentes, não capturas nativas verificadas.
+This record describes the native code in `apps/mobile`. Visual evaluation on a device is still pending a new capture; the sidecar examples are HTML representations of the components, not verified native captures.
 
-Chat, detalhes da publicação e blocos de código seguem a direção solicitada de X escuro: fundo preto, cinzas discretos e azul do Stacklyst. O registro destas alterações se apoia no código e nos testes de interação; a conferência visual no emulador e em dispositivo ainda está pendente.
+Chat, post details and code blocks follow the requested dark X direction: black background, discreet grays and Stacklyst blue. The record of these changes relies on the code and on the interaction tests; the visual check on an emulator and on a device is still pending.
 
 ## Colors
 
-As paletas escura e clara do frontmatter reproduzem `src/theme.tsx`. O tema inicial é escuro; Configurações oferece escuro, claro e sistema, com preferência local. Componentes obtêm cores por `useTheme`.
+The dark and light palettes in the frontmatter reproduce `src/theme.tsx`. The initial theme is dark; Settings offers dark, light and system, as a local preference. Components get their colors through `useTheme`.
 
 ### Primary
 
-Azul de ação identifica ações principais, seleção de respostas e indicadores de navegação. O desenho original do logo mantém sua própria cor e adapta o contraste ao tema.
+Action blue identifies main actions, answer selection and navigation indicators. The original logo drawing keeps its own color and adapts its contrast to the theme.
 
 ### Secondary
 
-Verde de aprendizagem distingue a próxima ação da lição, progresso e confirmação correta. As superfícies de sucesso e erro agrupam feedback sem competir com a pergunta. Curtidas usam o token `like`; erros e avisos usam seus tokens semânticos.
+Learning green distinguishes the lesson's next action, progress and correct confirmation. The success and error surfaces group feedback without competing with the question. Likes use the `like` token; errors and warnings use their semantic tokens.
 
-**The Server Confirmation Rule.** Avaliação, progresso persistido e XP vêm do servidor; seleção local ou animação não comprovam conclusão.
+**The Server Confirmation Rule.** Grading, persisted progress and XP come from the server; a local selection or an animation does not prove completion.
 
 ### Neutral
 
-Fundo, superfície, superfície elevada, texto, texto secundário e divisórias mantêm as mesmas funções nos dois temas. `composer` define o fundo da barra de digitação; `incomingMessage` identifica balões recebidos e `socialBorder` separa superfícies sociais. Os três têm valores próprios em cada paleta. Balões enviados usam `primary` com texto `onPrimary`; `ownMessage` permanece na seleção das opções da lição e não define a cor das mensagens enviadas.
+Background, surface, raised surface, text, secondary text and dividers keep the same functions in both themes. `composer` sets the background of the typing bar; `incomingMessage` identifies received bubbles and `socialBorder` separates social surfaces. All three have their own values in each palette. Sent bubbles use `primary` with `onPrimary` text; `ownMessage` stays on the selection of lesson options and does not set the color of sent messages.
 
-Os tokens `snippet-*` reproduzem a paleta One Dark do editor de exercícios. Esse ambiente de código conserva sua paleta nas duas aparências do app; texto, gutter e seleção vêm dos tokens do editor.
+The `snippet-*` tokens reproduce the One Dark palette of the exercise editor. This code environment keeps its palette in both appearances of the app; text, gutter and selection come from the editor's tokens.
 
 ## Typography
 
-Fonte nativa do sistema, acompanhando a escala do aparelho. A hierarquia compartilhada é título, heading, corpo, secundário e legenda. O título de atividade usa a função `lesson-title`; as opções usam texto amplo (17/25) e diferenciam seleção por peso, borda e ícone. Código preserva fonte monoespaçada e rolagem horizontal, sem reduzir a fonte para caber.
+Native system font, following the device's scale. The shared hierarchy is title, heading, body, secondary and caption. The activity title uses the `lesson-title` role; options use large text (17/25) and show selection through weight, border and icon. Code keeps a monospaced font and horizontal scrolling, without shrinking the font to fit.
 
-A assinatura usa o S fornecido pelo proprietário, maior que o texto `tacklyst`, em Sora SemiBold 600 e espaçamento -0,02em. A fonte equivale a 0,76 da altura do símbolo, com o nome alinhado mais abaixo conforme a referência aprovada; os contornos mantêm essa proporção sem depender de fontes do aparelho. Símbolo e texto são #0083FE. O launcher, os ícones adaptativo e monocromático, o splash e o favicon da versão web do aplicativo derivam do mesmo monograma, com margens transparentes apropriadas. Os arquivos podem ser regenerados por `node scripts/build-native-brand-icons.mjs` sem redesenhar o S. Alterações de launcher e splash só aparecem em um novo binário nativo; Expo Go não comprova sua aparência final.
+The signature uses the S provided by the owner, larger than the text `tacklyst`, in Sora SemiBold 600 with -0.02em spacing. The font equals 0.76 of the symbol's height, with the name aligned lower according to the approved reference; the outlines keep that proportion without depending on the device's fonts. Symbol and text are #0083FE. The launcher, the adaptive and monochrome icons, the splash and the favicon of the app's web version derive from the same monogram, with appropriate transparent margins. The files can be generated again with `node scripts/build-native-brand-icons.mjs` without redrawing the S. Launcher and splash changes appear only in a new native binary; Expo Go does not prove their final appearance.
 
 ## Layout
 
-O conteúdo ocupa a largura disponível até o limite centralizado (760 unidades). A tela compartilhada usa padding e intervalo de conteúdo (20 unidades); o feed mantém linhas de ponta a ponta, com avatar à esquerda e conteúdo à direita. A escala nomeada de espaços está no frontmatter; valores CSS representam as unidades de layout do React Native.
+Content takes the available width up to the centered limit (760 units). The shared screen uses padding and a content gap (20 units); the feed keeps edge-to-edge rows, with the avatar on the left and content on the right. The named spacing scale is in the frontmatter; CSS values represent React Native layout units.
 
-Botões e alvos de ícone têm área mínima (48 unidades); inputs têm altura mínima (52). Opções de lição têm altura mínima (60), padding (16) e intervalo entre opções (12). O footer da tela fica fora da rolagem, dentro da área que se ajusta ao teclado, e soma espaço inferior aos insets do sistema. O botão principal da lição tem altura mínima (56). Sua posição acima do teclado e da área segura ainda precisa de conferência visual nativa.
+Buttons and icon targets have a minimum area (48 units); inputs have a minimum height (52). Lesson options have a minimum height (60), padding (16) and a gap between options (12). The screen footer stays outside the scroll, inside the area that adjusts to the keyboard, and adds bottom space to the system insets. The main lesson button has a minimum height (56). Its position above the keyboard and the safe area still needs a native visual check.
 
-Conversa e detalhes da publicação usam corpo com rolagem própria e `CompactComposer` como irmão fixo no rodapé, dentro da área de ajuste ao teclado de `Screen`. A barra respeita o inset inferior; seu campo cresce entre (48) e (120 unidades), com ações integradas. Respostas encadeadas mantêm os avatares no mesmo eixo, sem recuo acumulado; a linha vertical e o contexto de destinatário indicam a thread. O formulário de denúncia aberto pelo menu tem ajuste ao teclado e conteúdo rolável próprio.
+Conversation and post details use a body with its own scroll and `CompactComposer` as a fixed sibling in the footer, inside the keyboard-adjusting area of `Screen`. The bar respects the bottom inset; its field grows between (48) and (120 units), with integrated actions. Threaded replies keep the avatars on the same axis, with no accumulated indentation; the vertical line and the recipient context indicate the thread. The report form opened from the menu adjusts to the keyboard and has its own scrollable content.
 
 ## Elevation & Depth
 
-A profundidade vem de superfícies tonais, bordas e divisórias hairline; os componentes compartilhados aqui não dependem de sombras. O drawer usa uma sobreposição escura cuja opacidade chega a (0.55), com entrada curta (240 ms) e saída (180 ms). A barra de progresso interpola a largura em (220 ms). Ambos respeitam redução de movimento, usando duração zero.
+Depth comes from tonal surfaces, borders and hairline dividers; the shared components here do not depend on shadows. The drawer uses a dark overlay whose opacity reaches (0.55), with a short entrance (240 ms) and exit (180 ms). The progress bar interpolates its width over (220 ms). Both respect reduced motion by using zero duration.
 
 ## Shapes
 
-Avatares são circulares. Campos e painéis compartilhados usam cantos de controle; opções, feedback e botão principal da lição usam cantos de painel. Botões compartilhados usam cantos mais arredondados. A barra de progresso tem altura (12) e raio (6); opções usam borda (2) e indicam seleção também por ícone e peso do texto.
+Avatars are circular. Shared fields and panels use control corners; options, feedback and the main lesson button use panel corners. Shared buttons use rounder corners. The progress bar has a height (12) and a radius (6); options use a border (2) and also show selection through an icon and text weight.
 
-Balões de conversa ajustam a largura ao texto até (82%) e usam cantos arredondados (24 unidades), com um canto menor para mensagens agrupadas do mesmo remetente. O composer social usa silhueta de cápsula (28 unidades), borda discreta e botão circular de envio. Blocos de código têm cantos de controle e preservam gutter e conteúdo como colunas distintas.
+Conversation bubbles adjust their width to the text up to (82%) and use rounded corners (24 units), with one smaller corner for grouped messages from the same sender. The social composer uses a capsule silhouette (28 units), a discreet border and a circular send button. Code blocks have control corners and keep the gutter and the content as separate columns.
 
 ## Components
 
 ### Navigation and brand
 
-Cinco destinos frequentes na barra inferior: Início, Explorar, Aprender, Notificações e Mensagens. Ícones Tabler (26), peso ativo (2.5) e inativo (1.7), rótulos acessíveis e alvo mínimo (48). O avatar no header abre o drawer com perfil e recursos complementares. No Início, o centro do header mostra apenas o `BrandMark` original, com nome acessível. A criação de publicação usa um único FAB azul (56).
+Five frequent destinations in the bottom bar: Home, Explore, Learn, Notifications and Messages. Tabler icons (26), active weight (2.5) and inactive weight (1.7), accessible labels and a minimum target (48). The avatar in the header opens the drawer with the profile and complementary features. On Home, the center of the header shows only the original `BrandMark`, with an accessible name. Creating a post uses a single blue FAB (56).
 
-O tema é controlado em Configurações. O drawer mantém Eventos e Vagas. Comunidades não aparece nos acessos; o layout de rotas de comunidades redireciona para Explorar sem montar as consultas filhas.
+The theme is controlled in Settings. The drawer keeps Events and Jobs. Communities does not appear in the shortcuts; the communities route layout redirects to Explore without mounting the child queries.
 
 ### Buttons, inputs and choices
 
-O botão compartilhado usa azul, texto `onPrimary` e opacidade de pressão (0.7). O secundário tem fundo transparente e borda. Ocupado ou desabilitado bloqueia a ação e reduz opacidade (0.5). Inputs têm superfície discreta, borda e cor de seleção azul. `Choice` usa abas horizontais, sublinhado azul e peso maior para a opção ativa.
+The shared button uses blue, `onPrimary` text and a press opacity (0.7). The secondary one has a transparent background and a border. Busy or disabled blocks the action and reduces opacity (0.5). Inputs have a discreet surface, a border and a blue selection color. `Choice` uses horizontal tabs, a blue underline and a heavier weight for the active option.
 
 ### Feed, notifications and messages
 
-Curtidas são alternadas por coração, usando a API existente de votos. O coração preenchido e a contagem usam `like` quando ativos; a operação preserva confirmação do servidor e recuperação em falha. Favoritos mantêm sua interação existente.
+Likes are toggled with a heart, using the existing votes API. The filled heart and the count use `like` when active; the operation preserves server confirmation and recovery from failure. Bookmarks keep their existing interaction.
 
-Notificações apresentam avatar quando há ator e ícone do tipo quando não há. Sem link, a linha pode usar o perfil do ator validado como destino. O avatar abre o perfil separadamente da ação da linha; sem ator, a mensagem não inventa uma pessoa. Estado não lido usa superfície discreta e indicador azul.
+Notifications show an avatar when there is an actor and a type icon when there is none. Without a link, the row can use the validated actor's profile as its destination. The avatar opens the profile separately from the row's action; without an actor, the message does not invent a person. The unread state uses a discreet surface and a blue indicator.
 
-A busca de destinatário exclui a própria conta antes de calcular a lista vazia, incluindo buscas que só retornem o usuário atual. Conversas usam lista cronológica e consulta ativa a cada (5 s). Um envio pendente preserva conteúdo e `client_id` para a tentativa seguinte; a interface não transforma uma repetição em uma segunda mensagem.
+Recipient search excludes the person's own account before calculating the empty list, including searches that return only the current user. Conversations use a chronological list and an active query every (5 s). A pending message preserves its content and `client_id` for the next attempt; the interface does not turn a retry into a second message.
 
 ### Direct conversation
 
-Mensagens enviadas alinham à direita; recebidas alinham à esquerda. Datas e horas agrupadas ficam em separadores centrais e apenas a última mensagem enviada recebe um estado sutil abaixo. O balão não contém botões de edição ou exclusão nem data completa. Toque, pressão longa ou reticências abrem o menu: copiar para todas as mensagens, editar e excluir apenas para as próprias. Exclusão mantém confirmação explícita.
+Sent messages align to the right; received ones align to the left. Grouped dates and times sit in central separators, and only the last message sent gets a subtle state below it. The bubble has no edit or delete buttons and no full date. Tap, long press or the ellipsis open the menu: copy for every message, edit and delete only for the person's own. Deleting keeps an explicit confirmation.
 
-O campo tem placeholder “Mensagem”, ação de colar à esquerda e envio por ícone à direita. A edição reutiliza a barra com indicação e cancelamento; falhas e mensagens pendentes oferecem recuperação sem apagar o texto. A demonstração permanece somente leitura.
+The field has the placeholder “Mensagem” (Message), a paste action on the left and an icon to send on the right. Editing reuses the bar with a label and a cancel option; failures and pending messages offer recovery without erasing the text. The demo remains read-only.
 
 ### Publication thread
 
-Cada comentário reúne avatar circular à esquerda, nome em negrito, `@username` e tempo na mesma linha; a resposta ocupa o corpo logo abaixo. Avatares alinhados, conectores discretos e “Respondendo a” preservam a leitura de níveis profundos sem estreitar o conteúdo mobile. Ações discretas oferecem responder ao comentário, curtir, salvar e compartilhar. Votos usam a API com atualização otimista e rollback em falha; o autor da publicação pode aceitar uma resposta pelo menu, e a resposta aceita mostra ícone e rótulo.
+Each comment brings together a circular avatar on the left, a bold name, `@username` and time on the same line; the reply takes the body right below. Aligned avatars, discreet connectors and “Respondendo a” (Replying to) keep deep levels readable without narrowing the mobile content. Discreet actions offer replying to the comment, liking, saving and sharing. Votes use the API with an optimistic update and rollback on failure; the post's author can accept an answer from the menu, and the accepted answer shows an icon and a label.
 
-O menu da publicação principal reúne denúncia e, para seu autor, edição e exclusão. O motivo da denúncia aparece apenas após a escolha dessa ação. A barra inferior tem avatar do usuário, “Postar sua resposta”, editor de código sob demanda e envio compacto. Respostas a comentários enviam `parent_answer_id`; rascunhos da publicação e de cada destinatário permanecem separados.
+The main post's menu brings together reporting and, for its author, editing and deleting. The reason for a report appears only after choosing that action. The bottom bar has the user's avatar, “Postar sua resposta” (Post your reply), a code editor on demand and a compact send button. Replies to comments send `parent_answer_id`; drafts for the post and for each recipient stay separate.
 
-Salvar comentários é uma preferência local por conta, persistida neste aparelho e confirmada somente após a gravação. Os rótulos e avisos declaram esse alcance. Esses comentários não são favoritos no servidor nem itens da lista global de publicações salvas; falhas de leitura e gravação têm recuperação visível.
+Saving comments is a local preference per account, persisted on this device and confirmed only after it is written. The labels and notices declare that scope. These comments are not bookmarks on the server or items in the global list of saved posts; read and write failures have visible recovery.
 
 ### Social code snippets
 
-`CodeBlock` e `SnippetComposer` usam o ambiente One Dark do editor de exercícios, fonte monoespaçada, numeração de linhas à esquerda e rolagem horizontal do código, mantendo o gutter visível. A renderização usa fonte (13/22); a edição usa (14/22). A numeração não entra no conteúdo copiado nem na leitura acessível. O cabeçalho mostra a linguagem e uma ação compacta de copiar com confirmação ou erro.
+`CodeBlock` and `SnippetComposer` use the One Dark environment of the exercise editor, a monospaced font, line numbers on the left and horizontal scrolling of the code, keeping the gutter visible. Rendering uses a font of (13/22); editing uses (14/22). The numbers are not part of the copied content or of the accessible reading. The header shows the language and a compact copy action with confirmation or error.
 
-O mesmo renderer atende fences e blocos indentados Markdown, `<pre><code>` HTML e o campo legado `code_snippet`. Conteúdo já presente no corpo não reaparece pelo metadado legado. Criação de publicação e resposta oferece inserção de código; edição de publicação disponibiliza todos os blocos existentes no corpo, em sua ordem, preserva o texto entre eles e permite alterar linguagem, conteúdo ou remover o bloco. A persistência continua passando pelas APIs e pelos rascunhos existentes.
+The same renderer serves Markdown fences and indented blocks, HTML `<pre><code>` and the legacy `code_snippet` field. Content already present in the body does not reappear from the legacy metadata. Creating a post or a reply offers code insertion; editing a post makes every existing block in the body available, in order, preserves the text between them and lets the language or content be changed or the block removed. Persistence still goes through the existing APIs and drafts.
 
 ### Profile
 
-O perfil nativo acompanha a composição atual do site: banner com cantos arredondados, retrato quadrado centralizado, nome, nível, `@username`, data de entrada, bio e metadados públicos. O fundo padrão do banner usa a mesma paleta e o mesmo cálculo do web; avatares e banners existentes vêm da conta. Os logos das seis linguagens são os mesmos SVGs Devicon do site e ficam incluídos no aplicativo.
+The native profile follows the site's current composition: banner with rounded corners, centered square portrait, name, level, `@username`, join date, bio and public metadata. The banner's default background uses the same palette and the same calculation as the web; existing avatars and banners come from the account. The logos of the six languages are the same Devicon SVGs as the site's and are included in the app.
 
-Estatísticas apresentam ofensiva, XP, nível global, precisão, respostas enviadas e aceitas. As trilhas mostram XP e nível retornados pelo servidor; a barra indica o avanço entre os limites do nível atual, usando a mesma função de níveis da API. Esse nível por linguagem é distinto do nível global exibido no perfil, que acompanha o cálculo do site. Postagens, Respostas, Curtidas, Estatísticas, Trilhas e Conquistas têm abas próprias e estados de carregamento, vazio e falha. Seguidores e seguindo abrem uma lista de pessoas. O menu da conta preserva configurações e demais acessos sem dominar o conteúdo público do perfil.
+Statistics present the streak, XP, global level, accuracy, and answers submitted and accepted. Trails show the XP and level returned by the server; the bar indicates progress between the limits of the current level, using the same level function as the API. This per-language level is different from the global level shown on the profile, which follows the site's calculation. Posts, Replies, Likes, Statistics, Trails and Achievements have their own tabs and loading, empty and failure states. Followers and following open a list of people. The account menu preserves settings and other entries without dominating the profile's public content.
 
-Editar perfil, seguir, enviar mensagem e desafiar continuam ligados aos fluxos reais. A demonstração identifica os dados como ilustrativos, desabilita seguir e bloqueia gravações e envio de convites. A composição foi adaptada a partir do código atual do site. Sem um pacote de capturas nativas disponível, a aparência em emulador ou aparelho permanece sem validação visual; testes de código e interação não comprovam essa paridade.
+Editing the profile, following, sending a message and challenging remain connected to the real flows. The demo labels the data as illustrative, disables following and blocks writes and invitations. The composition was adapted from the site's current code. Without a set of native captures, the appearance on an emulator or device has no visual validation; code and interaction tests do not prove that parity.
 
 ### Activity sounds
 
-Acerto, erro, XP, mudança de nível e conclusão usam os mesmos arquivos de som disponíveis no site, incluídos no APK para reprodução local. Os sons são curtos e sequenciais, com volume moderado, e acompanham respostas confirmadas pelo servidor. Executar casos públicos, falhas de rede e abrir uma tela não anunciam recompensas. Revisões preservam o feedback de acerto e erro sem repetir recompensas.
+Correct answers, errors, XP, level changes and completion use the same sound files available on the site, included in the APK for local playback. The sounds are short and sequential, at a moderate volume, and follow answers confirmed by the server. Running public cases, network failures and opening a screen do not announce rewards. Reviews preserve the feedback for right and wrong answers without repeating rewards.
 
-A preferência “Sons das atividades” fica em Configurações, começa ativada e é persistida neste aparelho. Desativar a opção, sair da atividade ou colocar o app em segundo plano interrompe a reprodução. Trocar de tela invalida os sons de respostas pendentes daquela visita; retornar ao primeiro plano não retoma sequências interrompidas. A integração não solicita gravação nem reprodução de fundo. A reprodução audível em hardware permanece sem validação; testes de eventos e empacotamento não a comprovam.
+The “Sons das atividades” (Activity sounds) preference is in Settings, starts enabled and is persisted on this device. Disabling the option, leaving the activity or putting the app in the background stops playback. Changing screens invalidates the sounds of pending answers from that visit; returning to the foreground does not resume interrupted sequences. The integration does not request recording or background playback. Audible playback on hardware has not been validated; event and packaging tests do not prove it.
 
 ### Lesson session
 
-`LessonSession` e `LessonControls` organizam progresso real, pergunta, opções amplas e footer persistente. `LessonOption` usa seleção azul com marca de confirmação; `LessonButton` usa verde com `onSuccess`. Feedback combina texto, ícone e superfície de sucesso ou erro, com anúncio acessível. A dica aparece sob demanda.
+`LessonSession` and `LessonControls` organize real progress, the question, large options and a persistent footer. `LessonOption` uses a blue selection with a check mark; `LessonButton` uses green with `onSuccess`. Feedback combines text, an icon and a success or error surface, with an accessible announcement. The hint appears on demand.
 
-Seleção, preenchimento, ordenação, associação, blocos, terminal e atividades de código permanecem disponíveis conforme o tipo da atividade. Testar casos públicos e enviar para avaliação continuam ações distintas. A tela de conclusão usa o robô existente, progresso confirmado e XP retornado pelo servidor; oferece voltar ao caminho e revisar a lição. Revisar reinicia a sessão de apresentação, preservando o progresso persistido pelo servidor.
+Selection, fill-in, ordering, matching, blocks, terminal and code activities remain available according to the activity type. Testing public cases and submitting for grading remain separate actions. The completion screen uses the existing robot, confirmed progress and the XP returned by the server; it offers going back to the path and reviewing the lesson. Reviewing restarts the presentation session, preserving the progress persisted by the server.
 
 ### Exercise workspace and async states
 
-O exercício mantém Enunciado, Código e Resultado. A ação principal do footer acompanha a etapa: começar desafio, enviar solução, revisar código ou continuar após aceitação. Testar casos públicos permanece uma ação secundária na área de código.
+The exercise keeps Statement, Code and Result. The footer's main action follows the stage: start the challenge, submit the solution, review the code or continue after acceptance. Testing public cases remains a secondary action in the code area.
 
-Listas oferecem skeleton, pull to refresh, paginação, vazio contextual e erro recuperável. A demonstração é uma escolha explícita, tem identificação permanente de dados ilustrativos, usa as mesmas telas e recusa escritas. Falha na API real não ativa demonstração automaticamente.
+Lists offer a skeleton, pull to refresh, pagination, a contextual empty state and a recoverable error. The demo is an explicit choice, has a permanent label of illustrative data, uses the same screens and refuses writes. A failure of the real API does not activate the demo automatically.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** usar `useTheme` e os tokens semânticos nas duas paletas.
-- **Do** preservar o logo original, o robô existente e os rótulos acessíveis.
-- **Do** manter uma próxima ação clara, feedback legível e avaliação no servidor.
-- **Do** respeitar área segura, teclado, escala de fonte e redução de movimento.
-- **Do** conferir os estados nativos em dispositivo antes de marcar a aparência como verificada.
-- **Do** manter a barra social compacta, ações destrutivas no menu e código numerado com rolagem horizontal.
-- **Do** identificar comentários salvos como locais à conta e ao aparelho.
+- **Do** use `useTheme` and the semantic tokens in both palettes.
+- **Do** preserve the original logo, the existing robot and the accessible labels.
+- **Do** keep a clear next action, legible feedback and grading on the server.
+- **Do** respect the safe area, keyboard, font scale and reduced motion.
+- **Do** check the native states on a device before marking the appearance as verified.
+- **Do** keep the social bar compact, destructive actions in the menu and code numbered with horizontal scrolling.
+- **Do** identify saved comments as local to the account and the device.
 
 ### Don't:
 
-- **Don't** criar progresso, XP, ator de notificação ou confirmação fictícios.
-- **Don't** trocar ícones vetoriais por emojis ou substituir os ativos existentes.
-- **Don't** reduzir fonte para acomodar código ou esconder o estado de erro.
-- **Don't** ativar demonstração automaticamente quando a API falhar.
-- **Don't** reutilizar `ownMessage` como cor de balão enviado ou acumular recuo nas respostas encadeadas.
-- **Don't** apresentar testes de código ou de interação como comprovação visual nativa.
+- **Don't** create fictional progress, XP, notification actors or confirmations.
+- **Don't** swap vector icons for emojis or replace the existing assets.
+- **Don't** shrink the font to fit code or hide the error state.
+- **Don't** activate the demo automatically when the API fails.
+- **Don't** reuse `ownMessage` as the color of sent bubbles or accumulate indentation in threaded replies.
+- **Don't** present code or interaction tests as native visual proof.

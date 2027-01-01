@@ -1,71 +1,68 @@
 # Stacklyst
 
-Plataforma para desenvolvedores compartilharem conhecimento, praticarem programação e acompanharem sua evolução.
+A social network for developers. Share code that runs inside the post, learn a language by writing it, duel with other people and earn XP along the way.
 
-## Documentação completa
+**Website:** [stacklyst.vercel.app](https://stacklyst.vercel.app/landing)
 
-Consulte o [manual técnico e funcional](docs/manual/README.md): Trilhas e Mundinho em profundidade, fluxos das áreas e referências pesquisáveis de código, APIs, banco e tecnologias.
+## What is inside
 
-## Recursos
+- **Community:** feed, technical questions, replies, notifications, messages and profiles.
+- **Learning:** trails for JavaScript, TypeScript, Python, Rust, Go and Java, plus a daily quiz and study streaks. Every lesson in the fundamentals asks you to answer and write code.
+- **Code duels:** 1v1 challenges, matchmaking, direct invitations, a CodeMirror editor and community votes.
+- **Achievements:** titles, badges and certificates with criteria anyone can check.
+- **Mundinho:** a small pixel art world where studying moves your character forward.
+- **Mobile app:** a React Native client in [`apps/mobile`](apps/mobile).
 
-- **Comunidade:** feed, dúvidas técnicas, respostas, notificações, mensagens e perfis.
-- **Duelos de código:** desafios 1v1, matchmaking, convites diretos, editor CodeMirror e votação da comunidade.
-- **Aprendizado:** trilhas por linguagem, XP, quiz diário e ofensivas de atividade.
-- **Conquistas:** títulos, badges e certificados com critérios verificáveis.
-- **Interface:** tema escuro, identidade visual em azul e navegação adaptada para dispositivos móveis.
+Duel invitations last 72 hours and can be published in the arena after they expire. Declining or ignoring one does not cost XP. The full rules are in [docs/RULES.md](docs/RULES.md).
 
-Os convites para duelos duram 72 horas, com publicação opcional na arena após a expiração. Recusar ou ignorar um convite não reduz XP; o cooldown ocorre apenas após abandonos repetidos de duelos aceitos. Consulte as [regras de avaliadores e duelos](docs/RULES.md) para mais detalhes.
+## Built with
 
-## Tecnologias
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Prisma 7, PostgreSQL and Supabase.
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, Prisma 7, PostgreSQL e Supabase.
-
-## Executar localmente
-
-Clone o repositório na branch `main`:
+## Run it locally
 
 ```bash
-git clone --branch main https://github.com/pedrotescaro/Stacklyst.git
+git clone https://github.com/pedrotescaro/Stacklyst.git
 cd Stacklyst
 ```
 
-### Com Docker
+### With Docker
 
-Instale o [Docker](https://docs.docker.com/get-docker/) e copie o arquivo de ambiente:
+Install [Docker](https://docs.docker.com/get-docker/) and copy the environment file:
 
 ```bash
 cp .env.docker.example .env.docker
 ```
 
-Preencha as credenciais do Supabase em `.env.docker` para habilitar login e registro. Para consultar apenas as páginas públicas, mantenha o arquivo de ambiente sem essas credenciais.
+Fill in the Supabase credentials in `.env.docker` to enable sign-up and login. To look only at the public pages, leave them empty.
 
 ```bash
-# Desenvolvimento com hot reload
+# Development, with hot reload
 docker compose up
 
-# Produção com build otimizado
+# Production, with an optimized build
 docker compose -f docker-compose.prod.yml up --build -d
 ```
 
-O PostgreSQL é criado pelo Docker. Na primeira execução em desenvolvimento, o container instala as dependências e aplica as migrations, o que pode levar alguns minutos.
+Docker creates the PostgreSQL database. The first run in development installs the dependencies and applies the migrations, which can take a few minutes.
 
-Para popular o banco com dados de teste, configure `SEED_DEFAULT_PASSWORD` em `.env.local` antes de executar:
+To fill the database with test data, set `SEED_DEFAULT_PASSWORD` in `.env.local` and run:
 
 ```bash
 docker compose exec web sh -c "npx prisma db seed"
 ```
 
-### Sem Docker
+### Without Docker
 
-Instale Node.js 20+ e tenha uma instância PostgreSQL 15+ disponível.
+You need Node.js 20.9 or newer (CI uses 24) and PostgreSQL 15 or newer.
 
-**1. Instale as dependências.**
+**1. Install the dependencies.**
 
 ```bash
 npm install
 ```
 
-**2. Copie `.env.example` para `.env.local` e configure o ambiente.**
+**2. Copy `.env.example` to `.env.local` and fill it in.**
 
 ```bash
 cp .env.example .env.local
@@ -77,12 +74,12 @@ DIRECT_URL="postgresql://..."
 NEXT_PUBLIC_SUPABASE_URL="https://..."
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
 SUPABASE_SECRET_KEY="sb_secret_..."
-SEED_DEFAULT_PASSWORD="defina-uma-senha-com-pelo-menos-12-caracteres"
+SEED_DEFAULT_PASSWORD="choose-a-password-with-at-least-12-characters"
 ```
 
-A URL e a chave publishable habilitam o Supabase Auth. Registro, feed e demais dados também exigem uma conexão PostgreSQL por `DIRECT_URL` ou `DATABASE_URL`. A `SUPABASE_SECRET_KEY` é exclusiva do servidor e usada pelo seed e pelo fallback REST.
+The URL and the publishable key enable Supabase Auth. Sign-up, the feed and the rest of the data also need a PostgreSQL connection in `DIRECT_URL` or `DATABASE_URL`. `SUPABASE_SECRET_KEY` stays on the server and is used by the seed and the REST fallback.
 
-**3. Gere o cliente Prisma, sincronize o banco e insira os dados iniciais.**
+**3. Generate the Prisma client, sync the database and add the initial data.**
 
 ```bash
 npx prisma generate
@@ -90,46 +87,47 @@ npx prisma db push
 npx prisma db seed
 ```
 
-**4. Inicie o servidor.**
+**4. Start the server.**
 
 ```bash
 npm run dev
 ```
 
-Em ambos os modos, acesse [localhost:3000](http://localhost:3000).
+Either way, open [localhost:3000](http://localhost:3000).
 
-### Contas de teste
+### Test accounts
 
-O seed cria as contas abaixo. A senha é o valor definido em `SEED_DEFAULT_PASSWORD` no arquivo `.env.local` e deve ter pelo menos 12 caracteres.
+The seed creates these accounts. Their password is the value of `SEED_DEFAULT_PASSWORD`.
 
-| Nome   | E-mail                 | Especialidade           |
-| ------ | ---------------------- | ----------------------- |
-| Pedro  | `pedro@stacklyst.dev`  | TypeScript e JavaScript |
-| Ana    | `ana@stacklyst.dev`    | Python e Django         |
-| Carlos | `carlos@stacklyst.dev` | Rust e C++              |
+| Name   | Email                  | Specialty                 |
+| ------ | ---------------------- | ------------------------- |
+| Pedro  | `pedro@stacklyst.dev`  | TypeScript and JavaScript |
+| Ana    | `ana@stacklyst.dev`    | Python and Django         |
+| Carlos | `carlos@stacklyst.dev` | Rust and C++              |
 
-Acesse `/login` com uma dessas contas e a senha configurada.
+## Development
 
-## Desenvolvimento
+| Command              | What it does                    |
+| -------------------- | ------------------------------- |
+| `npm run typecheck`  | Checks the TypeScript types     |
+| `npm run lint`       | Runs ESLint                     |
+| `npm run format`     | Formats the files with Prettier |
+| `npm test`           | Runs the tests with Vitest      |
+| `npm run test:watch` | Runs the tests as files change  |
 
-| Comando              | Descrição                                |
-| -------------------- | ---------------------------------------- |
-| `npm run typecheck`  | Verifica os tipos TypeScript.            |
-| `npm run lint`       | Executa o ESLint.                        |
-| `npm run format`     | Formata os arquivos com Prettier.        |
-| `npm test`           | Executa os testes com Vitest.            |
-| `npm run test:watch` | Executa os testes em modo de observação. |
+Husky and lint-staged run ESLint and Prettier on the JavaScript and TypeScript files of each commit. A lint error blocks the commit.
 
-O Husky e o lint-staged executam ESLint e Prettier nos arquivos JavaScript e TypeScript preparados para commit. Erros de lint bloqueiam o commit até serem corrigidos.
+## Documentation
 
-## Documentação
+- [Contributing](CONTRIBUTING.md): bugs, ideas and pull requests
+- [Architecture](docs/ARCHITECTURE.md): structure, technical choices and data flow
+- [Database](docs/DATABASE.md): models, diagrams and search indexes
+- [Deployment](docs/DEPLOYMENT.md): Vercel and Supabase
+- [Full manual](docs/manual/README.md): every area in depth
+- [Mobile app](apps/mobile/README.md): how to run and build it
 
-- [Contribuição](CONTRIBUTING.md): bugs, sugestões e pull requests.
-- [Arquitetura](docs/ARCHITECTURE.md): organização, escolhas técnicas e fluxo de dados.
-- [Banco de dados](docs/DATABASE.md): modelos, diagramas e índices de busca.
-- [Deploy](docs/DEPLOYMENT.md): implantação com Vercel e Supabase.
-- [Avaliadores e duelos](docs/RULES.md): candidaturas, progressão, convites e prazos.
+The [code of conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md) apply to everyone who takes part.
 
-## Licença
+## License
 
-Distribuído sob a [licença MIT](LICENSE).
+Distributed under the [MIT license](LICENSE).
