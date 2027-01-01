@@ -1,0 +1,1076 @@
+/* Battle panel: health plates, message, skills, potions, quiz, code exercise and result.
+   Shared by creature battles and the multiplayer duel. Follows the site's theme; the
+   scene, sprites and effects stay in mundinho.css and battle-effects.css. */
+.adventure :is(.ad-battle-view, .ad-multiplayer),
+.ad-arena-invitation {
+  --battle-soft: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-surface));
+  --battle-face: color-mix(in srgb, var(--color-dd-text) 5%, var(--color-dd-bg));
+  --battle-side: color-mix(in srgb, var(--color-dd-text) 18%, var(--color-dd-bg));
+  --battle-pill: color-mix(in srgb, var(--color-dd-text) 12%, var(--color-dd-surface));
+  --battle-blue: #0062c4;
+  color: var(--color-dd-text);
+  font-family: var(--font-sans, system-ui), system-ui, sans-serif;
+}
+.dark .adventure :is(.ad-battle-view, .ad-multiplayer),
+.dark .ad-arena-invitation {
+  --battle-face: color-mix(in srgb, var(--color-dd-text) 13%, var(--color-dd-bg));
+  --battle-side: color-mix(in srgb, var(--color-dd-text) 25%, var(--color-dd-bg));
+  --battle-blue: #7cc0ff;
+}
+.ad-battle-view {
+  display: flex;
+  flex-direction: column;
+}
+.adventure-battle .ad-battle-view {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  container-type: inline-size;
+}
+.ad-arena-container {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.adventure :is(.ad-arena-scene, .ad-pvp-scene) {
+  border-radius: 28px;
+}
+.adventure
+  :is(.ad-battle-view, .ad-multiplayer, .ad-arena-invitation)
+  :is(button, select, input, .ad-code-board-scroll):focus-visible {
+  outline: 3px solid #0083fe;
+  outline-offset: 2px;
+}
+
+/* ── Health ── */
+.ad-encounter-levels .rpg-meter {
+  max-width: 160px;
+  margin-top: 6px;
+}
+.adventure :is(.ad-combatant-card, .ad-pvp-name) {
+  position: absolute;
+  display: grid;
+  width: auto;
+  min-width: 216px;
+  max-width: 264px;
+  gap: 4px;
+  border-radius: 20px;
+  background: var(--color-dd-bg);
+  padding: 12px 16px 13px;
+  color: var(--color-dd-text);
+  font-family: var(--font-sans, system-ui), system-ui, sans-serif;
+  text-align: left;
+}
+.ad-combatant-enemy .ad-combatant-card,
+.ad-pvp-player[data-pvp-side='opponent'] .ad-pvp-name {
+  top: 14px;
+  left: 14px;
+  animation: battle-plate-in 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 420ms backwards;
+}
+.ad-combatant-player .ad-combatant-card,
+.ad-pvp-player[data-pvp-side='self'] .ad-pvp-name {
+  right: 14px;
+  bottom: 14px;
+  animation: battle-plate-in 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 420ms backwards;
+}
+@keyframes battle-plate-in {
+  from {
+    transform: scale(0.86);
+  }
+}
+.combat-flee .ad-combatant-player > .ad-combatant-card {
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+.battle-plate-head {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.battle-plate-head > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.battle-plate-level {
+  flex-shrink: 0;
+  color: var(--battle-blue);
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+.ad-combatant-meta {
+  color: var(--battle-soft);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.adventure :is(.ad-combatant-card, .ad-pvp-name) .rpg-meter {
+  margin-top: 4px;
+}
+.ad-hp-number {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.battle-plate-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.battle-effect {
+  border-radius: 999px;
+  background: #ffc93d;
+  padding: 2px 9px;
+  color: #2b1d00;
+  font-size: 0.75rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.battle-effect.is-regen {
+  background: #4fe0a2;
+  color: #00261a;
+}
+@container (max-width: 480px) {
+  .adventure .ad-combatant-card {
+    min-width: 148px;
+    max-width: 53%;
+    border-radius: 18px;
+    padding: 9px 12px 10px;
+  }
+  .ad-combatant-enemy .ad-combatant-card {
+    top: 10px;
+    left: 10px;
+  }
+  .ad-combatant-player .ad-combatant-card {
+    right: 10px;
+    bottom: 10px;
+  }
+  .ad-combatant-card .battle-plate-head > :first-child {
+    font-size: 0.9375rem;
+    white-space: normal;
+  }
+  .ad-combatant-card :is(.battle-plate-level, .ad-hp-number) {
+    font-size: 0.8125rem;
+  }
+}
+@container (max-width: 345px) {
+  .adventure .ad-combatant-card {
+    max-width: 57%;
+  }
+  .ad-combatant-card .battle-plate-head > :first-child {
+    font-size: 0.875rem;
+  }
+  .ad-combatant-card .battle-effect {
+    padding: 1px 6px;
+    font-size: 0.6875rem;
+  }
+}
+@media (max-width: 540px) {
+  .adventure .ad-pvp-name {
+    min-width: 148px;
+    max-width: 53%;
+    border-radius: 18px;
+    padding: 9px 12px 10px;
+  }
+  .ad-pvp-name .battle-plate-head > :first-child {
+    font-size: 0.9375rem;
+    white-space: normal;
+  }
+  .ad-pvp-name :is(.battle-plate-level, .ad-hp-number) {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ── Message and actions ── */
+.ad-battle-bottom-console {
+  display: grid;
+  /* Rows keep their full height and the console scrolls: nothing is squeezed. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px;
+}
+.ad-multiplayer .ad-battle-bottom-console {
+  container-type: inline-size;
+}
+.adventure-battle .ad-battle-bottom-console {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 4px 10px;
+}
+.ad-battle-bottom-console > * {
+  min-width: 0;
+}
+.battle-say,
+.ad-pvp-turn {
+  display: flex;
+  min-height: 64px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-radius: 24px;
+  background: var(--color-dd-surface);
+  padding: 10px 10px 10px 20px;
+}
+.ad-battle-narrative {
+  min-width: 0;
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.battle-say:not(:has(button)),
+.ad-pvp-turn {
+  padding-right: 20px;
+}
+.adventure :is(.ad-flee-btn, .ad-potion-back, .ad-code-run, .ad-code-skip) {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--battle-pill);
+  padding: 0 22px;
+  color: var(--color-dd-text);
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    background-color 160ms ease-out,
+    transform 140ms ease-out;
+}
+.adventure .ad-flee-btn {
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 0 20px;
+}
+.adventure
+  :is(.ad-battle-end-card, .ad-code-actions, .ad-multiplayer, .ad-arena-invitation)
+  .ad-primary {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-dd-text);
+  padding: 0 26px;
+  color: var(--color-dd-bg);
+  font-size: 1rem;
+  font-weight: 750;
+  transition: transform 140ms ease-out;
+}
+.adventure
+  :is(.ad-flee-btn, .ad-potion-back, .ad-code-run, .ad-code-skip, .ad-primary):active:not(
+    :disabled
+  ) {
+  transform: scale(0.97);
+}
+.adventure :is(.ad-battle-view, .ad-multiplayer) button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Once the battle is over the result card does the talking. */
+.battle-say[data-ended] {
+  min-height: 0;
+  justify-content: center;
+  background: none;
+  padding: 0 8px;
+}
+.battle-say[data-ended] .ad-battle-narrative {
+  flex: 0 1 auto;
+  color: var(--battle-soft);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+/* Chunky keys, the same of the landing page quiz. */
+.adventure :is(.ad-skill-card-btn, .ad-answer-btn, .ad-potion-btn) {
+  min-width: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--battle-face);
+  box-shadow: 0 5px 0 var(--battle-side);
+  color: var(--color-dd-text);
+  text-align: left;
+  transition:
+    translate 110ms ease-out,
+    box-shadow 110ms ease-out,
+    background-color 160ms ease-out,
+    opacity 160ms ease-out;
+}
+.adventure :is(.ad-skill-card-btn, .ad-answer-btn, .ad-potion-btn):active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--battle-side);
+  translate: 0 4px;
+}
+.ad-skills-grid,
+.ad-potion-list,
+.ad-answers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 12px;
+  padding-bottom: 5px;
+}
+.ad-skill-card-btn {
+  display: grid;
+  min-height: 104px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 14px 16px;
+}
+.ad-skill-card-btn > svg {
+  width: 44px;
+  height: 44px;
+  grid-row: 1 / span 3;
+}
+.ad-skill-card-btn strong {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.ad-skill-card-btn small {
+  color: var(--battle-soft);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.ad-skill-challenge {
+  margin-top: 2px;
+  color: var(--battle-blue);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.35;
+}
+/* A third key with no pair takes the whole row. */
+.ad-skill-card-btn:nth-child(3):last-child,
+.ad-potion-btn:nth-child(3) {
+  grid-column: 1 / -1;
+}
+/* The keyboard cursor. A finger never needs it. */
+@media (hover: hover) {
+  .ad-skill-card-btn[data-selected='true'] {
+    outline: 3px solid #0083fe;
+    outline-offset: 0;
+  }
+  .adventure :is(.ad-skill-card-btn, .ad-answer-btn, .ad-potion-btn):hover:not(:disabled) {
+    background: color-mix(in srgb, #0083fe 18%, var(--color-dd-bg));
+  }
+  .adventure :is(.ad-flee-btn, .ad-potion-back, .ad-code-run, .ad-code-skip):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-dd-text) 20%, var(--color-dd-surface));
+  }
+}
+.ad-battle-odds,
+.rpg-command-hint {
+  margin: 0;
+  color: var(--battle-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.ad-battle-odds > span {
+  display: block;
+}
+.ad-battle-odds > strong {
+  color: var(--color-dd-text);
+}
+@media (pointer: coarse) {
+  .rpg-command-hint {
+    display: none;
+  }
+}
+
+/* ── Potions ── */
+.ad-potion-menu {
+  display: grid;
+  gap: 14px;
+}
+.ad-potion-menu header {
+  display: grid;
+  gap: 2px;
+}
+.ad-potion-menu header strong {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.ad-potion-menu header span {
+  color: var(--battle-soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.ad-potion-btn {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+.ad-potion-btn .ad-potion-icon {
+  width: 36px;
+  height: 42px;
+}
+.ad-potion-icon {
+  width: 28px;
+  height: 33px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+.ad-potion-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.ad-potion-text strong {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.ad-potion-text small {
+  color: var(--battle-soft);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.ad-potion-count {
+  flex-shrink: 0;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.ad-potion-back {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* ── Quiz ── */
+.ad-battle-question-box {
+  display: grid;
+  gap: 16px;
+}
+.ad-battle-question-box > * {
+  min-width: 0;
+}
+.ad-quiz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.ad-quiz-kind {
+  border-radius: 999px;
+  background: #0062c4;
+  padding: 5px 14px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+.ad-battle-question-box[data-kind='bug'] .ad-quiz-kind {
+  background: #b32638;
+}
+.ad-concept-tag {
+  color: var(--battle-soft);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.ad-question-text {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.ad-bug-snippet {
+  margin: 0;
+  overflow-x: auto;
+  border-radius: 20px;
+  background: var(--color-dd-surface);
+  padding: 16px 0;
+  font-family: var(--font-jetbrains-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  font-variant-ligatures: none;
+  line-height: 1.6;
+}
+.ad-bug-snippet code {
+  display: grid;
+  min-width: max-content;
+  font: inherit;
+}
+.ad-bug-line {
+  display: block;
+  padding-right: 20px;
+  white-space: pre;
+}
+/* The answers point at a line, so the numbers always show here. */
+.ad-bug-line-number {
+  display: inline-block;
+  width: 2.6em;
+  margin-right: 16px;
+  color: var(--battle-soft);
+  text-align: right;
+  user-select: none;
+}
+.ad-answer-btn {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 12px;
+}
+.ad-answer-letter {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-dd-text) 12%, var(--color-dd-bg));
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+.ad-answer-body {
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ── Code exercise ── */
+.ad-code-challenge {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.ad-code-challenge > * {
+  min-width: 0;
+}
+.ad-code-challenge p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.ad-code-challenge h3 {
+  margin: 0 0 -8px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.ad-code-ability,
+.ad-code-challenge .ad-code-learning-hint {
+  border-radius: 20px;
+  background: var(--color-dd-surface);
+  padding: 14px 18px;
+  font-size: 0.9375rem;
+}
+.ad-code-ability {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.ad-code-ability p {
+  font-size: inherit;
+}
+.ad-code-learning-hint strong {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 750;
+}
+.ad-code-board-scroll {
+  overflow-x: auto;
+  border-radius: 20px;
+}
+/* The path is a small piece of the world: grass tiles, in the game's own colours. */
+.ad-code-board {
+  --code-tile-width: 88px;
+  position: relative;
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  gap: 4px;
+  border-radius: 20px;
+  background: #3f6e44;
+  padding: 8px;
+}
+.ad-code-tile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 108px;
+  place-items: start center;
+  border-radius: 14px;
+  background: #4d7f50;
+  padding: 10px 4px 40px;
+}
+.ad-code-tile.is-complete {
+  background: #2f6438;
+}
+.ad-code-tile .sprite-avatar {
+  position: absolute;
+  bottom: 18px;
+  left: max(-30px, 50% - 92px);
+  width: 104px;
+}
+/* Makes room for the character standing on the same tile. */
+.ad-code-tile[data-player] .ad-code-object {
+  transform: translateX(12px);
+}
+.ad-code-object {
+  display: block;
+  width: 40px;
+  height: 40px;
+  background-size: 1500% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.ad-code-tile-label {
+  position: absolute;
+  inset: auto 4px 6px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ad-code-tile-label small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.ad-code-challenge :is(.ad-code-path-hint, .ad-code-scroll-hint, .ad-code-language) {
+  color: var(--battle-soft);
+  font-size: 0.875rem;
+}
+.ad-code-challenge .ad-code-scroll-hint {
+  display: none;
+}
+.ad-code-challenge .ad-code-commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.ad-code-commands code {
+  border-radius: 10px;
+  background: color-mix(in srgb, #0083fe 16%, var(--color-dd-bg));
+  padding: 4px 10px;
+  font-family: var(--font-jetbrains-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 0.875rem;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+.ad-code-editor {
+  display: flex;
+  height: clamp(200px, 34dvh, 340px);
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-dd-surface);
+  font:
+    16px/24px var(--font-jetbrains-mono, ui-monospace),
+    ui-monospace,
+    monospace;
+  font-variant-ligatures: none;
+}
+.ad-code-line-numbers {
+  height: 100%;
+  flex: 0 0 auto;
+  overflow: hidden;
+  color: var(--battle-soft);
+  font: inherit;
+  pointer-events: none;
+  user-select: none;
+}
+.ad-code-editor pre {
+  margin: 0;
+  padding: 16px 8px 16px 12px;
+  font: inherit;
+  text-align: right;
+}
+.ad-code-editor textarea {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  resize: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  padding: 16px 12px;
+  color: var(--color-dd-text);
+  font: inherit;
+  tab-size: 4;
+}
+.ad-code-editor textarea:focus-visible {
+  outline: none;
+}
+.ad-code-editor:focus-within {
+  outline: 3px solid #0083fe;
+  outline-offset: 0;
+}
+.ad-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.adventure .ad-code-actions > button {
+  min-height: 52px;
+}
+.ad-code-challenge .ad-code-result {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+/* ── Result ── */
+.ad-battle-end-card {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  border-radius: 28px;
+  background: var(--color-dd-surface);
+  padding: 28px 24px;
+  text-align: center;
+  animation: battle-end-in 480ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@keyframes battle-end-in {
+  from {
+    transform: translateY(28px) scale(0.96);
+  }
+}
+.ad-battle-end-card h2 {
+  margin: 0;
+  font-size: clamp(1.625rem, 5vw, 2.125rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.ad-battle-end-card p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--battle-soft);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.battle-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.battle-rewards > span {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: var(--color-dd-bg);
+  padding: 0 18px 0 12px;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.battle-rewards :is(svg, img) {
+  width: 26px;
+  height: 26px;
+}
+.ad-battle-drop {
+  display: flex;
+  width: 100%;
+  max-width: 440px;
+  align-items: center;
+  gap: 16px;
+  border-radius: 22px;
+  background: var(--color-dd-bg);
+  padding: 14px 18px 14px 14px;
+  text-align: left;
+}
+.ad-battle-drop strong {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ad-battle-drop p {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* ── Duel between players ── */
+.ad-pvp-turn {
+  justify-content: flex-start;
+  margin-block: 14px;
+}
+.ad-pvp-turn > svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.ad-pvp-turn > strong {
+  flex: 1;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ad-pvp-turn > span,
+.ad-arena-rule {
+  color: var(--battle-soft);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.ad-arena-heading h2 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.adventure .ad-arena-heading p {
+  color: var(--battle-soft);
+}
+.ad-arena-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.ad-arena-rule {
+  margin: 16px 0 0;
+}
+.ad-arena-log {
+  margin: 16px 0 0;
+  border-radius: 20px;
+  background: var(--color-dd-surface);
+  padding: 14px 18px 14px 38px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.adventure .ad-multiplayer .ad-secondary,
+.adventure :is(.ad-arena-friends, .ad-arena-invitation) button:not(.ad-primary) {
+  display: inline-flex;
+  min-width: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--battle-pill);
+  padding: 0 18px;
+  color: var(--color-dd-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.adventure .ad-arena-dialog-heading .ad-secondary {
+  padding: 0;
+}
+.ad-arena-dialog {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  border: 0;
+  border-radius: 28px;
+  margin: auto;
+  background: var(--color-dd-bg);
+  padding: 24px;
+  color: var(--color-dd-text);
+}
+.ad-arena-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+.ad-arena-dialog[open] {
+  animation: battle-end-in 360ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.ad-arena-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.ad-arena-dialog h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.ad-arena-social {
+  min-width: 0;
+}
+.ad-arena-social p {
+  margin: 0 0 16px;
+  color: var(--battle-soft);
+  line-height: 1.55;
+}
+.ad-arena-search {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.ad-arena-search input {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-dd-surface);
+  padding: 0 16px;
+  color: var(--color-dd-text);
+  font: inherit;
+  font-size: 1rem;
+}
+.ad-arena-friends {
+  max-height: 360px;
+  overflow-y: auto;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.ad-arena-friends li,
+.ad-arena-friend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.ad-arena-friend {
+  margin-bottom: 12px;
+}
+.ad-arena-friends li > div,
+.ad-arena-friend > div {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.ad-arena-friends strong,
+.ad-arena-friend strong {
+  overflow-wrap: anywhere;
+}
+.ad-arena-friends div > span,
+.ad-arena-friend div > span {
+  color: var(--battle-soft);
+  font-size: 0.875rem;
+}
+.ad-arena-result {
+  padding-bottom: 16px;
+}
+.ad-arena-result strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.ad-arena-result p {
+  margin: 4px 0 0;
+}
+.ad-arena-invitation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border-radius: 24px;
+  margin-bottom: 20px;
+  background: var(--color-dd-surface);
+  padding: 16px 20px;
+}
+.ad-arena-invitation p {
+  min-width: 180px;
+  flex: 1;
+  margin: 0;
+  line-height: 1.5;
+}
+
+@container (max-width: 480px) {
+  .ad-skills-grid {
+    gap: 15px 10px;
+  }
+  .ad-skill-card-btn {
+    min-height: 128px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-content: start;
+    gap: 6px 8px;
+    padding: 12px;
+  }
+  .ad-skill-card-btn > svg {
+    width: 32px;
+    height: 32px;
+    grid-row: auto;
+  }
+  .ad-skill-card-btn strong {
+    font-size: 1rem;
+  }
+  .ad-skill-card-btn :is(small, em) {
+    grid-column: 1 / -1;
+  }
+  .ad-skill-challenge {
+    margin-top: -4px;
+  }
+}
+@media (max-width: 600px) {
+  .ad-answers-grid,
+  .ad-potion-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ad-battle-view .ad-answers-grid {
+    gap: 12px;
+  }
+  .ad-answer-btn {
+    min-height: 54px;
+    padding-block: 8px;
+  }
+  .ad-question-text {
+    font-size: 1.1875rem;
+  }
+  .ad-code-challenge .ad-code-scroll-hint {
+    display: block;
+    margin-top: -6px;
+  }
+  .ad-code-board {
+    --code-tile-width: 76px;
+  }
+  .ad-code-actions > button,
+  .ad-battle-end-card .ad-primary {
+    flex: 1 1 auto;
+  }
+  .ad-battle-end-card {
+    padding: 24px 18px;
+  }
+  .ad-battle-end-card .ad-primary {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ad-combatant-card, .ad-pvp-name, .ad-battle-end-card, .ad-arena-dialog) {
+    animation: none !important;
+  }
+}
+@media (max-width: 380px) {
+  .adventure-battle .ad-page-heading h1 {
+    font-size: 1.25rem;
+  }
+}

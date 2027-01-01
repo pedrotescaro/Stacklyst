@@ -1,0 +1,656 @@
+/* Selectors start with `.home` because `.adventure button` resets font and colour. */
+.home {
+  --card: var(--color-dd-surface);
+  --rail: color-mix(in srgb, var(--color-dd-text) 14%, var(--color-dd-surface));
+  --soft: color-mix(in srgb, var(--color-dd-text) 66%, var(--color-dd-surface));
+  display: grid;
+  gap: 40px;
+}
+.home > * {
+  min-width: 0;
+}
+.home .title {
+  margin: 0 0 16px;
+  color: var(--color-dd-text);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.home .primary {
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 32px;
+  color: #000;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
+}
+.home button:active:not(:disabled),
+.home .primary[data-pressed='true'] {
+  transform: scale(0.97);
+}
+.home :is(button, select):focus-visible {
+  outline: 3px solid #0083fe;
+  outline-offset: 3px;
+}
+.home .meter {
+  display: block;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--rail);
+}
+.home .meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #0083fe;
+  transform-origin: 0 50%;
+  animation: fill 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ── Continue ── */
+.home .continue {
+  position: relative;
+  display: grid;
+  min-height: 268px;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #0062c4;
+  color: #fff;
+  grid-template-columns: minmax(0, 1fr) clamp(180px, 34%, 250px);
+}
+.home .continueText {
+  padding: 36px 0 36px 36px;
+}
+.home .continue h2 {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.home .continue p {
+  margin: 14px 0 10px;
+  color: #dcebff;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.home .continue .meter {
+  max-width: 320px;
+  background: #004c9c;
+}
+.home .continue .meter > span {
+  background: #fff;
+}
+.home .continue .primary {
+  margin-top: 24px;
+}
+.home .robot {
+  --bot-phones: #07142e;
+  width: calc(100% - 28px);
+  align-self: end;
+  margin-bottom: -14px;
+}
+
+/* ── Courses ── */
+.home .courses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.home .course {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  border: 0;
+  border-radius: 28px;
+  background: var(--card);
+  padding: 22px;
+  text-align: left;
+}
+.home .course img {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.home .course strong {
+  color: var(--color-dd-text);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.home .course > span:not(.meter) {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.home .course .meter {
+  margin-top: 14px;
+}
+
+/* ── Day ── */
+.home .card {
+  border-radius: 32px;
+  background: var(--card);
+  padding: 28px;
+}
+.home .cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.home .streak {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-dd-text);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.home .streak svg {
+  width: 24px;
+  height: 24px;
+}
+.home .days {
+  display: grid;
+  margin: 4px 0 24px;
+  padding: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  list-style: none;
+}
+.home .days li {
+  display: grid;
+  justify-items: center;
+  border-radius: 20px;
+  padding: 12px 2px 10px;
+  text-align: center;
+}
+.home .days li[data-today='true'] {
+  background: var(--rail);
+}
+.home .days li[data-today='true'] .day {
+  color: inherit;
+}
+.home .coin {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+}
+.home .coin :global(.gold-coin) {
+  width: 40px;
+  height: 40px;
+}
+.home .days li[data-claimed='true'] .coin {
+  border-radius: 50%;
+  background: #0083fe;
+  color: #fff;
+}
+.home .days li[data-today='true']:not([data-claimed='true']) .coin {
+  animation: hop 2.8s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+@keyframes hop {
+  0%,
+  78%,
+  100% {
+    transform: none;
+  }
+  87% {
+    transform: translateY(-8px) rotate(-6deg);
+  }
+}
+.home .reward {
+  margin-top: 8px;
+  color: var(--color-dd-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.home .day {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+.home .wide {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.home .wide:disabled {
+  background: var(--rail);
+  color: var(--color-dd-text);
+  opacity: 1;
+}
+.home .missions {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 22px;
+  list-style: none;
+}
+.home .missions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.home .missionText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 10px;
+}
+.home .missionText strong {
+  color: var(--color-dd-text);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.home .missions button {
+  min-height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #0062c4;
+  padding: 0 20px;
+  color: #fff;
+  font-weight: 700;
+}
+.home .missionState {
+  display: grid;
+  min-width: 56px;
+  flex-shrink: 0;
+  justify-items: end;
+  gap: 4px;
+  color: var(--color-dd-text);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.home .missionReward {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.home .missionReward :global(.gold-coin) {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── World ── */
+.home .worldHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.home .worldHeading .title {
+  margin: 0;
+}
+.home .world {
+  border-radius: 32px;
+  background: var(--card);
+  padding: 10px;
+}
+/* The clearing at its own size, framed on the cottage and the road beside it. */
+.home .scene {
+  position: relative;
+  height: 280px;
+  overflow: hidden;
+  border-radius: 24px;
+  background-position: calc(50% - 128px) -46px;
+  background-size: 1024px 768px;
+  image-rendering: pixelated;
+}
+/* The golden frame of the store, around where the adventurer stands. */
+.home .scene[data-frame]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 6px solid #ffd34f;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #b87e00;
+  pointer-events: none;
+}
+.home .hero {
+  position: absolute;
+  top: 184px;
+  left: calc(50% - 54px);
+  transform: translate(-50%, -50%);
+}
+.home .hero :global(.pixel-avatar) {
+  width: 96px;
+  height: 96px;
+}
+.home .worldActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 4px 4px;
+}
+.home .worldActions .primary {
+  flex: 1;
+}
+.home .worldActions .primary,
+.home .enadeCta {
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
+}
+.home .wardrobe {
+  display: inline-flex;
+  min-height: 54px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rail);
+  padding: 0 26px 0 22px;
+  color: var(--color-dd-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition:
+    background-color 160ms ease-out,
+    transform 140ms ease-out;
+}
+.home .wardrobe svg {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The select fills the pill, so any part of it opens the list. */
+.home .language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--card);
+  padding-left: 18px;
+  color: var(--color-dd-text);
+  font-size: 1rem;
+}
+.home .language span {
+  color: var(--soft);
+  white-space: nowrap;
+}
+.home .language select {
+  min-height: 46px;
+  appearance: none;
+  border: 0 !important;
+  border-radius: 999px;
+  background: transparent !important;
+  padding: 0 40px 0 6px;
+  color: inherit;
+  cursor: pointer;
+  field-sizing: content;
+  font: inherit;
+  font-weight: 700;
+}
+.home .language svg {
+  position: absolute;
+  right: 16px;
+  pointer-events: none;
+}
+
+/* ── ENADE ── */
+.home .enade {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 20px;
+  border: 0;
+  border-radius: 32px;
+  background: var(--card);
+  padding: 20px 24px 20px 20px;
+  color: var(--color-dd-text);
+  text-align: left;
+  transition:
+    background-color 160ms ease-out,
+    transform 140ms ease-out;
+}
+.home .enadeLogo {
+  display: grid;
+  width: 128px;
+  height: 84px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 20px;
+  background: #fff;
+  padding: 0 14px;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.home .enadeLogo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.home .enadeText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.home .enadeText strong {
+  color: var(--color-dd-text);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.home .enadeCta {
+  display: grid;
+  min-height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  padding: 0 24px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* ── Progress and shortcuts ── */
+.home .stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.home .stat,
+.home .shortcuts button {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  padding: 14px 20px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+.home .stat strong,
+.home .shortcuts strong {
+  color: var(--color-dd-text);
+  font-weight: 750;
+}
+.home .stat strong {
+  margin-right: 2px;
+  font-size: 1.1875rem;
+  font-variant-numeric: tabular-nums;
+}
+.home .stat > span {
+  min-width: 0;
+  flex: 1;
+}
+.home .stat > :is(svg:first-child, :global(.gold-coin)) {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.home .shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.home .shortcuts strong {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+}
+.home .shortcuts svg {
+  flex-shrink: 0;
+}
+.home .shortcuts svg:first-child {
+  color: #0083fe;
+}
+@media (hover: hover) {
+  .home .primary:hover {
+    background: #dbe8f7;
+  }
+  .home .worldActions .primary:hover {
+    background: color-mix(in srgb, var(--color-dd-text) 86%, var(--color-dd-surface));
+  }
+  .home .wardrobe:hover {
+    background: color-mix(in srgb, var(--color-dd-text) 22%, var(--color-dd-surface));
+  }
+  .home .wardrobe:hover svg {
+    transform: rotate(-10deg) scale(1.14);
+  }
+  .home .enade:hover .enadeLogo {
+    transform: rotate(-3deg) scale(1.04);
+  }
+  .home .course:hover img {
+    transform: translateY(-6px) rotate(-5deg) scale(1.06);
+  }
+  .home :is(.course, button.stat, .shortcuts button, .enade):hover {
+    background: var(--rail);
+  }
+}
+@media (max-width: 600px) {
+  .home {
+    gap: 32px;
+  }
+  .home .continue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home .continueText {
+    padding: 28px 24px 0;
+  }
+  .home .continue .primary {
+    width: 100%;
+  }
+  .home .robot {
+    width: 172px;
+    justify-self: center;
+    margin-top: 22px;
+  }
+  .home .courses {
+    grid-template-columns: 1fr 1fr;
+  }
+  .home .course {
+    padding: 18px;
+  }
+  .home .card {
+    border-radius: 28px;
+    padding: 22px 18px;
+  }
+  .home .days {
+    gap: 0;
+  }
+  .home :is(.coin, .coin :global(.gold-coin)) {
+    width: 32px;
+    height: 32px;
+  }
+  .home .days li {
+    border-radius: 14px;
+  }
+  .home .day {
+    font-size: 0.75rem;
+  }
+  .home .missions li {
+    gap: 14px;
+  }
+  .home .scene {
+    height: 250px;
+  }
+  .home .worldActions .primary {
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .home .wardrobe {
+    padding: 0 18px 0 14px;
+  }
+  .home .language {
+    padding-left: 12px;
+  }
+  .home .language span {
+    display: none;
+  }
+  .home .enade {
+    flex-wrap: wrap;
+    gap: 16px;
+    border-radius: 28px;
+    padding: 18px;
+  }
+  .home .enadeLogo {
+    width: 96px;
+    height: 72px;
+    padding: 0 10px;
+  }
+  .home .enadeText {
+    font-size: 0.9375rem;
+  }
+  .home .enadeText strong {
+    font-size: 1.125rem;
+  }
+  .home .enadeCta {
+    width: 100%;
+  }
+  .home .stats,
+  .home .shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home :is(.wardrobe svg, .enadeLogo) {
+    transform: none !important;
+  }
+  .home .meter > span,
+  .home .days li .coin {
+    animation: none !important;
+    transition: none;
+  }
+}

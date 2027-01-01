@@ -13,6 +13,8 @@ import { LANGUAGE_NAMES, type BattleLanguage } from '../../lib/mundinho/types';
 import { ARENA } from '../../lib/mundinho/arena-rules';
 import type { BattleAudio } from '../../lib/mundinho/battleAudio';
 import { SKILL_CHALLENGE, SKILLS } from '../../lib/mundinho/rules';
+import { GameIcon } from '../GameIcon';
+import { SKILL_ICONS } from './skillIcons';
 import World from './World';
 import { PixelAvatar } from './PixelArt';
 import { PixelMeter } from './PixelMeter';
@@ -430,18 +432,6 @@ export function MultiplayerArena({
                     />
                   ) : myTurn ? (
                     <div className="ad-battle-bottom-console">
-                      <p className="ad-battle-odds">
-                        {match.stats?.[self.id]?.directChance ?? 75}%{' '}
-                        {text('de golpe direto', 'direct hit')} ·{' '}
-                        {100 - (match.stats?.[self.id]?.directChance ?? 75)}%{' '}
-                        {text('de exercício', 'exercise')}
-                        <span>
-                          {text('Proteção:', 'Protection:')} −
-                          {match.stats?.[self.id]?.protection ?? 0} {text('por golpe', 'per hit')} ·{' '}
-                          {text('Vida máxima:', 'Max HP:')} {match.stats?.[self.id]?.maxHp ?? 100}{' '}
-                          {text('PV', 'HP')}
-                        </span>
-                      </p>
                       <div
                         className="ad-skills-grid"
                         role="group"
@@ -477,7 +467,7 @@ export function MultiplayerArena({
                               })
                             }
                           >
-                            <span className="rpg-selection-cursor" aria-hidden="true" />
+                            <GameIcon name={SKILL_ICONS[skill.id]} />
                             <strong>{m(skill.name)}</strong>
                             <small>{m(skill.description)}</small>
                             <em className="ad-skill-challenge">
@@ -490,6 +480,18 @@ export function MultiplayerArena({
                           </button>
                         ))}
                       </div>
+                      <p className="ad-battle-odds">
+                        {match.stats?.[self.id]?.directChance ?? 75}%{' '}
+                        {text('de golpe direto', 'direct hit')} ·{' '}
+                        {100 - (match.stats?.[self.id]?.directChance ?? 75)}%{' '}
+                        {text('de exercício', 'exercise')}
+                        <span>
+                          {text('Proteção:', 'Protection:')} −
+                          {match.stats?.[self.id]?.protection ?? 0} {text('por golpe', 'per hit')} ·{' '}
+                          {text('Vida máxima:', 'Max HP:')} {match.stats?.[self.id]?.maxHp ?? 100}{' '}
+                          {text('PV', 'HP')}
+                        </span>
+                      </p>
                     </div>
                   ) : (
                     <p className="ad-arena-message">

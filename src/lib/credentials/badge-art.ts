@@ -1,63 +1,112 @@
 import { credentialLanguageLogo } from './language-logos';
-import { credentialRibbonOutlines } from './badge-lettering';
 
-/** Shared vector paths for the credential badge and the printed certificate seal. */
-export const credentialBadgePaths = {
-  shield:
-    'M120 10 C145 25 177 36 209 46 V123 C209 181 167 224 120 249 C73 224 31 181 31 123 V46 C63 36 95 25 120 10 Z',
-  shieldInset:
-    'M120 15 C145 30 175 40 204 50 V123 C204 177 165 218 120 243 C75 218 36 177 36 123 V50 C65 40 95 30 120 15 Z',
-  shieldField:
-    'M120 24 C144 37 172 47 196 55 V123 C196 172 161 210 120 234 C79 210 44 172 44 123 V55 C68 47 96 37 120 24 Z',
-  ribbon:
-    'M18 170 L59 163 L59 197 L18 205 L29 187 Z M222 170 L181 163 L181 197 L222 205 L211 187 Z',
-  ribbonFront: 'M40 168 Q120 182 200 168 L200 198 Q120 212 40 198 Z',
-  ribbonFold: 'M48 193 L59 201 L59 195 Z M192 193 L181 201 L181 195 Z',
-  leftStem: 'M78 157 C52 145 44 118 54 91',
-  rightStem: 'M162 157 C188 145 196 118 186 91',
-  leaf: 'M0 0 C-13 -2 -18 -11 -15 -17 C-6 -16 0 -10 0 0 Z',
-  star: 'M0 -8 L2.4 -2.5 L8 -2.5 L3.8 1.4 L5.5 7 L0 3.7 L-5.5 7 L-3.8 1.4 L-8 -2.5 L-2.4 -2.5 Z',
-  check: 'M114 219 L118 223 L126 214',
+/*
+ * One thick, flat piece per achievement: the outline says what kind it is and
+ * the colour says which language. No lettering, so it still reads at 48 px;
+ * the title and the state are always written next to it.
+ */
+
+const CENTER = { x: 120, y: 114 };
+/** How far the piece stands out from the page, like the blocks of a trail. */
+const DEPTH = 16;
+
+type Point = readonly [number, number];
+const n = (value: number) => String(Number(value.toFixed(2)));
+const polar = (radius: number, degrees: number): Point => {
+  const angle = ((degrees - 90) * Math.PI) / 180;
+  return [CENTER.x + radius * Math.cos(angle), CENTER.y + radius * Math.sin(angle)];
 };
 
+/** Closed polygon whose corners are cut `radius` before each vertex and curved. */
+function rounded(points: readonly Point[], radius: number) {
+  return `${points
+    .map((point, index) => {
+      const toward = (other: Point) => {
+        const length = Math.hypot(other[0] - point[0], other[1] - point[1]);
+        const t = Math.min(0.5, radius / length);
+        return `${n(point[0] + (other[0] - point[0]) * t)} ${n(point[1] + (other[1] - point[1]) * t)}`;
+      };
+      const before = toward(points[(index + points.length - 1) % points.length]);
+      const after = toward(points[(index + 1) % points.length]);
+      return `${index ? 'L' : 'M'}${before} Q${n(point[0])} ${n(point[1])} ${after}`;
+    })
+    .join(' ')} Z`;
+}
+
+const ring = (count: number, radius: number, turn = 0) =>
+  Array.from({ length: count }, (_, i) => polar(radius, turn + (360 / count) * i));
+
+/** Wavy seal: the control points outside and inside the edge alternate. */
+function seal(lobes: number, outer: number, inner: number) {
+  const step = 180 / lobes;
+  const at = (point: Point) => `${n(point[0])} ${n(point[1])}`;
+  const middle = (index: number): Point => {
+    const a = polar(index % 2 ? inner : outer, step * index);
+    const b = polar(index % 2 ? outer : inner, step * (index + 1));
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  };
+  let path = `M${at(middle(0))}`;
+  for (let i = 1; i <= lobes * 2; i++) {
+    path += ` Q${at(polar(i % 2 ? inner : outer, step * i))} ${at(middle(i))}`;
+  }
+  return `${path} Z`;
+}
+
+const star = Array.from({ length: 10 }, (_, i) => polar(i % 2 ? 84 : 118, 36 * i));
+
+export const credentialBadgeShapes = {
+  first_lesson: rounded(ring(24, 101), 40),
+  section: rounded(ring(6, 114), 34),
+  course: seal(12, 112, 92),
+  practice: rounded(
+    [
+      [26, 20],
+      [214, 20],
+      [214, 208],
+      [26, 208],
+    ],
+    58
+  ),
+  path: rounded(star, 30),
+} as const;
+
+export type CredentialBadgeKind = keyof typeof credentialBadgeShapes;
+const shapeFor = (kind: string) =>
+  credentialBadgeShapes[
+    Object.hasOwn(credentialBadgeShapes, kind) ? (kind as CredentialBadgeKind) : 'practice'
+  ];
+
+/** JS and TS sit on their own colour, so the square of the logo becomes the piece. */
 const palettes = {
-  JS: { rim: '#bf9b29', edge: '#f0db4f', field: '#18212b', accent: '#f0db4f', ink: '#20282e' },
-  TS: { rim: '#3178c6', edge: '#cfe7ff', field: '#122c47', accent: '#a7d5fa', ink: '#122c47' },
-  PYTHON: { rim: '#4383b5', edge: '#ffdf76', field: '#18364e', accent: '#ffdf76', ink: '#18364e' },
-  RUST: { rim: '#ac6848', edge: '#f0cfb8', field: '#30251f', accent: '#deb99e', ink: '#30251f' },
-  GO: { rim: '#00acd7', edge: '#c1f1f8', field: '#123542', accent: '#8fdfef', ink: '#123542' },
-  JAVA: { rim: '#3a83b5', edge: '#d9eaf5', field: '#18354c', accent: '#b5d8ef', ink: '#18354c' },
+  JS: { rim: '#e3ae12', side: '#a87400', face: '#F0DB4F' },
+  TS: { rim: '#0062a6', side: '#003f6e', face: '#007acc' },
+  PYTHON: { rim: '#3673a8', side: '#1f4a70', face: '#ffffff' },
+  RUST: { rim: '#c2502a', side: '#85310f', face: '#ff9b73' },
+  GO: { rim: '#00a3cc', side: '#006a86', face: '#ffffff' },
+  JAVA: { rim: '#ea2d2e', side: '#9d1517', face: '#ffffff' },
 };
+const LOCKED = { rim: '#8b98a8', side: '#5c6877', face: '#d5dce5' };
 
 export function credentialBadgePalette(language: string | null) {
   return (
     palettes[credentialLanguageLogo(language).language as keyof typeof palettes] ?? {
-      rim: '#286aaf',
-      edge: '#b5d5ef',
-      field: '#142e4d',
-      accent: '#c3def4',
-      ink: '#142e4d',
+      rim: '#0083fe',
+      side: '#0055a8',
+      face: '#ffffff',
     }
   );
 }
 
-export function credentialBadgeRibbon(kind: string) {
+export function credentialBadgeLabel(kind: string) {
   const labels: Record<string, string> = {
-    first_lesson: 'PRIMEIRO PASSO',
-    section: 'SEÇÃO CONCLUÍDA',
-    course: 'CURSO CONCLUÍDO',
-    practice: 'PRÁTICA CONCLUÍDA',
-    path: 'TRILHA CONCLUÍDA',
+    first_lesson: 'Primeiro passo',
+    section: 'Seção concluída',
+    course: 'Curso concluído',
+    practice: 'Prática concluída',
+    path: 'Trilha concluída',
   };
-  return Object.hasOwn(labels, kind) ? labels[kind] : 'CONQUISTA';
+  return Object.hasOwn(labels, kind) ? labels[kind] : 'Conquista';
 }
-
-export const credentialLaurelLeaves = [
-  { x: 67, y: 146, angle: -10 },
-  { x: 58, y: 131, angle: 8 },
-  { x: 54, y: 116, angle: 20 },
-  { x: 56, y: 102, angle: 35 },
-];
 
 export interface CredentialBadgeSvgOptions {
   language: string | null;
@@ -90,7 +139,7 @@ function escapeXml(value: string) {
 }
 
 export function credentialBadgeTitle({ language, kind, locked, title }: CredentialBadgeSvgOptions) {
-  return `${title ?? `${credentialBadgeRibbon(kind)} · ${credentialLanguageLogo(language).language}`}${locked ? ', a conquistar' : ''}`;
+  return `${title ?? `${credentialBadgeLabel(kind)} · ${credentialLanguageLogo(language).language}`}${locked ? ', a conquistar' : ''}`;
 }
 
 /** Only local, reviewed vector data enters this markup; all caller text is escaped separately. */
@@ -101,44 +150,38 @@ export function renderCredentialBadgeContents({
   idPrefix,
 }: CredentialBadgeSvgOptions): string {
   const prefix = credentialBadgeIdPrefix(idPrefix);
-  const palette = locked
-    ? { rim: '#8795a7', edge: '#d3dce6', field: '#233346', accent: '#b7c4d3', ink: '#233346' }
-    : credentialBadgePalette(language);
+  const palette = locked ? LOCKED : credentialBadgePalette(language);
   const logo = credentialLanguageLogo(language);
-  const ribbon = credentialBadgeRibbon(kind) as keyof typeof credentialRibbonOutlines;
+  const shape = shapeFor(kind);
+  const scaled = (scale: number) =>
+    `translate(${CENTER.x} ${CENTER.y}) scale(${scale}) translate(${-CENTER.x} ${-CENTER.y})`;
   const [x, y, width, height] = logo.placement;
   const logoContents = logo.contents
     .replace(/\bid="([^"]+)"/g, (_match, id: string) => `id="${prefix}-logo-${id}"`)
     .replace(/url\(#([^)]+)\)/g, (_match, id: string) => `url(#${prefix}-logo-${id})`);
-  const leaves = credentialLaurelLeaves
-    .map(
-      ({ x: leafX, y: leafY, angle }) =>
-        `<path d="${credentialBadgePaths.leaf}" transform="translate(${leafX} ${leafY}) rotate(${angle}) scale(.68)"/><path d="${credentialBadgePaths.leaf}" transform="translate(${240 - leafX} ${leafY}) scale(-1 1) rotate(${angle}) scale(.68)"/>`
-    )
+  // The visible side is the outline swept downwards.
+  const side = [1, 0.8, 0.6, 0.4, 0.2]
+    .map((part) => `<path d="${shape}" transform="translate(0 ${DEPTH * part})"/>`)
     .join('');
+  const tails =
+    kind === 'course'
+      ? `<path d="M66 176 L46 250 L74 240 L92 260 L112 190 Z M174 176 L194 250 L166 240 L148 260 L128 190 Z" fill="${palette.side}"/>`
+      : '';
   const mutedFilter = locked
-    ? `<defs><filter id="${prefix}-muted" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter></defs>`
+    ? `<filter id="${prefix}-muted" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter>`
     : '';
-  const status = locked
-    ? `<circle cx="120" cy="219" r="12" fill="#e2e8f0"/><g fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="115" y="218" width="10" height="8" rx="1.5"/><path d="M117 218 V215 A3 3 0 0 1 123 215 V218"/></g>`
-    : `<circle cx="120" cy="219" r="12" fill="#0083fe"/><path d="${credentialBadgePaths.check}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const lock = locked
+    ? `<circle cx="188" cy="190" r="30" fill="#233346"/><g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="175" y="187" width="26" height="19" rx="4" fill="#ffffff"/><path d="M180 186 V180 A8 8 0 0 1 196 180 V186"/></g>`
+    : '';
 
-  return `${mutedFilter}
-<path d="${credentialBadgePaths.shield}" fill="${palette.rim}"/>
-<path d="${credentialBadgePaths.shieldInset}" fill="${palette.field}"/>
-<path d="${credentialBadgePaths.shieldField}" fill="none" stroke="${palette.accent}" stroke-width=".8" opacity=".45"/>
-<path d="M108 35 Q120 29 132 35" fill="none" stroke="${palette.accent}" stroke-width="1.5" stroke-linecap="round"/>
-<g fill="none" stroke="${palette.accent}" stroke-width="1.2" stroke-linecap="round" opacity=".65"><path d="${credentialBadgePaths.leftStem}"/><path d="${credentialBadgePaths.rightStem}"/></g>
-<g fill="${palette.accent}" opacity=".7">${leaves}</g>
-<circle cx="120" cy="101" r="53" fill="none" stroke="${palette.accent}" stroke-width="1" opacity=".8"/>
-<circle cx="120" cy="101" r="49" fill="#ffffff"/>
-<g${locked ? ` filter="url(#${prefix}-muted)" opacity=".6"` : ''}><svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="${logo.viewBox}" data-credential-logo="${logo.language}" aria-hidden="true" fill="#111111">${logoContents}</svg></g>
-<path d="M17 179 L49 173 V205 L17 211 L27 195 Z M223 179 L191 173 V205 L223 211 L213 195 Z" fill="${palette.rim}"/>
-<path d="M40 198 L52 207 V198 Z M200 198 L188 207 V198 Z" fill="${palette.field}"/>
-<path d="${credentialBadgePaths.ribbonFront}" fill="${palette.edge}"/>
-<path d="M47 174 Q120 186 193 174 M47 193 Q120 205 193 193" fill="none" stroke="${palette.ink}" stroke-width=".6" opacity=".25"/>
-<path data-credential-ribbon="${escapeXml(ribbon)}" d="${credentialRibbonOutlines[ribbon]}" fill="${palette.ink}"/>
-<g data-credential-status="${locked ? 'locked' : 'earned'}">${status}</g>`;
+  return `<defs><clipPath id="${prefix}-face"><path d="${shape}" transform="${scaled(0.86)}"/></clipPath>${mutedFilter}</defs>
+<g data-credential-status="${locked ? 'locked' : 'earned'}" data-credential-kind="${escapeXml(credentialBadgeLabel(kind))}">
+${tails}<g fill="${palette.side}">${side}</g>
+<path d="${shape}" fill="${palette.rim}"/>
+<path d="${shape}" transform="${scaled(0.86)}" fill="${palette.face}"/>
+<g${locked ? ` filter="url(#${prefix}-muted)" opacity=".45"` : ''}><svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="${logo.viewBox}" data-credential-logo="${logo.language}" aria-hidden="true" fill="#111111">${logoContents}</svg></g>
+<path data-credential-shine="" d="M-14 130 L130 -14 L166 -14 L-14 166 Z M-14 184 L184 -14 L194 -14 L-14 194 Z" fill="#ffffff" opacity=".22" clip-path="url(#${prefix}-face)"/>${lock}
+</g>`;
 }
 
 /** Pure standalone badge renderer shared by the browser and offline certificate/PDF output. */

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { brandGeometry } from '../../lib/brand-geometry';
 
 // Cartoon illustrations for the coin top-up packs: one drawing per pack, from a
-// handful of coins to a whole mountain. Every coin carries the brand "S".
+// handful of coins to a whole mountain. Every coin carries the robot.
 export type CoinPackId = 'punhado' | 'bolsa' | 'bau' | 'cofre' | 'tesouro' | 'montanha';
 
 const INK = '#4a2a0c';

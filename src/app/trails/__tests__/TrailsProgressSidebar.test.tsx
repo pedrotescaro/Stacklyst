@@ -35,18 +35,15 @@ describe('TrailsProgressSidebar', () => {
       screen.getByRole('button', { name: 'Trocar curso. JavaScript, 380 XP' })
     ).toBeInTheDocument();
     expect(screen.getByTestId('active-language-logo')).toHaveAccessibleName('Logo de JavaScript');
-    expect(screen.getByTestId('glossy-streak-flame')).toHaveAttribute(
-      'src',
-      expect.stringContaining('streak-flame.png')
-    );
+    expect(screen.getByTestId('streak-flame')).toHaveAttribute('data-icon', 'flame');
     expect(
       screen.getByRole('button', { name: 'Abrir detalhes da ofensiva: 9 dias' })
     ).toBeInTheDocument();
     expect(screen.getByTitle('425 XP total')).toBeInTheDocument();
     expect(screen.getByTitle('18 gemas')).toBeInTheDocument();
     expect(screen.getByText('Classificação')).toBeInTheDocument();
-    expect(screen.getByText('Sua posição:')).toHaveTextContent('4º');
-    expect(screen.getByText('4 de 12 desenvolvedores')).toBeInTheDocument();
+    expect(screen.getByText('4º lugar')).toHaveTextContent('4º lugarde 12');
+    expect(screen.getByText('Falta 1 posição para o pódio.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /ver ranking/i })).toHaveAttribute('href', '/ranking');
   });
 
@@ -54,7 +51,7 @@ describe('TrailsProgressSidebar', () => {
     const user = userEvent.setup();
     render(<TrailsProgressSidebar {...baseProps} />);
 
-    expect(screen.queryByText('Ritmo Stacklyst')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Atividade semanal')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Abrir detalhes da ofensiva: 9 dias' }));
 
@@ -86,11 +83,10 @@ describe('TrailsProgressSidebar', () => {
     expect(activityMission).toHaveAttribute('aria-valuenow', '1');
     expect(activityMission.firstElementChild).toHaveStyle({ width: '100%' });
 
-    const missionsCard = screen
-      .getByRole('heading', { name: 'Desafios diários' })
-      .closest('section');
-    expect(missionsCard).toHaveClass('shrink-0');
-    expect(screen.getByText('Missões do dia')).toHaveClass('bg-blue-500');
+    expect(screen.getByRole('heading', { name: 'Desafios diários' })).toBeInTheDocument();
+    // Finished ones trade their icon for a check.
+    expect(xpMission.closest('li')).toHaveAttribute('data-done', 'true');
+    expect(correctMission.closest('li')).toHaveAttribute('data-done', 'false');
   });
 
   it('updates the active language metrics when the selected trail changes', () => {
@@ -119,6 +115,6 @@ describe('TrailsProgressSidebar', () => {
     expect(
       screen.getByRole('button', { name: 'Abrir detalhes da ofensiva: 9 dias' })
     ).toBeInTheDocument();
-    expect(screen.queryByText('Ritmo Stacklyst')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Atividade semanal')).not.toBeInTheDocument();
   });
 });

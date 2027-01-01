@@ -1,5 +1,7 @@
 import { useLocalizedText } from '../../i18n/useLocalizedText';
-/** Pixel frame and stepped fill stay independent of the authoritative health value. */
+import './pixel-meter.css';
+
+/** Health bar. The drawn width never changes the authoritative value it announces. */
 export function PixelMeter({
   value,
   label,

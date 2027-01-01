@@ -4,13 +4,14 @@ import { motion, type MotionValue } from 'framer-motion';
 import { Pencil } from 'lucide-react';
 import { AuthorAvatar } from '@/components/AuthorAvatar';
 import { FeedRankingSwitcher, feedRankingSurfaceClassName } from '@/components/FeedRankingSwitcher';
+import { FeedContinueStudying } from '@/app/feed/FeedContinueStudying';
 import { cn } from '@/lib/cn';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import { DemoShell } from '../DemoShell';
 import { DemoRightRail } from '../DemoRightRail';
 import { DemoPost } from '../DemoPost';
 import { Cascade, CascadeItem, TypedText } from '../demo-motion';
-import { DEMO_PEOPLE, DEMO_USER, demoCopy } from '../demo-data';
+import { DEMO_PEOPLE, DEMO_TRAILS, DEMO_USER, demoCopy } from '../demo-data';
 import { usePhase } from '../timeline';
 
 /** Beats of the feed scene, in seconds: typing, publish, optimistic, settled, run, output, like. */
@@ -102,6 +103,12 @@ export function FeedScene({ clock, mobile }: { clock: MotionValue<number>; mobil
             )}
           </p>
         </CascadeItem>
+
+        {mobile && (
+          <CascadeItem>
+            <FeedContinueStudying trails={DEMO_TRAILS} />
+          </CascadeItem>
+        )}
 
         <div className="flex flex-col">
           {published && (

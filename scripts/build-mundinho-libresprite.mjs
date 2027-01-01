@@ -88,8 +88,10 @@ class PixelCanvas {
 
   async toPngFile(filepath) {
     await sharp(this.data, {
-      raw: { width: this.width, height: this.height, channels: 4 }
-    }).png().toFile(filepath);
+      raw: { width: this.width, height: this.height, channels: 4 },
+    })
+      .png()
+      .toFile(filepath);
   }
 }
 
@@ -227,7 +229,7 @@ function drawPixelTree(tx, ty, radius = 38) {
     { dx: radius * 0.45, dy: -radius * 0.1, r: radius * 0.55 },
     { dx: -radius * 0.3, dy: radius * 0.25, r: radius * 0.5 },
     { dx: radius * 0.3, dy: radius * 0.25, r: radius * 0.5 },
-    { dx: 0, dy: 0, r: radius * 0.7 }
+    { dx: 0, dy: 0, r: radius * 0.7 },
   ];
   for (const c of clusters) map.drawCircle(tx + c.dx, ty + c.dy, c.r, '#22482f');
   for (const c of clusters) map.drawCircle(tx + c.dx, ty + c.dy - 3, c.r - 2, '#346f47');
@@ -308,15 +310,87 @@ for (let i = 0; i < 40; i++) {
 console.log('Crafting 9 Shaded Skin Tones and Character Spritesheets...');
 
 export const SKIN_PALETTES = [
-  { id: 'peach_fair', name: 'Pêssego Claro', highlight: '#fff3ea', base: '#fcd4b8', shadow: '#eab090', deepShadow: '#ca8968', blush: '#fcaaa0' },
-  { id: 'lilac_fantasy', name: 'Lilás Fantasia', highlight: '#f8ecfa', base: '#e8d3e8', shadow: '#c5a5c5', deepShadow: '#9b769b', blush: '#e2b3e8' },
-  { id: 'warm_tan', name: 'Morena Âmbar', highlight: '#e2ba93', base: '#c89b70', shadow: '#a8784d', deepShadow: '#81542e', blush: '#b86d48' },
-  { id: 'rosy_peach', name: 'Bege Rosado', highlight: '#fde3d2', base: '#f6be9d', shadow: '#db9874', deepShadow: '#b4714f', blush: '#f0907d' },
-  { id: 'slate_fantasy', name: 'Azul Névoa', highlight: '#e4e8f7', base: '#c7cbe3', shadow: '#9fa5c7', deepShadow: '#737ba0', blush: '#a2aae0' },
-  { id: 'pale_ivory', name: 'Marfim Pálido', highlight: '#fff8f0', base: '#fde5d0', shadow: '#e8c4a9', deepShadow: '#c49c7f', blush: '#f9bfa8' },
-  { id: 'warm_wheat', name: 'Dourado Trigo', highlight: '#f5e7b8', base: '#e2cb8b', shadow: '#bea462', deepShadow: '#927a3c', blush: '#d8ab5b' },
-  { id: 'almond_sand', name: 'Areia Suave', highlight: '#fbf6ee', base: '#e7ded0', shadow: '#c4b7a4', deepShadow: '#998b76', blush: '#d2af9c' },
-  { id: 'deep_cocoa', name: 'Cacau Profundo', highlight: '#d8a998', base: '#ba8b7a', shadow: '#926352', deepShadow: '#6a3f30', blush: '#844238' },
+  {
+    id: 'peach_fair',
+    name: 'Pêssego Claro',
+    highlight: '#fff3ea',
+    base: '#fcd4b8',
+    shadow: '#eab090',
+    deepShadow: '#ca8968',
+    blush: '#fcaaa0',
+  },
+  {
+    id: 'lilac_fantasy',
+    name: 'Lilás Fantasia',
+    highlight: '#f8ecfa',
+    base: '#e8d3e8',
+    shadow: '#c5a5c5',
+    deepShadow: '#9b769b',
+    blush: '#e2b3e8',
+  },
+  {
+    id: 'warm_tan',
+    name: 'Morena Âmbar',
+    highlight: '#e2ba93',
+    base: '#c89b70',
+    shadow: '#a8784d',
+    deepShadow: '#81542e',
+    blush: '#b86d48',
+  },
+  {
+    id: 'rosy_peach',
+    name: 'Bege Rosado',
+    highlight: '#fde3d2',
+    base: '#f6be9d',
+    shadow: '#db9874',
+    deepShadow: '#b4714f',
+    blush: '#f0907d',
+  },
+  {
+    id: 'slate_fantasy',
+    name: 'Azul Névoa',
+    highlight: '#e4e8f7',
+    base: '#c7cbe3',
+    shadow: '#9fa5c7',
+    deepShadow: '#737ba0',
+    blush: '#a2aae0',
+  },
+  {
+    id: 'pale_ivory',
+    name: 'Marfim Pálido',
+    highlight: '#fff8f0',
+    base: '#fde5d0',
+    shadow: '#e8c4a9',
+    deepShadow: '#c49c7f',
+    blush: '#f9bfa8',
+  },
+  {
+    id: 'warm_wheat',
+    name: 'Dourado Trigo',
+    highlight: '#f5e7b8',
+    base: '#e2cb8b',
+    shadow: '#bea462',
+    deepShadow: '#927a3c',
+    blush: '#d8ab5b',
+  },
+  {
+    id: 'almond_sand',
+    name: 'Areia Suave',
+    highlight: '#fbf6ee',
+    base: '#e7ded0',
+    shadow: '#c4b7a4',
+    deepShadow: '#998b76',
+    blush: '#d2af9c',
+  },
+  {
+    id: 'deep_cocoa',
+    name: 'Cacau Profundo',
+    highlight: '#d8a998',
+    base: '#ba8b7a',
+    shadow: '#926352',
+    deepShadow: '#6a3f30',
+    blush: '#844238',
+  },
 ];
 
 const SPRITE_W = 32;
@@ -360,8 +434,18 @@ function drawChibiToCanvas(dest, ox, oy, pal, direction, pose, clothed = true) {
   let legR = 0;
   let armL = 0;
   let armR = 0;
-  if (pose === 'walk1') { legL = -1; legR = 1; armL = 1; armR = -1; }
-  if (pose === 'walk2') { legL = 1; legR = -1; armL = -1; armR = 1; }
+  if (pose === 'walk1') {
+    legL = -1;
+    legR = 1;
+    armL = 1;
+    armR = -1;
+  }
+  if (pose === 'walk2') {
+    legL = 1;
+    legR = -1;
+    armL = -1;
+    armR = 1;
+  }
 
   // Legs & Feet
   if (clothed) {
@@ -585,7 +669,15 @@ const POSES = ['idle', 'walk1', 'walk2', 'attack', 'damage', 'victory'];
 
 for (let r = 0; r < DIRECTIONS.length; r++) {
   for (let c = 0; c < POSES.length; c++) {
-    drawChibiToCanvas(charCanvas, c * SPRITE_W, r * SPRITE_H, SKIN_PALETTES[5], DIRECTIONS[r], POSES[c], true);
+    drawChibiToCanvas(
+      charCanvas,
+      c * SPRITE_W,
+      r * SPRITE_H,
+      SKIN_PALETTES[5],
+      DIRECTIONS[r],
+      POSES[c],
+      true
+    );
   }
 }
 
@@ -636,9 +728,17 @@ coinCanvas.drawCircle(16, 17, 13, '#8e5917');
 coinCanvas.drawCircle(16, 15, 13, '#cf8a1e');
 coinCanvas.drawCircle(16, 15, 12, '#f6ba28');
 coinCanvas.drawCircle(16, 15, 9, '#ffe169');
-const brandSvg = fs.readFileSync('public/brand/monogram.svg', 'utf8').replace('#0083fe', '#b77b1b');
-const emblem = await sharp(Buffer.from(brandSvg)).resize(13,13,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).ensureAlpha().raw().toBuffer();
-for(let y=0;y<13;y++)for(let x=0;x<13;x++){const i=(y*13+x)*4;if(emblem[i+3])coinCanvas.setPixel(10+x,9+y,[...emblem.subarray(i,i+4)]);}
+const brandSvg = fs.readFileSync('public/brand/stamp.svg', 'utf8').replace('#0083fe', '#b77b1b');
+const emblem = await sharp(Buffer.from(brandSvg))
+  .resize(13, 13, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+  .ensureAlpha()
+  .raw()
+  .toBuffer();
+for (let y = 0; y < 13; y++)
+  for (let x = 0; x < 13; x++) {
+    const i = (y * 13 + x) * 4;
+    if (emblem[i + 3]) coinCanvas.setPixel(10 + x, 9 + y, [...emblem.subarray(i, i + 4)]);
+  }
 
 // Shine highlight
 coinCanvas.setPixel(10, 8, '#ffffff');
@@ -664,7 +764,7 @@ for (let i = 0; i < SKIN_PALETTES.length; i++) {
   const pal = SKIN_PALETTES[i];
   const skinCanvas = new PixelCanvas(32, 32);
   drawChibiToCanvas(skinCanvas, 0, 0, pal, 'down', 'idle', false);
-  
+
   const skinRawPng = path.join(SKINS_ARTIFACTS_DIR, `skin_${i}_${pal.id}_source.png`);
   const skinAse = path.join(SKINS_ARTIFACTS_DIR, `skin_${i}_${pal.id}.ase`);
   const skinOutPng = path.join(SKINS_PUBLIC_DIR, `skin_${i}_${pal.id}.png`);
@@ -685,34 +785,40 @@ const tasks = [
     name: 'forest',
     srcPng: sceneryPng,
     aseFile: path.join(ARTIFACTS_DIR, 'mundinho-forest.ase'),
-    outPng: path.join(PUBLIC_DIR, 'forest.png')
+    outPng: path.join(PUBLIC_DIR, 'forest.png'),
   },
   {
     name: 'character',
     srcPng: charPng,
     aseFile: path.join(ARTIFACTS_DIR, 'mundinho-character.ase'),
-    outPng: path.join(PUBLIC_DIR, 'character-atlas.png')
+    outPng: path.join(PUBLIC_DIR, 'character-atlas.png'),
   },
   {
     name: 'creatures',
     srcPng: creaturesPng,
     aseFile: path.join(ARTIFACTS_DIR, 'mundinho-creatures.ase'),
-    outPng: path.join(PUBLIC_DIR, 'creatures-atlas.png')
+    outPng: path.join(PUBLIC_DIR, 'creatures-atlas.png'),
   },
   {
     name: 'coin',
     srcPng: coinPng,
     aseFile: path.join(ARTIFACTS_DIR, 'mundinho-coin.ase'),
-    outPng: path.join(PUBLIC_DIR, 'coin.png')
-  }
+    outPng: path.join(PUBLIC_DIR, 'coin.png'),
+  },
 ];
 
 for (const t of tasks) {
   console.log(`Converting ${t.name} to LibreSprite .ase project...`);
-  execFileSync(LIBRESPRITE_BIN, ['--batch', t.srcPng, '--save-as', t.aseFile], { stdio: 'inherit' });
+  execFileSync(LIBRESPRITE_BIN, ['--batch', t.srcPng, '--save-as', t.aseFile], {
+    stdio: 'inherit',
+  });
 
   console.log(`Exporting ${t.name} from LibreSprite .ase to production PNG...`);
-  execFileSync(LIBRESPRITE_BIN, ['--batch', t.aseFile, '--save-as', t.outPng], { stdio: 'inherit' });
+  execFileSync(LIBRESPRITE_BIN, ['--batch', t.aseFile, '--save-as', t.outPng], {
+    stdio: 'inherit',
+  });
 }
 
-console.log('ALL SPRITES, SKINS, AND SCENARIOS SUCCESSFULLY GENERATED AND EXPORTED VIA LIBRESPRITE!');
+console.log(
+  'ALL SPRITES, SKINS, AND SCENARIOS SUCCESSFULLY GENERATED AND EXPORTED VIA LIBRESPRITE!'
+);

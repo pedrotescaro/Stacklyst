@@ -1,0 +1,420 @@
+.path {
+  --blue: #0083fe;
+  --blue-side: #0062c4;
+  --off: color-mix(in srgb, var(--color-dd-text) 14%, var(--color-dd-surface));
+  --off-side: color-mix(in srgb, var(--color-dd-text) 24%, var(--color-dd-surface));
+  --soft: color-mix(in srgb, var(--color-dd-text) 66%, var(--color-dd-surface));
+  --block: 64px;
+  --robot: 104px;
+  position: relative;
+  display: grid;
+  gap: 16px;
+}
+
+/* ── Units ── */
+.unit {
+  position: relative;
+  border-radius: 28px;
+  background: var(--color-dd-surface);
+  scroll-margin-top: 88px;
+}
+.unitSpot {
+  position: absolute;
+  top: 4px;
+  right: 116px;
+}
+.unitHeader {
+  display: flex;
+  width: 100%;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: inherit;
+  padding: 20px 24px;
+  text-align: left;
+  cursor: pointer;
+}
+.unit h2 {
+  border-radius: inherit;
+}
+.unitText {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.unitTitle {
+  overflow-wrap: anywhere;
+  color: var(--color-dd-text);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.unitMeta {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.unitToggle {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--off);
+  color: var(--color-dd-text);
+  transition: background-color 160ms ease-out;
+}
+.unitToggle svg {
+  transition: rotate 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.unit[data-open='true'] .unitToggle svg {
+  rotate: 180deg;
+}
+.unitToggle[data-complete='true'] {
+  background: var(--blue-side);
+  color: #fff;
+}
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.unit[data-open='true'] .panel {
+  grid-template-rows: 1fr;
+}
+.stops {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 24px;
+}
+.stops::after {
+  display: block;
+  height: 24px;
+  content: '';
+}
+
+/* ── Lessons ── */
+.stop {
+  position: relative;
+  scroll-margin-block: 160px;
+}
+.row {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 96px;
+  align-items: center;
+  border-radius: 24px;
+  grid-template-columns: var(--block) minmax(0, 1fr);
+  gap: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+span.row {
+  cursor: default;
+}
+/* The line that joins the blocks: each row draws its half, filled up to the next lesson. */
+.row::before,
+.row::after {
+  position: absolute;
+  left: calc(var(--block) / 2 - 5px);
+  width: 10px;
+  background: var(--off);
+  content: '';
+}
+.row::before {
+  top: 0;
+  bottom: 50%;
+}
+.row::after {
+  top: 50%;
+  bottom: 0;
+}
+.stop[data-state='done'] + .stop .row::before,
+.stop[data-state='done'] .row::after {
+  background: var(--blue);
+}
+.stop:first-child .row::before,
+.stop:last-child .row::after {
+  display: none;
+}
+.block {
+  --side: var(--off-side);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--block);
+  height: calc(var(--block) - 6px);
+  place-items: center;
+  border-radius: 20px;
+  background: var(--off);
+  box-shadow: 0 6px 0 var(--side);
+  color: var(--color-dd-text);
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1;
+  translate: 0 -3px;
+  transition:
+    translate 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+.block svg {
+  width: 28px;
+  height: 28px;
+}
+.block[data-tone='done'],
+.block[data-tone='current'] {
+  --side: var(--blue-side);
+  background: var(--blue);
+  color: #fff;
+}
+.block[data-tone='locked'] {
+  color: var(--soft);
+}
+.block[data-tone='locked'] svg {
+  width: 24px;
+  height: 24px;
+}
+.block[data-tone='boss'] {
+  --side: #d99a00;
+  background: #ffd02e;
+  color: #07142e;
+}
+.row:active .block {
+  box-shadow: 0 1px 0 var(--side);
+  translate: 0 2px;
+}
+.body {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 3px;
+  /* The robot walks down this side, so no text goes under it. */
+  padding-right: var(--robot);
+}
+.stopTitle {
+  overflow-wrap: anywhere;
+  color: var(--color-dd-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+.stop[data-state='locked'] .stopTitle,
+.stopMeta {
+  color: var(--soft);
+}
+.stopMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+@media (hover: hover) {
+  .unitHeader:hover .unitToggle:not([data-complete='true']) {
+    background: var(--off-side);
+  }
+  a.row:hover .stopTitle {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .stop[data-state='current'] a.row:hover .stopTitle {
+    text-decoration: none;
+  }
+}
+.stop[data-refused='true'] .block {
+  animation: refuse 360ms ease-in-out;
+}
+@keyframes refuse {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+/* The lesson to do now. The space above it is where the robot stands. */
+.stop[data-state='current'] {
+  margin-top: 80px;
+  margin-bottom: 16px;
+}
+.stop[data-state='current'] .row::before {
+  top: -80px;
+}
+.stop[data-state='current'] .row::after {
+  bottom: -16px;
+}
+.stop[data-state='current'] .body {
+  border-radius: 24px;
+  background: var(--blue-side);
+  padding: 22px 24px 24px;
+}
+.stop[data-state='current'] .stopTitle {
+  color: #fff;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.stop[data-state='current'] .stopMeta {
+  color: #dcebff;
+  font-size: 0.9375rem;
+}
+.go {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 28px;
+  color: #000;
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    background-color 160ms ease-out,
+    transform 140ms ease-out;
+}
+.row:active .go {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .row:hover .go {
+    background: #dbe8f7;
+  }
+}
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+.stars svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--off-side);
+  stroke: none;
+}
+.stars svg[data-on='true'] {
+  fill: #ffc21a;
+}
+
+/* ── Robot ── */
+.spot {
+  position: absolute;
+  right: calc(var(--robot) / 2);
+  top: 82px;
+}
+.stop[data-state='current'] .spot {
+  top: 5px;
+  right: calc(var(--robot) / 2 + 12px);
+}
+.robot {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.robotBody {
+  --bot-shell: #fff;
+  --bot-shade: #cfe2ff;
+  position: absolute;
+  bottom: calc(var(--robot) * -0.075);
+  left: calc(var(--robot) / -2);
+  width: var(--robot);
+  cursor: pointer;
+  filter: drop-shadow(0 0 1px rgb(7 20 46 / 0.35));
+  pointer-events: auto;
+  transform-origin: 50% 92%;
+}
+.says {
+  position: absolute;
+  right: calc(var(--robot) / 2 + 10px);
+  bottom: calc(var(--robot) * 0.32);
+  border-radius: 16px 16px 4px 16px;
+  background: var(--color-dd-text);
+  padding: 9px 14px;
+  color: var(--color-dd-bg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform-origin: 100% 100%;
+  transition:
+    opacity 180ms ease-out,
+    scale 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.says[data-hidden='true'] {
+  opacity: 0;
+  scale: 0.7;
+}
+.path :is(a, button):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .path {
+    --block: 54px;
+    --robot: 84px;
+  }
+  .unitHeader {
+    padding: 18px;
+  }
+  .unitTitle {
+    font-size: 1.1875rem;
+  }
+  .unitSpot {
+    right: 100px;
+  }
+  .stops {
+    padding-inline: 18px;
+  }
+  .row {
+    gap: 14px;
+  }
+  .block {
+    border-radius: 17px;
+    font-size: 1.375rem;
+  }
+  .body {
+    padding-right: 48px;
+  }
+  .stop[data-state='current'] .body {
+    padding: 18px;
+  }
+  .stop[data-state='current'] .stopTitle {
+    font-size: 1.1875rem;
+  }
+  .stop[data-state='current'] .spot {
+    right: calc(var(--robot) / 2 + 4px);
+  }
+  .go {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .unitToggle svg,
+  .block,
+  .go,
+  .says {
+    transition: none;
+  }
+  .stop[data-refused='true'] .block {
+    animation: none;
+  }
+}

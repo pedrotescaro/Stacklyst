@@ -1,0 +1,13 @@
+/* The padding keeps descenders and the first letter outside the cut. */
+.mask {
+  display: inline-block;
+  overflow: clip;
+  margin: -0.12em -0.08em -0.22em;
+  padding: 0.12em 0.08em 0.22em;
+  vertical-align: top;
+}
+.word {
+  display: inline-block;
+  transform-origin: 0 100%;
+  will-change: transform;
+}

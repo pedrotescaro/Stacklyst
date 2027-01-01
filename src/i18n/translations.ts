@@ -199,14 +199,8 @@ export interface Translations {
     terms: string;
   };
   demo: {
-    label: string;
     sectionLabel: string;
-    scenesLabel: string;
     notice: string;
-    play: string;
-    pause: string;
-    restart: string;
-    currentScene: string;
     summary: string;
     scenes: Record<'feed' | 'trails' | 'ranking' | 'profile', { title: string; caption: string }>;
   };
@@ -486,14 +480,8 @@ export const translations: Record<Language, Translations> = {
       terms: 'Termos de Uso',
     },
     demo: {
-      label: 'Demonstração',
       sectionLabel: 'Demonstração animada do Stacklyst',
-      scenesLabel: 'Cenas da demonstração',
       notice: 'Prévia ilustrativa com dados fictícios. Nenhuma conta real aparece aqui.',
-      play: 'Reproduzir demonstração',
-      pause: 'Pausar demonstração',
-      restart: 'Reiniciar demonstração',
-      currentScene: 'Cena atual',
       summary:
         'Um passeio pelas telas reais do Stacklyst: Feed, Trilhas com o Mundinho, Ranking de XP e Perfil. As ações desta prévia são ilustrativas.',
       scenes: {
@@ -514,30 +502,30 @@ export const translations: Record<Language, Translations> = {
       tabs: {
         account: {
           title: 'Sua conta',
-          description: 'Veja informações sobre seu perfil público, biografia e redes sociais.',
+          description: 'Nome de usuário, bio, redes e capa',
         },
         appearance: {
           title: 'Aparência',
-          description: 'Personalize a exibição visual da plataforma (Modo Claro vs Modo Escuro).',
+          description: 'Modo claro ou escuro',
         },
         sounds: {
           title: 'Efeitos sonoros',
-          description: 'Ative ou desative os efeitos sonoros das interações da plataforma.',
+          description: 'Ligue ou desligue os sons',
         },
         language: {
           title: 'Idioma',
-          description: 'Escolha o idioma usado na experiência Stacklyst.',
+          description: 'Português ou inglês',
         },
         actions: {
-          title: 'Ações da conta',
-          description: 'Encerre sua sessão de desenvolvimento ativa ou faça logout.',
+          title: 'Sair',
+          description: 'Encerre a sessão neste aparelho',
         },
       },
       account: {
         heading: 'Informações públicas',
         description:
           'Atualize os dados públicos do seu perfil, como biografia, instituição de ensino/trabalho e redes sociais.',
-        username: 'Nome de usuário (não pode ser alterado)',
+        username: 'Nome de usuário',
         institution: 'Instituição / Empresa',
         githubUsername: 'Nome de usuário do GitHub',
         discordUsername: 'Nome de usuário do Discord',
@@ -548,7 +536,7 @@ export const translations: Record<Language, Translations> = {
         noBanner: 'Nenhuma imagem de banner',
         uploadBanner: 'Alterar imagem de banner',
         uploadingBanner: 'Enviando...',
-        bio: 'Biografia / Sobre mim',
+        bio: 'Bio',
         bioPlaceholder: 'Fale um pouco sobre você, tecnologias favoritas...',
         saved: 'Perfil atualizado com sucesso!',
         saving: 'Salvando...',
@@ -796,14 +784,8 @@ export const translations: Record<Language, Translations> = {
       terms: 'Terms of Service',
     },
     demo: {
-      label: 'Demonstration',
       sectionLabel: 'Animated Stacklyst demonstration',
-      scenesLabel: 'Demo scenes',
       notice: 'Illustrative preview with fictional data. No real account is shown here.',
-      play: 'Play demonstration',
-      pause: 'Pause demonstration',
-      restart: 'Restart demonstration',
-      currentScene: 'Current scene',
       summary:
         'A tour through the real Stacklyst screens: Feed, Trails with the Mundinho world, XP Ranking and Profile. All actions in this preview are illustrative.',
       scenes: {
@@ -824,30 +806,30 @@ export const translations: Record<Language, Translations> = {
       tabs: {
         account: {
           title: 'Your account',
-          description: 'View information about your public profile, bio, and social accounts.',
+          description: 'Username, bio, socials and cover',
         },
         appearance: {
           title: 'Appearance',
-          description: 'Personalize the platform visual experience (Light Mode vs Dark Mode).',
+          description: 'Light or dark mode',
         },
         sounds: {
           title: 'Sound effects',
-          description: 'Turn the platform interaction sound effects on or off.',
+          description: 'Turn sounds on or off',
         },
         language: {
           title: 'Language',
-          description: 'Choose the language used in the Stacklyst experience.',
+          description: 'Portuguese or English',
         },
         actions: {
-          title: 'Account actions',
-          description: 'End your active development session or sign out.',
+          title: 'Sign out',
+          description: 'End the session on this device',
         },
       },
       account: {
         heading: 'Public information',
         description:
           'Update your public profile details, including your bio, school or workplace, and social accounts.',
-        username: 'Username (cannot be changed)',
+        username: 'Username',
         institution: 'Institution / Company',
         githubUsername: 'GitHub username',
         discordUsername: 'Discord username',
@@ -858,7 +840,7 @@ export const translations: Record<Language, Translations> = {
         noBanner: 'No banner image',
         uploadBanner: 'Change banner image',
         uploadingBanner: 'Uploading...',
-        bio: 'Bio / About me',
+        bio: 'Bio',
         bioPlaceholder: 'Tell us a little about yourself and your favorite technologies...',
         saved: 'Profile updated successfully!',
         saving: 'Saving...',

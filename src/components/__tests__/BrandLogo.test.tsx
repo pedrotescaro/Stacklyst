@@ -1,68 +1,36 @@
-import { act, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandGeometry } from '@/lib/brand-geometry';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { brandMark } from '@/lib/brand-geometry';
+import { brandWordmark } from '@/lib/brand-wordmark';
 import { brandWordmarkPaths } from '@/lib/brand-wordmark-paths';
+import { BrandLogo } from '../BrandLogo';
 import { BrandWordmarkTrace } from '../BrandWordmarkTrace';
 
-class FailingImage {
-  onload: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  set src(_value: string) {
-    queueMicrotask(() => this.onerror?.());
-  }
-}
-
-class LoadingImage {
-  onload: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  set src(_value: string) {
-    queueMicrotask(() => this.onload?.());
-  }
-}
-
-/** The load check is shared per page, so each test gets a fresh module. */
-async function loadBrandLogo() {
-  vi.resetModules();
-  return (await import('../BrandLogo')).BrandLogo;
-}
-
 describe('BrandLogo', () => {
-  beforeEach(() => vi.stubGlobal('Image', LoadingImage));
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('shows the full logo artwork, labelled with the product name', async () => {
-    const BrandLogo = await loadBrandLogo();
+  it('draws the full logo, labelled with the product name', () => {
     render(<BrandLogo size={27} />);
-    await act(async () => {});
     expect(screen.getByRole('img', { name: 'Stacklyst' })).toBeInTheDocument();
     const artwork = screen.getByTestId('brand-wordmark');
-    expect(artwork.parentElement?.getAttribute('style')).toContain('/brand/stacklyst-logo.webp');
-    expect(screen.queryByTestId('brand-wordmark-text')).toBeNull();
+    const [name] = [...artwork.querySelectorAll('path')].slice(-1);
+    expect(name.getAttribute('d')).toBe(brandWordmark.path);
+    expect(name).toHaveAttribute('fill', 'currentColor');
   });
 
-  it('shows only the S when the wordmark is off, like a collapsed sidebar', async () => {
-    const BrandLogo = await loadBrandLogo();
-    const { container } = render(<BrandLogo size={27} wordmark={false} />);
-    expect(container.querySelector('svg path')?.getAttribute('d')).toBe(brandGeometry.path);
+  it('shows only the winking robot when the wordmark is off, like a collapsed sidebar', () => {
+    render(<BrandLogo size={27} wordmark={false} />);
+    const mark = screen.getByTestId('brand-mark');
+    const drawn = [...mark.querySelectorAll('path')].map((path) => path.getAttribute('d'));
+    expect(drawn).toEqual([...brandMark.parts.map((part) => part.d), brandMark.open]);
+    expect(mark.querySelector('[fill="currentColor"]')).toBeNull();
     expect(screen.queryByTestId('brand-wordmark')).toBeNull();
-  });
-
-  it('typesets the name in the logo font when the artwork cannot load', async () => {
-    vi.stubGlobal('Image', FailingImage);
-    const BrandLogo = await loadBrandLogo();
-    render(<BrandLogo size={27} />);
-    await act(async () => {});
-    expect(screen.getByTestId('brand-wordmark-text')).toHaveTextContent('StackLyst');
-    expect(screen.queryByTestId('brand-wordmark')).toBeNull();
-    expect(screen.getByRole('img', { name: 'Stacklyst' })).toBeInTheDocument();
   });
 });
 
 describe('BrandWordmarkTrace', () => {
-  it('draws every letter of the logo font with a traced outline and a fill', () => {
+  it('draws every letter of the logo with a traced outline and a fill', () => {
     const { container } = render(<BrandWordmarkTrace />);
-    const letters = container.querySelectorAll('g');
-    expect(brandWordmarkPaths.letters.map((letter) => letter.char).join('')).toBe('StackLyst');
+    const letters = container.querySelectorAll('[data-part="letter"]');
+    expect(brandWordmarkPaths.letters.map((letter) => letter.char).join('')).toBe('Stacklyst');
     expect(letters).toHaveLength(9);
     for (const [index, letter] of [...letters].entries()) {
       const [fill, trace] = letter.querySelectorAll('path');

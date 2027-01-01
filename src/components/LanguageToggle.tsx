@@ -1,8 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import Image from 'next/image';
-import { ChevronDown } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import styles from './LanguageToggle.module.css';
 
@@ -10,52 +8,25 @@ interface LanguageToggleProps {
   className?: string;
 }
 
-export function LanguageToggle({ className }: LanguageToggleProps) {
+/** Shows the current language and switches to the other one. Same size as the header links. */
+export function LanguageToggle({ className = '' }: LanguageToggleProps) {
   const { language, toggleLanguage } = useLanguage();
-  const [isAnimating, setIsAnimating] = useState(false);
-
-  const isEnglish = language === 'en';
-  const flagSrc = isEnglish ? '/flags/flag-us.png' : '/flags/flag-br.png';
-  const code = isEnglish ? 'EN' : 'BR';
-  const tooltipText = isEnglish ? 'Português' : 'English';
-  const ariaLabel = `${code}: ${isEnglish ? 'Mudar para português' : 'Switch to English'}`;
-
-  const handleClick = useCallback(() => {
-    toggleLanguage();
-
-    // Trigger the flip animation
-    setIsAnimating(true);
-    const timer = window.setTimeout(() => {
-      setIsAnimating(false);
-    }, 520);
-
-    return () => clearTimeout(timer);
-  }, [toggleLanguage]);
+  const code = language === 'en' ? 'EN' : 'PT';
+  const label = `${code}: ${language === 'en' ? 'Mudar para português' : 'Switch to English'}`;
 
   return (
     <button
       type="button"
-      onClick={handleClick}
-      aria-label={ariaLabel}
-      title={ariaLabel}
-      className={`${styles.languageToggle} ${isAnimating ? styles.isChanging : ''} ${
-        className ?? ''
-      }`}
+      onClick={toggleLanguage}
+      aria-label={label}
+      title={label}
+      className={`${styles.toggle} ${className}`}
       data-language-toggle
     >
-      <Image
-        src={flagSrc}
-        alt=""
-        width={20}
-        height={20}
-        className={styles.flag}
-        aria-hidden="true"
-        unoptimized
-      />
-      <span className={styles.code}>{code}</span>
-      <ChevronDown className={styles.chevron} aria-hidden="true" />
-      <span className={styles.tooltip} aria-hidden="true">
-        {tooltipText}
+      <Globe className={styles.globe} aria-hidden="true" />
+      {/* A new key replays the entrance, so the code visibly changes. */}
+      <span key={code} className={styles.code}>
+        {code}
       </span>
     </button>
   );

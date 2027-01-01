@@ -12,7 +12,7 @@ describe('LanguageToggle', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders Portuguese state with BR badge and English tooltip', () => {
+  it('shows the current language and offers English', () => {
     render(
       <LanguageProvider>
         <LanguageToggle />
@@ -21,11 +21,11 @@ describe('LanguageToggle', () => {
 
     const button = screen.getByRole('button', { name: /switch to english/i });
     expect(button).toBeInTheDocument();
-    expect(screen.getByText('BR')).toBeInTheDocument();
-    expect(screen.getByText('English')).toBeInTheDocument();
+    expect(button).toHaveTextContent('PT');
+    expect(button.querySelector('img')).toBeNull();
   });
 
-  it('toggles to English on click with EN badge and Portuguese tooltip', () => {
+  it('switches to English and offers Portuguese', () => {
     render(
       <LanguageProvider>
         <LanguageToggle />
@@ -35,8 +35,7 @@ describe('LanguageToggle', () => {
     const button = screen.getByRole('button', { name: /switch to english/i });
     fireEvent.click(button);
 
-    expect(screen.getByText('EN')).toBeInTheDocument();
-    expect(screen.getByText('Português')).toBeInTheDocument();
+    expect(button).toHaveTextContent('EN');
     expect(button).toHaveAttribute('aria-label', 'EN: Mudar para português');
   });
 });

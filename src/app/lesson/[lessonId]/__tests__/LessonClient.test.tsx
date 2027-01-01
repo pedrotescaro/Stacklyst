@@ -152,7 +152,7 @@ describe('LessonClient trail progress', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Entendi, Continuar' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Preveja a saída:' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'O que aparece na tela?' })).toBeInTheDocument();
     });
 
     // The question step should NOT display the quiz success feedback banner

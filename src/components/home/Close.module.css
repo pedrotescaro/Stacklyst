@@ -1,0 +1,129 @@
+.section {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  overflow: clip;
+  background: var(--home-blue);
+  color: #fff;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(120px, 17vh, 190px);
+  text-align: center;
+}
+.title {
+  font-size: clamp(3.25rem, 9vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.action {
+  display: inline-flex;
+  min-height: 60px;
+  align-items: center;
+  margin-top: 36px;
+  border-radius: 999px;
+  background: var(--home-ink);
+  padding: 0 34px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
+}
+.action:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .action:hover {
+    background: #000;
+  }
+}
+.window {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+  overflow-x: clip;
+  padding-top: 40px;
+}
+/* Resting places, from the floor up. */
+.falling {
+  --w: clamp(112px, 17vw, 250px);
+  --h: calc(var(--w) * 0.31);
+  position: absolute;
+  bottom: 14px;
+  width: var(--w);
+}
+.falling[data-side='left'] {
+  left: calc(50% - min(230px, 41vw, 29vh) - var(--w) * 1.12);
+}
+.falling[data-side='right'] {
+  right: calc(50% - min(230px, 41vw, 29vh) - var(--w) * 1.12);
+}
+.falling[data-level='1'] {
+  bottom: calc(14px + var(--h) + 9px);
+}
+.falling[data-level='1'][data-side='left'] {
+  margin-left: calc(var(--w) * -0.1);
+}
+.block {
+  --face: #fff;
+  --side: #b9cde8;
+  --text: var(--home-ink);
+  display: grid;
+  height: var(--h);
+  place-items: center;
+  border-radius: calc(var(--h) * 0.31);
+  background: var(--face);
+  box-shadow: 0 9px 0 var(--side);
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: calc(var(--h) * 0.4);
+  font-variant-ligatures: none;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.block[data-tone='1'] {
+  --face: #8fd3ff;
+  --side: #4aa6e6;
+}
+.block[data-tone='2'] {
+  --face: #0a63c4;
+  --side: #05428a;
+  --text: #fff;
+}
+.block[data-tone='3'] {
+  --face: #1b2a4a;
+  --side: #0d1730;
+  --text: #fff;
+}
+/* The chin stays below the edge, as if it were leaning on the footer. */
+.bot {
+  position: relative;
+  --bot-phones: var(--home-ink);
+  width: min(460px, 82vw, 58vh);
+  margin-bottom: min(-64px, -8vh);
+}
+
+/* Narrow screens: a smaller robot leaves room for whole blocks beside it. */
+@media (max-width: 599px) {
+  .bot {
+    width: min(62vw, 58vh);
+    margin-bottom: -38px;
+  }
+  .falling {
+    --w: 17.5vw;
+  }
+  .falling[data-side='left'] {
+    left: calc(50% - min(31vw, 29vh) - var(--w) * 0.95);
+  }
+  .falling[data-side='right'] {
+    right: calc(50% - min(31vw, 29vh) - var(--w) * 0.95);
+  }
+}

@@ -133,4 +133,55 @@ describe('SettingsPage', () => {
     expect(document.documentElement.dataset.language).toBe('en');
     expect(localStorage.getItem('site-language')).toBe('en');
   });
+
+  it('keeps what was typed while another tab is open', async () => {
+    renderSettings();
+    const bio = await screen.findByLabelText('Bio');
+    await userEvent.type(bio, 'Oi');
+    await userEvent.click(screen.getByRole('button', { name: /Idioma/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Sua conta/ }));
+    expect(screen.getByLabelText('Bio')).toHaveValue('Oi');
+  });
+
+  it('only renames after the person confirms', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      Response.json({ username: 'pedro-dev' })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    renderSettings();
+    await userEvent.type(await screen.findByLabelText('Nome de usuário'), '-dev');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    const updates = () => fetchMock.mock.calls.filter(([url]) => url === '/api/profile/update');
+    expect(updates()).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mudar nome' }));
+    expect(await screen.findByText('Perfil atualizado com sucesso!')).toBeInTheDocument();
+    expect(JSON.parse(updates()[0][1]?.body as string)).toMatchObject({ username: 'pedro-dev' });
+  });
+
+  it('says when the cover upload fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ error: 'Imagem grande demais.' }, { status: 413 }))
+    );
+    renderSettings();
+    await userEvent.upload(
+      await screen.findByLabelText('Escolher imagem'),
+      new File(['x'], 'capa.png', { type: 'image/png' })
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Imagem grande demais.');
+  });
+
+  it('never offers an empty form when the account did not load', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    getCurrentUser.mockRejectedValue(new Error('offline'));
+    renderSettings();
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
+    expect(screen.queryByLabelText('Nome de usuário')).not.toBeInTheDocument();
+    getCurrentUser.mockResolvedValue(user);
+    await userEvent.click(retry);
+    expect(await screen.findByLabelText('Nome de usuário')).toHaveValue('pedro');
+  });
 });

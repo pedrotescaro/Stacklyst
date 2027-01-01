@@ -1,0 +1,93 @@
+.stage {
+  position: relative;
+  display: grid;
+  height: 264px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 24px;
+  container-type: inline-size;
+}
+.you,
+.rival {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 24px 28px;
+}
+.you {
+  background: #0062c4;
+  color: #fff;
+}
+.rival {
+  align-items: flex-end;
+  background: #fff;
+  color: #07142e;
+  text-align: right;
+}
+.stage strong {
+  max-width: 100%;
+  margin-top: 12px;
+  overflow: hidden;
+  font-size: clamp(1.125rem, 5cqi, 1.625rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.you > span:last-child {
+  color: #dcebff;
+}
+.rival > span:last-child {
+  color: #47536a;
+}
+.stage .avatar,
+.unknown {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+.stage .avatar > div {
+  border: 0;
+  background: #004a99;
+  color: #fff;
+  font-size: 1.125rem;
+}
+.unknown {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dfe9f7;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+/* Half on each side; the chin stays below the edge, as in the logo. */
+.bot {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+  --bot-phones: #07142e;
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  width: 164px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+@media (max-width: 560px) {
+  .stage {
+    height: 248px;
+  }
+  .you,
+  .rival {
+    padding: 18px;
+  }
+  .stage .avatar,
+  .unknown {
+    width: 52px;
+    height: 52px;
+  }
+  .bot {
+    width: 136px;
+    bottom: -18px;
+  }
+}

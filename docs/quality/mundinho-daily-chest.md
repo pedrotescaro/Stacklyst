@@ -1,5 +1,7 @@
 # Baú diário da clareira
 
+> Atualização de 31/12/2026: o baú e a placa agora saem de `scripts/build-mundinho-creatures.mjs`. Veja [a arte nova do Mundinho](mundinho-art-2026-12-31.md).
+
 O baú concede 10 moedas uma vez por dia por jogador. A data vem do relógio do banco, no fuso `America/Sao_Paulo`. O resgate usa `chest:forest:AAAA-MM-DD`, a transação existente de saldo/extrato e o bloqueio da linha do jogador. Repetir o pedido retorna `awarded: false`, sem repetir o crédito. Um resgate antigo em `chest:forest:first` feito no mesmo dia também é respeitado.
 
 O estado `chest` da API informa dia, disponibilidade e recompensa; pedidos de resgate também informam se houve um novo crédito. A interface só confirma moedas após essa resposta. O baú fica fechado antes do resgate, executa a abertura uma vez e permanece aberto naquele dia, inclusive ao voltar ao mapa ou recarregar. O refresh existente do Mundinho busca o novo dia a cada minuto e ao voltar à janela.

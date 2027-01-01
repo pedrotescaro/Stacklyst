@@ -4,27 +4,42 @@ import { useMemo, useState } from 'react';
 import { useMotionValueEvent, type MotionValue } from 'framer-motion';
 
 /**
- * Scenes of the walkthrough, in story order. Each scene has its own clock
- * (seconds since the scene started); beats inside a scene are expressed as
- * marks on that clock. Durations leave room for every micro-animation to
- * settle before the next scene.
+ * Scenes of the walkthrough, in story order. Each scene has its own clock, in
+ * seconds; beats inside a scene are marks on that clock. The visitor's scroll
+ * turns the clocks: `screens` is how many screen heights a scene lasts.
  */
 export const SCENES = [
-  { id: 'feed', duration: 9.5 },
-  { id: 'trails', duration: 25 },
-  { id: 'ranking', duration: 8 },
-  { id: 'profile', duration: 9.5 },
+  { id: 'feed', duration: 9.5, screens: 0.95 },
+  { id: 'trails', duration: 25, screens: 2.7 },
+  { id: 'ranking', duration: 8, screens: 0.8 },
+  { id: 'profile', duration: 9.5, screens: 0.9 },
 ] as const;
 export type SceneId = (typeof SCENES)[number]['id'];
-export const SCENE_IDS = SCENES.map((scene) => scene.id) as SceneId[];
 
-/** Crossfade length between scenes, in seconds. */
-export const SCENE_TRANSITION = 0.3;
 /** Stagger between cascading elements inside a scene, in seconds. */
 export const CASCADE_STAGGER = 0.05;
 
-export function sceneAt(index: number) {
-  return SCENES[((index % SCENES.length) + SCENES.length) % SCENES.length];
+/** Height of the whole walkthrough, in screens. */
+export const TOUR_SCREENS = SCENES.reduce((sum, scene) => sum + scene.screens, 0);
+/** Share of each scene's scroll in which its last state stands still. */
+const REST = 0.1;
+
+/**
+ * Where a scroll position (0 to 1) falls in the walkthrough: the scene on
+ * screen and the clock of every scene. Scenes behind are finished and scenes
+ * ahead have not started, so going back up plays the same story in reverse.
+ */
+export function tourAt(progress: number) {
+  const position = Math.max(0, Math.min(1, progress)) * TOUR_SCREENS;
+  let start = 0;
+  let index = 0;
+  const times = SCENES.map((scene, i) => {
+    if (i > 0 && position >= start - 1e-6) index = i;
+    const time = ((position - start) / (scene.screens * (1 - REST))) * scene.duration;
+    start += scene.screens;
+    return Math.max(0, Math.min(scene.duration, time));
+  });
+  return { index, times };
 }
 
 /** Smoothstep between two clock marks, clamped to [0, 1]. */

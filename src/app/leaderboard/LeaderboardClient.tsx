@@ -50,6 +50,7 @@ export function LeaderboardClient({
             initialLeaderboard={initialLeaderboard}
             initialGlobalLeaderboard={initialGlobalLeaderboard}
             initialLanguage={initialLanguage}
+            username={initialUser?.username}
           />
         </main>
         <FeedRightSidebar user={initialUser} />

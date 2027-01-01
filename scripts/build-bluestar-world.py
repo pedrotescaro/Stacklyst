@@ -1,5 +1,9 @@
 """Compose the BlueStar world from the owner's extracted tiles. Run from repo root."""
 
+# Kept as the record of the first map. Its files are drawn now by
+# scripts/build-mundinho-world.mjs and scripts/build-mundinho-creatures.mjs.
+raise SystemExit("Replaced by scripts/build-mundinho-world.mjs and build-mundinho-creatures.mjs")
+
 import json
 import math
 import random

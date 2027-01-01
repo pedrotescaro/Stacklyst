@@ -4,7 +4,7 @@ import { useTransform, type MotionValue } from 'framer-motion';
 import { TrailsProgressSidebar } from '@/app/trails/TrailsProgressSidebar';
 import { WORLD } from '@/lib/mundinho/world';
 import { DemoShell } from '../DemoShell';
-import { polylinePoint, useCounter, type Point } from '../demo-motion';
+import { polylinePoint, useCounter, useWalk, type Point } from '../demo-motion';
 import { DEMO_AVATAR, DEMO_COURSES, DEMO_USER } from '../demo-data';
 import { ramp, useBeats } from '../timeline';
 import { MundinhoHome } from './trails/MundinhoHome';
@@ -17,6 +17,7 @@ const noop = () => {};
 
 /** Beats of the Trails & Mundinho scene, in seconds. */
 export const TRAILS_MARKS = {
+  showWorld: 1.3,
   enterPressed: 2.6,
   world: 3.4,
   walk: 3.9,
@@ -39,8 +40,8 @@ export const TRAILS_MARKS = {
   continue: 20.8,
   done: 21.3,
   focusBack: 22.2,
-  mascotWalk: 22.8,
-  mascotArrive: 24.4,
+  robotWalk: 22.8,
+  robotArrive: 24.4,
 } as const;
 
 /** The player crosses the clearing from the spawn point to Ada's cabin. */
@@ -72,9 +73,9 @@ export function TrailsScene({ clock, mobile }: { clock: MotionValue<number>; mob
   );
   const worldX = useTransform(walkProgress, (p) => polylinePoint(WORLD_PATH, p).x);
   const worldY = useTransform(walkProgress, (p) => polylinePoint(WORLD_PATH, p).y);
-  const walking = reached('walk') && !reached('arrived');
-  const mascotProgress = useTransform(clock, (time) =>
-    ramp(TRAILS_MARKS.mascotWalk, TRAILS_MARKS.mascotArrive, time)
+  const walk = useWalk(walkProgress, (p) => polylinePoint(WORLD_PATH, p));
+  const robotProgress = useTransform(clock, (time) =>
+    ramp(TRAILS_MARKS.robotWalk, TRAILS_MARKS.robotArrive, time)
   );
 
   const draft = {
@@ -105,7 +106,9 @@ export function TrailsScene({ clock, mobile }: { clock: MotionValue<number>; mob
       rail={
         <TrailsProgressSidebar
           activeLanguage="JS"
-          courses={[...DEMO_COURSES]}
+          courses={DEMO_COURSES.map((course) =>
+            course.language === 'JS' ? { ...course, xp: totalXp } : course
+          )}
           onSelectCourse={noop}
           totalXp={totalXp}
           gems={DEMO_COINS}
@@ -134,6 +137,7 @@ export function TrailsScene({ clock, mobile }: { clock: MotionValue<number>; mob
             { language: 'JS', completed: 2, total: 13 },
             { language: 'PYTHON', completed: 0, total: 13 },
           ]}
+          showWorld={reached('showWorld')}
           enterPressed={reached('enterPressed')}
         />
       )}
@@ -144,14 +148,15 @@ export function TrailsScene({ clock, mobile }: { clock: MotionValue<number>; mob
           playerLevel={4}
           x={worldX}
           y={worldY}
-          direction={reached('walk') ? 'right' : 'down'}
-          walking={walking}
+          direction={walk.heading}
+          walking={walk.walking}
           atGuide={reached('arrived')}
           dialogue={reached('dialogue')}
         />
       )}
       {view === 'avatar' && (
         <MundinhoAvatarEditor
+          username={DEMO_USER.username}
           draft={draft}
           category={category}
           saved={reached('saved')}
@@ -165,8 +170,7 @@ export function TrailsScene({ clock, mobile }: { clock: MotionValue<number>; mob
           totalXp={totalXp}
           gems={DEMO_COINS}
           focusNode={completed ? reached('focusBack') : reached('focusNode')}
-          mascotProgress={mascotProgress}
-          mascotWalking={reached('mascotWalk') && !reached('mascotArrive')}
+          robotProgress={robotProgress}
         />
       )}
     </DemoShell>

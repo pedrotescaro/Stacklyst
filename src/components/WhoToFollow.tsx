@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
-import { UsersRound } from 'lucide-react';
+import { Bot } from '@/components/home/Bot';
 import { AuthorAvatar } from '@/components/AuthorAvatar';
 import { LevelBadge } from '@/components/LevelBadge';
 import { ProfileFlag, ProfileName, ProfileTitle } from '@/components/profile/ProfileIdentity';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import type { FollowProfileBanner, FollowRecommendation } from '@/lib/follow-recommendations';
 import { cn } from '@/lib/cn';
+import card from './RailCard.module.css';
 import styles from './WhoToFollow.module.css';
 
 interface WhoToFollowProps {
@@ -241,19 +242,10 @@ export function WhoToFollow({
   const visible = profiles.filter((profile) => !excluded.has(profile.id)).slice(0, displayLimit);
   visibleIds.current = visible.map((profile) => profile.id);
   return (
-    <section ref={container} className={cn(styles.widget, className)} aria-labelledby={headingId}>
-      <header className={styles.header}>
-        <h2 id={headingId}>
-          <UsersRound size={21} aria-hidden="true" />
-          {text('Quem seguir', 'Who to follow')}
-        </h2>
-        <p>
-          {text(
-            'Encontre perfis a partir das suas conexões, linguagens e interações.',
-            'Find profiles through your connections, languages, and interactions.'
-          )}
-        </p>
-      </header>
+    <section ref={container} className={cn(card.card, className)} aria-labelledby={headingId}>
+      <h2 id={headingId} className={card.title}>
+        {text('Quem seguir', 'Who to follow')}
+      </h2>
       {feedback && (
         <p role="status" className={styles.status}>
           {feedback}
@@ -271,7 +263,7 @@ export function WhoToFollow({
         >
           {[0, 1, 2].map((index) => (
             <div key={index} className={styles.row} aria-hidden="true">
-              <div className="h-10 w-10 shrink-0 rounded-full bg-dd-surface" />
+              <span className={styles.skeletonAvatar} />
               <div className={styles.skeleton}>
                 <span />
                 <span />
@@ -282,7 +274,7 @@ export function WhoToFollow({
       ) : (
         <>
           {visible.length ? (
-            <ul>
+            <ul className={styles.list}>
               {visible.map((profile) => (
                 <li key={profile.id} className={styles.card}>
                   <Link
@@ -331,12 +323,15 @@ export function WhoToFollow({
             </ul>
           ) : (
             !loadError && (
-              <p className={styles.empty}>
-                {text(
-                  'Nenhum perfil novo para recomendar agora. Volte mais tarde para descobrir outras pessoas.',
-                  'No new profiles to recommend right now. Come back later to discover more people.'
-                )}
-              </p>
+              <div className={styles.empty}>
+                <Bot mood="sleep" className={styles.robot} />
+                <p className={card.text}>
+                  {text(
+                    'Ninguém novo por aqui agora. Volte mais tarde.',
+                    'Nobody new right now. Come back later.'
+                  )}
+                </p>
+              </div>
             )
           )}
           {loadError && (
@@ -346,7 +341,8 @@ export function WhoToFollow({
               </p>
               <button
                 type="button"
-                className={styles.retry}
+                className={card.button}
+                data-quiet="true"
                 onClick={() => void load(lastRequestWasRefresh.current)}
               >
                 {text('Tentar novamente', 'Try again')}
@@ -356,7 +352,8 @@ export function WhoToFollow({
           {!loadError && (
             <button
               type="button"
-              className={styles.refresh}
+              className={card.button}
+              data-quiet="true"
               disabled={loading}
               onClick={() => void load(true)}
             >

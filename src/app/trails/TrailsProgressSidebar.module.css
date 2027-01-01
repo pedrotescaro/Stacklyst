@@ -1,0 +1,175 @@
+.card {
+  composes: card from '../../components/RailCard.module.css';
+}
+.title {
+  composes: title from '../../components/RailCard.module.css';
+}
+
+/* ── Podium ── */
+.podium {
+  position: relative;
+  display: grid;
+  height: 150px;
+  align-items: end;
+  justify-content: center;
+  margin-top: 8px;
+  grid-template-columns: repeat(3, 72px);
+  gap: 6px;
+}
+.podium > span {
+  display: grid;
+  height: 58px;
+  align-items: start;
+  justify-items: center;
+  border-radius: 16px 16px 0 0;
+  background: #0083fe;
+  padding-top: 8px;
+  color: #fff;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+  transform-origin: 50% 100%;
+  animation: rise 620ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+.podium > span:nth-child(2) {
+  height: 82px;
+  background: #0062c4;
+  animation-delay: 80ms;
+}
+.podium > span:nth-child(3) {
+  height: 42px;
+  animation-delay: 140ms;
+}
+.podium[data-spot='floor'] {
+  justify-content: start;
+}
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+.robot {
+  position: absolute;
+  bottom: 78px;
+  left: calc(50% - 36px);
+  width: 72px;
+  animation: land 760ms 260ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
+}
+.podium[data-spot='second'] .robot {
+  bottom: 54px;
+  left: calc(50% - 114px);
+}
+.podium[data-spot='third'] .robot {
+  bottom: 38px;
+  left: calc(50% + 42px);
+}
+.podium[data-spot='floor'] .robot {
+  bottom: -6px;
+  left: auto;
+  right: -2px;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+.rank {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.rank span {
+  color: color-mix(in srgb, var(--color-dd-text) 66%, var(--color-dd-surface));
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.text {
+  composes: text from '../../components/RailCard.module.css';
+  margin-top: 6px;
+}
+.button {
+  composes: button from '../../components/RailCard.module.css';
+}
+
+/* ── Challenges ── */
+.missions {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+}
+.mission {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.missionIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--rail);
+}
+.missionIcon svg {
+  width: 26px;
+  height: 26px;
+}
+.mission[data-done='true'] .missionIcon {
+  background: #0062c4;
+  color: #fff;
+  animation: done 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes done {
+  from {
+    transform: scale(0.6);
+  }
+}
+.missionBody {
+  min-width: 0;
+  flex: 1;
+}
+.missionBody p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.meter {
+  height: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--rail);
+}
+.meter > div {
+  height: 100%;
+  border-radius: inherit;
+  background: #0083fe;
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium > span,
+  .robot,
+  .mission[data-done='true'] .missionIcon {
+    animation: none;
+  }
+  .meter > div {
+    transition: none;
+  }
+}

@@ -176,7 +176,11 @@ async function worldSprite() {
 
     // A floor-length skirt over the legs, flaring past the waist.
     const skirt = [
-      [35, 19, [NAVY.deep, NAVY.base, NAVY.light, NAVY.mid, NAVY.mid, NAVY.light, NAVY.base, NAVY.deep]],
+      [
+        35,
+        19,
+        [NAVY.deep, NAVY.base, NAVY.light, NAVY.mid, NAVY.mid, NAVY.light, NAVY.base, NAVY.deep],
+      ],
       [
         36,
         18,
@@ -276,9 +280,13 @@ async function portrait() {
   const W = 96;
   const H = 112;
   const [body, outfit, eyes, hairFront, hairBack] = await Promise.all(
-    ['portrait-body', 'portrait-outfit', 'portrait-eyes', 'portrait-hair', 'portrait-hair-back'].map(
-      (name) => load(`${name}.png`)
-    )
+    [
+      'portrait-body',
+      'portrait-outfit',
+      'portrait-eyes',
+      'portrait-hair',
+      'portrait-hair-back',
+    ].map((name) => load(`${name}.png`))
   );
   const cut = (sheet, index) => Cell.from(sheet, index * W, 0, W, H);
   const buns = [

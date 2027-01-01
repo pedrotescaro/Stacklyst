@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'framer-motion';
 import type { SceneId } from './timeline';
 import { sceneTransitionVariants, staticSceneVariants } from './demo-motion';
-import { DemoPrewarm } from './DemoPrewarm';
+import { DemoPrewarm, DemoStillContext } from './DemoPrewarm';
 import { FeedScene } from './scenes/FeedScene';
 import { TrailsScene } from './scenes/TrailsScene';
 import { RankingScene } from './scenes/RankingScene';
@@ -29,12 +29,15 @@ const scenes = {
 export function DemoViewport({
   clock,
   scene,
+  forward = true,
   mobile,
   prewarm = false,
 }: {
   /** Clock of the active scene; an exiting scene keeps its own, frozen clock. */
   clock: MotionValue<number>;
   scene: SceneId;
+  /** Whether the visitor is scrolling down; up, screens return without entrances. */
+  forward?: boolean;
   mobile: boolean;
   /** Paint every view once ahead of time while the walkthrough has not started. */
   prewarm?: boolean;
@@ -67,17 +70,20 @@ export function DemoViewport({
           visibility: width ? 'visible' : 'hidden',
         }}
       >
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} custom={forward}>
           <motion.div
             key={scene}
             className="demo-scene"
             data-demo-scene={scene}
             variants={reduced ? staticSceneVariants : sceneTransitionVariants}
+            custom={forward}
             initial="enter"
             animate="show"
             exit="exit"
           >
-            <Scene clock={clock} mobile={mobile} />
+            <DemoStillContext.Provider value={!forward}>
+              <Scene clock={clock} mobile={mobile} />
+            </DemoStillContext.Provider>
           </motion.div>
         </AnimatePresence>
       </div>

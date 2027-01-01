@@ -1,5 +1,7 @@
 # Feed study progress
 
+> Updated 2026-12-31: the rail now draws **Meus estudos** with `MyStudies`, on the shared `RailCard` surface (language icon, XP toward the next level and one button). `FeedStudies.module.css` was removed; `LanguageTrailBar` remains in profile statistics. The notes below record the November version.
+
 Updated 2026-11-01. The shared right rail presents **Meus estudos** with the current platform's single border, neutral background, compact typography and divided language rows. The old colored tiles, thick offset borders and independent progress bars were replaced by `LanguageTrailBar`, also used in profile statistics. The compact variant preserves the profile's bar and adapts its labels to the narrow rail. An empty state and a link to continue studying lead to `/trails`.
 
 The rail and profile use `calculateLevel(xp).nextLevelXp` from the existing reward rules for the accumulated-XP target. Neither a linear `level * 500` nor `level * 1500` is used. This is XP progress toward the next level, not course completion. No persisted progress or rewards were changed.

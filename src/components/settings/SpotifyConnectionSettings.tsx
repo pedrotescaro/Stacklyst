@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Check, ShieldCheck } from 'lucide-react';
 import { SpotifyLogo } from '@/components/icons/SpotifyLogo';
 
 import {
@@ -10,6 +9,7 @@ import {
   notifySpotifyConnectionChanged,
   type SpotifyConnectionStatus,
 } from '@/lib/client/spotify-connection';
+import styles from './Settings.module.css';
 
 const OUTCOMES: Record<string, { tone: 'ok' | 'error'; text: string }> = {
   connected: { tone: 'ok', text: 'Conta Spotify conectada.' },
@@ -98,46 +98,27 @@ export function SpotifyConnectionSettings() {
   const message = outcome ? OUTCOMES[outcome] : null;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-xs font-bold text-dd-muted uppercase tracking-wider mb-1">
-          Conta Spotify
-        </h3>
-        <p className="text-xs text-dd-muted leading-relaxed">
-          Conecte sua própria conta para ouvir as músicas inteiras dos perfis e posts aqui no
-          Stacklyst. Sem conexão, o player mostra a prévia do Spotify.
-        </p>
-      </div>
-
+    <div className={styles.stack}>
       {message && (
-        <div
+        <p
           role={message.tone === 'ok' ? 'status' : 'alert'}
-          className={`rounded-lg border p-3 text-xs flex items-start gap-2 ${
-            message.tone === 'ok'
-              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-              : 'bg-red-500/10 border-red-500/20 text-red-400'
-          }`}
+          className={message.tone === 'ok' ? styles.notice : styles.alert}
         >
-          {message.tone === 'ok' ? (
-            <Check className="w-4 h-4 shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 shrink-0" />
-          )}
           {message.text}
-        </div>
+        </p>
       )}
       {error && (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className={styles.alert}>
           {error}
         </p>
       )}
 
-      <div className="bg-dd-surface border border-dd-border rounded-xl p-5 space-y-4">
-        <div className="flex items-center gap-3">
-          <SpotifyLogo className="h-10 w-10 shrink-0 text-[#1ED760]" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-dd-text">Spotify</p>
-            <p className="text-xs text-dd-muted">
+      <section className={styles.spotify}>
+        <div className={styles.spotifyHead}>
+          <SpotifyLogo className="h-14 w-14 shrink-0" />
+          <div>
+            <h3>Spotify</h3>
+            <p>
               {loading
                 ? 'Verificando…'
                 : !status?.configured
@@ -147,56 +128,36 @@ export function SpotifyConnectionSettings() {
                     : 'Não conectado'}
             </p>
           </div>
-          {!loading && status?.configured && !status.connected && (
-            // A plain link: the OAuth flow is a full-page redirect to Spotify.
-            <a
-              href="/api/spotify/connect"
-              className="rounded-full bg-[#1db954] px-4 py-2 text-xs font-bold text-black hover:bg-[#1ed760]"
-            >
-              Conectar
-            </a>
-          )}
-          {!loading && status?.connected && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void disconnect()}
-              className="rounded-full border border-dd-border px-4 py-2 text-xs font-bold text-dd-text hover:bg-dd-bg cursor-pointer disabled:opacity-50"
-            >
-              {busy ? 'Desconectando…' : 'Desconectar'}
-            </button>
-          )}
         </div>
-
-        {status?.connected && status.premium === false && (
-          <p className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-400">
-            Sua conta é Spotify Free. O Spotify só libera a música inteira em outros sites para
-            contas Premium, então o player continua tocando a prévia.
-          </p>
+        <p>
+          {status?.connected && status.premium
+            ? 'As músicas tocam inteiras aqui. Ao dar play, o Spotify pausa seus outros aparelhos.'
+            : status?.connected && status.premium === false
+              ? 'Sua conta é Spotify Free. Fora do site deles, só contas Premium tocam a música inteira, então aqui você ouve a prévia.'
+              : 'Conecte sua conta e ouça as músicas inteiras dos perfis e posts. Sem ela, toca só a prévia.'}
+        </p>
+        {!loading && status?.configured && !status.connected && (
+          // A plain link: the OAuth flow is a full-page redirect to Spotify.
+          <a href="/api/spotify/connect">Conectar</a>
         )}
-        {status?.connected && status.premium && (
-          <p className="text-xs text-dd-muted">
-            Tudo certo: as músicas tocam inteiras pela sua conta Premium. Ao dar play aqui, o
-            Spotify pausa o que estiver tocando em outro aparelho.
-          </p>
+        {!loading && status?.connected && (
+          <button type="button" disabled={busy} onClick={() => void disconnect()}>
+            {busy ? 'Desconectando…' : 'Desconectar'}
+          </button>
         )}
+      </section>
 
-        <ul className="space-y-1.5 border-t border-dd-border pt-4 text-[11px] text-dd-muted">
-          <li className="flex gap-2">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />O
-            Stacklyst nunca vê sua senha do Spotify; o login acontece no site do Spotify.
-          </li>
-          <li className="flex gap-2">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
-            Pedimos só o necessário para tocar músicas: reprodução e dados básicos da conta.
-          </li>
-          <li className="flex gap-2">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />A
-            conexão fica criptografada neste navegador e é apagada quando você sai ou desconecta.
-            Também dá para revogar em spotify.com/account/apps.
+      <section className={styles.card}>
+        <h3>O que a gente vê</h3>
+        <ul className={styles.facts}>
+          <li>Sua senha, nunca. O login acontece no site do Spotify.</li>
+          <li>Só o necessário para tocar músicas e os dados básicos da conta.</li>
+          <li>
+            A conexão fica criptografada neste navegador e some quando você sai ou desconecta. Dá
+            para revogar também em spotify.com/account/apps.
           </li>
         </ul>
-      </div>
+      </section>
     </div>
   );
 }

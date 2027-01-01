@@ -1,13 +1,13 @@
 'use client';
 
-import { ArrowLeft, Crown, Heart, Timer, Zap } from 'lucide-react';
+import { Crown, Timer, X } from 'lucide-react';
+import { GameIcon } from '@/components/GameIcon';
+import { LessonLives } from '@/components/lesson/LessonLives';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import styles from './LessonClient.module.css';
 
 export interface LessonSessionHeaderProps {
   title: string;
-  language: string;
-  estimatedTime: string;
   combo: number;
   earnedXp: number;
   lives: number;
@@ -15,7 +15,7 @@ export interface LessonSessionHeaderProps {
   currentStepIndex: number;
   totalSteps: number;
   onExit: () => void;
-  /** Short rules line for game-mode lessons. */
+  /** Rules of a game-mode lesson, shown on its first step. */
   tagline?: string;
   boss?: boolean;
   timeLeft?: number | null;
@@ -27,8 +27,6 @@ export interface LessonSessionHeaderProps {
 /** The real lesson toolbar and step progress, without session or network state. */
 export function LessonSessionHeader({
   title,
-  language,
-  estimatedTime,
   combo,
   earnedXp,
   lives,
@@ -47,7 +45,7 @@ export function LessonSessionHeader({
   const steps = Math.max(1, totalSteps);
   const timerShare = timeLeft !== null && timeLimit ? timeLeft / timeLimit : null;
   return (
-    <header className={styles.header} data-boss={boss ? 'true' : undefined}>
+    <header className={styles.header}>
       <div className={styles.toolbar}>
         <button
           type="button"
@@ -55,56 +53,8 @@ export function LessonSessionHeader({
           onClick={onExit}
           className={styles.iconButton}
         >
-          <ArrowLeft size={21} aria-hidden="true" />
+          <X size={26} strokeWidth={2.6} aria-hidden="true" />
         </button>
-        <div className={styles.heading}>
-          <h1>
-            {boss && <Crown size={18} aria-hidden="true" className={styles.bossCrown} />}
-            {title}
-          </h1>
-          <p>{tagline ?? `${language} · ${estimatedTime}`}</p>
-        </div>
-        <div className={styles.sessionStats}>
-          {combo > 1 && (
-            <span className={styles.comboChip}>
-              <Zap size={17} aria-hidden="true" /> {combo}× combo
-            </span>
-          )}
-          {(earnedXp > 0 || xpPop) && (
-            <span className={styles.xpChip}>
-              +{earnedXp} XP
-              {xpPop && (
-                <span key={xpPop.key} className={styles.xpPop} aria-hidden="true">
-                  +{xpPop.amount}
-                </span>
-              )}
-            </span>
-          )}
-          <span
-            className={styles.hearts}
-            aria-label={text(
-              `${lives} de ${maxLives} vidas restantes`,
-              `${lives} of ${maxLives} lives left`
-            )}
-          >
-            {maxLives <= 5 ? (
-              Array.from({ length: maxLives }, (_, index) => (
-                <Heart
-                  key={index}
-                  size={18}
-                  aria-hidden="true"
-                  className={index < lives ? styles.heartFull : styles.heartLost}
-                />
-              ))
-            ) : (
-              <>
-                <Heart size={18} aria-hidden="true" className={styles.heartFull} /> {lives}
-              </>
-            )}
-          </span>
-        </div>
-      </div>
-      <div className={styles.progressRow}>
         <div
           className={styles.progressTrack}
           role="progressbar"
@@ -115,11 +65,35 @@ export function LessonSessionHeader({
         >
           <span style={{ width: `${Math.min(100, (currentStepIndex / steps) * 100)}%` }} />
         </div>
-        <span>
+        {combo > 1 && (
+          <span className={`${styles.chip} ${styles.comboChip}`}>
+            <GameIcon name="flame" /> {combo}×
+          </span>
+        )}
+        {(earnedXp > 0 || xpPop) && (
+          <span className={styles.chip}>
+            <GameIcon name="bolt" />
+            {earnedXp} <span className="sr-only">XP</span>
+            {xpPop && (
+              <span key={xpPop.key} className={styles.xpPop} aria-hidden="true">
+                +{xpPop.amount}
+              </span>
+            )}
+          </span>
+        )}
+        <LessonLives lives={lives} maxLives={maxLives} />
+      </div>
+      <div className={styles.heading}>
+        <h1>
+          {boss && <Crown size={18} aria-hidden="true" className={styles.bossCrown} />}
+          {title}
+        </h1>
+        <p>
           {text('Etapa', 'Step')} {Math.min(currentStepIndex + 1, totalSteps)} {text('de', 'of')}{' '}
           {totalSteps}
-        </span>
+        </p>
       </div>
+      {tagline && currentStepIndex === 0 && <p className={styles.tagline}>{tagline}</p>}
       {timerShare !== null && (
         <div
           className={styles.timerRow}
@@ -127,7 +101,7 @@ export function LessonSessionHeader({
           role="timer"
           aria-label={text(`${timeLeft} segundos restantes`, `${timeLeft} seconds left`)}
         >
-          <Timer size={15} aria-hidden="true" />
+          <Timer size={20} aria-hidden="true" />
           <div className={styles.timerTrack}>
             <span style={{ width: `${Math.max(0, timerShare) * 100}%` }} />
           </div>
@@ -136,7 +110,7 @@ export function LessonSessionHeader({
       )}
       {comboBurst && (
         <div key={comboBurst.key} className={styles.comboBurst} role="status">
-          <Zap size={22} aria-hidden="true" /> {text('Combo', 'Combo')} {comboBurst.value}×!
+          <GameIcon name="flame" /> {comboBurst.value} {text('seguidas!', 'in a row!')}
         </div>
       )}
     </header>

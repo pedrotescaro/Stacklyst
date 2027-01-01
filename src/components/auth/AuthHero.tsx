@@ -1,75 +1,87 @@
 'use client';
 
-import { BrandLogo } from '@/components/BrandLogo';
+import { useEffect, useRef, useState } from 'react';
+import { useMotionValue } from 'framer-motion';
+import { Bot, type BotMood } from '@/components/home/Bot';
+import { clamp } from '@/components/home/scroll';
+import styles from './Auth.module.css';
 
-import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
-import Link from 'next/link';
-import styles from './AuthHero.module.css';
-import { useLanguage } from '@/contexts/LanguageContext';
+/** The blocks from the landing page: one falls next to the robot per finished field. */
+const BLOCKS = [
+  { glyph: '{ }', side: 'left', level: 0, tone: 3 },
+  { glyph: 'fn()', side: 'right', level: 0, tone: 2 },
+  { glyph: 'if', side: 'left', level: 1, tone: 1 },
+  { glyph: 'log()', side: 'right', level: 1, tone: 0 },
+] as const;
 
-const RippleDistortion = dynamic(() => import('@/components/RippleDistortion'), {
-  ssr: false,
-});
+export interface AuthHeroProps {
+  line: string;
+  /** What the robot reacts to in the form. Winking, as in the logo, when nothing happens. */
+  mood?: BotMood;
+  /** How much is written in the focused field, from 0 to 1; `null` follows the pointer. */
+  reading?: number | null;
+  /** One entry per field, true when it is filled in. */
+  done?: readonly boolean[];
+}
 
-export default function AuthHero() {
-  const { isEnglish } = useLanguage();
-  const [canRenderRipple, setCanRenderRipple] = useState(false);
+/** Decorative half of the account pages: everything it shows is also written in the form. */
+export default function AuthHero({
+  line,
+  mood = 'prompt',
+  reading = null,
+  done = [],
+}: AuthHeroProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const lookX = useMotionValue(0);
+  const lookY = useMotionValue(0);
+  const [poked, setPoked] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 1024px)');
-    const syncViewport = () => setCanRenderRipple(media.matches);
+    if (reading !== null) {
+      // The form is on its left; the eyes move along the line while someone types.
+      lookX.set(-1 + reading * 0.9);
+      lookY.set(0.35);
+      return;
+    }
+    const follow = (event: PointerEvent) => {
+      const box = ref.current?.getBoundingClientRect();
+      if (event.pointerType !== 'mouse' || !box?.width) return;
+      lookX.set(clamp((event.clientX - box.left - box.width / 2) / 700, -1, 1));
+      lookY.set(clamp((event.clientY - box.top - box.height / 2) / 500, -1, 1));
+    };
+    window.addEventListener('pointermove', follow);
+    return () => window.removeEventListener('pointermove', follow);
+  }, [reading, lookX, lookY]);
 
-    syncViewport();
-    media.addEventListener('change', syncViewport);
-
-    return () => media.removeEventListener('change', syncViewport);
-  }, []);
+  useEffect(() => {
+    if (!poked) return;
+    const timer = window.setTimeout(() => setPoked(false), 1100);
+    return () => window.clearTimeout(timer);
+  }, [poked]);
 
   return (
-    <aside
-      className={`${styles.hero} relative m-3 mr-0 hidden min-h-[calc(100svh-24px)] overflow-hidden rounded-xl lg:flex lg:items-center lg:justify-center`}
-      data-testid="auth-visual-hero"
-    >
-      <div className={styles.effect} aria-hidden="true" data-testid="auth-ripple-effect">
-        {canRenderRipple ? (
-          <RippleDistortion
-            src="/hero.webp"
-            brushSize={150}
-            strength={0.2}
-            swirl={1}
-            rings={4}
-            grayscale={false}
-            tint="#0085FE"
-            highlightColor="#0085FE"
-            trigger="both"
-            quality="medium"
-            forceMotion
-          />
-        ) : null}
-      </div>
-
-      <div className={styles.overlay} aria-hidden="true" />
-
-      <div className="relative z-10 flex w-full -translate-y-[1.5%] flex-col items-center px-10 text-center">
-        <Link href="/landing" className="inline-flex items-center gap-5">
-          <BrandLogo size={50} className="text-white" />
-        </Link>
-
-        <h1
-          className={`${styles.brandText} mt-8 max-w-[560px] text-[32px] font-semibold leading-[1.14] tracking-[-0.045em] text-white xl:text-[36px]`}
-        >
-          {isEnglish
-            ? 'Unlock the best of Stacklyst. Access to the future community.'
-            : 'Desbloqueie o melhor do Stacklyst. Acesse a comunidade do futuro.'}
-        </h1>
-        <p
-          className={`${styles.brandText} mt-7 text-[17px] font-medium tracking-[-0.025em] text-white/85`}
-        >
-          {isEnglish
-            ? 'Developers creating amazing experiences.'
-            : 'Desenvolvedores criando experiências incríveis.'}
-        </p>
+    <aside className={styles.hero} data-testid="auth-visual-hero" aria-hidden="true">
+      <p className={styles.line}>{line}</p>
+      <div className={styles.floor}>
+        {done.map((on, index) => {
+          const { glyph, side, level, tone } = BLOCKS[index];
+          return (
+            <div
+              key={glyph}
+              className={styles.falling}
+              data-side={side}
+              data-level={level}
+              data-on={on || undefined}
+            >
+              <div className={styles.block} data-tone={tone}>
+                {glyph}
+              </div>
+            </div>
+          );
+        })}
+        <div ref={ref} className={styles.bot} onClick={() => setPoked(true)}>
+          <Bot mood={poked ? 'happy' : mood} lookX={lookX} lookY={lookY} />
+        </div>
       </div>
     </aside>
   );

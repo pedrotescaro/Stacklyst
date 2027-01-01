@@ -25,9 +25,12 @@ import { TouchStick } from './TouchStick';
 import { canChallengeCreature } from '../../lib/mundinho/rules';
 import { ARENA, ARENA_EXIT_MOUTH, arenaMove } from '../../lib/mundinho/arena-rules';
 import type { ArenaPlayer, ArenaPosition } from '../../lib/mundinho/arena-types';
+import './world-ui.css';
 
 export default function World({
   avatar,
+  effect = false,
+  frame = false,
   assetBase,
   username,
   onEncounter,
@@ -48,6 +51,10 @@ export default function World({
   overlayOpen = false,
 }: {
   avatar: Avatar;
+  /** Fireflies bought in the store. */
+  effect?: boolean;
+  /** Golden frame bought in the store. */
+  frame?: boolean;
   assetBase: string;
   username: string;
   onEncounter: (id: string) => void;
@@ -489,7 +496,8 @@ export default function World({
               className="world-hud-btn"
               aria-label={text('Diálogo', 'Dialogue')}
               title={text('Diálogo', 'Dialogue')}
-              onClick={() =>
+              onClick={() => {
+                setShowGuide(false);
                 setDialogue(
                   dialogue
                     ? null
@@ -497,10 +505,10 @@ export default function World({
                         'Explore o mundo, fale com Ada perto da cabana ou batalhe contra os erros digitais!',
                         'Explore the world, talk to Ada near the cabin or battle the digital bugs!'
                       )
-                )
-              }
+                );
+              }}
             >
-              <MessageSquare size={18} />
+              <MessageSquare size={20} />
             </button>
             <button
               className={`world-hud-btn ${showMap ? 'is-active' : ''}`}
@@ -509,7 +517,7 @@ export default function World({
               title={text('Mapa completo', 'Full map')}
               onClick={() => setShowMap(!showMap)}
             >
-              <MapIcon size={18} />
+              <MapIcon size={20} />
             </button>
           </div>
 
@@ -519,9 +527,12 @@ export default function World({
               aria-label={text('Guia de programação', 'Programming guide')}
               aria-pressed={showGuide}
               title={text('Guia do explorador', 'Explorer’s guide')}
-              onClick={() => setShowGuide(!showGuide)}
+              onClick={() => {
+                setDialogue(null);
+                setShowGuide(!showGuide);
+              }}
             >
-              <BookOpen size={18} />
+              <BookOpen size={20} />
             </button>
             {onArenaPlayers && (
               <button
@@ -532,7 +543,7 @@ export default function World({
                 title={arenaPlayersLabel}
                 onClick={onArenaPlayers}
               >
-                <Swords size={18} />
+                <Swords size={20} />
               </button>
             )}
             {onInventory && (
@@ -542,7 +553,7 @@ export default function World({
                 title={text('Inventário', 'Inventory')}
                 onClick={onInventory}
               >
-                <Backpack size={18} />
+                <Backpack size={20} />
               </button>
             )}
           </div>
@@ -754,7 +765,12 @@ export default function World({
             style={{ left: pose.x, top: pose.y, zIndex: worldDepth(pose.y) }}
           >
             <span className="world-player-name">{username}</span>
-            <PixelAvatar avatar={avatar} direction={pose.direction} walking={pose.walking} />
+            <PixelAvatar
+              avatar={avatar}
+              direction={pose.direction}
+              walking={pose.walking}
+              effect={effect}
+            />
           </div>
         </div>
 
@@ -764,6 +780,7 @@ export default function World({
             text={dialogue}
             conversation={dialogue === 'ada'}
             avatar={avatar}
+            frame={frame}
             username={username}
             assetBase={assetBase}
             onClose={closeDialogue}
@@ -775,21 +792,21 @@ export default function World({
           <div className="world-guide-modal">
             <h3>{text('Guia do Explorador', 'Explorer’s Guide')}</h3>
             <p>
-              • <strong>{text('Batalhas:', 'Battles:')}</strong>{' '}
+              <strong>{text('Batalhas:', 'Battles:')}</strong>{' '}
               {text(
                 'Aproxime-se de qualquer criatura e toque na espada para duelar com perguntas de código.',
                 'Approach any creature and tap the sword to duel with code questions.'
               )}
             </p>
             <p>
-              • <strong>{text('Recuperação:', 'Recovery:')}</strong>{' '}
+              <strong>{text('Recuperação:', 'Recovery:')}</strong>{' '}
               {text(
                 'Habilidades como Funções restauram vida se você responder o conceito corretamente.',
                 'Abilities like Functions restore HP if you answer the concept correctly.'
               )}
             </p>
             <p>
-              • <strong>{text('Trilhas:', 'Trails:')}</strong>{' '}
+              <strong>{text('Trilhas:', 'Trails:')}</strong>{' '}
               {text(
                 'Seu progresso de aulas tradicionais é somado aos pontos de RPG.',
                 'Your progress in regular lessons adds to your RPG points.'

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import {
   motion,
   useMotionValueEvent,
@@ -20,7 +20,7 @@ const cascadeContainer: Variants = {
   show: { transition: { staggerChildren: CASCADE_STAGGER, delayChildren: 0.05 } },
 };
 const cascadeItem: Variants = {
-  hidden: { opacity: 0, y: 10 },
+  hidden: { opacity: 1, y: 10 },
   show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE_OUT } },
 };
 const staticItem: Variants = {
@@ -30,7 +30,10 @@ const staticItem: Variants = {
 
 type CascadeTag = 'div' | 'section' | 'article' | 'header' | 'main' | 'footer';
 
-/** Elements inside a scene enter one after another (transform + opacity only). */
+/**
+ * Elements inside a scene settle one after another. They only move, already visible: fading each
+ * one in left a fast scroll looking at an empty column.
+ */
 export function Cascade({
   children,
   className,
@@ -77,16 +80,20 @@ export function CascadeItem({
   );
 }
 
-/** Scene-level crossfade: short fade plus a subtle horizontal travel. */
+/** Scene-level crossfade: the next screen comes up from below, as the page does. */
 export const sceneTransitionVariants: Variants = {
-  enter: { opacity: 0, x: 18 },
-  show: { opacity: 1, x: 0, transition: { duration: 0.32, ease: EASE_OUT } },
-  exit: { opacity: 0, x: -14, transition: { duration: 0.26, ease: 'easeOut' } },
+  enter: (forward: boolean) => ({ opacity: 0, y: forward ? 28 : -28 }),
+  show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE_OUT } },
+  exit: (forward: boolean) => ({
+    opacity: 0,
+    y: forward ? -20 : 20,
+    transition: { duration: 0.24, ease: 'easeOut' },
+  }),
 };
 export const staticSceneVariants: Variants = {
-  enter: { opacity: 1, x: 0 },
-  show: { opacity: 1, x: 0, transition: { duration: 0 } },
-  exit: { opacity: 0, x: 0, transition: { duration: 0 } },
+  enter: { opacity: 1, y: 0 },
+  show: { opacity: 1, y: 0, transition: { duration: 0 } },
+  exit: { opacity: 0, y: 0, transition: { duration: 0 } },
 };
 
 /** Something being typed between two clock marks, character by character. */
@@ -132,21 +139,44 @@ export function useCounter(
   return value;
 }
 
-/** Keeps sprite animation frames flipping while `active`. */
-export function useSpriteFrame(frames: readonly string[], active: boolean, interval: number) {
-  const [frame, setFrame] = useState(0);
-  useEffect(() => {
-    if (!active) {
-      setFrame(0);
-      return;
-    }
-    const timer = window.setInterval(
-      () => setFrame((value) => (value + 1) % frames.length),
-      interval
+export type Heading = 'down' | 'up' | 'left' | 'right';
+/** How long a character keeps stepping after the scroll stops moving it. */
+const STEP_TAIL_MS = 140;
+
+/**
+ * Which way a character faces and whether it is stepping. It walks only while
+ * `progress` moves, and turns around when the scroll goes back.
+ */
+export function useWalk(
+  progress: MotionValue<number>,
+  pointAt: (progress: number) => Point | null,
+  rest: Heading = 'down'
+) {
+  const [pose, setPose] = useState<{ heading: Heading; walking: boolean }>({
+    heading: rest,
+    walking: false,
+  });
+  const last = useRef(progress.get());
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useMotionValueEvent(progress, 'change', (p) => {
+    const from = pointAt(last.current);
+    const to = pointAt(p);
+    last.current = p;
+    if (!from || !to) return;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    if (!dx && !dy) return;
+    const heading: Heading =
+      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+    setPose((now) => (now.walking && now.heading === heading ? now : { heading, walking: true }));
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(
+      () => setPose((now) => ({ ...now, walking: false })),
+      STEP_TAIL_MS
     );
-    return () => window.clearInterval(timer);
-  }, [active, frames.length, interval]);
-  return frames[frame % frames.length];
+  });
+  return pose;
 }
 
 export interface Point {

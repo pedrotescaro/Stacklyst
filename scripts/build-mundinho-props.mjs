@@ -5,6 +5,11 @@ import { canvas, aseDocument } from './lib/mundinho-pixel-art.mjs';
 import sharp from 'sharp';
 import { chestArtwork } from './lib/mundinho-chest-art.mjs';
 
+// Kept as the record of the first props. The chest and the signpost come from
+// build-mundinho-creatures.mjs now, and the grass from build-mundinho-world.mjs.
+if (!process.argv.includes('--force'))
+  throw new Error('Replaced by build-mundinho-creatures.mjs and build-mundinho-world.mjs.');
+
 const libreSprite = process.env.LIBRESPRITE_BIN || 'C:/Program Files/LibreSprite/libresprite.exe';
 const sources = 'artifacts/mundinho/libresprite/props';
 const output = 'public/assets/mundinho';

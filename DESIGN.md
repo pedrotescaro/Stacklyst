@@ -1,16 +1,32 @@
 # Identidade Stacklyst
 
-O símbolo é o S azul enviado pelo proprietário, vetorizado a partir do contorno original. Ele substitui a primeira letra do nome: **S + tacklyst**. O nome acessível continua "Stacklyst".
+O símbolo é o robô do Stacklyst piscando (`> _`): só o rosto, sem quadrado atrás. Capacete branco, visor em tinta #07142E, fones e contorno em Electric Blue #0083FE, para aparecer igual no preto e no branco. O bloco azul fica apenas nos ícones que o sistema recorta (favicon e tela inicial). O nome vem inteiro ao lado, **robô + Stacklyst**. É o mesmo desenho do mascote `Bot`.
 
-A tipografia da assinatura é **Sora SemiBold, peso 600**, com espaçamento de **-0,02em**. Na web, `BrandLogo` usa a fonte hospedada por `next/font`; no aplicativo, os contornos da mesma fonte preservam a identidade sem depender de fontes do aparelho. A licença está em `public/brand/OFL-Sora.txt`.
+"Stacklyst" parte de **Onest ExtraBold, peso 800**, com cantos suavizados e espaçamento de **-0,026em**. As letras são contornos, sem depender de fonte carregada. Todos os arquivos (componentes, SVG, PNG, favicon e logo do certificado) saem de `scripts/build-brand-logo.mjs`: para mudar a marca, altere o script e gere de novo. A licença está em `public/brand/OFL-Onest.txt`.
 
-O símbolo e o texto usam o mesmo Electric Blue #0083FE nas duas aparências, conforme a preferência do proprietário. A cor é compartilhada por `--brand-color`, com preenchimento do símbolo em `currentColor`; a entrada usa máscaras, sem fades individuais que alterem a cor percebida. A referência aprovada deixa o S maior que o texto: o tamanho da fonte é 0,76 da altura do símbolo, preservando Sora 600 e -0,02em. O monograma sozinho serve aos ícones e à navegação recolhida. A assinatura completa aparece nos cabeçalhos, rodapés e autenticação.
+Os ícones de estudo (linguagens, chama da ofensiva, raio de XP e alvo) seguem o robô: formas cheias, cantos redondos e um tom mais escuro, sem brilho nem contorno. Saem de `scripts/build-game-icons.mjs` e são usados por `TrailLanguageLogo` e `GameIcon`.
 
-O tamanho solicitado é um teto, não uma dimensão fixa: `BrandLogo` limita a altura do símbolo à largura da tela e ao contexto. Navegação: 18–24px; assinaturas comuns: até 22px em telas pequenas e 32px no desktop; abertura: 28–44px. O texto acompanha proporcionalmente o símbolo. A abertura não deve ocupar a largura inteira da tela.
+O nome usa Electric Blue #0083FE nas duas aparências, com `currentColor` e `--brand-color`; as cores do robô não mudam. O símbolo sozinho serve aos ícones e à navegação recolhida. Moedas e carimbos usam a versão de uma cor (`brandGeometry.path`, `public/brand/stamp.svg`). Na interface, o robô abre os olhos por um instante a cada 7 s e volta a piscar; com redução de movimento, fica parado piscando.
 
-A abertura mantém símbolo e texto nas suas posições finais desde o início. O S é revelado gradualmente de baixo para cima em 620ms; após uma pausa de 40ms, "tacklyst" aparece da esquerda para a direita em 380ms. A marca completa permanece por 160ms antes da dissolução de 360ms para a página. O S nunca passa sobre o texto, e o conjunto não se move nem muda de escala. A sequência nominal termina em 1,56 segundo; a preferência de redução de movimento mantém somente uma transição de opacidade de 80ms. Não representar progresso com porcentagens sem dados reais.
+O aplicativo em `apps/mobile` ainda usa a assinatura anterior, em Sora SemiBold (`public/brand/OFL-Sora.txt`).
 
-Essa revisão altera a marca e a abertura. Os tokens de produto, a estrutura de navegação e o mascote seguem a implementação existente. As novas telas de recuperação e onboarding usam os mesmos controles e cores operacionais.
+O tamanho solicitado é um teto, não uma dimensão fixa: `BrandLogo` limita a altura do símbolo à largura da tela e ao contexto. Navegação interna: 18–24px; cabeçalho das páginas públicas: 30px; assinaturas comuns: até 22px em telas pequenas e 32px no desktop; abertura: 28–44px. O texto acompanha proporcionalmente o símbolo. A abertura não deve ocupar a largura inteira da tela.
+
+A abertura mantém robô e nome nas posições finais desde o início. O robô aparece acordado, cada letra é contornada e preenchida de baixo para cima, da esquerda para a direita, e ele pisca quando o nome fica completo. Termina em cerca de 1,45 s, sem fundo decorado, barra ou mudança de escala. Com redução de movimento, a marca já aparece completa.
+
+## Landing page e páginas públicas
+
+A página `/landing` conta uma ideia por seção, em campos de cor chapada até a borda: preto, azul #0083FE, branco e azul-claro #8FD3FF. Títulos em Onest 800, uma frase de apoio e nada mais. Sem degradê, brilho, etiquetas acima do título ou cartões em trio.
+
+O movimento segue a rolagem e volta junto com ela. Cada seção cobre a anterior como uma folha (`Sheet`) e descobre de novo na subida; títulos sobem por trás de uma linha (`ScrollTitle`), as badges rolam como moedas até a bandeja e os blocos da abertura caem em volta do mascote no fim. Com redução de movimento, cada cena aparece parada no resultado (`useStill`). Os componentes ficam em `src/components/home/`.
+
+O mascote da landing é `Bot`: capacete branco, visor escuro, fones e olhos desenhados como código (`^ ^`, `> _`, `> <`). Ele reage ao que a pessoa faz e aparece uma vez por cena. Em fundo branco, `--bot-shell` e `--bot-shade` escurecem para o capacete não sumir. Trilhas e lições seguem com o robô anterior.
+
+O cabeçalho (`HomeNav`) é o mesmo em todas as páginas públicas: logo, idioma, Entrar e Criar conta, todos com 44 px de altura e a mesma letra. O idioma é um globo e a sigla, sem bandeiras. Ele sai ao rolar para baixo e volta ao rolar para cima.
+
+Entrar, criar conta e as telas de e-mail e senha usam `AuthShell`: formulário no preto, robô no azul. O robô acompanha o que é digitado no e-mail, fecha os olhos enquanto a senha está oculta e um bloco cai a cada campo preenchido. Sobre, Termos, Privacidade e Diretrizes usam `Reading`.
+
+Texto pequeno sobre o azul #0083FE usa a tinta #07142E; branco sobre esse azul só em tamanho grande.
 
 ## Distribuição das páginas no desktop
 
@@ -46,7 +62,7 @@ O resultado informa o critério que decidiu o duelo. Correção vem antes de com
 
 ## Badges e certificados verificáveis
 
-A coleção de credenciais preserva Inter/Sora, preto e branco, Electric Blue #0083FE e o shell compartilhado. Badges usam os logos vetoriais originais de Python, JavaScript, TypeScript, Rust, Go e Java, provenientes do Devicon, em um medalhão claro central com aro fino, escudo, louros discretos e fita com o marco real, sem níveis inventados. Sem linguagem, o medalhão usa o monograma Stacklyst. Conquistas verificadas usam a paleta da linguagem e check; requisitos pendentes usam desenho atenuado e cadeado. Check e cadeado ficam separados do logo, acompanhados de estado textual explícito. A mesma arte é compartilhada pela web e pelo selo do PDF.
+A coleção de credenciais preserva Inter/Sora, preto e branco, Electric Blue #0083FE e o shell compartilhado. Badges usam os logos vetoriais originais de Python, JavaScript, TypeScript, Rust, Go e Java, provenientes do Devicon, em uma peça chapada com lateral visível, na cor da linguagem. O formato diz o tipo: círculo para o primeiro passo, hexágono para seção, quadrado arredondado para prática, selo com pontas de fita para curso e estrela para trilha. Não há texto, louros nem níveis inventados. Sem linguagem, a peça usa o robô do Stacklyst. Conquistas verificadas usam as cores da linguagem; requisitos pendentes usam desenho atenuado e cadeado. O cadeado fica fora do logo, acompanhado de estado textual explícito. A mesma arte é compartilhada pela web e pelo selo do PDF.
 
 A lista é operacional: título, descrição, estado, requisitos expansíveis em “Como conquistar”, progresso e ação correspondente. Busca e filtros ajudam a localizar conquistas. A aba Certificados do próprio perfil contém a coleção completa; ao visitar outro perfil, exibe somente as credenciais verificadas daquele titular. O acesso fica nas abas do perfil, após Estatísticas. Em telas pequenas, filtros, dados e ações se reorganizam sem ocultar critérios.
 

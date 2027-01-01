@@ -1,0 +1,616 @@
+/* Selectors start with `.store` because `.adventure button` resets font and colour. */
+.store {
+  --card: var(--color-dd-surface);
+  --rail: color-mix(in srgb, var(--color-dd-text) 14%, var(--color-dd-surface));
+  --soft: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-surface));
+  display: grid;
+  min-width: 0;
+  gap: 32px;
+  container-type: inline-size;
+  color: var(--color-dd-text);
+}
+.store button:focus-visible {
+  outline: 3px solid #0083fe;
+  outline-offset: 3px;
+}
+
+/* ── Stage: how much you have, and who will wear it ── */
+.store .stage {
+  position: relative;
+  display: grid;
+  min-height: 236px;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #0062c4;
+  color: #fff;
+}
+.store .stageText {
+  align-self: center;
+  padding: 28px 0 28px 32px;
+}
+.store .stageText p {
+  margin: 0;
+  color: #dcebff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.store .balance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: clamp(2.75rem, 10cqi, 4rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.store .balance svg {
+  width: 0.8em;
+  height: 0.8em;
+  flex-shrink: 0;
+}
+.store .stageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.store .stageActions button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 22px;
+  color: #000;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: transform 140ms ease-out;
+}
+.store .stageActions button[data-quiet] {
+  background: #004a99;
+  color: #fff;
+}
+.store .stageActions button:active {
+  transform: scale(0.97);
+}
+.store .stageActions button:focus-visible {
+  outline-color: #fff;
+}
+.store .floor {
+  position: relative;
+}
+/* The golden frame being worn. */
+.store .stage[data-frame]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 6px solid #ffd34f;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* The same round rug of the wardrobe. */
+.store .floor::before {
+  content: '';
+  position: absolute;
+  right: 28px;
+  bottom: 30px;
+  width: 184px;
+  height: 52px;
+  border-radius: 50%;
+  background: #0083fe;
+  box-shadow: 0 8px 0 #004a99;
+}
+/* 48-pixel cells at a whole multiple; the soles sit on the rug. */
+.store .floor :global(.pixel-avatar) {
+  position: absolute;
+  right: -72px;
+  bottom: -22px;
+  width: 384px;
+  height: 384px !important;
+}
+.store .pack {
+  display: grid;
+  place-items: center;
+}
+.store .pack svg {
+  width: 184px;
+  height: 184px;
+}
+
+/* ── Filters ── */
+.store .filters {
+  display: flex;
+  width: min(100%, 400px);
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--card);
+  padding: 5px;
+}
+.store .filters button {
+  position: relative;
+  min-width: 0;
+  min-height: 46px;
+  flex: 1;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--soft);
+  font-size: 1rem;
+  font-weight: 700;
+  transition: color 160ms ease-out;
+}
+.store .filters button[aria-pressed='true'] {
+  color: var(--color-dd-bg);
+}
+.store .filters button > span:last-child {
+  position: relative;
+}
+.store .pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-dd-text);
+}
+
+/* ── Sections ── */
+.store .section {
+  min-width: 0;
+}
+.store .section h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.store .section h2:not(:first-child) {
+  margin-top: 32px;
+}
+.store .lead {
+  margin: 6px 0 0;
+  color: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-bg));
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.store :is(.locked, .empty, .soon) {
+  margin: 16px 0 0;
+  border-radius: 20px;
+  background: var(--card);
+  padding: 18px 20px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.store .soon {
+  margin: 0;
+}
+
+/* ── Item cards ── */
+.store .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.store .soon + .grid {
+  margin-top: -14px;
+}
+.store .item {
+  --tile: color-mix(in srgb, var(--color-dd-text) 9%, var(--color-dd-surface));
+  --mark: var(--color-dd-text);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: 28px;
+  background: var(--card);
+  padding: 10px 10px 16px;
+}
+.store .item[data-rarity='Raro'] {
+  --tile: #c6e2ff;
+  --mark: #003a78;
+}
+.store .item[data-rarity='Épico'] {
+  --tile: #ffe08a;
+  --mark: #4c3500;
+}
+:global(.dark) .store .item[data-rarity='Raro'] {
+  --tile: #0b3b6e;
+  --mark: #d3e9ff;
+}
+:global(.dark) .store .item[data-rarity='Épico'] {
+  --tile: #5e4400;
+  --mark: #ffe9ad;
+}
+.store .item > :not(.preview) {
+  margin-inline: 8px;
+}
+.store .preview {
+  position: relative;
+  display: grid;
+  height: 160px;
+  overflow: hidden;
+  place-content: center;
+  place-items: center;
+  border-radius: 20px;
+  background: var(--tile);
+}
+.store .preview :global(.ad-equipment-sprite) {
+  width: 96px;
+  height: 96px;
+  margin-top: 18px;
+  transition: transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.store .preview :global(.pixel-avatar) {
+  position: absolute;
+  bottom: -34px;
+  left: calc(50% - 120px);
+  width: 240px;
+  height: 240px !important;
+}
+.store .preview :global(.pixel-creature) {
+  width: 144px;
+  height: 144px;
+}
+.store .preview :global(.coin-pack-art) {
+  width: 116px;
+  height: 116px;
+}
+/* A shelf stands still: what is for sale should be easy to compare. */
+.store
+  .preview
+  :is(:global(.sprite-layer), :global(.sprite-creature), :global(.coin-pack-sparkle)) {
+  animation: none;
+}
+.store .preview :global(.has-fireflies)::before,
+.store .preview :global(.has-fireflies)::after {
+  animation: none;
+}
+.store .framed {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  overflow: hidden;
+  margin-top: 26px;
+  border: 6px solid #e5a800;
+  border-radius: 28px;
+  background: #ffd34f;
+}
+.store .framed :global(.pixel-avatar) {
+  bottom: -30px;
+  left: calc(50% - 96px);
+  width: 192px;
+  height: 192px !important;
+}
+.store .rarity,
+.store .worn {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  color: var(--mark);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.store .worn {
+  right: 8px;
+  left: auto;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--color-dd-text);
+  padding: 3px 10px 3px 8px;
+  color: var(--color-dd-bg);
+  font-size: 0.8125rem;
+}
+.store .item h3 {
+  margin: 14px 0 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.store .kind {
+  margin: 2px 0 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.store .bonus {
+  margin-top: 8px;
+  color: #0062c4;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+:global(.dark) .store .bonus {
+  color: #7cc0ff;
+}
+.store .description {
+  margin: 6px 0 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.store .amount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.store .amount svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ── Chunky keys, as in the quiz and in battle ── */
+.store .actions {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.store .key {
+  --side: #004a99;
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  border: 0;
+  border-radius: 16px;
+  background: #0062c4;
+  box-shadow: 0 5px 0 var(--side);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  opacity: 1;
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+.store .key[data-tone='quiet'],
+.store .key[data-tone='missing'] {
+  --side: color-mix(in srgb, var(--color-dd-text) 26%, var(--color-dd-surface));
+  background: var(--rail);
+  color: var(--color-dd-text);
+}
+.store .key svg {
+  width: 22px;
+  height: 22px;
+}
+.store .key:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--side);
+}
+.store .key:disabled {
+  opacity: 0.6;
+  transform: translateY(5px);
+  box-shadow: none;
+}
+.store .key[data-tone='missing'] {
+  opacity: 1;
+}
+.store .key[data-tone='missing'] svg {
+  filter: grayscale(1);
+}
+.store .missing {
+  color: var(--soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.store .question {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.store .cancel {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-dd-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .store .item:hover :global(.ad-equipment-sprite) {
+    transform: translateY(-8px);
+  }
+  .store .cancel:hover {
+    background: var(--rail);
+  }
+}
+
+/* ── What is being used in battle ── */
+.store .slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.store .slots li {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  border-radius: 28px;
+  background: var(--card);
+  padding: 20px 12px;
+  text-align: center;
+}
+.store .slotArt {
+  display: grid;
+}
+.store .slots li[data-empty] .slotArt {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.store .slotLabel {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.store .slots strong {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.store .slotEffect {
+  margin-top: 6px;
+  color: #0062c4;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+:global(.dark) .store .slotEffect {
+  color: #7cc0ff;
+}
+.store .odds {
+  margin: 14px 0 0;
+  color: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-bg));
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ── Ledger ── */
+.store .ledger {
+  margin: 16px 0 0;
+  border-radius: 28px;
+  background: var(--card);
+  padding: 8px 24px;
+  list-style: none;
+}
+.store .ledger li {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.store .ledger li + li {
+  border-top: 1px solid var(--rail);
+}
+.store .ledger span {
+  min-width: 0;
+}
+.store .ledger b {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.store .ledger small {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.store .ledger strong {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.store .ledger strong[data-in] {
+  color: #137333;
+}
+:global(.dark) .store .ledger strong[data-in] {
+  color: #6fdc8c;
+}
+
+@container (max-width: 560px) {
+  .store .stage {
+    min-height: 212px;
+    grid-template-columns: minmax(0, 1fr) 132px;
+    border-radius: 28px;
+  }
+  .store .stageText {
+    padding: 22px 0 22px 22px;
+  }
+  .store .stageActions {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 14px;
+  }
+  .store .stageActions button {
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 0.9375rem;
+  }
+  .store .floor::before {
+    right: 10px;
+    bottom: 26px;
+    width: 124px;
+    height: 38px;
+  }
+  .store .floor :global(.pixel-avatar) {
+    right: -72px;
+    bottom: -12px;
+    width: 288px;
+    height: 288px !important;
+  }
+  .store .pack svg {
+    width: 112px;
+    height: 112px;
+  }
+  .store .filters {
+    width: 100%;
+  }
+  .store .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .store .item {
+    border-radius: 24px;
+    padding: 8px 8px 14px;
+  }
+  .store .item > :not(.preview) {
+    margin-inline: 6px;
+  }
+  .store .preview {
+    height: 140px;
+    border-radius: 18px;
+  }
+  .store .preview :global(.pixel-avatar) {
+    bottom: -26px;
+    left: calc(50% - 96px);
+    width: 192px;
+    height: 192px !important;
+  }
+  .store .framed {
+    width: 96px;
+    height: 96px;
+  }
+  .store .framed :global(.pixel-avatar) {
+    bottom: -34px;
+  }
+  .store .worn {
+    padding: 3px 8px 3px 6px;
+  }
+  .store .item h3 {
+    font-size: 1.0625rem;
+  }
+  .store .slots {
+    gap: 8px;
+  }
+  .store .slots li {
+    border-radius: 22px;
+    padding: 16px 6px;
+  }
+  .store .ledger {
+    padding: 4px 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store :is(.key, .stageActions button, .preview :global(.ad-equipment-sprite)) {
+    transition: none;
+  }
+}

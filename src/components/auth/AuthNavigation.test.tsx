@@ -12,7 +12,10 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }),
 }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ isEnglish: false }) }));
-vi.mock('@/lib/supabase/env', () => ({ isSupabasePublicConfigured: () => true }));
+vi.mock('@/lib/supabase/env', () => ({
+  isSupabasePublicConfigured: () => true,
+  getSupabasePublicConfig: () => ({ url: 'https://auth.example', key: 'public-key' }),
+}));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: mocks }) }));
 vi.mock('@/components/auth/AuthHero', () => ({ default: () => null }));
 vi.mock('@/components/LanguageToggle', () => ({ default: () => null }));
@@ -80,6 +83,14 @@ describe('Authentication navigation', () => {
       '/api/auth/accounts',
       expect.objectContaining({ body: JSON.stringify({ action: 'save' }) })
     );
+  });
+
+  it('stays on the page and warns when the auth service does not answer', async () => {
+    mocks.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
+    render(<LoginPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar com Google' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/temporariamente indisponível/);
+    expect(mocks.signInWithOAuth).not.toHaveBeenCalled();
   });
 
   it('keeps the deep-link destination through immediate-session signup', async () => {

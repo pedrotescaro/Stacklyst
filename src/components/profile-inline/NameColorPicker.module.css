@@ -39,38 +39,37 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: 15px;
 }
 .sliderRow > span {
-  width: 64px;
+  width: 78px;
   flex-shrink: 0;
 }
 .range {
   appearance: none;
   flex: 1;
   min-width: 0;
-  height: 10px;
-  margin-block: 14px;
-  border: 1px solid #71767b;
+  height: 14px;
+  margin-block: 15px;
   border-radius: 999px;
   cursor: pointer;
   touch-action: pan-y;
 }
 .range::-webkit-slider-thumb {
   appearance: none;
-  width: 20px;
-  height: 20px;
-  border: 2px solid #fff;
+  width: 28px;
+  height: 28px;
+  border: 4px solid #fff;
   border-radius: 50%;
-  background: #111827;
+  background: #07142e;
   cursor: grab;
 }
 .range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 2px solid #fff;
+  width: 20px;
+  height: 20px;
+  border: 4px solid #fff;
   border-radius: 50%;
-  background: #111827;
+  background: #07142e;
   cursor: grab;
 }
 .hue {
@@ -82,16 +81,15 @@
 .hexField {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 8px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-dd-text) 9%, transparent);
 }
 .preview {
-  width: 20px;
-  height: 20px;
-  border: 1px solid #71767b;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
 }
 .hexField input {

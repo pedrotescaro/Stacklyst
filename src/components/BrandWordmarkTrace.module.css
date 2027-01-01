@@ -1,20 +1,30 @@
 /*
- * Clean load: every letter's outline is traced, then the letter fills up from
- * the bottom; letters follow each other left to right. Finishes in ~1.45s.
+ * Clean load: the robot appears, every letter is traced and fills up from the
+ * bottom, left to right, and the robot winks at the end. Finishes in ~1.45s.
  */
 .wordmark {
   --brand-color: #0083fe;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --stagger: 70ms;
   display: block;
-  aspect-ratio: 4234 / 804;
+  aspect-ratio: 3607 / 800;
   height: auto;
-  overflow: visible;
+  overflow: hidden;
   color: var(--brand-color);
 }
 
+.mark {
+  animation: mark-in 320ms ease-out both;
+}
+.open {
+  animation: swap-out 1ms 1240ms linear forwards;
+}
+.wink {
+  opacity: 0;
+  animation: swap-in 1ms 1240ms linear forwards;
+}
 .trace {
-  stroke-width: 16;
+  stroke-width: 14;
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -28,6 +38,21 @@
   animation: fill-up 520ms calc(260ms + var(--letter) * var(--stagger)) var(--ease) forwards;
 }
 
+@keyframes mark-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes swap-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes swap-in {
+  to {
+    opacity: 1;
+  }
+}
 @keyframes trace {
   to {
     stroke-dashoffset: 0;
@@ -46,8 +71,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trace,
-  .fill {
+  .fill,
+  .mark,
+  .open,
+  .wink {
     animation: none;
+  }
+  .open {
+    opacity: 0;
+  }
+  .wink {
+    opacity: 1;
   }
   .trace {
     stroke-opacity: 0;

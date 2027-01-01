@@ -8,10 +8,10 @@
   color: inherit;
 }
 .wordmark {
-  /* --reveal-size is the S height, capped like the other logos; the logo is 6.15 S wide. */
+  /* --reveal-size is the robot's height, capped like the other logos. */
   display: block;
   width: calc(
-    min(var(--reveal-size, 44px), clamp(28px, 5vw, 44px), (100vw - 48px) / 6.25) * 4234 / 688
+    min(var(--reveal-size, 44px), clamp(28px, 5vw, 44px), (100vw - 48px) / 4.6) * 3607 / 800
   );
   max-width: 100%;
 }

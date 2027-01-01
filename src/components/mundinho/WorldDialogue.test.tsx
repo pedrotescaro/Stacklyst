@@ -34,7 +34,7 @@ describe('Ada conversations', () => {
     const topics = [
       ['Quem é você?', ['Ada Lovelace', 'compor música']],
       ['Como enfrento os bugs?', ['Aproxime-se de uma criatura', 'Depurar', 'Leia a pergunta']],
-      ['Quero mudar meu visual.', ['Abra o editor', 'Salve as alterações']],
+      ['Quero mudar meu visual.', ['Abra o Armário', 'Salve as alterações']],
       ['O que há nesta clareira?', ['A placa tem', 'O buraco com escadaria', 'Titã do Vazio']],
     ] as const;
     for (const [question, pages] of topics) {

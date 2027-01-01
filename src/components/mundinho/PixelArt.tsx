@@ -193,32 +193,40 @@ export function AdaSprite({ assetBase = '/assets/mundinho' }: { assetBase?: stri
   );
 }
 
+/** Rows of `blue-creatures.png`, in the order the generator draws them. */
+const CREATURE_ROWS = [
+  'syntax-slime',
+  'blue-slime',
+  'ember',
+  'byte-bug',
+  'forest',
+  'null-ghost',
+  'iron-beetle',
+  'wild-ember',
+  'null-titan',
+];
+
 export function PixelCreature({
   kind = 'syntax-slime',
+  pose = 'idle',
   className = '',
 }: {
   color?: string;
   kind?: string;
+  /** What the enemy is doing; each pose has its own frames. */
+  pose?: 'idle' | 'attack' | 'hurt' | 'out';
   className?: string;
 }) {
-  const variant = { 'iron-beetle': 'byte-bug', 'wild-ember': 'ember', 'null-titan': 'null-ghost' }[
-    kind
-  ];
-  const row = Math.max(
-    0,
-    ['syntax-slime', 'blue-slime', 'ember', 'byte-bug', 'forest', 'null-ghost'].indexOf(
-      variant ?? kind
-    )
-  );
+  const row = Math.max(0, CREATURE_ROWS.indexOf(kind));
+  const motion = { idle: '', attack: 'is-attacking', hurt: 'is-hurt', out: 'is-out' }[pose];
   return (
     <span
       aria-hidden="true"
-      className={`pixel-creature sprite-creature ${className}`}
+      className={`pixel-creature sprite-creature ${motion} ${className}`}
       data-creature={kind}
       style={{
         backgroundImage: `url(${adventureAsset('blue-creatures.png', '/assets/mundinho')})`,
-        backgroundSize: '800% 600%',
-        backgroundPositionY: `${row * 20}%`,
+        backgroundPositionY: `${(row / (CREATURE_ROWS.length - 1)) * 100}%`,
       }}
     />
   );
@@ -230,7 +238,7 @@ export function Coin({ className = '' }: { className?: string }) {
       <circle cx="20" cy="21" r="17" fill="#8e5917" />
       <circle cx="20" cy="19" r="17" fill="#edaf25" />
       <circle cx="20" cy="19" r="13" fill="#ffda58" stroke="#ffe895" strokeWidth="2" />
-      <g transform="translate(12.2 11.8) scale(0.018)">
+      <g transform="translate(12.8 11.8) scale(0.018)">
         <path d={brandGeometry.path} fill="#b77b1b" />
       </g>
     </svg>

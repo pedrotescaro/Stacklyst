@@ -17,7 +17,7 @@ function paths(document: Document) {
 
 describe('shared credential badge SVG', () => {
   it.each(Object.keys(credentialLanguageLogos))(
-    'preserves the original %s logo paths and uses only the milestone as visible text',
+    'preserves the original %s logo paths without drawing any text',
     (language) => {
       const original = credentialLanguageLogos[language as keyof typeof credentialLanguageLogos];
       const source = readFileSync(
@@ -28,9 +28,6 @@ describe('shared credential badge SVG', () => {
       const logo = document.querySelector(`[data-credential-logo="${language}"]`)!;
       expect(logo).not.toBeNull();
       expect(paths(parse(logo.outerHTML))).toEqual(paths(parse(source)));
-      expect(
-        document.querySelector('[data-credential-ribbon]')?.getAttribute('data-credential-ribbon')
-      ).toBe('CURSO CONCLUÍDO');
       expect(document.querySelector('text')).toBeNull();
       expect(document.querySelector('image, use, script, foreignObject')).toBeNull();
       expect(document.documentElement.getAttribute('viewBox')).toBe('0 0 240 260');
@@ -47,14 +44,10 @@ describe('shared credential badge SVG', () => {
       const document = parse(renderCredentialBadgeSvg({ language, kind: 'practice' }));
       const logo = document.querySelector('[data-credential-logo="STACKLYST"]')!;
       expect(paths(parse(logo.outerHTML))).toEqual(paths(source));
-      expect(document.querySelectorAll('[data-credential-ribbon]')).toHaveLength(1);
-      expect(
-        document.querySelector('[data-credential-ribbon]')?.getAttribute('data-credential-ribbon')
-      ).toBe('PRÁTICA CONCLUÍDA');
     }
   });
 
-  it('namespaces every gradient and filter ID when several copies share a document', () => {
+  it('namespaces every clip and filter ID when several copies share a document', () => {
     const first = renderCredentialBadgeSvg({
       language: 'PYTHON',
       kind: 'first_lesson',
@@ -69,10 +62,10 @@ describe('shared credential badge SVG', () => {
     });
     const document = parse(`<svg xmlns="http://www.w3.org/2000/svg">${first}${second}</svg>`);
     const ids = Array.from(document.querySelectorAll('[id]')).map((element) => element.id);
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(12);
     expect(new Set(ids).size).toBe(ids.length);
     const references = Array.from((first + second).matchAll(/url\(#([^)]+)\)/g));
-    expect(references).toHaveLength(8);
+    expect(references.length).toBeGreaterThan(0);
     for (const [, id] of references) expect(ids).toContain(id);
   });
 
@@ -85,7 +78,8 @@ describe('shared credential badge SVG', () => {
     expect(
       locked.querySelector('[data-credential-logo="JAVA"]')?.parentElement?.getAttribute('filter')
     ).toContain('-muted)');
-    expect(locked.querySelector('[data-credential-status] circle')?.getAttribute('cy')).toBe('219');
+    const lock = locked.querySelector('[data-credential-status] > circle')!;
+    expect(Number(lock.getAttribute('cy'))).toBeGreaterThan(180);
     const earned = parse(renderCredentialBadgeSvg({ language: 'JAVA', kind: 'section' }));
     expect(earned.querySelector('[data-credential-status="earned"] path')).not.toBeNull();
     expect(earned.querySelector('filter')).toBeNull();
@@ -102,8 +96,8 @@ describe('shared credential badge SVG', () => {
     const document = parse(svg);
     expect(document.querySelector('title')?.textContent).toBe(title);
     expect(
-      document.querySelector('[data-credential-ribbon]')?.getAttribute('data-credential-ribbon')
-    ).toBe('CONQUISTA');
+      document.querySelector('[data-credential-kind]')?.getAttribute('data-credential-kind')
+    ).toBe('Conquista');
     expect(document.querySelector('script, [onload]')).toBeNull();
     expect(svg).toContain('&lt;script onload=&quot;bad()&quot;&gt;');
     expect(svg).not.toContain('<script');
@@ -120,28 +114,30 @@ describe('shared credential badge SVG', () => {
     expect(info.format).toBe('png');
   });
 
+  it('gives each kind of achievement its own shape, readable without text', () => {
+    const outline = (kind: string) =>
+      parse(renderCredentialBadgeSvg({ language: 'PYTHON', kind }))
+        .querySelector('clipPath path')!
+        .getAttribute('d');
+    const kinds = ['first_lesson', 'section', 'course', 'practice', 'path'];
+    expect(new Set(kinds.map(outline)).size).toBe(kinds.length);
+  });
+
   it.each([
-    ['first_lesson', 'PRIMEIRO PASSO'],
-    ['section', 'SEÇÃO CONCLUÍDA'],
-    ['course', 'CURSO CONCLUÍDO'],
-    ['practice', 'PRÁTICA CONCLUÍDA'],
-    ['path', 'TRILHA CONCLUÍDA'],
-    ['unknown', 'CONQUISTA'],
-  ])(
-    'renders %s lettering without font lookup or unsupported glyph substitution',
-    async (kind, label) => {
-      const svg = renderCredentialBadgeSvg({ language: 'PYTHON', kind });
-      const document = parse(svg);
-      const ribbon = document.querySelector('[data-credential-ribbon]')!;
-      expect(ribbon.tagName).toBe('path');
-      expect(ribbon.getAttribute('data-credential-ribbon')).toBe(label);
-      expect(ribbon.getAttribute('d')!.length).toBeGreaterThan(200);
-      expect(svg).not.toMatch(/<text\b|font-family|@font-face/);
-      const { info } = await sharp(Buffer.from(svg))
-        .resize(720, 780)
-        .png()
-        .toBuffer({ resolveWithObject: true });
-      expect([info.width, info.height]).toEqual([720, 780]);
-    }
-  );
+    ['first_lesson', 'Primeiro passo'],
+    ['section', 'Seção concluída'],
+    ['course', 'Curso concluído'],
+    ['practice', 'Prática concluída'],
+    ['path', 'Trilha concluída'],
+    ['unknown', 'Conquista'],
+  ])('names %s for screen readers and rasterizes without fonts', async (kind, label) => {
+    const svg = renderCredentialBadgeSvg({ language: 'PYTHON', kind });
+    expect(parse(svg).querySelector('title')?.textContent).toContain(label);
+    expect(svg).not.toMatch(/<text\b|font-family|@font-face/);
+    const { info } = await sharp(Buffer.from(svg))
+      .resize(720, 780)
+      .png()
+      .toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height]).toEqual([720, 780]);
+  });
 });

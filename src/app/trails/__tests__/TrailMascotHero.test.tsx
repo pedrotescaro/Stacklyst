@@ -3,7 +3,6 @@ import { useRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { TrailMascot } from '@/app/trails/TrailMascot';
 import { TrailMascotAvatarProvider } from '@/app/trails/trailMascotAvatar';
-import { readTrailMascotAvatar } from '@/app/trails/readTrailMascotAvatar';
 import { DEFAULT_AVATAR } from '@/lib/mundinho/types';
 
 function Trail() {
@@ -34,11 +33,5 @@ describe('Trail mascot hero', () => {
     expect(idleBody).not.toHaveAttribute('data-standby');
     // The walking sheet is mounted too, ready for the first step.
     expect(mascot.querySelector('[data-layer="body"][data-pose="walk"]')).not.toBeNull();
-  });
-
-  it('fills fields missing from older saved avatars with defaults', () => {
-    expect(readTrailMascotAvatar({ skin: 4 })).toEqual({ ...DEFAULT_AVATAR, skin: 4 });
-    expect(readTrailMascotAvatar(null)).toEqual(DEFAULT_AVATAR);
-    expect(readTrailMascotAvatar(['x'])).toEqual(DEFAULT_AVATAR);
   });
 });

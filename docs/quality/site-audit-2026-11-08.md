@@ -130,7 +130,7 @@ A arte compartilhada usava `<text>` dentro do SVG que o servidor rasteriza. A co
 
 Foi acrescentado um gerador reproduzível, com validação de glifos, largura e modo `--check`. As seis legendas foram testadas. O mesmo certificado foi regenerado, seu hash de integridade foi validado e o PDF foi renderizado com Poppler. A badge também produziu PNGs idênticos em processos com fontes normais e com configuração Fontconfig vazia.
 
-Arquivos: [renderizador](../../src/lib/credentials/badge-art.ts#L140), [contornos gerados](../../src/lib/credentials/badge-lettering.ts#L1), [gerador](../../scripts/build-credential-badge-lettering.mjs#L1).
+Arquivos: [renderizador](../../src/lib/credentials/badge-art.ts#L140), contornos gerados (`badge-lettering.ts`) e gerador (`build-credential-badge-lettering.mjs`), removidos depois com a fita das badges.
 
 ### Consulta vazia nos testes de busca
 
@@ -160,4 +160,3 @@ Todos os oito problemas identificados na auditoria foram corrigidos e validados:
 - **A06 (Filtros de vagas inválidos):** Parâmetros de consulta (`level`, `modality`, `contract`, `status`) validados via Zod na rota `/api/jobs`, rejeitando valores desconhecidos com HTTP 400.
 - **A07 (Expiração de vagas):** Verificação de `expires_at` integrada à listagem pública e ao envio de candidatura, rejeitando candidaturas para vagas vencidas com código `JOB_CLOSED` (HTTP 409).
 - **A08 (Disparo do CI):** Configurado evento `push: branches: [main]` no workflow `.github/workflows/ci.yml`.
-

@@ -22,13 +22,8 @@ describe('FeedEngagementCard', () => {
     expect(screen.getByLabelText('Atividade semanal')).toBeInTheDocument();
     expect(screen.getByLabelText('domingo: 1 atividade concluída')).toBeInTheDocument();
     expect(screen.getByLabelText('terça-feira: 3 atividades concluídas, hoje')).toBeInTheDocument();
-    expect(screen.getByText('Ofensiva garantida por hoje.')).toBeInTheDocument();
-    expect(screen.getByText('Continue assim!')).toHaveClass('block', 'whitespace-nowrap');
-    expect(screen.getByText('Ritmo Stacklyst')).toHaveClass('bg-blue-500');
-    expect(screen.getByTestId('feed-streak-flame')).toHaveClass(
-      'bg-orange-500/15',
-      'text-orange-400'
-    );
+    expect(screen.getByText('Garantida por hoje. Continue assim!')).toBeInTheDocument();
+    expect(screen.getByTestId('streak-flame')).toHaveAttribute('data-active', 'true');
   });
 
   it('orienta o usuário quando ainda não houve atividade hoje', () => {
@@ -43,9 +38,10 @@ describe('FeedEngagementCard', () => {
 
     expect(screen.getByRole('heading', { name: '1 dia de ofensiva' })).toBeInTheDocument();
     expect(
-      screen.getByText('Faça uma atividade hoje pra aumentar a sua ofensiva!')
+      screen.getByText('Faça uma atividade hoje para aumentar sua ofensiva!')
     ).toBeInTheDocument();
     expect(screen.getByLabelText('sexta-feira: sem atividade, hoje')).toBeInTheDocument();
+    expect(screen.getByTestId('streak-flame')).toHaveAttribute('data-active', 'false');
   });
 
   it('preenche os sete dias representados por uma ofensiva de sete dias', () => {
@@ -73,7 +69,6 @@ describe('FeedEngagementCard', () => {
     );
 
     expect(screen.getAllByLabelText(/dia da ofensiva/)).toHaveLength(7);
-    expect(screen.getByText('Ofensiva garantida por hoje.')).toBeInTheDocument();
-    expect(screen.getByText('Continue assim!')).toHaveClass('block', 'whitespace-nowrap');
+    expect(screen.getByText('Garantida por hoje. Continue assim!')).toBeInTheDocument();
   });
 });

@@ -1,9 +1,11 @@
 'use client';
 
 import { useMemo, useState, type CSSProperties } from 'react';
-import { Check, Layers, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import type { LessonStep } from '@/lib/lessons/types';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
+import { StepPrompt } from '../StepPrompt';
+import styles from '../LessonStep.module.css';
 
 interface MatchingPairsStepProps {
   step: LessonStep;
@@ -93,108 +95,66 @@ export function MatchingPairsStep({
     else setSelectedRight(right === selectedRight ? null : right);
   };
 
-  const baseCard =
-    'relative w-full flex items-center justify-between gap-2 rounded-2xl border-2 p-3.5 text-left font-semibold text-base transition-all duration-150 dd-focus-ring min-h-[56px] ';
-
-  const badge = (number: number, color: string) => (
-    <span
-      aria-hidden="true"
-      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black text-black"
-      style={{ background: color }}
-    >
-      {number}
-    </span>
-  );
-
-  const linkedStyle = (color: string): CSSProperties => ({
-    borderColor: color,
-    background: `color-mix(in srgb, ${color} 14%, transparent)`,
+  /** Look of one side of a pair: free, picked, linked or checked. */
+  const keyProps = (picked: boolean, owner: string | undefined, right: boolean) => ({
+    'aria-pressed': picked,
+    'data-result': answered ? (right ? 'right' : 'wrong') : undefined,
+    'data-linked': (!answered && owner !== undefined) || undefined,
+    style: owner ? ({ '--pair': colorOf(owner) } as CSSProperties) : undefined,
+    className: styles.key,
   });
+  const mark = (owner: string | undefined, right: boolean) =>
+    answered ? (
+      right ? (
+        <Check aria-hidden="true" />
+      ) : (
+        <X aria-hidden="true" />
+      )
+    ) : (
+      owner && (
+        <span aria-hidden="true" className={styles.pairNumber}>
+          {linkOrder.indexOf(owner) + 1}
+        </span>
+      )
+    );
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-6 animate-fade-in font-sans">
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-500/10 text-purple-500 border border-purple-500/20">
-          <Layers className="h-6 w-6" />
-        </div>
+    <div className={styles.step}>
+      <StepPrompt
+        title={step.title || text('Combine os pares', 'Match the pairs')}
+        instruction={
+          step.instruction ||
+          text(
+            'Toque em um item da esquerda e depois no par dele à direita.',
+            'Tap an item on the left and then its match on the right.'
+          )
+        }
+      />
+      <div className={styles.pairs}>
         <div>
-          <h2 className="text-xl font-bold leading-snug text-dd-text">
-            {step.title || text('Combine os Pares', 'Match the Pairs')}
-          </h2>
-          <p className="text-base text-dd-muted leading-relaxed">
-            {step.instruction ||
-              text(
-                'Toque em um item da esquerda e depois no seu par correspondente à direita',
-                'Tap an item on the left and then its matching pair on the right'
-              )}
-          </p>
-          {!answered && (
-            <p className="mt-1 text-sm text-dd-muted">
-              {text(
-                'Cada par ganha a mesma cor e número dos dois lados. Toque de novo para desfazer.',
-                'Each pair gets the same color and number on both sides. Tap again to undo.'
-              )}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 pt-2">
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-dd-muted px-1">
-            {text('Conceito / Termo', 'Concept / Term')}
-          </p>
           {pairs.map((pair) => {
             const chosen = matchedPairs[pair.left];
-            const linked = Boolean(chosen);
-            const isSelected = selectedLeft === pair.left;
             const right = answered && chosen === expectedFor.get(pair.left);
-            const wrong = answered && linked && !right;
-            const color = colorOf(pair.left);
-            let classes = baseCard;
-            let style: CSSProperties | undefined;
-            if (answered) {
-              classes += right
-                ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300 '
-                : 'border-rose-500 bg-rose-500/15 text-rose-300 ';
-            } else if (linked) {
-              classes += 'text-dd-text cursor-pointer ';
-              style = linkedStyle(color);
-            } else if (isSelected) {
-              classes +=
-                'border-purple-500 bg-purple-500/15 text-purple-300 scale-[1.02] ring-2 ring-purple-500/30 cursor-pointer';
-            } else {
-              classes +=
-                'border-dd-border bg-dd-bg hover:border-purple-500/40 hover:bg-dd-surface text-dd-text cursor-pointer';
-            }
+            const picked = selectedLeft === pair.left;
             return (
               <div key={pair.id}>
                 <button
                   type="button"
                   disabled={disabled}
-                  aria-pressed={isSelected}
+                  data-mono=""
                   aria-label={
-                    linked
+                    chosen
                       ? `${pair.left} ↔ ${chosen}`
-                      : `${pair.left}${isSelected ? text(' (selecionado)', ' (selected)') : ''}`
+                      : `${pair.left}${picked ? text(' (selecionado)', ' (selected)') : ''}`
                   }
                   onClick={() => handleLeftClick(pair.left)}
-                  className={classes}
-                  style={style}
+                  {...keyProps(picked, chosen ? pair.left : undefined, right)}
                 >
-                  <span className="min-w-0 break-words font-mono">{pair.left}</span>
-                  {answered ? (
-                    right ? (
-                      <Check className="h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
-                    ) : (
-                      <X className="h-5 w-5 shrink-0 text-rose-400" aria-hidden="true" />
-                    )
-                  ) : (
-                    linked && badge(linkOrder.indexOf(pair.left) + 1, color)
-                  )}
+                  <span>{pair.left}</span>
+                  {mark(chosen ? pair.left : undefined, right)}
                 </button>
-                {wrong && (
-                  <p className="mt-1 px-1 text-xs text-dd-muted">
+                {answered && chosen && !right && (
+                  <p className={styles.fix}>
                     {text('Certo:', 'Correct:')} {expectedFor.get(pair.left)}
                   </p>
                 )}
@@ -202,46 +162,20 @@ export function MatchingPairsStep({
             );
           })}
         </div>
-
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-dd-muted px-1">
-            {text('Correspondência', 'Match')}
-          </p>
+        <div>
           {shuffledRights.map((rightText) => {
             const owner = linkOrder.find((left) => matchedPairs[left] === rightText);
-            const isSelected = selectedRight === rightText;
-            const color = owner ? colorOf(owner) : '';
             const right = answered && owner !== undefined && expectedFor.get(owner) === rightText;
-            let classes = baseCard;
-            let style: CSSProperties | undefined;
-            if (answered) {
-              classes += right
-                ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300 '
-                : 'border-rose-500/70 bg-rose-500/10 text-rose-300 ';
-            } else if (owner) {
-              classes += 'text-dd-text cursor-pointer ';
-              style = linkedStyle(color);
-            } else if (isSelected) {
-              classes +=
-                'border-purple-500 bg-purple-500/15 text-purple-300 scale-[1.02] ring-2 ring-purple-500/30 cursor-pointer';
-            } else {
-              classes +=
-                'border-dd-border bg-dd-bg hover:border-purple-500/40 hover:bg-dd-surface text-dd-text cursor-pointer';
-            }
             return (
               <button
                 key={rightText}
                 type="button"
                 disabled={disabled}
-                aria-pressed={isSelected}
                 onClick={() => handleRightClick(rightText)}
-                className={classes}
-                style={style}
+                {...keyProps(selectedRight === rightText, owner, right)}
               >
-                <span className="min-w-0 break-words text-base font-medium leading-snug">
-                  {rightText}
-                </span>
-                {!answered && owner && badge(linkOrder.indexOf(owner) + 1, color)}
+                <span>{rightText}</span>
+                {mark(owner, right)}
               </button>
             );
           })}

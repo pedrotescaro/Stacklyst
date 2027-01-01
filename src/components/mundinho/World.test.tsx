@@ -94,7 +94,7 @@ describe('World keyboard ownership', () => {
         avatar={DEFAULT_AVATAR}
         assetBase="/assets/mundinho"
         username="Jogador"
-        initialPosition={{ x: 350, y: 398 }}
+        initialPosition={{ x: 396, y: 293 }}
         onPositionChange={savePosition}
         onEncounter={() => {}}
         onChest={async () => ({ awarded: false, reward: 0 })}
@@ -308,13 +308,13 @@ describe('World keyboard ownership', () => {
   it('opens the concealed rift independently of multiplayer', () => {
     const boss = vi.fn(),
       arena = vi.fn();
-    expect(canWalk(126, 566)).toBe(true);
+    expect(canWalk(162, 630)).toBe(true);
     render(
       <World
         avatar={DEFAULT_AVATAR}
         assetBase="/assets/mundinho"
         username="Jogador"
-        initialPosition={{ x: 126, y: 566 }}
+        initialPosition={{ x: 162, y: 630 }}
         onEncounter={() => {}}
         onChest={async () => ({ awarded: false, reward: 0 })}
         onPortal={arena}
@@ -439,7 +439,7 @@ describe('Daily clearing chest', () => {
     avatar: DEFAULT_AVATAR,
     assetBase: '/assets/mundinho',
     username: 'Jogador',
-    initialPosition: { x: 350, y: 435 },
+    initialPosition: { x: 396, y: 330 },
     onEncounter: () => {},
     chestDay: '2026-11-02',
   };

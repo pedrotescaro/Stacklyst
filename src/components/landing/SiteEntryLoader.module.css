@@ -15,7 +15,7 @@
   pointer-events: none;
 }
 
-/* Same footprint as before: S about 31–47px tall, never wider than the screen. */
+/* The robot is about 42–64px tall and the logo never wider than the screen. */
 .brand {
   width: min(clamp(191px, 35.7vw, 289px), calc(100vw - 48px));
 }

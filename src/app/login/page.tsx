@@ -2,25 +2,24 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { BrandLogo } from '@/components/BrandLogo';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { isSupabasePublicConfigured } from '@/lib/supabase/env';
+import { isTemporaryAuthFailure } from '@/lib/supabase/auth-errors';
+import { isAuthReachable } from '@/lib/supabase/reachable';
 import { getAuthReturnPath, RECOVERY_LOGIN_EMAIL_KEY } from '@/lib/auth-redirect';
 import { OAUTH_PROVIDER_LABELS, type OAuthProvider } from '@/lib/supabase/oauth';
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import AuthHero from '@/components/auth/AuthHero';
-import { DiscordIcon, GitHubIcon, GoogleIcon } from '@/components/auth/OAuthProviderIcons';
-import LanguageToggle from '@/components/LanguageToggle';
+import { Field, OAuthButtons, PasswordField } from '@/components/auth/AuthFields';
+import { AuthShell } from '@/components/auth/AuthShell';
+import styles from '@/components/auth/Auth.module.css';
 import { useLanguage } from '@/contexts/LanguageContext';
-import styles from './login.module.css';
 
 export default function LoginPage() {
   const router = useRouter();
   const { isEnglish } = useLanguage();
   const copy = isEnglish
     ? {
-        backHome: 'Back to home',
+        line: 'Good to see you.',
         heading: 'Log in to your account',
         subtitle: 'Continue your journey in the community',
         google: 'Sign in with Google',
@@ -46,7 +45,7 @@ export default function LoginPage() {
         signInError: 'An error occurred while signing in. Please try again.',
       }
     : {
-        backHome: 'Voltar para a página inicial',
+        line: 'Que bom te ver.',
         heading: 'Entre na sua conta',
         subtitle: 'Continue sua jornada na comunidade',
         google: 'Entrar com Google',
@@ -74,7 +73,8 @@ export default function LoginPage() {
       };
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [focused, setFocused] = useState<'email' | 'password' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isAddAccount, setIsAddAccount] = useState(false);
@@ -145,6 +145,10 @@ export default function LoginPage() {
     if (!checkSupabaseConfig()) return;
 
     try {
+      if (!(await isAuthReachable())) {
+        setError(copy.configError);
+        return;
+      }
       if (!(await preserveCurrentAccount())) return;
       if (new URLSearchParams(window.location.search).get('addAccount') === '1') {
         sessionStorage.removeItem('stacklyst_user');
@@ -198,6 +202,8 @@ export default function LoginPage() {
           displayError = copy.invalidCredentials;
         } else if (loginError.message?.toLowerCase().includes('email not confirmed')) {
           displayError = copy.emailNotConfirmed;
+        } else if (isTemporaryAuthFailure(loginError)) {
+          displayError = copy.configError;
         }
         setError(displayError);
         setLoading(false);
@@ -219,207 +225,111 @@ export default function LoginPage() {
     }
   };
 
+  // The robot looks away while a hidden password is typed.
+  const mood = loading
+    ? 'effort'
+    : focused === 'password'
+      ? passwordVisible
+        ? 'prompt'
+        : 'sleep'
+      : focused === 'email'
+        ? 'idle'
+        : error
+          ? 'oops'
+          : 'prompt';
+
   return (
-    <main className="min-h-svh bg-black font-sans text-white antialiased">
-      <div className="grid min-h-svh w-full lg:grid-cols-[53%_47%]">
-        <AuthHero />
+    <AuthShell
+      page="login"
+      title={
+        isAddAccount
+          ? isEnglish
+            ? 'Add an existing account'
+            : 'Adicionar uma conta existente'
+          : copy.heading
+      }
+      description={
+        isAddAccount
+          ? isEnglish
+            ? 'Log in with another account to switch between them anytime'
+            : 'Entre com outra conta para alternar entre elas a qualquer momento'
+          : copy.subtitle
+      }
+      line={copy.line}
+      mood={mood}
+      reading={focused === 'email' ? Math.min(1, email.length / 32) : null}
+      done={[email.includes('@'), password.length > 0]}
+    >
+      {error && (
+        <div role="alert" className={styles.alert}>
+          {error}
+        </div>
+      )}
 
-        <section
-          className={[
-            styles.formPanel,
-            'relative flex min-h-svh flex-col items-center justify-start px-4 py-4 sm:px-8 sm:py-6 lg:justify-center lg:py-[10vh] lg:px-[clamp(3rem,5.4vw,4rem)]',
-          ].join(' ')}
-        >
-          {/* Top navigation bar */}
-          <header className="relative flex w-full max-w-[466px] lg:max-w-none items-center justify-between mb-6 sm:mb-8 lg:absolute lg:top-8 lg:inset-x-0 lg:px-8 lg:mb-0 lg:pointer-events-none">
-            {/* Seta para voltar para a landing page */}
-            <Link
-              href="/landing"
-              aria-label={copy.backHome}
-              title={copy.backHome}
-              className="group z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-[#1a1a1a] text-zinc-400 transition-all duration-200 hover:border-white/20 hover:bg-[#222] hover:text-white lg:pointer-events-auto"
-            >
-              <ArrowLeft className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-0.5" />
+      <OAuthButtons
+        labels={{ google: copy.google, github: copy.github, discord: copy.discord }}
+        or={copy.emailContinue}
+        onSelect={handleOAuthLogin}
+      />
+
+      <form onSubmit={handleLogin} className={styles.fields}>
+        <Field
+          id="email"
+          name="username"
+          type="email"
+          label={copy.email}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          onFocus={() => setFocused('email')}
+          onBlur={() => setFocused(null)}
+          required
+          autoComplete="username"
+          placeholder={copy.emailPlaceholder}
+        />
+        <PasswordField
+          id="password"
+          name="password"
+          label={copy.password}
+          aside={
+            <Link href="/forgot-password" className={styles.link}>
+              {isEnglish ? 'Forgot password?' : 'Esqueci minha senha'}
             </Link>
+          }
+          show={copy.showPassword}
+          hide={copy.hidePassword}
+          onVisibleChange={setPasswordVisible}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          onFocus={() => setFocused('password')}
+          onBlur={() => setFocused(null)}
+          required
+          autoComplete="current-password"
+          placeholder={copy.passwordPlaceholder}
+        />
+        <button type="submit" disabled={loading} className={styles.submit}>
+          {loading ? copy.signingIn : copy.signIn}
+        </button>
+      </form>
 
-            {/* Logo centralizado no mobile e tablet (< lg) */}
-            <div className="absolute inset-x-0 flex items-center justify-center pointer-events-none lg:hidden">
-              <Link
-                href="/landing"
-                className="pointer-events-auto inline-flex items-center gap-2.5 transition-opacity hover:opacity-85"
-              >
-                <BrandLogo size={28} />
-              </Link>
-            </div>
-
-            {/* Seletor de idioma */}
-            <div className="z-10 flex items-center lg:pointer-events-auto">
-              <LanguageToggle />
-            </div>
-          </header>
-
-          <div className="w-full max-w-[466px] my-auto lg:my-0 pb-6 lg:pb-0">
-            <header className="text-center">
-              <h2 className="text-2xl sm:text-[28px] font-semibold leading-tight tracking-[-0.045em] text-white">
-                {isAddAccount
-                  ? isEnglish
-                    ? 'Add an existing account'
-                    : 'Adicionar uma conta existente'
-                  : copy.heading}
-              </h2>
-              <p className="mt-2 sm:mt-3 text-sm sm:text-[15px] leading-6 text-zinc-300">
-                {isAddAccount
-                  ? isEnglish
-                    ? 'Log in with another account to switch between them anytime'
-                    : 'Entre com outra conta para alternar entre elas a qualquer momento'
-                  : copy.subtitle}
-              </p>
-            </header>
-
-            {error && (
-              <div
-                role="alert"
-                className="mt-6 rounded-lg border border-rose-400/25 bg-rose-400/[0.08] px-4 py-3 text-sm leading-5 text-rose-200"
-              >
-                {error}
-              </div>
-            )}
-
-            <div className="mt-8 sm:mt-10 grid grid-cols-3 gap-2.5 sm:gap-3">
-              <button
-                type="button"
-                aria-label={copy.google}
-                onClick={() => handleOAuthLogin('google')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-2 text-xs font-medium text-white/90 transition-all hover:border-[#4285F4]/50 hover:bg-[#222] cursor-pointer"
-              >
-                <GoogleIcon className="h-4 w-4 shrink-0" />
-                <span className="truncate">Google</span>
-              </button>
-
-              <button
-                type="button"
-                aria-label={copy.github}
-                onClick={() => handleOAuthLogin('github')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-2 text-xs font-medium text-white/90 transition-all hover:border-white/25 hover:bg-[#222] cursor-pointer"
-              >
-                <GitHubIcon className="h-4 w-4 shrink-0" />
-                <span className="truncate">GitHub</span>
-              </button>
-
-              <button
-                type="button"
-                aria-label={copy.discord}
-                onClick={() => handleOAuthLogin('discord')}
-                className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-2 text-xs font-medium text-white/90 transition-all hover:border-[#5865F2]/50 hover:bg-[#222] cursor-pointer"
-              >
-                <DiscordIcon className="h-4 w-4 shrink-0 text-[#5865F2]" />
-                <span className="truncate">Discord</span>
-              </button>
-            </div>
-
-            <div className="relative my-6 sm:my-7">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-white/[0.08]" />
-              </div>
-              <div className="relative flex justify-center">
-                <span className="bg-black px-4 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                  {copy.emailContinue}
-                </span>
-              </div>
-            </div>
-
-            <form onSubmit={handleLogin} className="space-y-4 sm:space-y-5">
-              <div>
-                <label
-                  className="mb-1.5 block text-xs sm:text-[13px] font-medium text-white"
-                  htmlFor="email"
-                >
-                  {copy.email}
-                </label>
-                <input
-                  id="email"
-                  name="username"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                  autoComplete="username"
-                  className="h-11 sm:h-[49px] w-full rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 hover:border-white/15 focus:border-[#469cff]"
-                  placeholder={copy.emailPlaceholder}
-                />
-              </div>
-
-              <div>
-                <label
-                  className="mb-1.5 block text-xs sm:text-[13px] font-medium text-white"
-                  htmlFor="password"
-                >
-                  {copy.password}
-                </label>
-                <div className="relative">
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
-                    autoComplete="current-password"
-                    className="h-11 sm:h-[49px] w-full rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-4 pr-12 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 hover:border-white/15 focus:border-[#469cff]"
-                    placeholder={copy.passwordPlaceholder}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((current) => !current)}
-                    aria-label={showPassword ? copy.hidePassword : copy.showPassword}
-                    aria-pressed={showPassword}
-                    className="absolute right-1.5 top-1/2 flex size-8 sm:size-9 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-                <Link
-                  href="/forgot-password"
-                  className="py-2 text-blue-300 underline-offset-4 hover:underline"
-                >
-                  {isEnglish ? 'Forgot password?' : 'Esqueci minha senha'}
-                </Link>
-                <Link
-                  href="/check-email"
-                  className="py-2 text-zinc-300 underline-offset-4 hover:underline"
-                >
-                  {isEnglish ? 'Resend confirmation' : 'Reenviar confirmação'}
-                </Link>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex h-11 sm:h-[49px] w-full items-center justify-center rounded-lg bg-[#f1f1f3] text-sm font-semibold text-black transition-colors hover:bg-white disabled:cursor-wait disabled:opacity-60 cursor-pointer"
-              >
-                {loading ? copy.signingIn : copy.signIn}
-              </button>
-            </form>
-
-            <p className="mt-6 sm:mt-8 text-center text-xs text-zinc-300">
-              {copy.noAccount}{' '}
-              <Link
-                href={
-                  returnPath === '/feed'
-                    ? '/register'
-                    : `/register?${new URLSearchParams({ next: returnPath })}`
-                }
-                className="font-semibold text-white hover:underline"
-              >
-                {copy.createAccount}
-              </Link>
-            </p>
-          </div>
-        </section>
-      </div>
-    </main>
+      <p className={styles.after}>
+        {copy.noAccount}
+        <Link
+          href={
+            returnPath === '/feed'
+              ? '/register'
+              : `/register?${new URLSearchParams({ next: returnPath })}`
+          }
+          className={styles.link}
+        >
+          {copy.createAccount}
+        </Link>
+      </p>
+      <p className={styles.after} data-tight>
+        {isEnglish ? 'Did not get the email?' : 'Não recebeu o e-mail?'}
+        <Link href="/check-email" className={styles.link}>
+          {isEnglish ? 'Resend confirmation' : 'Reenviar confirmação'}
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

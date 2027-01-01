@@ -1,0 +1,18 @@
+.sheet {
+  position: relative;
+}
+/* A real box, not padding: a sticky element never moves into its parent's padding. */
+.sheet[data-held='true']::after {
+  display: block;
+  height: 100vh;
+  height: 100svh;
+  content: '';
+}
+.sheet[data-held='true'] + .sheet {
+  margin-top: -100vh;
+  margin-top: -100svh;
+}
+/* `clip`, not `hidden`: the scenes inside still need to stick to the page. */
+.body {
+  overflow: clip;
+}

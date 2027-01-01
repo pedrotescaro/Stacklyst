@@ -42,8 +42,8 @@ export type Item = {
 export const ITEMS: Item[] = [
   {
     id: 'red-jacket',
-    name: 'Jaqueta da alvorada',
-    description: 'Vermelho de quem começa uma aventura.',
+    name: 'Casaco florestal',
+    description: 'Verde de quem começa uma aventura.',
     price: 200,
     category: 'outfit',
     value: 3,
@@ -51,7 +51,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: 'blue-hoodie',
-    name: 'Moletom de nuvens',
+    name: 'Suéter carmim',
     description: 'Conforto para explorar novas ideias.',
     price: 300,
     category: 'outfit',
@@ -60,8 +60,8 @@ export const ITEMS: Item[] = [
   },
   {
     id: 'tech-jacket',
-    name: 'Jaqueta do compilador',
-    description: 'Detalhes em verde de terminal.',
+    name: 'Traje dourado',
+    description: 'Dourado para comemorar o que você construiu.',
     price: 500,
     category: 'outfit',
     value: 5,
@@ -116,14 +116,14 @@ export const ITEMS: Item[] = [
 export const CHECKIN_REWARDS = [10, 15, 20, 25, 30, 35, 40];
 export const CREATURES = [
   { id: 'syntax-slime', name: 'Gosma de sintaxe', color: '#85cc4b', level: 1, x: 300, y: 270 },
-  { id: 'blue-slime', name: 'Gota de lógica', color: '#53bce7', level: 2, x: 680, y: 450 },
-  { id: 'ember', name: 'Faísca recursiva', color: '#f39a42', level: 3, x: 820, y: 350 },
-  { id: 'byte-bug', name: 'Besouro de bits', color: '#b39be8', level: 2, x: 290, y: 510 },
-  { id: 'forest', name: 'Broto booleano', color: '#4dbb8b', level: 1, x: 420, y: 180 },
-  { id: 'null-ghost', name: 'Sombra do nulo', color: '#a7b6cc', level: 3, x: 580, y: 620 },
-  { id: 'iron-beetle', name: 'Sentinela de ferro', color: '#b39be8', level: 4, x: 770, y: 510 },
-  { id: 'wild-ember', name: 'Chama indomável', color: '#f39a42', level: 5, x: 800, y: 260 },
-  { id: 'null-titan', name: 'Titã do vazio', color: '#a7b6cc', level: 10, x: 540, y: 130 },
+  { id: 'blue-slime', name: 'Gota de lógica', color: '#53bce7', level: 2, x: 656, y: 436 },
+  { id: 'ember', name: 'Faísca recursiva', color: '#f39a42', level: 3, x: 820, y: 452 },
+  { id: 'byte-bug', name: 'Besouro de bits', color: '#b39be8', level: 2, x: 300, y: 510 },
+  { id: 'forest', name: 'Broto booleano', color: '#4dbb8b', level: 1, x: 390, y: 218 },
+  { id: 'null-ghost', name: 'Sombra do nulo', color: '#a7b6cc', level: 3, x: 590, y: 630 },
+  { id: 'iron-beetle', name: 'Sentinela de ferro', color: '#b39be8', level: 4, x: 470, y: 636 },
+  { id: 'wild-ember', name: 'Chama indomável', color: '#f39a42', level: 5, x: 860, y: 322 },
+  { id: 'null-titan', name: 'Titã do vazio', color: '#a7b6cc', level: 10, x: 462, y: 124 },
 ];
 export type CodeAction =
   | 'coletar'

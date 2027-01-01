@@ -1,0 +1,330 @@
+.journey {
+  height: 440vh;
+  height: 440svh;
+  background: #000;
+}
+.journey[data-flooded='true'] {
+  background: var(--home-blue);
+}
+.sticky {
+  position: sticky;
+  top: 0;
+}
+.stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+.flood {
+  position: absolute;
+  inset: 0;
+  background: var(--home-blue);
+}
+
+/* ── Opening ── */
+.hero {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: max(48px, calc((100% - 1240px) / 2));
+  width: min(52%, 640px);
+  translate: 0 -46%;
+}
+.title {
+  font-size: clamp(3rem, 6.1vw, 5.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.title span {
+  display: block;
+  white-space: nowrap;
+}
+.lead {
+  max-width: 34ch;
+  margin-top: 28px;
+  color: #c9d1dc;
+  font-size: clamp(1.0625rem, 1.45vw, 1.3125rem);
+  line-height: 1.5;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 36px;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 28px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
+}
+.primary {
+  background: #fff;
+  color: #000;
+}
+.secondary {
+  color: #fff;
+}
+.primary:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .primary:hover {
+    background: #dbe8f7;
+  }
+  .secondary:hover {
+    background: #16181c;
+  }
+}
+
+/* ── Trail ── */
+.trailCopy {
+  position: absolute;
+  z-index: 2;
+  top: clamp(104px, 15vh, 150px);
+  right: max(48px, calc((100% - 1240px) / 2));
+  left: max(48px, calc((100% - 1240px) / 2));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+}
+.trailTitle {
+  max-width: 11ch;
+  font-size: clamp(2.5rem, min(5.2vw, 9.4vh), 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.total {
+  flex-shrink: 0;
+  color: var(--home-ink);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.total strong {
+  color: #fff;
+  font-size: clamp(2.5rem, min(5.2vw, 9.4vh), 4.75rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pathBase,
+.pathDone {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 14;
+}
+.pathBase {
+  stroke: #006ad0;
+}
+.pathDone {
+  stroke: #fff;
+}
+.blocks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.blockSlot {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.blockSlot:nth-child(1) {
+  z-index: 4;
+}
+.blockSlot:nth-child(2) {
+  z-index: 3;
+}
+.blockSlot:nth-child(3) {
+  z-index: 2;
+}
+
+/* A key with a visible side, like the trail buttons inside the product. */
+.block {
+  --face: #fff;
+  --side: #b9cde8;
+  --text: var(--home-ink);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: clamp(18px, 2vw, 28px);
+  background: var(--face);
+  box-shadow: 0 9px 0 var(--side);
+  color: var(--text);
+  transition:
+    transform 180ms ease-out,
+    box-shadow 180ms ease-out,
+    background-color 240ms ease-out,
+    color 240ms ease-out;
+}
+.block[data-tone='1'] {
+  --face: #8fd3ff;
+  --side: #4aa6e6;
+}
+.block[data-tone='2'] {
+  --face: #0083fe;
+  --side: #0058b4;
+  --text: #fff;
+}
+.block[data-tone='3'] {
+  --face: #1b2a4a;
+  --side: #0d1730;
+  --text: #fff;
+}
+.block[data-active='true'] {
+  transform: translateY(6px);
+  box-shadow: 0 3px 0 var(--side);
+}
+.block[data-done='true'] {
+  --face: #fff;
+  --side: #b9cde8;
+  --text: var(--home-blue);
+}
+.glyph {
+  font-variant-ligatures: none;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  transition:
+    opacity 160ms ease-out,
+    transform 240ms ease-out;
+}
+.tick {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 160ms ease-out,
+    transform 320ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.tick svg {
+  width: clamp(28px, 3vw, 44px);
+  height: clamp(28px, 3vw, 44px);
+}
+.block[data-done='true'] .glyph {
+  font-variant-ligatures: none;
+  opacity: 0;
+  transform: scale(0.8);
+}
+.block[data-done='true'] .tick {
+  opacity: 1;
+  transform: scale(1);
+}
+/* The third block matches the field once it leaves the stack. */
+.block[data-tone='2'][data-done='false'] {
+  --face: #0a63c4;
+  --side: #05428a;
+}
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 26px;
+  color: var(--home-ink);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.caption strong {
+  font-weight: 700;
+}
+.bot {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  transform-origin: 50% 92.5%;
+}
+.stage {
+  --bot-phones: #2f9bff;
+}
+.stage[data-blue='true'] {
+  --bot-phones: var(--home-ink);
+}
+.poke {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage[data-compact='true'] {
+  .hero {
+    top: 92px;
+    right: 20px;
+    left: 20px;
+    width: auto;
+    translate: none;
+    text-align: center;
+  }
+  .title {
+    font-size: clamp(2.5rem, 11.4vw, 4.5rem);
+  }
+  .lead {
+    margin: 18px auto 0;
+    font-size: 1rem;
+  }
+  .actions {
+    justify-content: center;
+    margin-top: 22px;
+  }
+  .primary,
+  .secondary {
+    min-height: 48px;
+    padding: 0 22px;
+    font-size: 1rem;
+  }
+  .trailCopy {
+    top: 96px;
+    right: 24px;
+    left: 24px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .trailTitle {
+    font-size: clamp(2.25rem, 10.5vw, 4rem);
+  }
+  .total strong {
+    font-size: 2.25rem;
+  }
+  .caption {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 16px);
+    width: max-content;
+    max-width: calc(100vw - 100% - 90px);
+    align-items: flex-start;
+    margin: 0;
+    font-size: 1rem;
+    text-align: left;
+    translate: 0 -50%;
+  }
+}

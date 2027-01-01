@@ -52,19 +52,36 @@ describe('Ranking periods', () => {
       )
     );
     expect(await screen.findAllByAltText('Bandeira: Brasil')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: 'Semanal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Geral' }));
     await waitFor(() =>
       expect(fetchMock).toHaveBeenLastCalledWith('/api/leaderboard', expect.anything())
     );
     fireEvent.click(screen.getByRole('button', { name: 'Semanal' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Escolher linguagem do ranking' }));
-    fireEvent.change(screen.getByLabelText('Classificação'), { target: { value: 'PYTHON' } });
+    fireEvent.change(screen.getByLabelText('Linguagem do ranking'), {
+      target: { value: 'PYTHON' },
+    });
     await waitFor(() =>
       expect(fetchMock).toHaveBeenLastCalledWith(
         '/api/leaderboard?period=weekly&language=PYTHON',
         expect.anything()
       )
     );
+  });
+  it('marks the place of whoever is looking and keeps the empty podium blocks', () => {
+    render(
+      <MobileRankingBoard
+        initialLanguage="JS"
+        initialLeaderboard={[]}
+        initialGlobalLeaderboard={rows.filter((row) => row.rank !== 3)}
+        username="davi"
+      />
+    );
+    expect(screen.getByRole('link', { name: /4º lugar, davi, 80 XP, você/ })).toHaveTextContent(
+      'Você'
+    );
+    expect(screen.getAllByText('Você')).toHaveLength(1);
+    expect(within(screen.getByLabelText('Pódio')).getAllByRole('link')).toHaveLength(2);
+    expect(within(screen.getByLabelText('Pódio')).getByText('3')).toBeInTheDocument();
   });
   it('distinguishes network errors and empty rankings', async () => {
     fetchMock

@@ -2,8 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
-// Use the exact website favicon geometry; do not retrace or approximate the S.
-const svg = await fs.readFile('public/brand/monogram.svg', 'utf8');
+// Use the exact website favicon geometry; do not retrace or approximate the robot.
+const svg = await fs.readFile('src/app/icon.svg', 'utf8');
+const stamp = await fs.readFile('public/brand/stamp.svg', 'utf8');
 const assets = 'apps/mobile/assets';
 const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
 
@@ -23,7 +24,7 @@ for (const [file, mark, background, monochrome] of [
   ['android-icon-monochrome.png', 600, transparent, true],
   ['splash-icon.png', 800, transparent, false],
 ]) {
-  const icon = await sharp(Buffer.from(monochrome ? svg.replace('#0083fe', '#ffffff') : svg))
+  const icon = await sharp(Buffer.from(monochrome ? stamp.replace('#0083fe', '#ffffff') : svg))
     .resize(mark, mark, { fit: 'contain', background: transparent })
     .png()
     .toBuffer();

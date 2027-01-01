@@ -158,10 +158,10 @@ export function gamifyLearningLesson(lesson: LearningLesson): Lesson {
       lives: TRAIL_LESSON_LIVES,
       kind,
       tagline: timed
-        ? `Revisão cronometrada: ${timed} s por pergunta e 3 corações.`
+        ? `Revisão cronometrada: ${timed} s por pergunta e 3 vidas.`
         : CODE_STEPS.has(steps.at(-1)?.type ?? '')
           ? 'Pratique em formatos diferentes e feche escrevendo código.'
-          : 'Responda em formatos variados. Errou? Perde um coração.',
+          : 'Responda em formatos variados. Errou? Perde uma vida.',
     },
   };
   cache.set(lesson.id, result);
@@ -223,7 +223,7 @@ export function buildLearningBoss(
     mode: {
       lives: TRAIL_LESSON_LIVES,
       kind: 'boss',
-      tagline: `${LEARNING_BOSS_STEPS} etapas misturando a unidade, ${BOSS_SECONDS} s cada e 3 corações.`,
+      tagline: `${LEARNING_BOSS_STEPS} etapas misturando a unidade, ${BOSS_SECONDS} s cada e 3 vidas.`,
     },
   };
 }

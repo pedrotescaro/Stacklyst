@@ -4,7 +4,7 @@ import { BadgeArt } from './BadgeArt';
 
 afterEach(cleanup);
 
-it('gives copied badges independent accessible titles, gradients and lock filters', () => {
+it('gives copied badges independent accessible titles, clips and lock filters', () => {
   const { container } = render(
     <>
       <BadgeArt language="PYTHON" kind="course" title="Python do zero" size={144} />
@@ -18,6 +18,6 @@ it('gives copied badges independent accessible titles, gradients and lock filter
   const references = Array.from(container.innerHTML.matchAll(/url\(#([^)]+)\)/g));
   for (const [, id] of references) expect(ids).toContain(id);
   expect(container.querySelectorAll('[data-credential-logo="PYTHON"]')).toHaveLength(2);
-  expect(container.querySelectorAll('[data-credential-ribbon]')).toHaveLength(2);
+  expect(container.querySelectorAll('[data-credential-status="locked"]')).toHaveLength(1);
   expect(container.querySelector('text')).toBeNull();
 });

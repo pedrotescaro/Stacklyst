@@ -17,6 +17,8 @@ export const MUNDINHO_EN: Record<string, string> = {
   'Titã do vazio': 'Void titan',
 
   // Cosmetic items
+  'Verde de quem começa uma aventura.': 'The green of someone starting an adventure.',
+  'Dourado para comemorar o que você construiu.': 'Gold, to celebrate what you have built.',
   'Jaqueta da alvorada': 'Dawn jacket',
   'Vermelho de quem começa uma aventura.': 'The red of someone starting an adventure.',
   'Moletom de nuvens': 'Cloud hoodie',

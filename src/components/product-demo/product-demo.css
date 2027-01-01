@@ -2,15 +2,8 @@
    product tokens; the frame itself carries the `dark` theme class. */
 .product-demo {
   position: relative;
-  width: min(1080px, calc(100% - 40px));
-  margin: 0 auto;
-  padding: 72px 0 90px;
-  scroll-margin-top: 100px;
-  color: var(--lp-fg, var(--color-dd-text));
+  color: var(--color-dd-text);
   font-family: var(--font-sans), sans-serif;
-}
-.demo-stage {
-  width: 100%;
 }
 .demo-viewport {
   position: relative;
@@ -25,7 +18,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  border: 1px solid var(--lp-border, var(--color-dd-border));
+  border: 1px solid var(--color-dd-border);
   border-radius: inherit;
   pointer-events: none;
 }
@@ -80,6 +73,15 @@
   height: 100%;
   overflow: hidden;
 }
+/* The lesson footer stays whole; the exercise above it is what gives way. */
+.demo-fit [data-testid='demo-lesson'] > * {
+  flex-shrink: 0;
+}
+.demo-fit [data-testid='demo-lesson'] > main {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow: hidden;
+}
 .demo-viewport[data-frame='desktop'] .dd-platform-shell {
   --dd-platform-nav-width: 250px;
   --dd-platform-content-width: 1100px;
@@ -110,123 +112,13 @@
   transition: transform 120ms ease-out;
 }
 
-/* Controls */
-.demo-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 2px 0;
-}
-.demo-label {
-  font-size: 10px;
-  color: var(--lp-fg, var(--color-dd-text));
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-.demo-label > span {
-  margin-left: 7px;
-  letter-spacing: 0;
-  opacity: 0.65;
-}
-.demo-tabs {
-  display: flex;
-  align-items: center;
-  margin-left: auto;
-  gap: 16px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.demo-tabs::-webkit-scrollbar {
-  display: none;
-}
-.demo-tab,
-.demo-playback button {
-  position: relative;
-  min-height: 36px;
-  color: var(--lp-fg, var(--color-dd-text));
-  font-size: 11px;
-  cursor: pointer;
-  background: transparent;
-}
-.demo-tab {
-  flex-shrink: 0;
-  padding: 7px 0;
-  white-space: nowrap;
-}
-.demo-tab[aria-selected='true'] {
-  font-weight: 600;
-}
-.demo-tab-progress {
-  position: absolute;
-  bottom: 2px;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--lp-accent, var(--color-dd-accent));
-  transform-origin: left;
-  /* Its own compositor layer: the per-frame scaleX must not repaint the
-     large layer it would otherwise be squashed into. */
-  will-change: transform;
-}
-.demo-playback {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.demo-playback button {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  min-height: 28px;
-  height: 28px;
-  border: 1px solid var(--lp-border, var(--color-dd-border));
-  border-radius: 50%;
-}
-.demo-playback button:hover {
-  border-color: var(--lp-accent, var(--color-dd-accent));
-}
-.demo-playback button:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-.demo-playback svg {
-  width: 12px;
-  height: 12px;
-}
-.demo-notice {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 10px 2px 0;
-  font-size: 11px;
-  color: var(--lp-fg, var(--color-dd-text));
-  opacity: 0.65;
-}
-.product-demo[data-playing='false'] .demo-fit * {
+.product-demo[data-active='false'] .demo-fit * {
   animation-play-state: paused !important;
 }
 
 @media (max-width: 767px) {
-  .product-demo {
-    width: calc(100% - 32px);
-    padding: 40px 0 55px;
-  }
   .demo-viewport {
     aspect-ratio: 390 / 780;
-    max-width: 420px;
-    margin-inline: auto;
-  }
-  .demo-label {
-    display: none;
-  }
-  .demo-controls {
-    gap: 10px;
-  }
-  .demo-tabs {
-    margin-left: 0;
-    margin-right: auto;
-    gap: 14px;
   }
 }
 
@@ -242,7 +134,8 @@
 }
 
 /* GPU warm-up copy of the frame (see DemoPrewarm). It must really be painted
-   at the frame's scale, so it is not hidden, only almost fully transparent. */
+   at the frame's scale, so it is not hidden, but its opacity stays under half a
+   colour step (1/510): at 0.01 the screens showed through dark sections. */
 .demo-viewport.demo-prewarm {
   position: fixed;
   left: 0;
@@ -250,7 +143,7 @@
   z-index: 2147483000;
   width: auto;
   aspect-ratio: auto;
-  opacity: 0.01;
+  opacity: 0.001;
   pointer-events: none;
   background: transparent;
   contain: layout style;
@@ -258,18 +151,4 @@
 }
 .demo-viewport.demo-prewarm::after {
   display: none;
-}
-
-/* Clock-driven trail mascot: same size and foot anchor as `TrailMascot`. */
-.demo-mascot {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 15;
-  width: 72px;
-  height: 72px;
-  pointer-events: none;
-  user-select: none;
-  will-change: transform;
-  contain: layout style paint;
 }

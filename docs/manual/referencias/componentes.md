@@ -105,9 +105,37 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `BlockedUsersSettings`.
 
-Dependências locais declaradas: `@/components/BlockUserButton`, `@/i18n/useLocalizedText`.
+Dependências locais declaradas: `@/components/BlockUserButton`, `@/components/home/Bot`, `@/i18n/useLocalizedText`, `./settings/Settings.module.css`.
 
 Integrações/imports externos: `react`.
+
+## src/components/BotSheet.module.css
+
+Fonte: [src/components/BotSheet.module.css](../../../src/components/BotSheet.module.css)
+
+Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
+
+Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+## src/components/BotSheet.tsx
+
+Fonte: [src/components/BotSheet.tsx](../../../src/components/BotSheet.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `BotSheet`.
+
+Dependências locais declaradas: `@/components/home/Bot`, `./BotSheet.module.css`.
+
+Integrações/imports externos: `react`, `framer-motion`.
+
+Comentários de contrato presentes na fonte:
+
+> Escape and a click outside.
+
+> A question from the robot. Wrap it in AnimatePresence to also animate the way out.
+
+Testes associados pelo nome: [src/components/**tests**/BotSheet.test.tsx](../../../src/components/__tests__/BotSheet.test.tsx). Outros testes de integração podem cobrir este módulo.
 
 ## src/components/BraceLoader.tsx
 
@@ -300,17 +328,9 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `hasStartedTrail`, `FeedRightSidebar`.
 
-Dependências locais declaradas: `@/app/feed/FeedEngagementCard`, `@/components/WhoToFollow`, `@/components/LanguageTrailBar`, `@/lib/learning/rewards`, `@/lib/cn`, `@/i18n/useLocalizedText`, `./FeedStudies.module.css`.
+Dependências locais declaradas: `@/app/feed/FeedEngagementCard`, `@/components/WhoToFollow`, `@/components/MyStudies`, `@/lib/cn`, `@/i18n/useLocalizedText`.
 
 Integrações/imports externos: `react`, `next/link`, `next/navigation`, `lucide-react`.
-
-## src/components/FeedStudies.module.css
-
-Fonte: [src/components/FeedStudies.module.css](../../../src/components/FeedStudies.module.css)
-
-Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
-
-Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
 
 ## src/components/Footer.tsx
 
@@ -552,6 +572,20 @@ Dependências locais declaradas: `./MobileRefreshHeader.module.css`.
 
 Integrações/imports externos: `react`.
 
+## src/components/MyStudies.tsx
+
+Fonte: [src/components/MyStudies.tsx](../../../src/components/MyStudies.tsx)
+
+Cartão "Meus estudos" da coluna direita: trilhas em andamento, nível e atalho para continuar.
+
+Símbolos localizados: `MyStudies`.
+
+Dependências locais declaradas: `@/app/trails/TrailLanguageLogo`, `@/components/LanguageTag`, `@/i18n/useLocalizedText`, `@/lib/learning/continue-studying`, `@/lib/learning/rewards`, `@/lib/cn`, `./RailCard.module.css`, `./MyStudies.module.css`.
+
+Integrações/imports externos: `react`, `next/link`.
+
+Testes associados pelo nome: [src/components/**tests**/MyStudies.test.tsx](../../../src/components/__tests__/MyStudies.test.tsx). Outros testes de integração podem cobrir este módulo.
+
 ## src/components/Navbar.tsx
 
 Fonte: [src/components/Navbar.tsx](../../../src/components/Navbar.tsx)
@@ -583,6 +617,32 @@ Símbolos localizados: sem declaração nomeada reconhecida; ler a composição 
 Dependências locais declaradas: `./Particles.css`.
 
 Integrações/imports externos: `react`, `ogl`.
+
+## src/components/Pills.module.css
+
+Fonte: [src/components/Pills.module.css](../../../src/components/Pills.module.css)
+
+Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
+
+Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+## src/components/Pills.tsx
+
+Fonte: [src/components/Pills.tsx](../../../src/components/Pills.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `Pills`.
+
+Dependências locais declaradas: `./Pills.module.css`.
+
+Integrações/imports externos: `react`, `framer-motion`.
+
+Comentários de contrato presentes na fonte:
+
+> Tabs show one panel at a time; the default is a plain choice.
+
+> One choice out of a few. The dark pill slides to what was picked.
 
 ## src/components/PlatformPageShell.module.css
 
@@ -748,6 +808,12 @@ Integrações/imports externos: `react`, `lucide-react`.
 
 Testes associados pelo nome: [src/components/**tests**/QuizWidget.test.tsx](../../../src/components/__tests__/QuizWidget.test.tsx). Outros testes de integração podem cobrir este módulo.
 
+## src/components/RailCard.module.css
+
+Fonte: [src/components/RailCard.module.css](../../../src/components/RailCard.module.css)
+
+Base visual dos cartões da coluna direita (Quem seguir, Meus estudos).
+
 ## src/components/RippleDistortion.css
 
 Fonte: [src/components/RippleDistortion.css](../../../src/components/RippleDistortion.css)
@@ -825,6 +891,18 @@ Dependências locais declaradas: `@/lib/streak`, `@/i18n/useLocalizedText`.
 Integrações/imports externos: `react`, `@base-ui/react/popover`, `lucide-react`.
 
 Testes associados pelo nome: [src/components/**tests**/StreakPopover.test.tsx](../../../src/components/__tests__/StreakPopover.test.tsx). Outros testes de integração podem cobrir este módulo.
+
+## src/components/StreakSummary.tsx
+
+Fonte: [src/components/StreakSummary.tsx](../../../src/components/StreakSummary.tsx)
+
+Resumo da ofensiva com a semana, usado no cartão e no pop-up.
+
+Símbolos localizados: `StreakSummary`.
+
+Dependências locais declaradas: `@/components/GameIcon`, `@/i18n/useLocalizedText`, `./StreakSummary.module.css`.
+
+Integrações/imports externos: `react`, `lucide-react`.
 
 ## src/components/ThemeLogo.tsx
 
@@ -1105,6 +1183,14 @@ Dependências locais declaradas: `@/components/AuthorAvatar`, `@/components/Lang
 
 Integrações/imports externos: `lucide-react`.
 
+## src/components/duels/DuelJudgingRules.module.css
+
+Fonte: [src/components/duels/DuelJudgingRules.module.css](../../../src/components/duels/DuelJudgingRules.module.css)
+
+Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
+
+Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
 ## src/components/duels/DuelJudgingRules.tsx
 
 Fonte: [src/components/duels/DuelJudgingRules.tsx](../../../src/components/duels/DuelJudgingRules.tsx)
@@ -1112,6 +1198,8 @@ Fonte: [src/components/duels/DuelJudgingRules.tsx](../../../src/components/duels
 Componente de interface; símbolos e dependências abaixo mostram sua composição.
 
 Símbolos localizados: `DuelJudgingRules`.
+
+Dependências locais declaradas: `@/i18n/useLocalizedText`, `./DuelJudgingRules.module.css`.
 
 ## src/components/duels/DuelTestRunner.tsx
 
@@ -1134,6 +1222,34 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 Símbolos localizados: `DuelVictoryModal`.
 
 Integrações/imports externos: `react`, `framer-motion`, `lucide-react`, `next/link`.
+
+## src/components/duels/VersusStage.module.css
+
+Fonte: [src/components/duels/VersusStage.module.css](../../../src/components/duels/VersusStage.module.css)
+
+Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
+
+Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+## src/components/duels/VersusStage.tsx
+
+Fonte: [src/components/duels/VersusStage.tsx](../../../src/components/duels/VersusStage.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `VersusStage`, `DuelPlayer`.
+
+Dependências locais declaradas: `@/components/AuthorAvatar`, `@/components/home/Bot`, `@/i18n/useLocalizedText`, `./VersusStage.module.css`.
+
+Integrações/imports externos: `react`, `framer-motion`.
+
+Comentários de contrato presentes na fonte:
+
+> Nobody on the other side yet.
+
+> The robot looks for someone, from side to side.
+
+> You on the blue side, your rival on the white one, the robot on the line between them.
 
 ## src/components/editor/ExecutableCodeBlockView.tsx
 
@@ -1531,16 +1647,6 @@ Dependências locais declaradas: `@/lib/exercises/types`, `./AssistanceControls.
 
 Integrações/imports externos: `lucide-react`.
 
-## src/components/lesson/DuolingoText.tsx
-
-Fonte: [src/components/lesson/DuolingoText.tsx](../../../src/components/lesson/DuolingoText.tsx)
-
-Componente de interface; símbolos e dependências abaixo mostram sua composição.
-
-Símbolos localizados: `renderLineTokens`, `DuolingoText`.
-
-Integrações/imports externos: `react`.
-
 ## src/components/lesson/ExitConfirmModal.tsx
 
 Fonte: [src/components/lesson/ExitConfirmModal.tsx](../../../src/components/lesson/ExitConfirmModal.tsx)
@@ -1609,7 +1715,7 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `CodeBlockBuilderStep`.
 
-Dependências locais declaradas: `@/lib/lessons/types`, `@/hooks/useTextToSpeech`, `../DuolingoText`.
+Dependências locais declaradas: `@/lib/lessons/types`, `../StepPrompt`.
 
 Integrações/imports externos: `next/image`, `lucide-react`.
 
@@ -1647,7 +1753,7 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `ConceptStep`.
 
-Dependências locais declaradas: `@/lib/lessons/types`, `@/hooks/useTextToSpeech`, `../DuolingoText`.
+Dependências locais declaradas: `@/lib/lessons/types`, `../StepPrompt`.
 
 Integrações/imports externos: `lucide-react`.
 
@@ -1683,7 +1789,7 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `MultipleChoiceStep`.
 
-Dependências locais declaradas: `@/lib/lessons/types`, `@/hooks/useTextToSpeech`, `../DuolingoText`.
+Dependências locais declaradas: `@/lib/lessons/types`, `../StepPrompt`.
 
 Integrações/imports externos: `lucide-react`.
 
@@ -1707,7 +1813,7 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `OutputPredictionStep`.
 
-Dependências locais declaradas: `@/lib/lessons/types`, `@/hooks/useTextToSpeech`, `../DuolingoText`.
+Dependências locais declaradas: `@/lib/lessons/types`, `../StepPrompt`.
 
 Integrações/imports externos: `lucide-react`.
 
@@ -2029,17 +2135,69 @@ Dependências locais declaradas: `@/lib/cn`, `@/hooks/useReducedMotion`.
 
 Integrações/imports externos: `react`, `framer-motion`.
 
+## src/components/mundinho/AdventureHome.module.css
+
+Fonte: [src/components/mundinho/AdventureHome.module.css](../../../src/components/mundinho/AdventureHome.module.css)
+
+Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
+
+Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+## src/components/mundinho/AdventureHome.tsx
+
+Fonte: [src/components/mundinho/AdventureHome.tsx](../../../src/components/mundinho/AdventureHome.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `Welcome`, `AdventureHome`, `HomeLanguage`, `HomeMission`, `AdventureHomeProps`.
+
+Dependências locais declaradas: `../../lib/mundinho/types`, `../../i18n/useLocalizedText`, `../home/Bot`, `../home/scroll`, `../GameIcon`, `./PixelArt`, `./assets`, `./AdventureHome.module.css`.
+
+Integrações/imports externos: `react`, `framer-motion`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> Golden frame bought in the store.
+
+> Shows the World button held down while the walkthrough presses it.
+
+> Opens the ENADE practice exams; without it the card is not shown.
+
+> The robot at the edge of the card. It follows the pointer and cheers up when it is reached.
+
+> First screen of Trails: continue the course, choose another one, then the
+> day's rewards and the World. The hub feeds it with the player's data and the
+> landing walkthrough with sample data.
+
+Testes associados pelo nome: [src/components/mundinho/AdventureHome.test.tsx](../../../src/components/mundinho/AdventureHome.test.tsx). Outros testes de integração podem cobrir este módulo.
+
 ## src/components/mundinho/AdventureHub.tsx
 
 Fonte: [src/components/mundinho/AdventureHub.tsx](../../../src/components/mundinho/AdventureHub.tsx)
 
 Componente de interface; símbolos e dependências abaixo mostram sua composição.
 
-Símbolos localizados: `formatTransactionDate`, `AdventureHub`.
+Símbolos localizados: `AdventureHub`.
 
-Dependências locais declaradas: `../../lib/mundinho/types`, `../../lib/mundinho/rules`, `../../lib/mundinho/battleAudio`, `./CodeBattle`, `./BattleEffects`, `../ColorPalette`, `../../lib/mundinho/hair-colors`, `../../lib/mundinho/world`, `./PixelArt`, `./mundinho.css`, `./assets`, `./PixelMeter`, `./Portrait`, `../../lib/mundinho/equipment`, `./EquipmentInventory`, `./EquipmentStore`, `./EquipmentSprite`, `./MultiplayerArena`, `../../lib/mundinho/arena-types`.
+Dependências locais declaradas: `../../i18n/useLocalizedText`, `../../lib/mundinho/i18n`, `../../lib/mundinho/types`, `../../lib/mundinho/rules`, `../../lib/mundinho/potions`, `../../lib/mundinho/battleAudio`, `./CodeBattle`, `./BattleEffects`, `./BattleHit`, `./QuizChallenge`, `./skillIcons`, `./PotionBag`, `./AdventureHome`, `./Wardrobe`, `../../lib/mundinho/world`, `../GameIcon`, `./PixelArt`, `./mundinho.css`, `./battle-ui.css`, `./assets`, `./PixelMeter`, `../../lib/mundinho/equipment`, `./RetroTransition`, `./Store`, `./Wallet`, `./EquipmentSprite`, `./MultiplayerArena`, `../../lib/mundinho/arena-types`, `./VeilBoss`.
 
 Integrações/imports externos: `react`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> The three skills, then "Usar poções", which opens the potion picker.
+
+> Shown at zero until the player's data arrives.
+
+> Opens the ENADE practice exams; the card is hidden where they are unavailable.
+
+> The potion picker, opened by the fourth battle action.
+
+> Scene change between the clearing, the arena and the rift: cover the
+> screen with a retro tile wipe, swap the view while it is black, then open
+> on the new scene. Reduced motion swaps immediately.
+
+> Runs once the new view is in place, e.g. to show a notice it would clear.
 
 Testes associados pelo nome: [src/components/mundinho/AdventureHub.test.tsx](../../../src/components/mundinho/AdventureHub.test.tsx). Outros testes de integração podem cobrir este módulo.
 
@@ -2075,7 +2233,11 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `EquipmentInventory`.
 
-Dependências locais declaradas: `../../lib/mundinho/equipment`, `./EquipmentSprite`.
+Dependências locais declaradas: `../../lib/mundinho/equipment`, `./EquipmentSprite`, `./ItemCard`, `../../i18n/useLocalizedText`, `../../lib/mundinho/i18n`, `./Store.module.css`.
+
+Comentários de contrato presentes na fonte:
+
+> Drawn faded while the slot is empty, so it says what goes there.
 
 Testes associados pelo nome: [src/components/mundinho/EquipmentInventory.test.tsx](../../../src/components/mundinho/EquipmentInventory.test.tsx). Outros testes de integração podem cobrir este módulo.
 
@@ -2097,9 +2259,33 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `EquipmentStore`.
 
-Dependências locais declaradas: `../../lib/mundinho/equipment`, `./EquipmentSprite`, `./PixelArt`.
+Dependências locais declaradas: `../../lib/mundinho/equipment`, `./EquipmentSprite`, `./ItemCard`, `../../i18n/useLocalizedText`, `./Store.module.css`.
 
 Testes associados pelo nome: [src/components/mundinho/EquipmentStore.test.tsx](../../../src/components/mundinho/EquipmentStore.test.tsx). Outros testes de integração podem cobrir este módulo.
+
+## src/components/mundinho/ItemCard.tsx
+
+Fonte: [src/components/mundinho/ItemCard.tsx](../../../src/components/mundinho/ItemCard.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `ItemCard`.
+
+Dependências locais declaradas: `../../i18n/useLocalizedText`, `../../lib/mundinho/i18n`, `./PixelArt`, `./Store.module.css`.
+
+Integrações/imports externos: `react`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> Actions of an item nobody owns yet: price first, then the confirmation in the same card.
+
+> Portuguese catalog texts; the card translates them.
+
+> Waiting for a response.
+
+> Equipment cannot be swapped in the middle of a battle.
+
+> One item of the store or of the inventory.
 
 ## src/components/mundinho/MultiplayerArena.tsx
 
@@ -2137,7 +2323,7 @@ Símbolos localizados: `PixelMeter`.
 
 Comentários de contrato presentes na fonte:
 
-> Pixel frame and stepped fill stay independent of the authoritative health value.
+> Health bar. The drawn width never changes the authoritative value it announces.
 
 ## src/components/mundinho/Portrait.tsx
 
@@ -2165,6 +2351,34 @@ Símbolos localizados: `WorldPropSprite`, `HabitatSprite`.
 
 Dependências locais declaradas: `./assets`, `../../lib/mundinho/world`.
 
+## src/components/mundinho/Store.module.css
+
+Fonte: [src/components/mundinho/Store.module.css](../../../src/components/mundinho/Store.module.css)
+
+Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
+
+Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+## src/components/mundinho/Store.tsx
+
+Fonte: [src/components/mundinho/Store.tsx](../../../src/components/mundinho/Store.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `CosmeticPreview`, `Store`.
+
+Dependências locais declaradas: `../../i18n/useLocalizedText`, `../../lib/mundinho/equipment`, `../../lib/mundinho/types`, `./EquipmentInventory`, `./EquipmentStore`, `./ItemCard`, `./PixelArt`, `./Store.module.css`.
+
+Integrações/imports externos: `react`, `framer-motion`.
+
+Comentários de contrato presentes na fonte:
+
+> The title changes how battles work, so it comes before the looks.
+
+> A battle is in progress.
+
+> Item store and inventory: same stage and same cards, so buying and wearing feel alike.
+
 ## src/components/mundinho/TouchStick.tsx
 
 Fonte: [src/components/mundinho/TouchStick.tsx](../../../src/components/mundinho/TouchStick.tsx)
@@ -2175,6 +2389,34 @@ Símbolos localizados: `TouchStick`.
 
 Integrações/imports externos: `react`.
 
+## src/components/mundinho/Wallet.tsx
+
+Fonte: [src/components/mundinho/Wallet.tsx](../../../src/components/mundinho/Wallet.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `formatDate`, `Wallet`, `TopUp`.
+
+Dependências locais declaradas: `../../i18n/useLocalizedText`, `../../lib/mundinho/i18n`, `../../lib/mundinho/types`, `./CoinPackArt`, `./PixelArt`, `./Store.module.css`.
+
+Comentários de contrato presentes na fonte:
+
+> Coin balance and every coin that came in or went out.
+
+> Coin packs. Demonstration only: nothing here charges anyone.
+
+## src/components/mundinho/Wardrobe.tsx
+
+Fonte: [src/components/mundinho/Wardrobe.tsx](../../../src/components/mundinho/Wardrobe.tsx)
+
+Armário do personagem: palco, abas e peças. A demonstração da landing usa o mesmo componente.
+
+Símbolos localizados: `Wardrobe`.
+
+Dependências locais declaradas: `../../lib/mundinho/types`, `../../lib/mundinho/hairstyles.json`, `../../lib/mundinho/hair-colors`, `../../lib/mundinho/i18n`, `../../i18n/useLocalizedText`, `../ColorPalette`, `./PixelArt`, `./Portrait`, `./Wardrobe.module.css`.
+
+Integrações/imports externos: `react`, `framer-motion`, `lucide-react`.
+
 ## src/components/mundinho/World.tsx
 
 Fonte: [src/components/mundinho/World.tsx](../../../src/components/mundinho/World.tsx)
@@ -2183,9 +2425,15 @@ Componente de interface; símbolos e dependências abaixo mostram sua composiç�
 
 Símbolos localizados: `World`.
 
-Dependências locais declaradas: `../../lib/mundinho/types`, `../../lib/mundinho/world`, `./PixelArt`, `./ScenerySprites`, `./PixelMeter`, `./WorldDialogue`, `./assets`, `./TouchStick`, `../../lib/mundinho/rules`, `../../lib/mundinho/arena-rules`, `../../lib/mundinho/arena-types`.
+Dependências locais declaradas: `../../i18n/useLocalizedText`, `../../lib/mundinho/i18n`, `../../lib/mundinho/types`, `../../lib/mundinho/world`, `./PixelArt`, `./ScenerySprites`, `./PixelMeter`, `./WorldDialogue`, `./assets`, `./TouchStick`, `../../lib/mundinho/rules`, `../../lib/mundinho/arena-rules`, `../../lib/mundinho/arena-types`, `./world-ui.css`.
 
 Integrações/imports externos: `react`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> Fireflies bought in the store.
+
+> Golden frame bought in the store.
 
 Testes associados pelo nome: [src/components/mundinho/World.test.tsx](../../../src/components/mundinho/World.test.tsx). Outros testes de integração podem cobrir este módulo.
 
@@ -2195,11 +2443,21 @@ Fonte: [src/components/mundinho/WorldDialogue.tsx](../../../src/components/mundi
 
 Componente de interface; símbolos e dependências abaixo mostram sua composição.
 
-Símbolos localizados: `WorldDialogue`.
+Símbolos localizados: `prefersInstantText`, `useTypewriter`, `WorldDialogue`.
 
-Dependências locais declaradas: `../../lib/mundinho/types`, `./Portrait`.
+Dependências locais declaradas: `../../lib/mundinho/types`, `./Portrait`, `../../i18n/useLocalizedText`.
 
 Integrações/imports externos: `react`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> Ada's answers come in short pages, like an old RPG text box.
+
+> Characters revealed per tick of the typewriter.
+
+> Reveals `line` a few letters at a time; `finish` shows the rest at once.
+
+> Golden frame bought in the store.
 
 Testes associados pelo nome: [src/components/mundinho/WorldDialogue.test.tsx](../../../src/components/mundinho/WorldDialogue.test.tsx). Outros testes de integração podem cobrir este módulo.
 
@@ -2218,6 +2476,30 @@ Fonte: [src/components/mundinho/mundinho.css](../../../src/components/mundinho/m
 Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
 
 Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+## src/components/mundinho/world-ui.css
+
+Fonte: [src/components/mundinho/world-ui.css](../../../src/components/mundinho/world-ui.css)
+
+Tudo o que flutua sobre o mapa: barras, controle de toque, diálogo e guia. Importado por `World.tsx` e pela demonstração.
+
+## src/components/mundinho/battle-ui.css
+
+Fonte: [src/components/mundinho/battle-ui.css](../../../src/components/mundinho/battle-ui.css)
+
+Estilos do painel da batalha e do duelo: vida, mensagem, habilidades, poções, quiz, exercício de código e resultado. Importado por `AdventureHub`.
+
+## src/components/mundinho/pixel-meter.css
+
+Fonte: [src/components/mundinho/pixel-meter.css](../../../src/components/mundinho/pixel-meter.css)
+
+Barra de vida da batalha, do duelo e dos inimigos do mapa. Importado por `PixelMeter`.
+
+## src/components/mundinho/skillIcons.ts
+
+Fonte: [src/components/mundinho/skillIcons.ts](../../../src/components/mundinho/skillIcons.ts)
+
+Ícone de cada habilidade da batalha. Símbolos localizados: `SKILL_ICONS`.
 
 ## src/components/posts/PostActionDialog.tsx
 
@@ -2688,6 +2970,66 @@ Comentários de contrato presentes na fonte:
 > The same personal progress and community rail used on the feed.
 
 Testes associados pelo nome: [src/components/profile/ProfileRightRail.test.tsx](../../../src/components/profile/ProfileRightRail.test.tsx). Outros testes de integração podem cobrir este módulo.
+
+## src/components/settings/AccountSettings.tsx
+
+Fonte: [src/components/settings/AccountSettings.tsx](../../../src/components/settings/AccountSettings.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `AccountSettings`, `SaveBar`.
+
+Dependências locais declaradas: `@/components/BotSheet`, `@/components/MentionTextarea`, `@/contexts/LanguageContext`, `@/i18n/useLocalizedText`, `@/lib/avatar`, `@/lib/client/current-user`, `@/lib/username`, `./Settings.module.css`.
+
+Integrações/imports externos: `react`, `next/image`, `framer-motion`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> Settings → Your account: what other people see on the public profile.
+
+> Stays at hand while there is something to save, with the answer right beside the button.
+
+## src/components/settings/ProfileIdentitySettings.tsx
+
+Fonte: [src/components/settings/ProfileIdentitySettings.tsx](../../../src/components/settings/ProfileIdentitySettings.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `ProfileIdentitySettings`.
+
+Dependências locais declaradas: `@/components/profile/ProfileIdentity`, `@/components/home/Bot`, `@/components/Pills`, `@/components/profile-inline/FlagSelector`, `@/components/profile-inline/NameColorPicker`, `@/lib/client/current-user`, `@/lib/profile-customization`, `./AccountSettings`, `./Settings.module.css`.
+
+Integrações/imports externos: `react`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> Settings → Perfil: the identity bits shown next to a user's name everywhere
+> (display name and its style, title, avatar frame and flags). Saves through
+> the same validated endpoint as the inline profile editor.
+
+## src/components/settings/Settings.module.css
+
+Fonte: [src/components/settings/Settings.module.css](../../../src/components/settings/Settings.module.css)
+
+Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
+
+Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+## src/components/settings/SpotifyConnectionSettings.tsx
+
+Fonte: [src/components/settings/SpotifyConnectionSettings.tsx](../../../src/components/settings/SpotifyConnectionSettings.tsx)
+
+Componente de interface; símbolos e dependências abaixo mostram sua composição.
+
+Símbolos localizados: `SpotifyConnectionSettings`.
+
+Dependências locais declaradas: `@/components/icons/SpotifyLogo`, `@/lib/client/spotify-connection`, `./Settings.module.css`.
+
+Integrações/imports externos: `react`.
+
+Comentários de contrato presentes na fonte:
+
+> Settings → Spotify: each person links their own Spotify account.
 
 ## src/components/smoothui/animated-avatar-group/index.tsx
 

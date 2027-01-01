@@ -1,5 +1,6 @@
 'use client';
 
+import { GameIcon } from '@/components/GameIcon';
 import { parseMentions } from '@/lib/mentions';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -320,13 +321,7 @@ export function ProfileHero({
           align="start"
           triggerClassName="dd-focus-ring flex min-h-24 w-full items-center gap-3 rounded-[22px] border-2 border-b-4 border-dd-border bg-dd-sidebar-bg p-4 text-left transition-transform hover:-translate-y-0.5"
         >
-          <Image
-            src="/assets/trails/streak-flame.png"
-            alt=""
-            width={36}
-            height={36}
-            className="h-9 w-9 shrink-0 object-contain"
-          />
+          <GameIcon name="flame" className="h-9 w-9 shrink-0" />
           <span className="min-w-0">
             <span className="block truncate text-xl font-black text-dd-text">
               {profile.streak_days ?? 0}
@@ -337,13 +332,7 @@ export function ProfileHero({
           </span>
         </StreakPopover>
         <div className="flex min-h-24 items-center gap-3 rounded-[22px] border-2 border-b-4 border-dd-border bg-dd-sidebar-bg p-4">
-          <Image
-            src="/assets/trails/trail-lightning.png"
-            alt=""
-            width={36}
-            height={36}
-            className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(250,204,21,0.4)]"
-          />
+          <GameIcon name="bolt" className="h-9 w-9 shrink-0" />
           <div className="min-w-0">
             <p className="truncate text-xl font-black text-dd-text">
               {profile.total_xp.toLocaleString(locale)}

@@ -9,6 +9,7 @@ import { LessonFooter } from '@/components/lesson/LessonFooter';
 import { LessonSummary } from '@/components/lesson/LessonSummary';
 import { ExitConfirmModal } from '@/components/lesson/ExitConfirmModal';
 import { LessonGameOver } from '@/components/lesson/LessonGameOver';
+import { LessonStageContext } from '@/components/lesson/lesson-stage';
 import { COMBO_MILESTONES, starsForMistakes } from '@/lib/lessons/game';
 
 import { ConceptStep } from '@/components/lesson/renderers/ConceptStep';
@@ -189,6 +190,29 @@ export function LessonClient({ lesson, returnTo, completedStepIds = [] }: Lesson
     editorCode,
     selectedTokenIndices,
   ]);
+
+  // The robot follows the answer: watches it being picked, thinks with the server, reacts.
+  const answering =
+    canVerify &&
+    Boolean(currentStep) &&
+    !['concept_explanation', 'ordering', 'code_editor', 'debug', 'boss_challenge'].includes(
+      currentStep.type
+    );
+  const mood = answered
+    ? isCorrect
+      ? 'happy'
+      : 'oops'
+    : isVerifying || isRunningCode
+      ? 'effort'
+      : runError
+        ? 'oops'
+        : answering
+          ? 'prompt'
+          : 'idle';
+  const stage = useMemo(
+    () => ({ language: lesson.language, mood }) as const,
+    [lesson.language, mood]
+  );
 
   const [savedComplete, setSavedComplete] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -496,21 +520,12 @@ export function LessonClient({ lesson, returnTo, completedStepIds = [] }: Lesson
     }
   };
 
-  // Retorna para a trilha respeitando a preferência de visualização do usuário (Trilha ou Mapa)
+  // Volta para a trilha de onde a lição foi aberta
   const handleReturnToTrails = () => {
     if (returnTo) {
       rememberTrailMascotReturn(returnTo, lesson.id);
       router.push(returnTo);
       return;
-    }
-    try {
-      const savedMode = localStorage.getItem('stacklyst-trail-view-mode');
-      if (savedMode === 'trail') {
-        router.push('/trails?view=trail');
-        return;
-      }
-    } catch {
-      // ignore
     }
     router.push('/trails');
   };
@@ -545,8 +560,6 @@ export function LessonClient({ lesson, returnTo, completedStepIds = [] }: Lesson
     <div className={styles.surface}>
       <LessonSessionHeader
         title={lesson.title}
-        language={lesson.language}
-        estimatedTime={lesson.estimatedTime}
         combo={sessionState.combo}
         earnedXp={sessionState.earnedXp}
         lives={sessionState.lives}
@@ -565,141 +578,135 @@ export function LessonClient({ lesson, returnTo, completedStepIds = [] }: Lesson
       {/* Área Central Interativa */}
       <main className={styles.lessonBody}>
         {currentStep && (
-          <div className={styles.stepContent}>
-            {lesson.project && currentStep.type === 'concept_explanation' && (
-              <section
-                className={styles.project}
-                aria-label={text('Plano do projeto', 'Project plan')}
-              >
-                <h2 className="text-xl font-bold text-dd-text">
-                  {text('Seu projeto', 'Your project')}
-                </h2>
-                <p className="mt-2 text-dd-muted">{lesson.project.objective}</p>
-                <h3 className="mt-4 font-semibold text-dd-text">
-                  {text('Requisitos', 'Requirements')}
-                </h3>
-                <ul className="mt-2 list-disc space-y-2 pl-5 text-dd-muted">
-                  {lesson.project.requirements.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <h3 className="mt-4 font-semibold text-dd-text">{text('Etapas', 'Steps')}</h3>
-                <ol className="mt-2 list-decimal space-y-2 pl-5 text-dd-muted">
-                  {lesson.project.stages.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ol>
-                <h3 className="mt-4 font-semibold text-dd-text">
-                  {text('Critérios de conclusão', 'Completion criteria')}
-                </h3>
-                <ul className="mt-2 list-disc space-y-2 pl-5 text-dd-muted">
-                  {lesson.project.completion.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {currentStep.type === 'concept_explanation' && (
-              <ConceptStep step={currentStep} language={lesson.language} />
-            )}
+          <LessonStageContext value={stage}>
+            <div key={currentStep.id} className={styles.stepContent}>
+              {lesson.project && currentStep.type === 'concept_explanation' && (
+                <section
+                  className={styles.project}
+                  aria-label={text('Plano do projeto', 'Project plan')}
+                >
+                  <h2>{text('Seu projeto', 'Your project')}</h2>
+                  <p>{lesson.project.objective}</p>
+                  <h3>{text('Requisitos', 'Requirements')}</h3>
+                  <ul>
+                    {lesson.project.requirements.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <h3>{text('Etapas', 'Steps')}</h3>
+                  <ol>
+                    {lesson.project.stages.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ol>
+                  <h3>{text('Critérios de conclusão', 'Completion criteria')}</h3>
+                  <ul>
+                    {lesson.project.completion.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {currentStep.type === 'concept_explanation' && <ConceptStep step={currentStep} />}
 
-            {currentStep.type === 'multiple_choice' && (
-              <MultipleChoiceStep
-                answerCorrect={isCorrect}
-                step={currentStep}
-                selectedOption={selectedOption}
-                onSelectOption={setSelectedOption}
-                disabled={answered}
-                answered={answered}
-              />
-            )}
+              {currentStep.type === 'multiple_choice' && (
+                <MultipleChoiceStep
+                  answerCorrect={isCorrect}
+                  step={currentStep}
+                  selectedOption={selectedOption}
+                  onSelectOption={setSelectedOption}
+                  disabled={answered}
+                  answered={answered}
+                />
+              )}
 
-            {currentStep.type === 'matching' && (
-              <MatchingPairsStep
-                step={currentStep}
-                matchedPairs={matchedPairs}
-                onUpdateMatches={setMatchedPairs}
-                disabled={answered}
-                answered={answered}
-              />
-            )}
+              {currentStep.type === 'matching' && (
+                <MatchingPairsStep
+                  step={currentStep}
+                  matchedPairs={matchedPairs}
+                  onUpdateMatches={setMatchedPairs}
+                  disabled={answered}
+                  answered={answered}
+                />
+              )}
 
-            {currentStep.type === 'ordering' && (
-              <OrderingStep
-                step={currentStep}
-                currentOrder={currentOrder}
-                onReorder={setCurrentOrder}
-                disabled={answered}
-              />
-            )}
+              {currentStep.type === 'ordering' && (
+                <OrderingStep
+                  step={currentStep}
+                  currentOrder={currentOrder}
+                  onReorder={setCurrentOrder}
+                  disabled={answered}
+                />
+              )}
 
-            {currentStep.type === 'drag_drop' && (
-              <CodeBlockBuilderStep
-                step={currentStep}
-                selectedTokenIndices={selectedTokenIndices}
-                onToggleToken={handleToggleToken}
-                disabled={answered}
-              />
-            )}
+              {currentStep.type === 'drag_drop' && (
+                <CodeBlockBuilderStep
+                  step={currentStep}
+                  selectedTokenIndices={selectedTokenIndices}
+                  onToggleToken={handleToggleToken}
+                  disabled={answered}
+                />
+              )}
 
-            {currentStep.type === 'code_completion' && (
-              <CodeCompletionStep
-                step={currentStep}
-                blankValues={blankValues}
-                onUpdateBlank={(id, val) => setBlankValues((prev) => ({ ...prev, [id]: val }))}
-                disabled={answered}
-              />
-            )}
+              {currentStep.type === 'code_completion' && (
+                <CodeCompletionStep
+                  step={currentStep}
+                  blankValues={blankValues}
+                  onUpdateBlank={(id, val) => setBlankValues((prev) => ({ ...prev, [id]: val }))}
+                  disabled={answered}
+                />
+              )}
 
-            {currentStep.type === 'output_prediction' && (
-              <OutputPredictionStep
-                answerCorrect={isCorrect}
-                step={currentStep}
-                selectedOption={selectedOption}
-                onSelectOption={setSelectedOption}
-                disabled={answered}
-                answered={answered}
-              />
-            )}
+              {currentStep.type === 'output_prediction' && (
+                <OutputPredictionStep
+                  answerCorrect={isCorrect}
+                  step={currentStep}
+                  selectedOption={selectedOption}
+                  onSelectOption={setSelectedOption}
+                  disabled={answered}
+                  answered={answered}
+                />
+              )}
 
-            {currentStep.type === 'terminal' && (
-              <TerminalStep
-                step={currentStep}
-                command={terminalCommand}
-                onChangeCommand={setTerminalCommand}
-                onSubmitCommand={handleVerify}
-                disabled={answered}
-              />
-            )}
+              {currentStep.type === 'terminal' && (
+                <TerminalStep
+                  step={currentStep}
+                  command={terminalCommand}
+                  onChangeCommand={setTerminalCommand}
+                  onSubmitCommand={handleVerify}
+                  disabled={answered}
+                />
+              )}
 
-            {(currentStep.type === 'code_editor' || currentStep.type === 'boss_challenge') && (
-              <CodeEditorStep
-                step={currentStep}
-                code={editorCode}
-                onChangeCode={setEditorCode}
-                language={lesson.language}
-                onRunCode={handleRunCode}
-                isRunning={isRunningCode}
-                runOutput={runOutput}
-                runError={runError}
-                disabled={answered}
-              />
-            )}
+              {(currentStep.type === 'code_editor' || currentStep.type === 'boss_challenge') && (
+                <CodeEditorStep
+                  step={currentStep}
+                  code={editorCode}
+                  onChangeCode={setEditorCode}
+                  language={lesson.language}
+                  onRunCode={handleRunCode}
+                  isRunning={isRunningCode}
+                  runOutput={runOutput}
+                  runError={runError}
+                  disabled={answered}
+                />
+              )}
 
-            {currentStep.type === 'debug' && (
-              <DebugStep
-                step={currentStep}
-                code={editorCode}
-                onChangeCode={setEditorCode}
-                language={lesson.language}
-                onRunCode={handleRunCode}
-                isRunning={isRunningCode}
-                runOutput={runOutput}
-                runError={runError}
-                disabled={answered}
-              />
-            )}
-          </div>
+              {currentStep.type === 'debug' && (
+                <DebugStep
+                  step={currentStep}
+                  code={editorCode}
+                  onChangeCode={setEditorCode}
+                  language={lesson.language}
+                  onRunCode={handleRunCode}
+                  isRunning={isRunningCode}
+                  runOutput={runOutput}
+                  runError={runError}
+                  disabled={answered}
+                />
+              )}
+            </div>
+          </LessonStageContext>
         )}
       </main>
 

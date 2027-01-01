@@ -1,0 +1,54 @@
+.pills {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: 2px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: var(--pills-track, var(--color-dd-surface));
+  padding: 4px;
+  scrollbar-width: none;
+}
+.pills::-webkit-scrollbar {
+  display: none;
+}
+.pills button {
+  position: relative;
+  min-height: 44px;
+  flex: 1 0 auto;
+  border-radius: 999px;
+  padding: 0 16px;
+  color: color-mix(in srgb, var(--color-dd-text) 72%, var(--color-dd-surface));
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color 160ms ease-out;
+}
+.pills button:is([aria-pressed='true'], [aria-selected='true']) {
+  color: var(--color-dd-bg);
+}
+.pills button > span:last-child {
+  position: relative;
+}
+.pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-dd-text);
+}
+.pills button:focus-visible {
+  outline: 3px solid #0083fe;
+  outline-offset: -3px;
+}
+@media (max-width: 480px) {
+  .pills button {
+    padding: 0 10px;
+    font-size: 0.875rem;
+  }
+}
+@media (hover: hover) {
+  .pills button:hover:not([aria-pressed='true'], [aria-selected='true']) {
+    color: var(--color-dd-text);
+  }
+}
