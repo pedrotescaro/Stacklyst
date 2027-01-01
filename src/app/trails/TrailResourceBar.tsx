@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { GameIcon } from '@/components/GameIcon';
 import { Coin } from '@/components/mundinho/PixelArt';
 import { TrailCourseSelector } from '@/app/trails/TrailCourseSelector';
 import type { TrailCourseOption } from '@/app/trails/TrailCourseSelector';
@@ -50,14 +50,7 @@ export function TrailResourceBar({
         lastActiveAt={lastActiveAt}
         triggerClassName="dd-focus-ring flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-1.5 transition hover:bg-orange-500/[0.08]"
       >
-        <Image
-          data-testid="trail-resource-flame"
-          src="/assets/trails/streak-flame.png"
-          alt=""
-          width={28}
-          height={28}
-          className="h-6 w-6 object-contain"
-        />
+        <GameIcon name="flame" data-testid="trail-resource-flame" className="h-6 w-6 shrink-0" />
         <span className="text-xs font-bold tabular-nums text-dd-text">{formatMetric(streak)}</span>
       </StreakPopover>
 
@@ -66,13 +59,7 @@ export function TrailResourceBar({
         title={text(`${formatMetric(totalXp)} XP total`, `${formatMetric(totalXp)} total XP`)}
         className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-1.5"
       >
-        <Image
-          src="/assets/trails/trail-lightning.png"
-          alt=""
-          width={26}
-          height={26}
-          className="h-5 w-5 object-contain"
-        />
+        <GameIcon name="bolt" className="h-5 w-5 shrink-0" />
         <span className="text-xs font-bold tabular-nums text-dd-text">{formatMetric(totalXp)}</span>
         <span className="sr-only">{text('XP total', 'total XP')}</span>
       </div>

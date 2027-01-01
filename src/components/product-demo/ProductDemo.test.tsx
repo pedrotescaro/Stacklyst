@@ -1,6 +1,7 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { motionValue, type MotionValue } from 'framer-motion';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { phaseAt, SCENES, smooth } from './timeline';
+import { phaseAt, SCENES, smooth, TOUR_SCREENS, tourAt } from './timeline';
 
 const preferences = vi.hoisted(() => ({ reduced: false, inView: true }));
 vi.mock('framer-motion', async (importOriginal) => ({
@@ -15,12 +16,27 @@ vi.mock('@/contexts/LanguageContext', async (importOriginal) => {
     useLanguage: () => ({ t: translations.pt, isEnglish: false, language: 'pt' }),
   };
 });
+const shown = vi.hoisted(() => ({ clock: null as null | { get: () => number } }));
 vi.mock('./DemoViewport', () => ({
-  DemoViewport: ({ scene }: { scene: string }) => <div data-testid="viewport">{scene}</div>,
+  DemoViewport: (props: { scene: string; forward: boolean; clock: MotionValue<number> }) => {
+    shown.clock = props.clock;
+    return (
+      <div data-testid="viewport" data-forward={props.forward}>
+        {props.scene}
+      </div>
+    );
+  },
 }));
 import ProductDemo from './ProductDemo';
 
-describe('product demo playback', () => {
+/** Scroll position at which a scene is `share` of the way through. */
+function positionOf(id: (typeof SCENES)[number]['id'], share: number) {
+  const index = SCENES.findIndex((scene) => scene.id === id);
+  const before = SCENES.slice(0, index).reduce((sum, scene) => sum + scene.screens, 0);
+  return (before + SCENES[index].screens * share) / TOUR_SCREENS;
+}
+
+describe('product demo', () => {
   beforeEach(() => {
     preferences.reduced = false;
     preferences.inView = true;
@@ -31,79 +47,70 @@ describe('product demo playback', () => {
       removeEventListener: vi.fn(),
     }));
   });
-  afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
+  afterEach(cleanup);
+
+  it('follows the scroll down and back up', () => {
+    const progress = motionValue(0);
+    render(<ProductDemo progress={progress} />);
+    const viewport = () => screen.getByTestId('viewport');
+    expect(viewport()).toHaveTextContent('feed');
+    for (const id of ['trails', 'ranking', 'profile'] as const) {
+      act(() => progress.set(positionOf(id, 0.5)));
+      expect(viewport()).toHaveTextContent(id);
+      expect(viewport()).toHaveAttribute('data-forward', 'true');
+    }
+    for (const id of ['ranking', 'trails', 'feed'] as const) {
+      act(() => progress.set(positionOf(id, 0.5)));
+      expect(viewport()).toHaveTextContent(id);
+      expect(viewport()).toHaveAttribute('data-forward', 'false');
+    }
   });
 
-  it('keeps playback static for reduced motion and still allows manual navigation', () => {
-    preferences.reduced = true;
-    const { container } = render(<ProductDemo />);
-    expect(container.querySelector('section')).toHaveAttribute('data-playing', 'false');
-    expect(screen.getByRole('button', { name: 'Pausar demonstração' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('tab', { name: 'Ranking' }));
-    expect(screen.getByTestId('viewport')).toHaveTextContent('ranking');
-  });
-
-  it('pauses manually and while the page is hidden, preserving the pause on return', () => {
-    const { container } = render(<ProductDemo />);
-    fireEvent.click(screen.getByRole('button', { name: 'Pausar demonstração' }));
-    expect(container.querySelector('section')).toHaveAttribute('data-playing', 'false');
-    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-    act(() => document.dispatchEvent(new Event('visibilitychange')));
-    visibility.mockReturnValue('visible');
-    act(() => document.dispatchEvent(new Event('visibilitychange')));
-    expect(container.querySelector('section')).toHaveAttribute('data-playing', 'false');
-    fireEvent.click(screen.getByRole('button', { name: 'Reproduzir demonstração' }));
-    expect(container.querySelector('section')).toHaveAttribute('data-playing', 'true');
-    visibility.mockReturnValue('hidden');
-    act(() => document.dispatchEvent(new Event('visibilitychange')));
-    expect(container.querySelector('section')).toHaveAttribute('data-playing', 'false');
-  });
-
-  it('pauses on hover and keyboard focus, and resumes afterwards', () => {
-    const { container } = render(<ProductDemo />);
-    const section = container.querySelector('section')!;
-    fireEvent.pointerEnter(section, { pointerType: 'mouse' });
-    expect(section).toHaveAttribute('data-playing', 'false');
-    fireEvent.pointerLeave(section, { pointerType: 'mouse' });
-    expect(section).toHaveAttribute('data-playing', 'true');
-    const tab = screen.getByRole('tab', { name: 'Feed' });
-    act(() => tab.focus());
-    expect(section).toHaveAttribute('data-playing', 'false');
-    act(() => tab.blur());
-    expect(section).toHaveAttribute('data-playing', 'true');
-  });
-
-  it('stops outside the viewport and exposes the four scenes as real tabs', () => {
-    preferences.inView = false;
-    const { container } = render(<ProductDemo />);
-    expect(container.querySelector('section')).toHaveAttribute('data-playing', 'false');
-    const tablist = screen.getByRole('tablist', { name: 'Cenas da demonstração' });
-    const tabs = screen.getAllByRole('tab');
-    expect(tablist).toBeInTheDocument();
-    expect(tabs).toHaveLength(SCENES.length);
-    expect(screen.queryByRole('tab', { name: 'Duelos' })).not.toBeInTheDocument();
-    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByText(/dados fictícios/)).toBeVisible();
-  });
-
-  it('switches scenes on click and with the arrow keys', () => {
-    render(<ProductDemo />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Trilhas e Mundinho' }));
+  it('only moves when the scroll moves', () => {
+    vi.useFakeTimers();
+    const progress = motionValue(positionOf('trails', 0.4));
+    render(<ProductDemo progress={progress} />);
+    const time = shown.clock!.get();
+    expect(time).toBeGreaterThan(0);
+    act(() => void vi.advanceTimersByTime(20_000));
+    expect(shown.clock!.get()).toBe(time);
     expect(screen.getByTestId('viewport')).toHaveTextContent('trails');
-    expect(screen.getByRole('tab', { name: 'Trilhas e Mundinho' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Trilhas e Mundinho' }), {
-      key: 'ArrowRight',
-    });
+    vi.useRealTimers();
+  });
+
+  it('has no controls and describes the screens in text', () => {
+    render(<ProductDemo progress={motionValue(0)} />);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(screen.getByRole('group', { name: /Demonstração/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(SCENES.length);
+  });
+
+  it('shows every scene finished under reduced motion', () => {
+    preferences.reduced = true;
+    const progress = motionValue(0);
+    render(<ProductDemo progress={progress} />);
+    act(() => progress.set(positionOf('ranking', 0.1)));
     expect(screen.getByTestId('viewport')).toHaveTextContent('ranking');
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Ranking' }), { key: 'End' });
-    expect(screen.getByTestId('viewport')).toHaveTextContent('profile');
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Perfil' }), { key: 'ArrowRight' });
-    expect(screen.getByTestId('viewport')).toHaveTextContent('feed');
+    expect(shown.clock!.get()).toBe(SCENES[2].duration);
+  });
+
+  it('stops the sprites while it is off screen', () => {
+    preferences.inView = false;
+    render(<ProductDemo progress={motionValue(0)} />);
+    expect(screen.getByRole('group')).toHaveAttribute('data-active', 'false');
+  });
+
+  it('gives each scene its share of the scroll', () => {
+    expect(tourAt(0)).toEqual({ index: 0, times: [0, 0, 0, 0] });
+    expect(tourAt(1)).toEqual({ index: 3, times: SCENES.map((scene) => scene.duration) });
+    const { index, times } = tourAt(positionOf('trails', 0.45));
+    expect(index).toBe(1);
+    expect(times[0]).toBe(SCENES[0].duration);
+    expect(times[1]).toBeCloseTo(SCENES[1].duration / 2);
+    expect(times[2]).toBe(0);
+    // Every scene stands finished for a moment before the next one.
+    expect(tourAt(positionOf('trails', 0.95)).times[1]).toBe(SCENES[1].duration);
   });
 
   it('derives beats from the scene clock', () => {

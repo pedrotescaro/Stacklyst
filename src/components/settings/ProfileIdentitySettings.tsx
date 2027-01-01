@@ -1,13 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, Award, Check, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import {
   AvatarFrame,
   ProfileFlag,
   ProfileName,
   ProfileTitle,
 } from '@/components/profile/ProfileIdentity';
+import { Bot } from '@/components/home/Bot';
+import { Pills } from '@/components/Pills';
 import { FlagSelector } from '@/components/profile-inline/FlagSelector';
 import { NameColorPicker } from '@/components/profile-inline/NameColorPicker';
 import { invalidateCurrentUser } from '@/lib/client/current-user';
@@ -18,21 +20,18 @@ import {
   type ProfileCustomizationState,
   type ProfilePreferences,
 } from '@/lib/profile-customization';
+import { SaveBar } from './AccountSettings';
+import styles from './Settings.module.css';
 
 const FRAME_FILTERS = [
-  ['all', 'Todas'],
-  ['free', 'Gratuitas'],
-  ['earned', 'Desbloqueadas'],
-  ['pride', 'LGBTQIA+'],
-  ['country', 'Países'],
-  ['decorative', 'Decorativas'],
+  { id: 'all', label: 'Todas' },
+  { id: 'free', label: 'Grátis' },
+  { id: 'earned', label: 'Suas' },
+  { id: 'pride', label: 'LGBTQIA+' },
+  { id: 'country', label: 'Países' },
+  { id: 'decorative', label: 'Decoradas' },
 ] as const;
-type FrameFilter = (typeof FRAME_FILTERS)[number][0];
-
-const sectionTitle = 'text-xs font-bold text-dd-muted uppercase tracking-wider mb-1';
-const card = 'bg-dd-surface border border-dd-border rounded-xl p-4 space-y-3';
-const chip =
-  'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
+type FrameFilter = (typeof FRAME_FILTERS)[number]['id'];
 
 /**
  * Settings → Perfil: the identity bits shown next to a user's name everywhere
@@ -118,19 +117,20 @@ export function ProfileIdentitySettings() {
   );
 
   if (loading && !state) {
-    return <p className="text-xs text-dd-muted">Carregando seu perfil…</p>;
+    return (
+      <p className={styles.soft} role="status">
+        Carregando seu perfil…
+      </p>
+    );
   }
   if (!state || !preferences) {
     return (
-      <div className="space-y-3">
-        <p role="alert" className="text-xs text-red-400">
-          {error || 'Não foi possível carregar seu perfil.'}
-        </p>
-        <button
-          type="button"
-          className={`${chip} border-dd-border text-dd-text`}
-          onClick={() => void load()}
-        >
+      <div className={`${styles.card} ${styles.centered}`}>
+        <div className={styles.cardBot}>
+          <Bot mood="oops" />
+        </div>
+        <p role="alert">{error || 'Não foi possível carregar seu perfil.'}</p>
+        <button type="button" className={styles.button} onClick={() => void load()}>
           Tentar de novo
         </button>
       </div>
@@ -201,29 +201,22 @@ export function ProfileIdentitySettings() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h3 className={sectionTitle}>Como você aparece</h3>
-        <p className="text-xs text-dd-muted leading-relaxed">
-          Moldura, nome, título e bandeiras aparecem no seu perfil, nos posts e no ranking.
-        </p>
-      </div>
+  const picture = state.avatarUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element -- user avatars come from several allowed hosts
+    <img src={state.avatarUrl} alt="" className={styles.picture} />
+  ) : (
+    <span className={styles.picture}>{(displayName || '?').slice(0, 2).toUpperCase()}</span>
+  );
 
-      <div className={`${card} flex items-center gap-4`} aria-label="Prévia do perfil">
-        <AvatarFrame frame={frame} className="relative h-16 w-16 shrink-0 rounded-full">
-          {state.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- user avatars come from several allowed hosts
-            <img src={state.avatarUrl} alt="" className="h-full w-full rounded-full object-cover" />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center rounded-full bg-dd-bg text-sm font-bold text-dd-text">
-              {(displayName || '?').slice(0, 2).toUpperCase()}
-            </span>
-          )}
+  return (
+    <div className={styles.stack}>
+      <div className={styles.identity} aria-label="Prévia do perfil" role="group">
+        <AvatarFrame frame={frame} className={styles.identityPicture}>
+          {picture}
         </AvatarFrame>
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <strong className="truncate text-base text-dd-text">
+        <div>
+          <div className={styles.identityName}>
+            <strong>
               <ProfileName config={{ profileStyle: { nameStyle: preferences.nameStyle } }}>
                 {displayName || 'Seu nome'}
               </ProfileName>
@@ -233,92 +226,90 @@ export function ProfileIdentitySettings() {
             ))}
           </div>
           {title && <ProfileTitle title={title} />}
+          <p>É assim que você aparece nos posts e no ranking.</p>
         </div>
       </div>
 
-      <section className="space-y-2">
-        <h3 className={sectionTitle}>Nome</h3>
-        <div className={card}>
-          <label className="block space-y-1">
-            <span className="text-xs font-semibold text-dd-text">Nome de exibição</span>
-            <input
-              value={displayName}
-              maxLength={50}
-              disabled={saving}
-              onChange={(event) => {
-                setFeedback('');
-                setDisplayName(event.target.value);
-              }}
-              className="w-full rounded-lg border border-dd-border bg-dd-bg px-3 py-2 text-sm text-dd-text outline-none focus:border-blue-500"
-            />
-          </label>
-          <NameColorPicker
-            value={preferences.nameStyle.color || '#0083fe'}
+      <section className={styles.card}>
+        <h3>Nome</h3>
+        <div className={styles.field}>
+          <label htmlFor="display-name">Nome de exibição</label>
+          <input
+            id="display-name"
+            value={displayName}
+            maxLength={50}
             disabled={saving}
-            onChange={(color) => update('nameStyle', { ...preferences.nameStyle, color })}
+            onChange={(event) => {
+              setFeedback('');
+              setDisplayName(event.target.value);
+            }}
           />
-          <div className="flex flex-wrap gap-3">
-            {(
-              [
-                ['bold', 'Negrito'],
-                ['italic', 'Itálico'],
-                ['underline', 'Sublinhado'],
-              ] as const
-            ).map(([key, label]) => (
-              <label key={key} className="flex items-center gap-2 text-xs text-dd-text">
-                <input
-                  type="checkbox"
-                  checked={preferences.nameStyle[key]}
-                  disabled={saving}
-                  onChange={(event) =>
-                    update('nameStyle', { ...preferences.nameStyle, [key]: event.target.checked })
-                  }
-                />
-                {label}
-              </label>
-            ))}
-            <button
-              type="button"
-              className="text-xs font-semibold text-dd-muted underline cursor-pointer"
-              disabled={saving}
-              onClick={() =>
-                update('nameStyle', { color: null, bold: false, italic: false, underline: false })
-              }
-            >
-              Restaurar padrão
-            </button>
-          </div>
+        </div>
+        <NameColorPicker
+          value={preferences.nameStyle.color || '#0083fe'}
+          disabled={saving}
+          onChange={(color) => update('nameStyle', { ...preferences.nameStyle, color })}
+        />
+        <div className={styles.row}>
+          {(
+            [
+              ['bold', 'Negrito'],
+              ['italic', 'Itálico'],
+              ['underline', 'Sublinhado'],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className={styles.check} data-style={key}>
+              <input
+                type="checkbox"
+                checked={preferences.nameStyle[key]}
+                disabled={saving}
+                onChange={(event) =>
+                  update('nameStyle', { ...preferences.nameStyle, [key]: event.target.checked })
+                }
+              />
+              {label}
+            </label>
+          ))}
+          <button
+            type="button"
+            className={styles.textButton}
+            disabled={saving}
+            onClick={() =>
+              update('nameStyle', { color: null, bold: false, italic: false, underline: false })
+            }
+          >
+            Restaurar padrão
+          </button>
         </div>
       </section>
 
-      <section className="space-y-2">
-        <h3 className={sectionTitle}>Título</h3>
-        <div className={`${card} max-h-80 overflow-y-auto`}>
-          <button
-            type="button"
-            aria-pressed={!preferences.equippedTitleId}
-            disabled={saving}
-            onClick={() => update('equippedTitleId', null)}
-            className={`${chip} ${!preferences.equippedTitleId ? 'border-blue-500 text-blue-500' : 'border-dd-border text-dd-text'}`}
-          >
-            Sem título
-          </button>
-          {titles.length === 0 && (
-            <p className="text-xs text-dd-muted">
-              Conquiste algo na plataforma para ganhar títulos.
-            </p>
-          )}
+      <section className={styles.card}>
+        <h3>Título</h3>
+        <ul className={styles.titles} tabIndex={0} aria-label="Títulos">
+          <li data-on={!preferences.equippedTitleId || undefined}>
+            <div>
+              <strong>Sem título</strong>
+            </div>
+            <button
+              type="button"
+              aria-pressed={!preferences.equippedTitleId}
+              aria-label="Sem título"
+              disabled={saving}
+              onClick={() => update('equippedTitleId', null)}
+            >
+              {preferences.equippedTitleId ? 'Usar' : 'Em uso'}
+            </button>
+          </li>
           {titles.map((item) => {
             const equipped = preferences.equippedTitleId === item.id;
             return (
-              <div key={item.id} className="flex items-center gap-3">
-                <Award size={18} style={{ color: item.color }} aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-dd-text">{item.name}</p>
-                  <p className="text-[11px] text-dd-muted">
+              <li key={item.id} data-on={equipped || undefined}>
+                <div>
+                  <strong>{item.name}</strong>
+                  <p>
                     {item.unlocked
                       ? item.description
-                      : `${item.description} · ${item.progress} / ${item.requirement.target}`}
+                      : `${item.description} · ${item.progress}/${item.requirement.target}`}
                   </p>
                 </div>
                 <button
@@ -327,133 +318,94 @@ export function ProfileIdentitySettings() {
                   aria-label={`${equipped ? 'Equipado' : 'Usar'}: ${item.name}`}
                   disabled={!item.unlocked || saving}
                   onClick={() => update('equippedTitleId', item.id)}
-                  className={`${chip} ${equipped ? 'border-blue-500 text-blue-500' : 'border-dd-border text-dd-text'}`}
                 >
                   {!item.unlocked ? (
-                    <span className="flex items-center gap-1">
-                      <Lock size={11} aria-hidden="true" /> Bloqueado
-                    </span>
+                    <>
+                      <Lock size={16} aria-hidden="true" /> Falta ganhar
+                    </>
                   ) : equipped ? (
-                    'Equipado'
+                    'Em uso'
                   ) : (
                     'Usar'
                   )}
                 </button>
-              </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className={styles.card}>
+        <h3>Moldura</h3>
+        <Pills
+          label="Filtrar molduras"
+          value={frameFilter}
+          options={FRAME_FILTERS}
+          onChange={setFrameFilter}
+        />
+        <div className={styles.frames}>
+          {frames.map((item) => {
+            const locked = Boolean(item.achievementId && !owned.has(item.achievementId));
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={item.name}
+                aria-pressed={preferences.frameId === item.id}
+                disabled={locked || saving}
+                onClick={() => update('frameId', item.id)}
+              >
+                <AvatarFrame
+                  frame={item.id === 'none' ? null : item}
+                  className={styles.framePicture}
+                >
+                  {picture}
+                </AvatarFrame>
+                <span>
+                  {locked && <Lock size={14} aria-hidden="true" />}
+                  {item.name}
+                </span>
+              </button>
             );
           })}
         </div>
       </section>
 
-      <section className="space-y-2">
-        <h3 className={sectionTitle}>Moldura</h3>
-        <div className={card}>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar molduras">
-            {FRAME_FILTERS.map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={frameFilter === id}
-                onClick={() => setFrameFilter(id)}
-                className={`${chip} ${frameFilter === id ? 'border-blue-500 text-blue-500' : 'border-dd-border text-dd-muted'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-            {frames.map((item) => {
-              const locked = Boolean(item.achievementId && !owned.has(item.achievementId));
-              const selected = preferences.frameId === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-label={item.name}
-                  aria-pressed={selected}
-                  disabled={locked || saving}
-                  onClick={() => update('frameId', item.id)}
-                  className={`flex flex-col items-center gap-2 rounded-xl border p-2 text-[11px] text-dd-text transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${selected ? 'border-blue-500 bg-blue-500/10' : 'border-dd-border hover:bg-dd-bg'}`}
-                >
-                  <AvatarFrame
-                    frame={item.id === 'none' ? null : item}
-                    className="relative h-12 w-12 rounded-full"
-                  >
-                    {state.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- preview of the user's own avatar
-                      <img
-                        src={state.avatarUrl}
-                        alt=""
-                        className="h-full w-full rounded-full object-cover"
-                      />
-                    ) : (
-                      <span className="block h-full w-full rounded-full bg-dd-bg" />
-                    )}
-                  </AvatarFrame>
-                  <span className="flex items-center gap-1 text-center leading-tight">
-                    {locked && <Lock size={10} aria-hidden="true" />}
-                    {item.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      <section className={styles.card}>
+        <h3>Bandeiras</h3>
+        <FlagSelector
+          value={selectedFlags}
+          disabled={saving}
+          onChange={(flags) => {
+            setFeedback('');
+            setPreferences((current) =>
+              current ? { ...current, flags, flag: flags[0] || null } : current
+            );
+          }}
+        />
       </section>
 
-      <section className="space-y-2">
-        <h3 className={sectionTitle}>Bandeiras</h3>
-        <div className={card}>
-          <FlagSelector
-            value={selectedFlags}
-            disabled={saving}
-            onChange={(flags) => {
-              setFeedback('');
-              setPreferences((current) =>
-                current ? { ...current, flags, flag: flags[0] || null } : current
-              );
-            }}
-          />
-        </div>
-      </section>
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg bg-red-500/10 border border-red-500/20 p-3 text-xs text-red-400 flex items-center gap-2"
-        >
-          <AlertCircle className="w-4 h-4 shrink-0" /> {error}
-        </div>
-      )}
-      {feedback && (
-        <div
-          role="status"
-          className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-3 text-xs text-emerald-400 flex items-center gap-2"
-        >
-          <Check className="w-4 h-4 shrink-0" /> {feedback}
-        </div>
-      )}
-
-      <div className="flex justify-end gap-2">
+      <SaveBar error={error} saved={feedback} active={dirty || saving}>
         {dirty && (
           <button
             type="button"
+            className={styles.button}
+            data-quiet=""
             disabled={saving}
             onClick={() => void load()}
-            className="rounded-lg border border-dd-border px-4 py-2 text-xs font-bold text-dd-text cursor-pointer"
           >
             Descartar
           </button>
         )}
         <button
           type="button"
+          className={styles.button}
           disabled={!dirty || saving}
           onClick={() => void save()}
-          className="rounded-lg bg-blue-500 hover:bg-blue-600 px-5 py-2 text-xs font-bold text-white transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? 'Salvando…' : 'Salvar perfil'}
         </button>
-      </div>
+      </SaveBar>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import {
   Award,
   Bell,
-  BookOpen,
   Bookmark,
+  Compass,
+  Gamepad2,
   Home,
   Menu,
   MessageCircle,
@@ -15,11 +16,15 @@ import {
   Trophy,
   User as UserIcon,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { AuthorAvatar } from '@/components/AuthorAvatar';
 import { HeaderRefreshLogo } from '@/components/HeaderRefreshLogo';
 import { MobileRefreshHeader } from '@/components/MobileRefreshHeader';
+import {
+  CompassFilledIcon,
+  GamepadFilledIcon,
+  HouseFilledIcon,
+} from '@/components/nav/FilledNavIcons';
 import { NotificationBellIcon } from '@/components/motion/NotificationBellIcon';
 import { ProfileName } from '@/components/profile/ProfileIdentity';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -27,6 +32,17 @@ import { cn } from '@/lib/cn';
 import { DEMO_USER } from './demo-data';
 
 export type DemoRoute = 'feed' | 'trails' | 'ranking' | 'profile';
+
+interface NavItem {
+  id: string;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  /** Drawn while the page is open; without it, the outline icon is filled. */
+  activeIcon?: ComponentType<{ className?: string }>;
+  dot?: boolean;
+}
+
+const MOBILE_ITEMS = ['feed', 'explore', 'trails', 'duels', 'profile'];
 
 interface DemoShellProps {
   route: DemoRoute;
@@ -57,18 +73,24 @@ export function DemoShell({
   mobileHeader = route === 'feed' || route === 'ranking',
 }: DemoShellProps) {
   const { t, isEnglish } = useLanguage();
-  const items: Array<{ id: DemoRoute | string; label: string; icon: LucideIcon; dot?: boolean }> = [
-    { id: 'feed', label: t.nav.home, icon: Home, dot: true },
-    { id: 'trails', label: t.nav.tracks, icon: BookOpen },
+  const items: NavItem[] = [
+    { id: 'feed', label: t.nav.home, icon: Home, activeIcon: HouseFilledIcon, dot: true },
+    {
+      id: 'explore',
+      label: isEnglish ? 'Explore' : 'Explorar',
+      icon: Compass,
+      activeIcon: CompassFilledIcon,
+    },
+    { id: 'notifications', label: t.nav.notifications, icon: Bell },
+    { id: 'messages', label: t.nav.chat, icon: MessageCircle },
+    { id: 'trails', label: t.nav.tracks, icon: Gamepad2, activeIcon: GamepadFilledIcon },
     { id: 'duels', label: t.nav.duels, icon: Swords },
     { id: 'titles', label: isEnglish ? 'Titles' : 'Títulos', icon: Award },
-    { id: 'notifications', label: t.nav.notifications, icon: Bell },
     { id: 'ranking', label: t.nav.ranking, icon: Trophy },
-    { id: 'messages', label: t.nav.chat, icon: MessageCircle },
     { id: 'bookmarks', label: t.nav.bookmarks, icon: Bookmark },
     { id: 'profile', label: t.nav.profile, icon: UserIcon },
   ];
-  const mobileItems = [items[0], items[1], items[2], items[8]];
+  const mobileItems = items.filter(({ id }) => MOBILE_ITEMS.includes(id));
 
   return (
     <div
@@ -81,27 +103,27 @@ export function DemoShell({
             <span className="flex w-fit shrink-0 items-center justify-start gap-2.5 px-3 py-1">
               <BrandLogo size={27} />
             </span>
-            <nav className="mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden pr-1">
+            <nav className="mt-3 flex min-h-0 flex-initial flex-col gap-0.5 overflow-hidden pr-1">
               {items.map((item) => {
-                const Icon = item.icon;
                 const active = item.id === route;
+                const Icon = (active && item.activeIcon) || item.icon;
                 return (
                   <span
                     key={item.id}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group flex w-full items-center justify-start gap-4 rounded-full px-4 py-2.5 text-left text-[15px] text-dd-text dark:text-white',
+                      'group flex w-full items-center justify-start gap-5 rounded-full px-4 py-2 text-left text-[20px] leading-6 text-dd-text dark:text-white',
                       active ? 'font-black' : 'font-bold'
                     )}
                   >
-                    <div className="relative flex h-6 w-6 shrink-0 items-center justify-center">
+                    <div className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center">
                       {item.id === 'notifications' ? (
                         <NotificationBellIcon unreadCount={0} active={false} />
                       ) : (
                         <Icon
                           className={cn(
-                            'h-6 w-6 stroke-[2.2] text-dd-text dark:text-white',
-                            active && 'fill-current'
+                            'h-[26px] w-[26px] stroke-[2.2] text-dd-text dark:text-white',
+                            active && !item.activeIcon && 'fill-current'
                           )}
                         />
                       )}
@@ -115,14 +137,14 @@ export function DemoShell({
               })}
             </nav>
             <div className="relative shrink-0">
-              <span className="group flex w-full items-center justify-start gap-4 rounded-full px-4 py-2.5 text-left text-[15px] font-bold text-dd-text dark:text-white">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center">
-                  <MoreHorizontal className="h-6 w-6 stroke-[2.2] text-dd-text dark:text-white" />
+              <span className="group flex w-full items-center justify-start gap-5 rounded-full px-4 py-2 text-left text-[20px] leading-6 font-bold text-dd-text dark:text-white">
+                <div className="flex h-[26px] w-[26px] shrink-0 items-center justify-center">
+                  <MoreHorizontal className="h-[26px] w-[26px] stroke-[2.2] text-dd-text dark:text-white" />
                 </div>
                 <span className="text-dd-text dark:text-white">{t.nav.more}</span>
               </span>
             </div>
-            <span className="mt-3 flex h-auto w-full items-center justify-center rounded-full bg-blue-500 px-5 py-3 text-center text-[16px] font-bold text-white shadow-md shadow-blue-500/20">
+            <span className="mt-3 flex h-[52px] w-full items-center justify-center rounded-full bg-blue-600 px-5 text-center text-[17px] font-bold text-white shadow-md shadow-blue-500/20">
               {t.nav.post}
             </span>
           </div>
@@ -137,7 +159,7 @@ export function DemoShell({
                 <p className="min-w-0 truncate text-[15px] font-bold leading-tight text-dd-text dark:text-white">
                   <ProfileName config={DEMO_USER.avatar_config}>{DEMO_USER.name}</ProfileName>
                 </p>
-                <p className="mt-0.5 truncate text-[14px] font-normal leading-tight text-dd-muted dark:text-neutral-500">
+                <p className="mt-0.5 truncate text-[14px] font-normal leading-tight text-dd-muted dark:text-neutral-400">
                   @{DEMO_USER.username}
                 </p>
               </div>
@@ -188,8 +210,8 @@ export function DemoShell({
       {mobile && (
         <nav className="fixed bottom-0 left-0 right-0 z-[100] flex items-center justify-around border-t border-dd-border bg-dd-bg/90 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md sm:px-6">
           {mobileItems.map((item) => {
-            const Icon = item.icon;
             const active = item.id === route;
+            const Icon = (active && item.activeIcon) || item.icon;
             return (
               <span
                 key={item.id}
@@ -206,7 +228,7 @@ export function DemoShell({
                   <Icon
                     className={cn(
                       'h-5.5 w-5.5 text-dd-text dark:text-white',
-                      active && 'fill-current'
+                      active && !item.activeIcon && 'fill-current'
                     )}
                   />
                   {item.dot && (

@@ -42,6 +42,7 @@ interface MarkdownNode {
 }
 
 const POST_PREVIEW_LINES = 10;
+const STATIC_CODE = 'dd-static-code';
 
 /** Measure rendered prose without counting paragraph spacing, attachments or code controls. */
 function prosePreviewHeight(element: HTMLElement) {
@@ -137,6 +138,28 @@ function remarkMentions() {
   };
 }
 
+interface HtmlNode {
+  tagName?: string;
+  properties?: { className?: unknown };
+  children?: HtmlNode[];
+}
+
+/** `python-static` is highlighted as Python and only marked as code that does not run. */
+function rehypeStaticCode() {
+  const visit = (node: HtmlNode) => {
+    const names = node.properties?.className;
+    if (node.tagName === 'code' && Array.isArray(names)) {
+      const name = names.find((value) => /^language-.+-static$/.test(String(value)));
+      if (name) {
+        names[names.indexOf(name)] = String(name).replace(/-static$/, '');
+        names.push(STATIC_CODE);
+      }
+    }
+    node.children?.forEach(visit);
+  };
+  return visit;
+}
+
 function isSafeHref(href?: string) {
   if (!href) return false;
   const trimmed = href.trim();
@@ -229,56 +252,6 @@ function SafeImage({ src, alt }: { src?: string; alt?: string }) {
   );
 }
 
-function renderStaticCode(code: string) {
-  if (!code) return null;
-  const lines = code.split('\n');
-  return (
-    <pre className="font-mono text-[11px] leading-relaxed text-dd-text">
-      <code>
-        {lines.map((line, idx) => {
-          let html = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-          // Highlight keywords
-          const keywords =
-            /\b(const|let|var|function|return|fn|impl|pub|use|import|from|def|class|async|await|struct|enum|if|else|for|while|match)\b/g;
-          html = html.replace(keywords, '<span class="text-blue-400 font-semibold">$1</span>');
-
-          // Highlight types
-          const types =
-            /\b(string|number|boolean|any|void|User|Post|Language|int|float|str|char)\b/g;
-          html = html.replace(types, '<span class="text-cyan-400 font-medium">$1</span>');
-
-          // Highlight comments
-          if (html.includes('//')) {
-            const parts = html.split('//');
-            html =
-              parts[0] +
-              '<span class="text-dd-muted italic">//' +
-              parts.slice(1).join('//') +
-              '</span>';
-          } else if (html.startsWith('#') || html.includes(' #')) {
-            const parts = html.split('#');
-            html =
-              parts[0] +
-              '<span class="text-dd-muted italic">#' +
-              parts.slice(1).join('#') +
-              '</span>';
-          }
-
-          return (
-            <div key={idx} className="table-row">
-              <span className="table-cell text-right pr-4 select-none opacity-20 text-[9px] w-6">
-                {idx + 1}
-              </span>
-              <span className="table-cell" dangerouslySetInnerHTML={{ __html: html }} />
-            </div>
-          );
-        })}
-      </code>
-    </pre>
-  );
-}
-
 function CodeBlock({
   children,
   className,
@@ -296,20 +269,11 @@ function CodeBlock({
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const code = extractText(children).replace(/\n$/, '');
-  const rawLanguage = className?.match(/language-([^\s]+)/)?.[1] ?? 'text';
-  const isStatic = rawLanguage.endsWith('-static');
-  const language = isStatic ? rawLanguage.slice(0, -7) : rawLanguage;
+  const language = className?.match(/language-([^\s]+)/)?.[1] ?? 'text';
+  const isStatic = Boolean(className?.includes(STATIC_CODE));
   const lineCount = code.split('\n').length;
   const collapsed = compact && lineCount > 3 && !expanded;
   const canRun = !isStatic && isRunnableLanguage(language);
-
-  if (isStatic) {
-    return (
-      <div className="my-3 overflow-x-auto rounded-lg border border-dd-border bg-dd-bg p-4 shadow-inner max-h-60">
-        {renderStaticCode(code)}
-      </div>
-    );
-  }
 
   const handleCopy = async (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -334,6 +298,7 @@ function CodeBlock({
   return (
     <CodeBlockFrame
       language={language}
+      lines={lineCount}
       canRun={canRun}
       running={running}
       copied={copied}
@@ -493,7 +458,7 @@ export function MarkdownRenderer({ content, compact = false }: MarkdownRendererP
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm, remarkPostFormatting, remarkMentions]}
-            rehypePlugins={[rehypeHighlight]}
+            rehypePlugins={[rehypeStaticCode, rehypeHighlight]}
             components={components}
           >
             {content}

@@ -1,0 +1,26 @@
+.rules {
+  margin-top: 28px;
+  color: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-surface));
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.rules h3 {
+  color: var(--color-dd-text);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.rules ol {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+.rules li::marker {
+  color: var(--color-dd-text);
+  font-weight: 800;
+}
+.rules p {
+  margin-top: 12px;
+}

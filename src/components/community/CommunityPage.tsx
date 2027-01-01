@@ -1,18 +1,13 @@
 'use client';
 
-import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { BrandLogo } from '@/components/BrandLogo';
-import LanguageToggle from '@/components/LanguageToggle';
+import { Reading, type ReadingSection } from '@/components/home/Reading';
 import { useLanguage } from '@/contexts/LanguageContext';
-import styles from './CommunityPage.module.css';
 
 type Kind = 'about' | 'guidelines';
-type Section = { id: string; title: string; body: string; items?: string[] };
 type PageContent = {
   title: string;
   intro: string;
-  sections: Section[];
+  sections: ReadingSection[];
   close: string;
   action: string;
   href: string;
@@ -227,95 +222,15 @@ const content: Record<Kind, Record<'pt' | 'en', PageContent>> = {
   },
 };
 
-export function CommunityPage({ kind }: { kind: Kind }) {
+export function CommunityPage({ kind, initialUser }: { kind: Kind; initialUser: unknown }) {
   const { isEnglish } = useLanguage();
-  const page = content[kind][isEnglish ? 'en' : 'pt'];
+  const { action, href, ...page } = content[kind][isEnglish ? 'en' : 'pt'];
   return (
-    <div className={styles.page}>
-      <a className={styles.skip} href="#main-content">
-        {isEnglish ? 'Skip to content' : 'Pular para o conteúdo'}
-      </a>
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <Link href="/" title={isEnglish ? 'Stacklyst home' : 'Início do Stacklyst'}>
-            <BrandLogo size={28} />
-          </Link>
-          <div className={styles.headerActions}>
-            <Link href="/feed" aria-label={isEnglish ? 'Feed' : 'Voltar ao feed'}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span>{isEnglish ? 'Feed' : 'Voltar ao feed'}</span>
-            </Link>
-            <LanguageToggle />
-          </div>
-        </header>
-        <main id="main-content">
-          <div className={styles.intro}>
-            <h1>{page.title}</h1>
-            <p>{page.intro}</p>
-          </div>
-          <div className={styles.reading}>
-            <nav className={styles.index} aria-label={isEnglish ? 'On this page' : 'Nesta página'}>
-              <p>{isEnglish ? 'On this page' : 'Nesta página'}</p>
-              {page.sections.map((section) => (
-                <a key={section.id} href={`#${section.id}`}>
-                  {section.title}
-                </a>
-              ))}
-            </nav>
-            <article
-              className={styles.article}
-              aria-label={
-                kind === 'about'
-                  ? isEnglish
-                    ? 'About Stacklyst'
-                    : 'Sobre o Stacklyst'
-                  : page.title
-              }
-            >
-              {page.sections.map((section) => (
-                <section key={section.id} id={section.id}>
-                  <h2>{section.title}</h2>
-                  <p>{section.body}</p>
-                  {section.items && (
-                    <ul>
-                      {section.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              ))}
-              <div className={styles.close}>
-                <h2>{page.close}</h2>
-                <Link href={page.href}>
-                  {page.action}
-                  <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-                {kind === 'about' && (
-                  <Link href="/guidelines">
-                    {isEnglish
-                      ? 'Read the community guidelines'
-                      : 'Ler as diretrizes da comunidade'}
-                  </Link>
-                )}
-              </div>
-            </article>
-          </div>
-        </main>
-        <footer className={styles.footer}>
-          <span>© {new Date().getFullYear()} Stacklyst</span>
-          <nav aria-label={isEnglish ? 'Useful links' : 'Links úteis'}>
-            <Link href="/about" aria-current={kind === 'about' ? 'page' : undefined}>
-              {isEnglish ? 'About' : 'Sobre'}
-            </Link>
-            <Link href="/guidelines" aria-current={kind === 'guidelines' ? 'page' : undefined}>
-              {isEnglish ? 'Guidelines' : 'Diretrizes'}
-            </Link>
-            <Link href="/privacy">{isEnglish ? 'Privacy' : 'Privacidade'}</Link>
-            <Link href="/terms">{isEnglish ? 'Terms' : 'Termos'}</Link>
-          </nav>
-        </footer>
-      </div>
-    </div>
+    <Reading
+      {...page}
+      initialUser={initialUser}
+      action={{ href, label: action }}
+      mood={kind === 'about' ? 'prompt' : 'happy'}
+    />
   );
 }

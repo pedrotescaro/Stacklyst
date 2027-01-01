@@ -1,0 +1,59 @@
+.bot {
+  --bot-screen: #07142e;
+  --bot-glyph: #8fd3ff;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.shell {
+  fill: var(--bot-shell, #ffffff);
+}
+.shade {
+  fill: var(--bot-shade, #cfe2ff);
+}
+.screen {
+  fill: var(--bot-screen);
+}
+.glyph {
+  stroke: var(--bot-glyph);
+}
+.mouth {
+  fill: var(--bot-glyph);
+}
+/* Inherited, so a section can adjust the colours to its own background. */
+.phones {
+  stroke: var(--bot-phones, #0083fe);
+  transition: stroke 240ms ease-out;
+}
+.cups {
+  fill: var(--bot-phones, #0083fe);
+  transition: fill 240ms ease-out;
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 90ms ease-out;
+}
+.eyes[data-blink='true'] {
+  transform: scaleY(0.12);
+}
+
+.breathe {
+  transform-box: view-box;
+  transform-origin: 120px 222px;
+  animation: breathe 3.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.012, 0.982);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathe {
+    animation: none;
+  }
+}

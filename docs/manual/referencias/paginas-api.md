@@ -1722,6 +1722,22 @@ Dependências locais declaradas: `@/components/auth/AuthEmailFlow`.
 
 Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx). Outros testes de integração podem cobrir este módulo.
 
+## src/app/duels/CreateDuel.tsx
+
+Fonte: [src/app/duels/CreateDuel.tsx](../../../src/app/duels/CreateDuel.tsx)
+
+Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+
+Símbolos localizados: `CreateDuel`.
+
+Dependências locais declaradas: `@/components/Pills`, `@/i18n/useLocalizedText`, `@/lib/duel-problems`, `./labels`, `./DuelsContent.module.css`.
+
+Integrações/imports externos: `react`, `next/navigation`, `framer-motion`, `@prisma/client`.
+
+Comentários de contrato presentes na fonte:
+
+> Builds a challenge with tests and publishes it for the community.
+
 ## src/app/duels/DuelsContent.module.css
 
 Fonte: [src/app/duels/DuelsContent.module.css](../../../src/app/duels/DuelsContent.module.css)
@@ -1736,11 +1752,15 @@ Fonte: [src/app/duels/DuelsContent.tsx](../../../src/app/duels/DuelsContent.tsx)
 
 Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
 
-Símbolos localizados: `formatInvitationTime`, `DuelsContent`.
+Símbolos localizados: `formatInvitationTime`, `pickPlayer`, `DuelsContent`.
 
-Dependências locais declaradas: `@/components/Sidebar`, `@/components/LanguageTag`, `@/components/AuthorAvatar`, `@/lib/cn`, `@/lib/duel-problems`, `@/lib/duels/listing`, `./DuelsContent.module.css`, `@/i18n/useLocalizedText`.
+Dependências locais declaradas: `@/components/AuthorAvatar`, `@/components/BotSheet`, `@/components/Pills`, `@/components/Sidebar`, `@/components/duels/VersusStage`, `@/components/home/Bot`, `@/i18n/useLocalizedText`, `@/lib/duel-problems`, `@/lib/duels/listing`, `./CreateDuel`, `./labels`, `./DuelsContent.module.css`.
 
-Integrações/imports externos: `react`, `next/navigation`, `@prisma/client`, `lucide-react`, `next/link`, `next/image`.
+Integrações/imports externos: `react`, `next/image`, `next/link`, `next/navigation`, `framer-motion`, `@prisma/client`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> Closed without an answer: still valid, but not shown again on this visit.
 
 Testes associados pelo nome: [src/app/duels/DuelsContent.test.tsx](../../../src/app/duels/DuelsContent.test.tsx). Outros testes de integração podem cobrir este módulo.
 
@@ -1758,11 +1778,15 @@ Fonte: [src/app/duels/[id]/DuelDetailContent.tsx](../../../src/app/duels/[id]/Du
 
 Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
 
-Símbolos localizados: `secondsUntil`, `formatTime`, `statusTone`, `DuelDetailContent`, `Metric`, `EmptyResult`.
+Símbolos localizados: `secondsUntil`, `formatTime`, `statusTone`, `Statement`, `DuelDetailContent`, `Metric`.
 
-Dependências locais declaradas: `@/components/Sidebar`, `@/components/CodeEditor`, `@/lib/cn`, `@/lib/duel-problems`, `@/lib/duels/constants`, `@/components/duels/DuelJudgingRules`, `@/lib/duels/result-presentation`, `./DuelDetailContent.module.css`.
+Dependências locais declaradas: `@/components/BotSheet`, `@/components/Pills`, `@/components/Sidebar`, `@/components/CodeEditor`, `@/components/duels/VersusStage`, `@/components/home/Bot`, `@/lib/duel-problems`, `@/lib/duels/constants`, `@/components/duels/DuelJudgingRules`, `@/lib/duels/result-presentation`, `@/i18n/useLocalizedText`, `../labels`, `./DuelDetailContent.module.css`.
 
-Integrações/imports externos: `next/link`, `react`, `next/navigation`, `lucide-react`.
+Integrações/imports externos: `next/link`, `react`, `next/navigation`, `framer-motion`, `lucide-react`.
+
+Comentários de contrato presentes na fonte:
+
+> Problem statements mark code with backticks.
 
 Testes associados pelo nome: [src/app/duels/[id]/DuelDetailContent.test.tsx](../../../src/app/duels/[id]/DuelDetailContent.test.tsx). Outros testes de integração podem cobrir este módulo.
 
@@ -1779,6 +1803,22 @@ Dependências locais declaradas: `@/lib/auth`, `@/lib/prisma`, `@/lib/duels/reso
 Integrações/imports externos: `next/navigation`.
 
 Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx). Outros testes de integração podem cobrir este módulo.
+
+## src/app/duels/labels.ts
+
+Fonte: [src/app/duels/labels.ts](../../../src/app/duels/labels.ts)
+
+Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+
+Símbolos localizados: `difficultyLabel`, `DUEL_LANGUAGES`.
+
+Integrações/imports externos: `@prisma/client`.
+
+Comentários de contrato presentes na fonte:
+
+> Languages the duel judge can run.
+
+> Difficulties are stored in Portuguese.
 
 ## src/app/duels/page.tsx
 
@@ -2122,11 +2162,11 @@ Fonte: [src/app/leaderboard/MobileRankingBoard.tsx](../../../src/app/leaderboard
 
 Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
 
-Símbolos localizados: `MobileRankingBoard`, `load`, `changeScope`, `player`.
+Símbolos localizados: `MobileRankingBoard`, `RankingHeading`, `RankingFilters`, `RankingResults`, `RankingPlayer`, `PodiumBlock`, `load`.
 
-Dependências locais declaradas: `@/components/AuthorAvatar`, `@/components/FeedRankingSwitcher`, `@/components/profile/ProfileIdentity`, `@/lib/profile-style`, `@/i18n/useLocalizedText`, `@/app/trails/TrailLanguageLogo`, `./LeaderboardClient`, `./MobileRankingBoard.module.css`.
+Dependências locais declaradas: `@/components/AuthorAvatar`, `@/components/FeedRankingSwitcher`, `@/components/home/Bot`, `@/components/profile/ProfileIdentity`, `@/lib/profile-style`, `@/i18n/useLocalizedText`, `@/app/trails/TrailLanguageLogo`, `./LeaderboardClient`, `./MobileRankingBoard.module.css`.
 
-Integrações/imports externos: `react`, `next/link`, `lucide-react`.
+Integrações/imports externos: `react`, `next/link`, `framer-motion`, `lucide-react`.
 
 Testes associados pelo nome: [src/app/leaderboard/MobileRankingBoard.test.tsx](../../../src/app/leaderboard/MobileRankingBoard.test.tsx). Outros testes de integração podem cobrir este módulo.
 
@@ -2200,13 +2240,15 @@ Integrações/imports externos: `next/navigation`, `next/link`.
 
 Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx). Outros testes de integração podem cobrir este módulo.
 
-## src/app/login/login.module.css
+## src/app/login/layout.tsx
 
-Fonte: [src/app/login/login.module.css](../../../src/app/login/login.module.css)
+Fonte: [src/app/login/layout.tsx](../../../src/app/login/layout.tsx)
 
-Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
+Estrutura compartilhada e composição das páginas descendentes.
 
 Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+Dependências locais declaradas: `@/components/home/PublicLayout`.
 
 ## src/app/login/page.tsx
 
@@ -2216,11 +2258,11 @@ Entrada de página do App Router; carrega ou compõe a experiência desta rota.
 
 Símbolos localizados: `LoginPage`.
 
-Dependências locais declaradas: `@/components/BrandLogo`, `@/lib/supabase/client`, `@/lib/supabase/env`, `@/lib/supabase/oauth`, `@/components/auth/AuthHero`, `@/components/auth/OAuthProviderIcons`, `@/components/LanguageToggle`, `@/contexts/LanguageContext`, `./login.module.css`.
+Dependências locais declaradas: `@/lib/supabase/client`, `@/lib/supabase/env`, `@/lib/supabase/auth-errors`, `@/lib/supabase/reachable`, `@/lib/auth-redirect`, `@/lib/supabase/oauth`, `@/components/auth/AuthFields`, `@/components/auth/AuthShell`, `@/components/auth/Auth.module.css`, `@/contexts/LanguageContext`.
 
-Integrações/imports externos: `react`, `next/link`, `next/navigation`, `lucide-react`.
+Integrações/imports externos: `react`, `next/link`, `next/navigation`.
 
-Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx). Outros testes de integração podem cobrir este módulo.
+Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/page.test.tsx](../../../src/app/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/post/[id]/reply/[answerId]/page.test.tsx](../../../src/app/post/[id]/reply/[answerId]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx), [src/app/trails/enade/[year]/page.test.tsx](../../../src/app/trails/enade/[year]/page.test.tsx), [src/app/trails/enade/evolucao/page.test.tsx](../../../src/app/trails/enade/evolucao/page.test.tsx). Outros testes de integração podem cobrir este módulo.
 
 ## src/app/messages/page.tsx
 
@@ -2454,6 +2496,16 @@ Regras de apresentação, estados visuais e adaptação responsiva; não é auto
 
 Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
 
+## src/app/register/layout.tsx
+
+Fonte: [src/app/register/layout.tsx](../../../src/app/register/layout.tsx)
+
+Estrutura compartilhada e composição das páginas descendentes.
+
+Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
+
+Dependências locais declaradas: `@/components/home/PublicLayout`.
+
 ## src/app/register/page.tsx
 
 Fonte: [src/app/register/page.tsx](../../../src/app/register/page.tsx)
@@ -2462,11 +2514,11 @@ Entrada de página do App Router; carrega ou compõe a experiência desta rota.
 
 Símbolos localizados: `RegisterPage`.
 
-Dependências locais declaradas: `@/components/BrandLogo`, `@/lib/supabase/client`, `@/lib/supabase/env`, `@/lib/supabase/oauth`, `@/components/auth/AuthHero`, `@/components/auth/OAuthProviderIcons`, `@/components/BrandReveal`, `@/components/landing/SiteEntryLoader`, `@/components/LanguageToggle`, `@/contexts/LanguageContext`, `../login/login.module.css`.
+Dependências locais declaradas: `@/lib/supabase/client`, `@/lib/supabase/env`, `@/lib/supabase/reachable`, `@/lib/auth-redirect`, `@/lib/supabase/oauth`, `@/components/auth/AuthFields`, `@/components/auth/AuthShell`, `@/components/auth/Auth.module.css`, `@/components/BrandReveal`, `@/components/landing/SiteEntryLoader`, `@/contexts/LanguageContext`.
 
 Integrações/imports externos: `react`, `next/link`, `next/navigation`, `lucide-react`.
 
-Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx). Outros testes de integração podem cobrir este módulo.
+Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/page.test.tsx](../../../src/app/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/post/[id]/reply/[answerId]/page.test.tsx](../../../src/app/post/[id]/reply/[answerId]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx), [src/app/trails/enade/[year]/page.test.tsx](../../../src/app/trails/enade/[year]/page.test.tsx), [src/app/trails/enade/evolucao/page.test.tsx](../../../src/app/trails/enade/evolucao/page.test.tsx). Outros testes de integração podem cobrir este módulo.
 
 ## src/app/reset-password/page.tsx
 
@@ -2488,11 +2540,11 @@ Entrada de página do App Router; carrega ou compõe a experiência desta rota.
 
 Símbolos localizados: `SettingsPage`.
 
-Dependências locais declaradas: `@/lib/theme`, `@/components/Sidebar`, `@/components/BlockedUsersSettings`, `@/lib/client/current-user`, `@/contexts/LanguageContext`, `@/lib/avatar`, `@/hooks/useSoundEffects`.
+Dependências locais declaradas: `@/components/BlockedUsersSettings`, `@/components/home/Bot`, `@/components/icons/SpotifyLogo`, `@/components/settings/AccountSettings`, `@/components/settings/ProfileIdentitySettings`, `@/components/settings/SpotifyConnectionSettings`, `@/components/settings/Settings.module.css`, `@/components/Sidebar`, `@/contexts/LanguageContext`, `@/hooks/useSoundEffects`, `@/i18n/useLocalizedText`, `@/lib/client/current-user`, `@/lib/theme`.
 
-Integrações/imports externos: `react`, `next/navigation`, `next/image`, `lucide-react`.
+Integrações/imports externos: `react`, `next/link`, `next/navigation`, `lucide-react`.
 
-Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx). Outros testes de integração podem cobrir este módulo.
+Testes associados pelo nome: [src/app/certificates/page.test.tsx](../../../src/app/certificates/page.test.tsx), [src/app/feed/page.test.tsx](../../../src/app/feed/page.test.tsx), [src/app/notifications/page.test.tsx](../../../src/app/notifications/page.test.tsx), [src/app/page.test.tsx](../../../src/app/page.test.tsx), [src/app/post/[id]/page.test.tsx](../../../src/app/post/[id]/page.test.tsx), [src/app/post/[id]/reply/[answerId]/page.test.tsx](../../../src/app/post/[id]/reply/[answerId]/page.test.tsx), [src/app/settings/page.test.tsx](../../../src/app/settings/page.test.tsx), [src/app/trails/enade/[year]/page.test.tsx](../../../src/app/trails/enade/[year]/page.test.tsx), [src/app/trails/enade/evolucao/page.test.tsx](../../../src/app/trails/enade/evolucao/page.test.tsx). Outros testes de integração podem cobrir este módulo.
 
 ## src/app/terms/page.tsx
 
@@ -2539,14 +2591,6 @@ Dependências locais declaradas: `./JourneyOverview.module.css`.
 Integrações/imports externos: `react`, `lucide-react`.
 
 Testes associados pelo nome: [src/app/trails/**tests**/JourneyOverview.test.tsx](../../../src/app/trails/__tests__/JourneyOverview.test.tsx). Outros testes de integração podem cobrir este módulo.
-
-## src/app/trails/LearningJourney.module.css
-
-Fonte: [src/app/trails/LearningJourney.module.css](../../../src/app/trails/LearningJourney.module.css)
-
-Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
-
-Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
 
 ## src/app/trails/LearningJourney.tsx
 
@@ -2688,37 +2732,15 @@ Integrações/imports externos: `lucide-react`.
 
 Testes associados pelo nome: [src/app/trails/**tests**/TrailSectionNavigation.test.tsx](../../../src/app/trails/__tests__/TrailSectionNavigation.test.tsx). Outros testes de integração podem cobrir este módulo.
 
-## src/app/trails/TrailViewSwitcher.module.css
-
-Fonte: [src/app/trails/TrailViewSwitcher.module.css](../../../src/app/trails/TrailViewSwitcher.module.css)
-
-Regras de apresentação, estados visuais e adaptação responsiva; não é autoridade de dados.
-
-Símbolos localizados: sem declaração nomeada reconhecida; ler a composição do arquivo.
-
-## src/app/trails/TrailViewSwitcher.tsx
-
-Fonte: [src/app/trails/TrailViewSwitcher.tsx](../../../src/app/trails/TrailViewSwitcher.tsx)
-
-Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
-
-Símbolos localizados: `TrailViewSwitcher`.
-
-Dependências locais declaradas: `./TrailViewSwitcher.module.css`.
-
-Integrações/imports externos: `lucide-react`.
-
-Testes associados pelo nome: [src/app/trails/**tests**/TrailViewSwitcher.test.tsx](../../../src/app/trails/__tests__/TrailViewSwitcher.test.tsx). Outros testes de integração podem cobrir este módulo.
-
 ## src/app/trails/TrailsContent.tsx
 
 Fonte: [src/app/trails/TrailsContent.tsx](../../../src/app/trails/TrailsContent.tsx)
 
 Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
 
-Símbolos localizados: `TrailsContent`, `changeMode`, `selectCourse`.
+Símbolos localizados: `TrailsContent`, `selectCourse`.
 
-Dependências locais declaradas: `./TrailViewSwitcher`, `@/components/Sidebar`, `./TrailResourceBar`, `./TrailsProgressSidebar`, `./TrailCourseSelector`, `./TrailLanguageLogo`, `./trailCourseKnowledge`, `@/lib/learning/types`, `./LearningJourney`, `@/components/ui/select`.
+Dependências locais declaradas: `@/components/Sidebar`, `./TrailResourceBar`, `./TrailsProgressSidebar`, `./TrailCourseSelector`, `./TrailLanguageLogo`, `./trailCourseKnowledge`, `@/lib/learning/types`, `./LearningJourney`, `@/components/ui/select`.
 
 Integrações/imports externos: `react`, `next/navigation`, `next/link`, `lucide-react`.
 

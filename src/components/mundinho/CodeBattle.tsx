@@ -158,7 +158,7 @@ export function CodeBattle({
                   .join('. ')}.`
           }
           style={{
-            gridTemplateColumns: `repeat(${challenge.tiles.length}, var(--code-tile-width))`,
+            gridTemplateColumns: `repeat(${challenge.tiles.length}, minmax(var(--code-tile-width), 1fr))`,
           }}
         >
           {challenge.tiles.map((tile, index) => {

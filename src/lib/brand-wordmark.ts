@@ -1,29 +1,21 @@
+import { brandWordmarkPaths } from './brand-wordmark-paths';
+
 /**
- * The full Stacklyst logo: the S monogram plus the name drawn in the matching
- * StackLyst Logo typeface (`src/app/fonts/StackLyst-Logo.ttf`).
- *
- * `public/brand/stacklyst-logo.webp` is the supplied artwork trimmed to its ink
- * and flattened to the brand blue, so only its alpha channel carries the shape.
- * Measurements below come from the 1949 x 373 trimmed original.
+ * The full Stacklyst logo: the winking robot plus the name, drawn as vectors by
+ * `scripts/build-brand-logo.mjs`. `path` is the name alone, placed next to the
+ * mark; `file` is the whole logo rasterised for the certificate PDF.
  */
 export const brandWordmark = {
-  src: '/brand/stacklyst-logo.webp',
+  viewBox: brandWordmarkPaths.viewBox,
+  path: brandWordmarkPaths.letters.map((letter) => letter.d).join(''),
   /** Path on disk, for server-side use (PDF certificates). */
   file: 'public/brand/stacklyst-logo.webp',
-  width: 1949,
-  height: 373,
-  /** Height of the S; sizes elsewhere are given as the S height. */
-  markHeight: 317,
-  /**
-   * Text drawn with the logo typeface when the artwork cannot load. The font
-   * only has the glyphs of "StackLyst" (no lowercase "l"), so a new name needs
-   * the matching letters added to the font first.
-   */
-  text: 'StackLyst',
-  /** S height / font-size for the logo typeface (S glyph spans 688 of 1000 units). */
-  textMarkRatio: 0.688,
+  width: brandWordmarkPaths.width,
+  height: brandWordmarkPaths.height,
+  /** Height of the robot's tile; sizes elsewhere are given as this height. */
+  markHeight: brandWordmarkPaths.height,
 } as const;
 
-/** Wordmark height and width relative to the S height. */
+/** Wordmark height and width relative to the mark height. */
 export const WORDMARK_HEIGHT_RATIO = brandWordmark.height / brandWordmark.markHeight;
 export const WORDMARK_WIDTH_RATIO = brandWordmark.width / brandWordmark.markHeight;

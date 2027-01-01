@@ -1,55 +1,133 @@
 .board {
+  --soft: color-mix(in srgb, var(--color-dd-text) 66%, var(--color-dd-surface));
+  --rail: color-mix(in srgb, var(--color-dd-text) 14%, var(--color-dd-surface));
   display: block;
-  padding: 12px 12px 24px;
+  padding: 12px 16px 32px;
   color: var(--color-dd-text);
 }
-.heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 22px 2px 18px;
-}
-.heading h2 {
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-.heading p {
-  margin-top: 5px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--color-dd-muted);
-}
-.scope {
-  display: grid;
-  gap: 4px;
-  flex-shrink: 0;
-  font-size: 11px;
-  color: var(--color-dd-muted);
-}
-.scope select {
-  max-width: 130px;
-  min-height: 40px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 10px;
-  padding: 0 8px;
-  background: var(--color-dd-surface);
-  color: var(--color-dd-text);
-  font-size: 12px;
-}
-.scope select:focus-visible,
 .board a:focus-visible,
-.message button:focus-visible {
-  outline: 2px solid var(--color-dd-accent);
+.board button:focus-visible,
+.board select:focus-visible {
+  outline: 3px solid #0083fe;
   outline-offset: 3px;
 }
+
+/* ── Period and language ── */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.periods {
+  display: flex;
+  flex: 1 1 320px;
+  max-width: 440px;
+  border-radius: 999px;
+  background: var(--color-dd-surface);
+  padding: 4px;
+}
+.periods button {
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 auto;
+  border-radius: 999px;
+  padding: 0 10px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: color 160ms ease-out;
+}
+.periods button[aria-pressed='true'] {
+  color: var(--color-dd-bg);
+}
+.periods button > span:last-child {
+  position: relative;
+}
+.pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-dd-text);
+}
+.language {
+  position: relative;
+  flex: 0 1 auto;
+}
+.language select {
+  width: 100%;
+  min-height: 52px;
+  appearance: none;
+  border: 0 !important;
+  border-radius: 999px;
+  background: var(--color-dd-surface);
+  padding: 0 44px 0 20px;
+  color: var(--color-dd-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.language svg {
+  position: absolute;
+  top: 17px;
+  right: 18px;
+  color: var(--soft);
+  pointer-events: none;
+}
+
+/* ── Title, robot sitting on the podium card ── */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+}
+.head > div:first-child {
+  min-width: 0;
+  padding-bottom: 18px;
+}
+.head h2 {
+  font-size: clamp(1.625rem, 4.6vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.head p {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.robot {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+  width: clamp(84px, 22vw, 116px);
+  flex-shrink: 0;
+  margin: 0 12px -7px 0;
+  animation: land 640ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
+}
+
+/* ── Podium: everybody stands on their block ── */
+.results {
+  transition: opacity 160ms ease-out;
+}
+.results[data-loading='true'] {
+  opacity: 0.45;
+}
 .podium {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  grid-template-columns: repeat(3, minmax(0, 172px));
   align-items: end;
-  gap: 8px;
-  min-height: 245px;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 28px;
+  background: var(--color-dd-surface);
+  padding: 24px 16px 0;
 }
 .podiumSlot {
   min-width: 0;
@@ -59,70 +137,94 @@
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-height: 205px;
-  padding: 20px 5px 0;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 14px 14px 8px 8px;
+  border-radius: 20px 20px 0 0;
   text-align: center;
 }
-.podiumSlot[data-rank='1'] .podiumPlayer {
-  min-height: 245px;
-}
-.podiumSlot[data-rank='2'] .podiumPlayer {
-  min-height: 225px;
-}
 .podiumAvatar {
-  margin: 2px 0 4px;
+  margin-bottom: 10px;
+  animation: land 640ms cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
+}
+.podiumSlot[data-rank='1'] .podiumAvatar {
+  animation-delay: 80ms;
+}
+.podiumSlot[data-rank='3'] .podiumAvatar {
+  animation-delay: 140ms;
 }
 .featuredAvatar {
   width: 56px !important;
   height: 56px !important;
 }
 .firstAvatar {
-  width: 68px !important;
-  height: 68px !important;
+  width: 72px !important;
+  height: 72px !important;
 }
 .podiumBase {
   display: grid;
-  width: calc(100% + 10px);
-  min-height: 64px;
-  margin: auto -5px 0;
-  place-items: center;
-  border-radius: 0 0 7px 7px;
-  background: #b7c3d3;
-  color: #111827;
-  font-size: 24px;
+  width: 100%;
+  height: 82px;
+  justify-items: center;
+  align-items: start;
+  margin-top: 14px;
+  border-radius: 20px 20px 0 0;
+  background: #0083fe;
+  padding-top: 13px;
+  color: #fff;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  transform-origin: 50% 100%;
+  animation: rise 620ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+.podiumBase b {
   font-weight: 800;
 }
 .podiumBase[data-rank='1'] {
-  min-height: 90px;
-  background: #f2c94c;
+  height: 122px;
+  background: #0062c4;
+  padding-top: 18px;
+  font-size: 2.75rem;
+  animation-delay: 80ms;
 }
 .podiumBase[data-rank='3'] {
-  min-height: 52px;
-  background: #ce9467;
+  height: 56px;
+  animation-delay: 140ms;
 }
+.podiumSlot[data-empty='true'] .podiumBase {
+  background: var(--rail);
+  color: var(--soft);
+}
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes land {
+  from {
+    transform: translateY(-34px);
+  }
+}
+
+/* ── Names ── */
 .identity {
-  min-width: 0;
   display: flex;
+  min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
 }
 .nameLine {
   display: flex;
+  max-width: 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
-  max-width: 100%;
+  gap: 4px 8px;
 }
 .flags {
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: 4px;
 }
 .podiumPlayer .identity {
   max-width: 100%;
@@ -133,76 +235,157 @@
 }
 .name {
   display: block;
-  max-width: 100%;
   overflow: hidden;
+  max-width: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 700;
 }
 .nameLine > span:not(.name) {
   max-width: 100%;
-  font-size: 10px;
+}
+.nameLine > span:not(.name, .you) {
+  font-size: 0.6875rem;
+}
+.you {
+  border-radius: 999px;
+  background: #0062c4;
+  padding: 3px 9px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 .username {
-  max-width: 100%;
   overflow: hidden;
+  max-width: 100%;
+  color: var(--soft);
+  font-size: 0.875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-dd-muted);
-  font-size: 11px;
 }
 .xp {
   flex-shrink: 0;
-  color: var(--color-dd-text);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .podiumPlayer .xp {
   max-width: 100%;
-  white-space: normal;
+  margin-top: 3px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
   overflow-wrap: anywhere;
-  font-size: clamp(10px, 2.9vw, 12px);
+  white-space: normal;
 }
+
+/* ── Everybody else ── */
 .list {
-  margin-top: 16px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 14px;
-}
-.list > div:last-child .row {
-  border-bottom: 0;
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  border-radius: 28px;
+  background: var(--color-dd-surface);
+  padding: 8px;
 }
 .row {
   display: grid;
-  grid-template-columns: 28px 44px minmax(0, 1fr) auto;
+  min-height: 64px;
+  grid-template-columns: 34px 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  min-height: 68px;
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--color-dd-border);
+  gap: 12px;
+  border-radius: 20px;
+  padding: 8px 16px 8px 8px;
+  transition: background-color 160ms ease-out;
+}
+.row[data-you='true'] {
+  background: color-mix(in srgb, #0083fe 17%, var(--color-dd-surface));
+}
+@media (hover: hover) {
+  .row:not([data-you='true']):hover {
+    background: color-mix(in srgb, var(--color-dd-text) 7%, var(--color-dd-surface));
+  }
 }
 .rowRank {
-  color: var(--color-dd-muted);
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
+  color: var(--soft);
+  font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-align: center;
 }
+.row[data-you='true'] :is(.rowRank, .username) {
+  color: inherit;
+}
+
+/* ── Nothing to show ── */
 .message {
   display: grid;
   justify-items: center;
-  gap: 12px;
-  padding: 55px 20px;
-  color: var(--color-dd-muted);
-  font-size: 13px;
+  gap: 16px;
+  border-radius: 28px;
+  background: var(--color-dd-surface);
+  padding: 56px 24px;
+  color: var(--soft);
+  font-size: 1rem;
   text-align: center;
 }
 .message button {
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 10px;
-  color: var(--color-dd-text);
+  min-height: 48px;
+  border-radius: 999px;
+  background: var(--color-dd-text);
+  padding: 0 24px;
+  color: var(--color-dd-bg);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .board {
+    padding-inline: 12px;
+  }
+  .periods,
+  .language {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .podium {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .podiumBase {
+    height: 74px;
+  }
+  .podiumBase[data-rank='1'] {
+    height: 110px;
+  }
+  .podiumBase[data-rank='3'] {
+    height: 52px;
+  }
+  .name {
+    font-size: 0.9375rem;
+  }
+  .row {
+    gap: 10px;
+    grid-template-columns: 28px 44px minmax(0, 1fr) auto;
+    padding-right: 10px;
+  }
+  .xp {
+    font-size: 0.9375rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot,
+  .podiumAvatar,
+  .podiumBase {
+    animation: none;
+  }
+  .results,
+  .row,
+  .periods button {
+    transition: none;
+  }
 }

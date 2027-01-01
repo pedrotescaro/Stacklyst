@@ -1,0 +1,176 @@
+.page {
+  --home-blue: #0083fe;
+  --home-ink: #07142e;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-onest), var(--font-inter), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.page ::selection {
+  background: #8fd3ff;
+  color: #07142e;
+}
+.page :is(a, button):focus-visible {
+  outline: 3px solid #8fd3ff;
+  outline-offset: 3px;
+}
+.section {
+  position: relative;
+  padding-block: clamp(110px, 17vh, 190px);
+}
+.wrap {
+  width: min(1240px, 100% - 96px);
+  margin-inline: auto;
+}
+.title {
+  font-size: clamp(2.5rem, 5.6vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.lead {
+  max-width: 36ch;
+  margin-top: 24px;
+  font-size: clamp(1.0625rem, 1.45vw, 1.3125rem);
+  line-height: 1.5;
+}
+@media (max-width: 819px) {
+  .section {
+    padding-block: 96px;
+  }
+  .wrap {
+    width: calc(100% - 48px);
+  }
+  .title {
+    font-size: clamp(2.5rem, 11.4vw, 4.25rem);
+  }
+}
+
+/* ── Navigation: black, so it disappears on black at the top of the page and reads
+   as a pill on colour. Once content passes under it, a thin edge separates them. ── */
+.nav {
+  position: fixed;
+  z-index: 90;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  width: min(1288px, 100% - 48px);
+  height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 999px;
+  background: #000;
+  padding: 0 10px 0 24px;
+  translate: -50% 0;
+  transition:
+    translate 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease-out;
+}
+.nav[data-floating]:not([data-split]) {
+  box-shadow: 0 0 0 1px #2f3336;
+}
+.nav[data-away]:not(:focus-within) {
+  translate: -50% calc(-100% - 24px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav[data-away] {
+    translate: -50% 0 !important;
+  }
+}
+/* Over a page that is half black and half colour, only the buttons need the pill. */
+@media (min-width: 900px) {
+  .nav[data-split] {
+    background: none;
+  }
+  .nav[data-split] .navActions {
+    border-radius: 999px;
+    background: #000;
+    padding: 6px;
+  }
+}
+.navLogo {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 12px;
+}
+.navActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.navLink,
+.navButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 18px;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
+}
+.navButton {
+  background: #fff;
+  color: #000;
+}
+.navLink:active,
+.navButton:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .navLink:hover {
+    background: #16181c;
+  }
+  .navButton:hover {
+    background: #dbe8f7;
+  }
+}
+.short {
+  display: none;
+}
+@media (max-width: 560px) {
+  .long {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+  .nav {
+    top: 10px;
+    width: calc(100% - 20px);
+    height: 58px;
+    padding: 0 7px 0 18px;
+  }
+  .navLink {
+    display: none;
+  }
+}
+
+/* ── Footer ── */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding-block: 40px;
+}
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.footer nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #c9d1dc;
+}
+.footer nav a:hover {
+  color: #fff;
+}

@@ -64,12 +64,12 @@
 }
 .selector {
   min-width: 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 .help {
-  color: var(--color-dd-muted);
-  font-size: 12px;
-  line-height: 1.6;
+  color: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-bg));
+  font-size: 15px;
+  line-height: 1.5;
 }
 .selectedFlags {
   display: flex;
@@ -82,10 +82,12 @@
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  border: 1px solid var(--color-dd-border);
-  padding: 6px 8px;
-  border-radius: 8px;
-  font-size: 11px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-dd-text) 9%, transparent);
+  font-size: 14px;
+  font-weight: 650;
   cursor: pointer;
 }
 .selectedFlags img,
@@ -97,10 +99,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 9px;
-  padding: 10px 12px;
-  min-height: 42px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-dd-text) 9%, transparent);
+  padding: 10px 16px;
+  min-height: 50px;
+  font-size: 16px;
 }
 .search input {
   min-width: 0;
@@ -118,15 +121,17 @@
   padding: 2px;
 }
 .categories button {
+  min-height: 44px;
   white-space: nowrap;
-  border-radius: 7px;
-  padding: 8px 10px;
-  font-size: 11px;
+  border-radius: 999px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 .categories button[aria-pressed='true'] {
-  color: var(--color-dd-text);
-  background: var(--color-dd-surface);
+  color: var(--color-dd-bg);
+  background: var(--color-dd-text);
 }
 .flagGrid {
   display: grid;
@@ -141,22 +146,23 @@
   align-items: center;
   gap: 8px;
   text-align: left;
-  padding: 9px 7px;
-  min-height: 44px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 8px;
-  font-size: 11px;
+  padding: 9px 12px;
+  min-height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-dd-text) 9%, transparent);
+  font-size: 14px;
+  line-height: 1.25;
   cursor: pointer;
 }
 .flagGrid button span {
   overflow-wrap: anywhere;
 }
 .flagGrid button[aria-pressed='true'] {
-  border-color: var(--color-dd-accent);
-  background: var(--color-dd-surface);
+  box-shadow: inset 0 0 0 3px #0083fe;
+  font-weight: 700;
 }
 .flagGrid button:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
   cursor: default;
 }
 .field {
@@ -316,10 +322,7 @@
     min-height: 44px;
   }
   .trigger {
-    min-width: 40px;
-    min-height: 40px;
-  }
-  .categories button {
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }

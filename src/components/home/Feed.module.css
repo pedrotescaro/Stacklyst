@@ -1,0 +1,229 @@
+.section {
+  background: #000;
+  color: #fff;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
+  gap: 72px;
+}
+.aside {
+  position: sticky;
+  top: 20vh;
+  align-self: start;
+}
+.bot {
+  --bot-phones: #2f9bff;
+  width: 148px;
+  margin-bottom: 28px;
+}
+.online {
+  margin-top: 24px;
+  color: #8fd3ff;
+  font-weight: 700;
+}
+/* Every post is a whole card: it moves in one piece, with no frame left behind. */
+.feed {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.post {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 14px;
+  border-radius: 32px;
+  background: #16181c;
+  padding: 26px 26px 22px;
+}
+.avatar {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: #0062c4;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.avatar[data-tone='white'] {
+  background: #fff;
+  color: #000;
+}
+.avatar[data-tone='sky'] {
+  background: #8fd3ff;
+  color: var(--home-ink);
+}
+.body {
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.meta {
+  margin-bottom: 2px;
+  font-size: 1rem;
+}
+.meta span {
+  color: #8b98a5;
+}
+.snippet {
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #000;
+}
+.snippetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 0 20px;
+  color: #a5b1bd;
+  font-size: 0.9375rem;
+}
+.snippetHead button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 20px;
+  color: #000;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
+}
+.snippetHead button:active {
+  transform: scale(0.96);
+}
+.snippetHead svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.snippet pre {
+  font-variant-ligatures: none;
+  overflow-x: auto;
+  padding: 12px 20px 22px;
+  color: #e7eef6;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.snippet code {
+  font-family: inherit;
+}
+.snippet b {
+  color: #58b2ff;
+  font-weight: 700;
+}
+.snippet i {
+  color: #b9e6ff;
+  font-style: normal;
+}
+.output {
+  display: grid;
+  grid-template-rows: 0fr;
+  background: #0062c4;
+  transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.output[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.output p {
+  overflow: hidden;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.output[data-open='true'] p {
+  padding: 14px 20px;
+}
+.bar {
+  display: flex;
+  max-width: 420px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 -10px -12px;
+  color: #8b98a5;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.bar > * {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+}
+.bar svg {
+  width: 19px;
+  height: 19px;
+}
+.bar button {
+  border-radius: 999px;
+  transition: color 160ms ease-out;
+}
+.bar button svg {
+  transition: transform 340ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+.bar button:active svg {
+  transform: scale(0.7);
+  transition-duration: 90ms;
+}
+.bar button[aria-pressed='true'] {
+  color: #ff5c86;
+}
+.bar button[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .bar button:hover {
+    color: #ff5c86;
+  }
+  .snippetHead button:hover {
+    background: #dbe8f7;
+  }
+}
+.note {
+  padding: 6px 26px 0;
+  color: #8b98a5;
+  font-size: 0.9375rem;
+}
+@media (max-width: 959px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .aside {
+    position: static;
+  }
+  .bot {
+    width: 116px;
+    margin-bottom: 18px;
+  }
+  .feed {
+    margin-inline: -10px;
+  }
+}
+@media (max-width: 480px) {
+  .post {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+    border-radius: 28px;
+    padding: 20px 18px 18px;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+  }
+  .body {
+    font-size: 1.0625rem;
+  }
+  .snippet pre {
+    padding-inline: 16px;
+    font-size: 0.875rem;
+  }
+}

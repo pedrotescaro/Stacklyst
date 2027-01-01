@@ -1,0 +1,52 @@
+/* Winking is the resting face, so the logo is complete in every frozen frame. */
+.open {
+  opacity: 0;
+}
+[data-blink] > .open {
+  animation: eyes-open 7s step-end infinite;
+}
+[data-blink] > .wink {
+  animation: eyes-wink 7s step-end infinite;
+}
+@keyframes eyes-open {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  78% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 0;
+  }
+  87% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0;
+  }
+}
+@keyframes eyes-wink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0;
+  }
+  84% {
+    opacity: 1;
+  }
+  87% {
+    opacity: 0;
+  }
+  96% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-blink] > .open,
+  [data-blink] > .wink {
+    animation: none;
+  }
+}

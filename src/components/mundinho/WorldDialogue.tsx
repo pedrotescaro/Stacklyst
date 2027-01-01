@@ -42,8 +42,8 @@ const topics: readonly { question: Line; answer: readonly Line[] }[] = [
     question: ['Quero mudar meu visual.', 'I want to change my look.'],
     answer: [
       [
-        'Abra o editor de personagem na tela inicial. Lá você escolhe a silhueta do retrato, pele, olhos, cabelo, roupas e acessórios.',
-        'Open the character editor on the home screen. There you choose the portrait silhouette, skin, eyes, hair, outfits and accessories.',
+        'Abra o Armário na tela inicial. Lá você escolhe pele, olhos, cabelo, roupas e acessórios.',
+        'Open the Wardrobe on the home screen. There you choose skin, eyes, hair, outfits and accessories.',
       ],
       [
         'Salve as alterações e vou reconhecer seu novo visual na próxima conversa. Os itens com moedas ficam na loja.',
@@ -117,6 +117,7 @@ export function WorldDialogue({
   text,
   conversation,
   avatar,
+  frame = false,
   username,
   assetBase,
   onClose,
@@ -124,6 +125,8 @@ export function WorldDialogue({
   text: string;
   conversation: boolean;
   avatar: Avatar;
+  /** Golden frame bought in the store. */
+  frame?: boolean;
   username: string;
   assetBase: string;
   onClose: () => void;
@@ -147,17 +150,14 @@ export function WorldDialogue({
         : tr(...topics[turn.topic].answer[turn.page]);
   const typing = useTypewriter(line);
   const lastPage = turn.speaker === 'ada' && turn.page === topics[turn.topic].answer.length - 1;
-  // A single "Continue" shows the classic blinking arrow once the text is out.
-  const continues =
-    !conversation || turn.speaker === 'player' || (turn.speaker === 'ada' && !lastPage);
+  const continues = turn.speaker === 'player' || (turn.speaker === 'ada' && !lastPage);
 
   useEffect(() => {
     panel.current?.focus({ preventScroll: true });
   }, [turn]);
 
   const advance = () => {
-    if (!conversation) onClose();
-    else if (turn.speaker === 'player') setTurn({ speaker: 'ada', topic: turn.topic, page: 0 });
+    if (turn.speaker === 'player') setTurn({ speaker: 'ada', topic: turn.topic, page: 0 });
     else if (turn.speaker === 'ada' && !lastPage) setTurn({ ...turn, page: turn.page + 1 });
   };
 
@@ -170,8 +170,11 @@ export function WorldDialogue({
       aria-describedby={textId}
       className={`world-dialogue-panel ${conversation ? 'has-portrait' : ''}`}
       onClick={(event) => {
-        // Tapping the box while text is still appearing shows it all at once.
-        if (!typing.done && !(event.target as HTMLElement).closest('button')) typing.finish();
+        // Tapping the box while text is still appearing shows it all at once;
+        // a finished note closes with one more tap.
+        if ((event.target as HTMLElement).closest('button')) return;
+        if (!typing.done) typing.finish();
+        else if (!conversation) onClose();
       }}
       onKeyDown={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -211,16 +214,21 @@ export function WorldDialogue({
         if ((key === 'enter' || key === ' ') && event.target === panel.current) {
           event.preventDefault();
           event.stopPropagation();
-          if (!event.repeat) buttons[0]?.click();
+          if (event.repeat) return;
+          if (conversation) buttons[0]?.click();
+          else onClose();
         }
       }}
     >
-      {conversation &&
-        (playerSpeaking ? (
-          <Portrait avatar={avatar} name={name} assetBase={assetBase} />
-        ) : (
-          <AdaPortrait assetBase={assetBase} />
-        ))}
+      {conversation && (
+        <div className="world-dialogue-face" data-frame={(playerSpeaking && frame) || undefined}>
+          {playerSpeaking ? (
+            <Portrait avatar={avatar} name={name} assetBase={assetBase} />
+          ) : (
+            <AdaPortrait assetBase={assetBase} />
+          )}
+        </div>
+      )}
       <div className="world-dialogue-copy">
         <h2 id={titleId} className="world-dialogue-name">
           {name}
@@ -230,34 +238,37 @@ export function WorldDialogue({
           {/* The untyped rest stays in place, transparent: the box keeps its
               size and screen readers still read the whole line at once. */}
           <span className="world-dialogue-pending">{line.slice(typing.visible.length)}</span>
-          {typing.done && continues && <span className="world-dialogue-next" aria-hidden="true" />}
         </p>
-        <div className="world-dialogue-actions" hidden={!typing.done}>
-          {continues ? (
-            <button onClick={advance}>{tr('Continuar', 'Continue')}</button>
-          ) : turn.speaker === 'greeting' ? (
-            topics.map((entry, index) => (
-              <button
-                key={entry.question[0]}
-                onClick={() => setTurn({ speaker: 'player', topic: index })}
-              >
-                <span className="dialogue-choice-pointer" aria-hidden="true" />
-                {tr(...entry.question)}
+        {/* A note about the map is just read and closed; only Ada waits for an answer. */}
+        {conversation && (
+          <div
+            className="world-dialogue-actions"
+            data-choices={turn.speaker === 'greeting'}
+            hidden={!typing.done}
+          >
+            {continues ? (
+              <button className="is-primary" onClick={advance}>
+                {tr('Continuar', 'Continue')}
               </button>
-            ))
-          ) : (
-            <>
-              <button onClick={() => setTurn({ speaker: 'greeting' })}>
-                <span className="dialogue-choice-pointer" aria-hidden="true" />
-                {tr('Perguntar outra coisa', 'Ask something else')}
-              </button>
-              <button onClick={onClose}>
-                <span className="dialogue-choice-pointer" aria-hidden="true" />
-                {tr('Até logo, Ada!', 'See you, Ada!')}
-              </button>
-            </>
-          )}
-        </div>
+            ) : turn.speaker === 'greeting' ? (
+              topics.map((entry, index) => (
+                <button
+                  key={entry.question[0]}
+                  onClick={() => setTurn({ speaker: 'player', topic: index })}
+                >
+                  {tr(...entry.question)}
+                </button>
+              ))
+            ) : (
+              <>
+                <button onClick={() => setTurn({ speaker: 'greeting' })}>
+                  {tr('Perguntar outra coisa', 'Ask something else')}
+                </button>
+                <button onClick={onClose}>{tr('Até logo, Ada!', 'See you, Ada!')}</button>
+              </>
+            )}
+          </div>
+        )}
       </div>
       <button
         aria-label={tr('Fechar diálogo', 'Close dialogue')}

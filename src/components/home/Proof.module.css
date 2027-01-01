@@ -1,0 +1,127 @@
+.track {
+  height: 330vh;
+  height: 330svh;
+  background: #8fd3ff;
+}
+.sticky {
+  position: sticky;
+  top: 0;
+}
+.stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+  background: #8fd3ff;
+  color: var(--home-ink);
+}
+.stage p {
+  color: inherit;
+}
+.copy {
+  position: absolute;
+  top: 50%;
+  left: max(48px, calc((100% - 1240px) / 2));
+  width: min(40%, 540px);
+  translate: 0 -62%;
+}
+.coins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.coin {
+  display: block;
+  width: 100%;
+  border-radius: 28%;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.coin svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.coin:active svg {
+  transform: scale(0.92);
+  transition-duration: 90ms;
+}
+.coin[aria-pressed='true'] svg {
+  transform: translateY(-9%);
+}
+
+.paper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  overflow: clip;
+  border-radius: calc(var(--unit) * 4.2);
+  background: #fff;
+}
+.words {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--unit) * 6);
+}
+.kind {
+  margin-top: auto;
+  font-size: max(0.875rem, calc(var(--unit) * 2.7));
+  font-weight: 700;
+}
+.name {
+  font-size: calc(var(--unit) * 9);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.course {
+  min-height: 2.8em;
+  margin-top: calc(var(--unit) * 1);
+  font-size: max(0.875rem, calc(var(--unit) * 2.9));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.sample {
+  margin-top: calc(var(--unit) * 2);
+  font-size: max(0.75rem, calc(var(--unit) * 2.2));
+}
+.field {
+  display: grid;
+  width: 38%;
+  flex-shrink: 0;
+  place-items: center;
+  background: color-mix(in srgb, var(--tint) 26%, #fff);
+  transition: background-color 320ms ease-out;
+}
+.field svg {
+  display: block;
+}
+
+@media (max-width: 819px) {
+  .copy {
+    top: 88px;
+    right: 24px;
+    left: 24px;
+    width: auto;
+    translate: none;
+  }
+  .copy p {
+    max-width: none;
+    margin-top: 14px;
+    font-size: 1rem;
+  }
+}

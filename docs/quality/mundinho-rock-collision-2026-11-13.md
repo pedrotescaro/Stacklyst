@@ -1,5 +1,7 @@
 # Meu Mundinho — pedras completas e colisão
 
+> Atualização de 31/12/2026: as pedras agora saem de `scripts/build-mundinho-world.mjs`. Veja [a arte nova do Mundinho](mundinho-art-2026-12-31.md).
+
 A faixa original `artifacts/mundinho/bluestar-source/spr_tile_pedra.png` tem 80 × 16 px. As duas pedras atravessam os limites dos tiles de 16 px; o gerador anterior desenhava metades isoladas no fundo.
 
 ## Correção

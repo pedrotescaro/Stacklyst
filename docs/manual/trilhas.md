@@ -18,9 +18,9 @@ O grafo não é apenas uma fila linear. Um conhecimento pode fazer parte de vár
 
 ## Da rota à apresentação
 
-`src/app/trails/page.tsx` é a entrada; `TrailsContent.tsx` coordena a experiência. `TrailMap.tsx`, `TrailPathView.tsx`, `LearningJourney.tsx` e `JourneyOverview.tsx` apresentam navegação e evolução. Confira imports e condicionais antes de assumir que toda visualização existente está ativa em todas as larguras.
+`src/app/trails/page.tsx` é a entrada. Sem trilha escolhida, `AdventureHub` mostra a página inicial (`AdventureHome`): continuar a trilha atual, escolher linguagem, check-in, missões, Mundinho e, por último, o ENADE. Com uma trilha, `TrailsContent.tsx` mostra um caminho só, sem alternar entre mapa e lista: `JourneyOverview.tsx` traz nome e progresso, `JourneyPath.tsx` desenha unidades que abrem e fecham e `JourneyRobot.tsx` move o robô de uma lição para a próxima. `LearningJourney.tsx` liga esse caminho ao progresso salvo. O Mundinho abre pelo cartão da página inicial; ao lado, o Armário (`Wardrobe`) troca o visual do personagem. A demonstração da landing usa os mesmos componentes. `TrailMap.tsx` e `TrailPathView.tsx` são visualizações antigas; confira os imports antes de assumir que estão ativas.
 
-`TrailCourseSelector` escolhe curso; `TrailViewSwitcher` e `useResponsiveTrailViewMode` coordenam modos. `TrailMapLessonPopover` revela tarefas. `TrailResourceBar` e `TrailsProgressSidebar` apresentam recursos/progresso. Os arquivos `trailCurriculum`, `trailCourseKnowledge`, `trailPath`, `trailDailyProgress` e preferências transformam dados em apresentação; não devem inventar conclusões ausentes da API.
+`TrailCourseSelector` escolhe curso. `TrailMapLessonPopover` revela tarefas. `TrailResourceBar` e `TrailsProgressSidebar` apresentam recursos/progresso. Os arquivos `trailCurriculum`, `trailCourseKnowledge`, `trailPath`, `trailDailyProgress` e preferências transformam dados em apresentação; não devem inventar conclusões ausentes da API.
 
 ## Grafo de conhecimentos
 

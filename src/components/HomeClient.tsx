@@ -1,14 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import LandingNav from '@/components/landing/LandingNav';
-import LandingHero from '@/components/landing/LandingHero';
-import ProductDemo from '@/components/product-demo/ProductDemo';
-import LandingFooter from '@/components/landing/LandingFooter';
+import { HomeFooter, HomeNav } from '@/components/home/Chrome';
+import { Close } from '@/components/home/Close';
+import { Duel } from '@/components/home/Duel';
+import { Feed } from '@/components/home/Feed';
+import { Inside } from '@/components/home/Inside';
+import { Journey } from '@/components/home/Journey';
+import { Proof } from '@/components/home/Proof';
+import { Quiz } from '@/components/home/Quiz';
+import { Sheet } from '@/components/home/Sheet';
+import styles from '@/components/home/Home.module.css';
 import SiteEntryLoader from '@/components/landing/SiteEntryLoader';
 
 interface HomeClientProps {
-  initialUser: any;
+  initialUser: { id: string } | null;
 }
 
 export default function HomeClient({ initialUser }: HomeClientProps) {
@@ -16,39 +22,37 @@ export default function HomeClient({ initialUser }: HomeClientProps) {
 
   useEffect(() => {
     document.documentElement.classList.add('lp-landing-page');
-
-    return () => {
-      document.documentElement.classList.remove('lp-landing-page');
-    };
+    return () => document.documentElement.classList.remove('lp-landing-page');
   }, []);
 
-  const handleEntryComplete = useCallback(() => {
-    setShowEntryLoader(false);
-  }, []);
+  const handleEntryComplete = useCallback(() => setShowEntryLoader(false), []);
 
   return (
-    <div
-      className="flex flex-col min-h-screen bg-[var(--lp-bg)] text-[var(--lp-fg)] antialiased selection:bg-[var(--lp-accent)]/30 selection:text-white"
-      data-force-motion="true"
-    >
+    <div className={styles.page}>
       {showEntryLoader && <SiteEntryLoader onComplete={handleEntryComplete} />}
-
-      {/* Background grain texture */}
-      <div className="lp-grain" />
-
-      {/* Navigation */}
-      <LandingNav initialUser={initialUser} />
-
-      {/* Hero Section */}
-      <LandingHero initialUser={initialUser} isReady />
-
-      {/* Redesigned product experience */}
-      <main className="relative z-10">
-        <ProductDemo />
+      <HomeNav initialUser={initialUser} />
+      <main>
+        <Sheet>
+          <Journey initialUser={initialUser} ready={!showEntryLoader} />
+        </Sheet>
+        <Sheet>
+          <Quiz />
+        </Sheet>
+        <Sheet>
+          <Duel />
+        </Sheet>
+        <Sheet>
+          <Feed />
+          <Inside />
+        </Sheet>
+        <Sheet>
+          <Proof />
+        </Sheet>
+        <Sheet hold={false}>
+          <Close initialUser={initialUser} />
+        </Sheet>
       </main>
-
-      {/* Footer */}
-      <LandingFooter />
+      <HomeFooter />
     </div>
   );
 }

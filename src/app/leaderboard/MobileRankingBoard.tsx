@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Trophy, Pencil } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ChevronDown, Trophy } from 'lucide-react';
 import { AuthorAvatar } from '@/components/AuthorAvatar';
 import { FeedRankingSwitcher, feedRankingSurfaceClassName } from '@/components/FeedRankingSwitcher';
+import { Bot, type BotMood } from '@/components/home/Bot';
 import { ProfileFlag, ProfileName, ProfileTitle } from '@/components/profile/ProfileIdentity';
 import { getAuthorDisplayName, readProfileIdentity } from '@/lib/profile-style';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
@@ -13,18 +15,25 @@ import {
   TRAIL_LANGUAGE_CODES,
   type TrailLanguageCode,
 } from '@/app/trails/TrailLanguageLogo';
+import type { RankingPeriod } from '@/lib/learning/xp-periods';
 import type { LeaderboardRow } from './LeaderboardClient';
 import styles from './MobileRankingBoard.module.css';
 
-type Scope = TrailLanguageCode | 'GLOBAL';
+type RankingScope = TrailLanguageCode | 'GLOBAL';
+/** `null` counts every XP since the account was created. */
+type PeriodFilter = RankingPeriod | null;
 
-/** One ranking entry: a podium card when `featured`, otherwise a list row. */
-export function RankingPlayer({
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+/** One ranking entry: stands on a podium block when `featured`, otherwise a list row. */
+function RankingPlayer({
   row,
   featured = false,
+  you,
 }: {
   row: LeaderboardRow;
   featured?: boolean;
+  you: boolean;
 }) {
   const { text, locale } = useLocalizedText();
   const name = getAuthorDisplayName(row);
@@ -34,9 +43,10 @@ export function RankingPlayer({
     <Link
       href={`/profile/${encodeURIComponent(row.username)}`}
       className={featured ? styles.podiumPlayer : styles.row}
+      data-you={you}
       aria-label={text(
-        `Classificação: ${row.rank}º lugar, ${name}, ${xp} XP`,
-        `Ranking: rank ${row.rank}, ${name}, ${xp} XP`
+        `Classificação: ${row.rank}º lugar, ${name}, ${xp} XP${you ? ', você' : ''}`,
+        `Ranking: rank ${row.rank}, ${name}, ${xp} XP${you ? ', you' : ''}`
       )}
     >
       {!featured && <span className={styles.rowRank}>{row.rank}</span>}
@@ -62,16 +72,176 @@ export function RankingPlayer({
             </span>
           )}
           {identity.title && <ProfileTitle title={identity.title} />}
+          {you && <span className={styles.you}>{text('Você', 'You')}</span>}
         </div>
         {!featured && <span className={styles.username}>@{row.username}</span>}
       </div>
       <span className={styles.xp}>{xp} XP</span>
-      {featured && (
-        <span className={styles.podiumBase} data-rank={row.rank} aria-hidden="true">
-          {row.rank}
-        </span>
-      )}
+      {featured && <PodiumBlock rank={row.rank} />}
     </Link>
+  );
+}
+
+function PodiumBlock({ rank }: { rank: number }) {
+  return (
+    <span className={styles.podiumBase} data-rank={rank} aria-hidden="true">
+      <b>{rank}</b>
+    </span>
+  );
+}
+
+/** The title with the robot sitting on the podium card below it. */
+export function RankingHeading({
+  scope,
+  period,
+  mood,
+}: {
+  scope: RankingScope;
+  period: PeriodFilter;
+  mood: BotMood;
+}) {
+  const { text } = useLocalizedText();
+  const language = scope === 'GLOBAL' ? '' : getTrailLanguageMetadata(scope).label;
+  return (
+    <div className={styles.head}>
+      <div>
+        <h2>
+          {language
+            ? text(`Quem mais ganhou XP em ${language}`, `Most XP in ${language}`)
+            : text('Quem mais ganhou XP', 'Most XP earned')}
+        </h2>
+        <p>
+          {period === 'daily'
+            ? text('XP ganho hoje.', 'XP earned today.')
+            : period === 'weekly'
+              ? text(
+                  'XP ganho desde segunda. Atividades antigas podem faltar.',
+                  'XP earned since Monday. Older activities may be missing.'
+                )
+              : period === 'monthly'
+                ? text(
+                    'XP ganho desde o dia 1º. Atividades antigas podem faltar.',
+                    'XP earned since the 1st. Older activities may be missing.'
+                  )
+                : text('Desde o início do Stacklyst.', 'Since Stacklyst began.')}
+        </p>
+      </div>
+      <div className={styles.robot}>
+        <Bot mood={mood} />
+      </div>
+    </div>
+  );
+}
+
+/** When and which language: everything that changes the list, in one line. */
+export function RankingFilters({
+  scope,
+  period,
+  onScope,
+  onPeriod,
+}: {
+  scope: RankingScope;
+  period: PeriodFilter;
+  onScope: (scope: RankingScope) => void;
+  onPeriod: (period: PeriodFilter) => void;
+}) {
+  const { text } = useLocalizedText();
+  const reduced = useReducedMotion();
+  const pill = useId();
+  const periods: [PeriodFilter, string][] = [
+    [null, text('Geral', 'All time')],
+    ['daily', text('Diário', 'Daily')],
+    ['weekly', text('Semanal', 'Weekly')],
+    ['monthly', text('Mensal', 'Monthly')],
+  ];
+  return (
+    <div className={styles.filters}>
+      <div
+        className={styles.periods}
+        role="group"
+        aria-label={text('Período do ranking', 'Ranking period')}
+      >
+        {periods.map(([value, label]) => (
+          <button
+            type="button"
+            key={label}
+            aria-pressed={period === value}
+            onClick={() => onPeriod(value)}
+          >
+            {period === value && (
+              <motion.span
+                layoutId={pill}
+                className={styles.pill}
+                transition={reduced ? { duration: 0 } : { duration: 0.28, ease: EASE_OUT }}
+              />
+            )}
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+      <div className={styles.language}>
+        <select
+          aria-label={text('Linguagem do ranking', 'Ranking language')}
+          value={scope}
+          onChange={(event) => onScope(event.target.value as RankingScope)}
+        >
+          <option value="GLOBAL">{text('Todas as linguagens', 'All languages')}</option>
+          {TRAIL_LANGUAGE_CODES.map((code) => (
+            <option key={code} value={code}>
+              {getTrailLanguageMetadata(code).label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden="true" size={18} />
+      </div>
+    </div>
+  );
+}
+
+/** Podium and list. Rows slide to their new place when the order changes. */
+export function RankingResults({
+  rows,
+  username,
+}: {
+  rows: LeaderboardRow[];
+  username?: string | null;
+}) {
+  const { text } = useLocalizedText();
+  const reduced = useReducedMotion();
+  const rest = rows.filter((row) => row.rank > 3);
+  return (
+    <>
+      <div className={styles.podium} role="group" aria-label={text('Pódio', 'Podium')}>
+        {[2, 1, 3].map((rank) => {
+          const row = rows.find((candidate) => candidate.rank === rank);
+          return (
+            <div key={rank} className={styles.podiumSlot} data-rank={rank} data-empty={!row}>
+              {row ? (
+                <RankingPlayer row={row} featured you={row.username === username} />
+              ) : (
+                <PodiumBlock rank={rank} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {rest.length > 0 && (
+        <div className={styles.list}>
+          {rest.map((row) => (
+            <motion.div
+              key={row.username}
+              layout={reduced ? false : 'position'}
+              // Measure only when the order changes, not on every XP tick.
+              layoutDependency={row.rank}
+              transition={{ duration: 0.4, ease: EASE_OUT }}
+              data-rank={row.rank}
+            >
+              <RankingPlayer row={row} you={row.username === username} />
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -79,20 +249,24 @@ export function MobileRankingBoard({
   initialLeaderboard,
   initialLanguage,
   initialGlobalLeaderboard,
+  username,
 }: {
   initialLeaderboard: LeaderboardRow[];
   initialLanguage: TrailLanguageCode;
   initialGlobalLeaderboard?: LeaderboardRow[];
+  /** Whoever is looking: their place is highlighted. */
+  username?: string | null;
 }) {
   const { text } = useLocalizedText();
-  const [scope, setScope] = useState<Scope>(initialGlobalLeaderboard ? 'GLOBAL' : initialLanguage);
+  const [scope, setScope] = useState<RankingScope>(
+    initialGlobalLeaderboard ? 'GLOBAL' : initialLanguage
+  );
   const [rows, setRows] = useState(initialGlobalLeaderboard ?? initialLeaderboard);
   const [loading, setLoading] = useState(!initialGlobalLeaderboard);
   const mounted = useRef(false);
   const [error, setError] = useState(false);
   const [request, setRequest] = useState(0);
-  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly' | null>(null);
-  const [editing, setEditing] = useState(false);
+  const [period, setPeriod] = useState<PeriodFilter>(null);
 
   useEffect(() => {
     if (!mounted.current) {
@@ -123,13 +297,7 @@ export function MobileRankingBoard({
     return () => controller.abort();
   }, [scope, request, period, initialGlobalLeaderboard]);
 
-  function changeScope(value: Scope) {
-    setScope(value);
-    setRequest((previous) => previous + 1);
-  }
-
-  const podium = [2, 1, 3].map((rank) => rows.find((row) => row.rank === rank));
-  const rest = rows.filter((row) => row.rank > 3);
+  const onPodium = rows.some((row) => row.rank <= 3 && row.username === username);
 
   return (
     <section
@@ -137,67 +305,14 @@ export function MobileRankingBoard({
       aria-label={text('Ranking', 'Ranking')}
     >
       <FeedRankingSwitcher active="ranking" />
-      <div
-        className="my-2 flex items-center gap-2"
-        role="group"
-        aria-label={text('Período do ranking', 'Ranking period')}
-      >
-        {(['daily', 'weekly', 'monthly'] as const).map((value, i) => (
-          <button
-            type="button"
-            key={value}
-            aria-pressed={period === value}
-            onClick={() => setPeriod(period === value ? null : value)}
-            className={`min-h-11 rounded-full border px-3 text-xs font-bold ${period === value ? 'border-dd-accent bg-dd-accent text-white' : 'border-dd-border text-dd-muted'}`}
-          >
-            {[text('Diário', 'Daily'), text('Semanal', 'Weekly'), text('Mensal', 'Monthly')][i]}
-          </button>
-        ))}
-        <button
-          type="button"
-          aria-label={text('Escolher linguagem do ranking', 'Choose ranking language')}
-          aria-expanded={editing}
-          onClick={() => setEditing(!editing)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dd-border"
-        >
-          <Pencil size={16} />
-        </button>
-      </div>
-      {editing && (
-        <label className="block mb-3 text-sm">
-          {text('Linguagem', 'Language')}
-          <select
-            aria-label={text('Classificação', 'Ranking')}
-            className="block w-full bg-dd-surface border border-dd-border rounded-xl p-3"
-            value={scope}
-            onChange={(e) => {
-              changeScope(e.target.value as Scope);
-              setEditing(false);
-            }}
-          >
-            <option value="GLOBAL">Global</option>
-            {TRAIL_LANGUAGE_CODES.map((code) => (
-              <option key={code} value={code}>
-                {getTrailLanguageMetadata(code).label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <p className="mb-4 text-xs text-dd-muted">
-        {scope === 'GLOBAL' ? 'Global' : getTrailLanguageMetadata(scope).label} ·{' '}
-        {period
-          ? text(
-              'XP do período. O histórico anterior inclui exercícios registrados; outras atividades anteriores podem faltar.',
-              'Period XP. Earlier history includes recorded exercises; older activities may be omitted.'
-            )
-          : text(
-              'XP acumulado desde o início da plataforma.',
-              'All-time XP accumulated across the platform.'
-            )}
-      </p>
+      <RankingFilters scope={scope} period={period} onScope={setScope} onPeriod={setPeriod} />
+      <RankingHeading
+        scope={scope}
+        period={period}
+        mood={error ? 'oops' : onPodium ? 'happy' : 'idle'}
+      />
       <div aria-busy={loading} aria-live="polite">
-        {loading ? (
+        {loading && (error || rows.length === 0) ? (
           <p className={styles.message}>{text('Carregando classificação…', 'Loading ranking…')}</p>
         ) : error ? (
           <div className={styles.message} role="alert">
@@ -217,27 +332,8 @@ export function MobileRankingBoard({
             </p>
           </div>
         ) : (
-          <div className={styles.results} key={scope}>
-            <div className={styles.podium} aria-label={text('Pódio', 'Podium')}>
-              {podium.map((row, index) => (
-                <div
-                  key={[2, 1, 3][index]}
-                  className={styles.podiumSlot}
-                  data-rank={[2, 1, 3][index]}
-                >
-                  {row && <RankingPlayer row={row} featured />}
-                </div>
-              ))}
-            </div>
-            {rest.length > 0 && (
-              <div className={styles.list}>
-                {rest.map((row) => (
-                  <div key={row.username}>
-                    <RankingPlayer row={row} />
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className={styles.results} data-loading={loading}>
+            <RankingResults rows={rows} username={username} />
           </div>
         )}
       </div>

@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Crown, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
+import { Bot } from '@/components/home/Bot';
+import { GameIcon } from '@/components/GameIcon';
 import type { Lesson, LessonSessionState } from '@/lib/lessons/types';
 import styles from './LessonSummary.module.css';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
@@ -61,6 +62,10 @@ export function LessonSummary({
   const [elapsed] = useState(() => Date.now() - sessionState.startedAt);
   const boss = lesson.mode?.kind === 'boss';
 
+  const mascotLabel = text(
+    'Mascote comemorando a conclusão da lição',
+    'Mascot celebrating the lesson completion'
+  );
   const headline = boss
     ? text('Chefão derrotado!', 'Boss defeated!')
     : stars === 3
@@ -71,23 +76,11 @@ export function LessonSummary({
 
   return (
     <section className={styles.summary} data-boss={boss ? 'true' : undefined}>
-      {boss ? (
-        <div className={styles.bossTrophy} aria-hidden="true">
-          <Crown size={64} />
+      <div className={styles.stage}>
+        <div className={styles.jump} role="img" aria-label={mascotLabel}>
+          <Bot mood="happy" />
         </div>
-      ) : (
-        <Image
-          src="/assets/trails/devdeck-robot-victory.png"
-          alt={text(
-            'Mascote comemorando a conclusão da lição',
-            'Mascot celebrating the lesson completion'
-          )}
-          width={136}
-          height={136}
-          className={styles.mascot}
-          priority
-        />
-      )}
+      </div>
       {stars !== null && (
         <div
           className={styles.stars}
@@ -119,9 +112,11 @@ export function LessonSummary({
           </>
         )}
       </p>
-      <p className={styles.reward}>
-        <CheckCircle2 size={21} aria-hidden="true" /> +{xp} XP
-      </p>
+      {sessionState.earnedXp > 0 && (
+        <p className={styles.reward}>
+          <GameIcon name="bolt" /> +{xp} XP
+        </p>
+      )}
       <dl className={styles.stats}>
         <div>
           <dt>{text('Precisão', 'Accuracy')}</dt>
@@ -137,13 +132,9 @@ export function LessonSummary({
         </div>
       </dl>
       <button type="button" onClick={onFinish} className={styles.finish}>
-        {text('Voltar para a Trilha', 'Back to the Trail')}{' '}
-        <ArrowRight size={19} aria-hidden="true" />
+        {text('Voltar para a Trilha', 'Back to the Trail')}
       </button>
-      <Link
-        href="/certificates"
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-dd-accent underline-offset-4 hover:underline"
-      >
+      <Link href="/certificates" className={styles.secondary}>
         {text('Ver badges e certificados', 'View badges and certificates')}
       </Link>
     </section>

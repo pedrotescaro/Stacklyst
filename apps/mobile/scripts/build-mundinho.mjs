@@ -98,7 +98,12 @@ const css = result.outputFiles
     '/assets/mundinho/pixelify-sans.ttf',
     `data:font/ttf;base64,${font.toString('base64')}`
   );
-const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none';"><style>/* ${fontLicense} */body{margin:0;background:#070a0e;font-family:system-ui,sans-serif}button{font-family:inherit}${css}</style></head><body><div id="root"></div><script>globalThis.__MUNDINHO_ASSETS__=${JSON.stringify(assets)};${js}</script></body></html>`;
+// The shared components read the site's theme variables; the app always shows the dark set.
+const theme =
+  ':root{--color-dd-accent:#0083fe;--color-dd-bg:#070a0e;--color-dd-surface:#16181c;--color-dd-card:#0d1117;--color-dd-border:#2f3336;--color-dd-text:#e7e9ea;--color-dd-muted:#8b949e}' +
+  '*,*::before,*::after{box-sizing:border-box}ul{margin:0;padding:0;list-style:none}h1,h2,h3,p{margin:0}img,svg{display:block}' +
+  '.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}';
+const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none';"><style>/* ${fontLicense} */body{margin:0;background:#070a0e;font-family:system-ui,sans-serif}button{font-family:inherit}${theme}${css}</style></head><body><div id="root"></div><script>globalThis.__MUNDINHO_ASSETS__=${JSON.stringify(assets)};${js}</script></body></html>`;
 await mkdir('apps/mobile/src/mundinho', { recursive: true });
 await writeFile(
   'apps/mobile/src/mundinho/document.generated.ts',

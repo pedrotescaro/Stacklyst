@@ -20,6 +20,7 @@ interface CodeEditorProps {
   readOnly?: boolean;
   autocompletion?: boolean;
   ariaLabel?: string;
+  lineNumbers?: boolean;
 }
 
 export function CodeEditor({
@@ -30,6 +31,7 @@ export function CodeEditor({
   readOnly = false,
   autocompletion = false,
   ariaLabel = 'Editor de código',
+  lineNumbers = true,
 }: CodeEditorProps) {
   return (
     <CodeEditorInner
@@ -40,6 +42,7 @@ export function CodeEditor({
       readOnly={readOnly}
       autocompletion={autocompletion}
       ariaLabel={ariaLabel}
+      lineNumbers={lineNumbers}
     />
   );
 }
@@ -53,6 +56,7 @@ function CodeEditorInner({
   readOnly = false,
   autocompletion = false,
   ariaLabel = 'Editor de código',
+  lineNumbers = true,
 }: CodeEditorProps) {
   const [extensions, setExtensions] = useState<import('@codemirror/state').Extension[]>([]);
   const [darkTheme, setDarkTheme] = useState<import('@codemirror/state').Extension | null>(null);
@@ -119,7 +123,7 @@ function CodeEditorInner({
       placeholder="Escreva seu código aqui..."
       aria-label={ariaLabel}
       basicSetup={{
-        lineNumbers: true,
+        lineNumbers,
         foldGutter: false,
         highlightActiveLine: !readOnly,
         highlightSelectionMatches: true,

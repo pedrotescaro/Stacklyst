@@ -23,7 +23,7 @@ describe('TrailCourseSelector', () => {
       name: 'Trocar curso. JavaScript, 380 XP',
     });
     expect(trigger).toHaveTextContent('380');
-    expect(trigger.querySelector('img')?.parentElement).not.toHaveClass(
+    expect(trigger.querySelector('svg[data-language]')?.parentElement).not.toHaveClass(
       'rounded-md',
       'rounded-full',
       'bg-dd-surface'
@@ -46,10 +46,7 @@ describe('TrailCourseSelector', () => {
       name: 'Trocar curso. JavaScript, 380 XP',
     });
     const triggerLogo = screen.getByTestId('active-language-logo');
-    expect(triggerLogo.querySelector('img')).toHaveAttribute(
-      'src',
-      expect.stringMatching(/javascript-original|f0db4f/i)
-    );
+    expect(triggerLogo.querySelector('svg')).toHaveAttribute('data-language', 'JS');
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('TypeScript')).not.toBeInTheDocument();
@@ -59,7 +56,7 @@ describe('TrailCourseSelector', () => {
     expect(await screen.findByRole('menu', { name: 'Meus cursos' })).toBeInTheDocument();
     const javaScriptRow = screen.getByRole('menuitemradio', { name: /javascript/i });
     expect(javaScriptRow).toBeInTheDocument();
-    expect(javaScriptRow.querySelector('img')?.parentElement).not.toHaveClass(
+    expect(javaScriptRow.querySelector('svg[data-language]')?.parentElement).not.toHaveClass(
       'rounded-xl',
       'border',
       'bg-dd-surface'

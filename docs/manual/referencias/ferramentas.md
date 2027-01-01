@@ -56,6 +56,12 @@ Dependências locais declaradas: `./lib/mundinho-pixel-art.mjs`.
 
 Integrações/imports externos: `node:fs/promises`, `node:child_process`, `sharp`.
 
+## scripts/build-mundinho-creatures.mjs
+
+Fonte: [scripts/build-mundinho-creatures.mjs](../../../scripts/build-mundinho-creatures.mjs)
+
+Desenha os nove inimigos (parado, ataque, dano e derrota), o baú e a placa. Cada um vira um projeto `.ase` em `artifacts/mundinho/libresprite-v2/enemies/`, e o LibreSprite exporta as folhas usadas no site.
+
 ## scripts/build-mundinho-environment.mjs
 
 Fonte: [scripts/build-mundinho-environment.mjs](../../../scripts/build-mundinho-environment.mjs)
@@ -119,6 +125,14 @@ Símbolos localizados: `signpost`, `leaf`, `habitats`.
 Dependências locais declaradas: `./lib/mundinho-pixel-art.mjs`, `./lib/mundinho-chest-art.mjs`.
 
 Integrações/imports externos: `node:fs/promises`, `node:path`, `node:child_process`, `sharp`.
+
+Substituído por `build-mundinho-creatures.mjs` e `build-mundinho-world.mjs`; só roda com `--force`.
+
+## scripts/build-mundinho-world.mjs
+
+Fonte: [scripts/build-mundinho-world.mjs](../../../scripts/build-mundinho-world.mjs)
+
+Desenha o cenário do Mundinho: clareira, árvores, casa, pedras, capim, escadaria, fenda e os fundos de batalha e arena. Com `--pond`, imprime as faixas de colisão do lago.
 
 ## scripts/build-native-brand-icons.mjs
 

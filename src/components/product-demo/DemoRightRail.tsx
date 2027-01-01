@@ -1,39 +1,36 @@
 'use client';
 
-import { BookOpen, ChevronRight, Search } from 'lucide-react';
 import { FeedEngagementCard } from '@/app/feed/FeedEngagementCard';
-import { LanguageTrailBar } from '@/components/LanguageTrailBar';
-import { calculateLevel } from '@/lib/learning/rewards';
+import { AuthorAvatar } from '@/components/AuthorAvatar';
+import { ExploreSearchField } from '@/components/ExploreSearchField';
+import { LevelBadge } from '@/components/LevelBadge';
+import { MyStudies } from '@/components/MyStudies';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
-import styles from '@/components/FeedStudies.module.css';
-import { DEMO_NOW, DEMO_USER, DEMO_WEEKLY_ACTIVITY } from './demo-data';
+import card from '@/components/RailCard.module.css';
+import follow from '@/components/WhoToFollow.module.css';
+import { DEMO_NOW, DEMO_PEOPLE, DEMO_USER, DEMO_WEEKLY_ACTIVITY } from './demo-data';
+
+const noop = () => {};
+const SUGGESTIONS = [
+  { ...DEMO_PEOPLE.pat, cover: 'linear-gradient(135deg, #0062c4, #0083fe)' },
+  { ...DEMO_PEOPLE.nina, cover: 'linear-gradient(135deg, #07142e, #0062c4)' },
+] as const;
 
 /**
- * Projection of `FeedRightSidebar` (search, streak card, study progress and
- * footer links) with fixed data. The real rail fetches weekly activity and
- * follow suggestions; the suggestions block is omitted here because it has
- * no presentational variant.
+ * Projection of `FeedRightSidebar` (search, streak card, follow suggestions,
+ * study progress and footer links) with fixed data: the real rail fetches the
+ * weekly activity and the suggestions. It stays put between scenes, so nothing in it
+ * plays an entrance.
  */
 export function DemoRightRail({ trailXp }: { trailXp: number }) {
   const { text } = useLocalizedText();
-  const progress = calculateLevel(trailXp);
   return (
     <aside
       data-testid="secondary-column"
-      className="sticky top-0 flex h-full w-[380px] shrink-0 flex-col gap-6 overflow-hidden p-5"
+      className="sticky top-0 flex h-full w-[380px] shrink-0 flex-col gap-4 overflow-hidden p-5 [&>*]:shrink-0 [&_*]:animate-none!"
     >
-      <div className="relative w-full">
-        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-          <Search className="h-4 w-4 text-dd-muted" />
-        </div>
-        <input
-          type="text"
-          readOnly
-          tabIndex={-1}
-          placeholder={text('Buscar', 'Search')}
-          aria-label={text('Buscar', 'Search')}
-          className="w-full rounded-full border border-dd-search-border bg-dd-search-bg py-2.5 pl-11 pr-4 text-sm text-dd-text placeholder-dd-muted"
-        />
+      <div className="flex w-full">
+        <ExploreSearchField value="" onChange={noop} compact />
       </div>
 
       <FeedEngagementCard
@@ -43,32 +40,40 @@ export function DemoRightRail({ trailXp }: { trailXp: number }) {
         currentDate={DEMO_NOW}
       />
 
-      <section className={styles.widget} aria-labelledby="demo-rail-studies-title">
-        <header className={styles.header}>
-          <h3 id="demo-rail-studies-title">
-            <BookOpen size={20} aria-hidden="true" />
-            {text('Meus estudos', 'My studies')}
-          </h3>
-          <p>{text('Seu progresso por linguagem', 'Your progress by language')}</p>
-        </header>
-        <div className={styles.list}>
-          <div className={styles.row}>
-            <LanguageTrailBar
-              language="JS"
-              xp={trailXp}
-              level={progress.level}
-              maxXp={progress.nextLevelXp}
-              compact
-            />
-          </div>
-        </div>
-        <span className={styles.continue}>
-          {text('Continuar estudando', 'Continue studying')}
-          <ChevronRight size={16} aria-hidden="true" />
-        </span>
+      <section className={card.card} aria-labelledby="demo-rail-follow-title">
+        <h2 id="demo-rail-follow-title" className={card.title}>
+          {text('Quem seguir', 'Who to follow')}
+        </h2>
+        <ul className={follow.list}>
+          {SUGGESTIONS.map((person) => (
+            <li key={person.id} className={follow.card}>
+              <span className={follow.identity}>
+                <span className={follow.banner} style={{ background: person.cover }} />
+                <span className={follow.avatar}>
+                  <AuthorAvatar username={person.username} size="md" className="!h-13 !w-13" />
+                </span>
+                <span className={follow.copy}>
+                  <span className={follow.nameRow}>
+                    <span className={follow.name}>{person.name}</span>
+                    <LevelBadge totalXp={person.total_xp} />
+                  </span>
+                  <span className={follow.handle}>@{person.username}</span>
+                  <span className={follow.reason}>
+                    {text('Também explora JavaScript', 'Also explores JavaScript')}
+                  </span>
+                </span>
+              </span>
+              <button type="button" className={follow.follow} tabIndex={-1}>
+                {text('Seguir', 'Follow')}
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <footer className="px-3 py-2 text-[11px] font-medium leading-relaxed text-dd-muted/70">
+      <MyStudies trails={[{ language: 'JS', xp: trailXp }]} />
+
+      <footer className="px-6 py-2 text-[13px] leading-relaxed text-[color-mix(in_srgb,var(--color-dd-text)_62%,var(--color-dd-bg))]">
         <div className="flex flex-wrap gap-x-2.5 gap-y-1">
           <span>{text('Termos de Serviço', 'Terms of Service')}</span>
           <span>{text('Privacidade', 'Privacy')}</span>

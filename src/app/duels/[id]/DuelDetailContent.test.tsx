@@ -176,4 +176,23 @@ describe('DuelDetailContent matchmaking', () => {
   it('uses a two-hour challenge window', () => {
     expect(DUEL_TIME_LIMIT_SECONDS).toBe(7_200);
   });
+
+  it('keeps the duel when the delete question is cancelled', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => response(pendingDuel));
+    vi.stubGlobal('fetch', fetchMock);
+    render(
+      <DuelDetailContent user={{ ...challenger, total_xp: 0 }} initialDuel={pendingDuel as never} />
+    );
+    const deletions = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'DELETE');
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir duelo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Manter duelo' }));
+    await act(async () => {});
+    expect(deletions()).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir duelo' }));
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: 'Excluir para sempre' }).at(-1)!);
+    });
+    expect(deletions()).toHaveLength(1);
+  });
 });

@@ -203,7 +203,7 @@ export async function renderCredentialPdf(
     color: color(BLUE),
   });
 
-  // Full logo with the S at its previous height (41.7pt), top edge at y = 551.
+  // Full logo with the mark at its previous height (41.7pt), top edge at y = 551.
   const logoHeight = (41.7 * brandWordmark.height) / brandWordmark.markHeight;
   const logoWidth = (logoHeight * brandWordmark.width) / brandWordmark.height;
   page.drawImage(logo, {

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import sharp from 'sharp';
 import { poses, directions } from './lib/tutorial-player.mjs';
+import { GRASS, LEAF, PETALS } from './lib/pixel-world.mjs';
 import { ASSETS } from './mundinho-sprites/assets.mjs';
 const root = 'public/assets/mundinho';
 const hairstyles = JSON.parse(fs.readFileSync('src/lib/mundinho/hairstyles.json', 'utf8'));
@@ -135,13 +136,17 @@ for (const [motion, pose] of Object.entries(poses)) {
     );
   }
 }
-const aapAssets = new Set([
-  'creatures-animated',
-  'forest-ground',
-  'forest-scenery',
-  'habitats-back',
-  'habitats-front',
-]);
+// The habitats grow on the painted clearing, so they follow its greens instead of AAP-64.
+const clearing = new Set(
+  [...LEAF, ...Object.values(GRASS), ...PETALS.flat()].map((colour) => colour.slice(1))
+);
+const palettes = {
+  'creatures-animated': palette,
+  'forest-ground': palette,
+  'forest-scenery': palette,
+  'habitats-back': clearing,
+  'habitats-front': clearing,
+};
 const generated = [
   ...heroes.map((a) => a.name),
   'creatures-animated',
@@ -164,7 +169,8 @@ for (const name of generated) {
     const hex = [data[i], data[i + 1], data[i + 2]]
       .map((v) => v.toString(16).padStart(2, '0'))
       .join('');
-    if (aapAssets.has(name)) assert.ok(palette.has(hex), `${name}: #${hex} is outside AAP-64`);
+    if (palettes[name])
+      assert.ok(palettes[name].has(hex), `${name}: #${hex} is outside its palette`);
   }
 }
 

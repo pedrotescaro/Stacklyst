@@ -1,156 +1,222 @@
 .layout {
+  --soft: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-surface));
+  --rail: color-mix(in srgb, var(--color-dd-text) 14%, var(--color-dd-surface));
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
   width: 100%;
   min-width: 0;
-  margin: 0;
+  align-items: flex-start;
+  color: var(--color-dd-text);
 }
 .arena {
-  --color-dd-muted: color-mix(in srgb, var(--color-dd-text) 75%, var(--color-dd-bg));
+  display: grid;
   width: 100%;
-  max-width: 760px;
   min-width: 0;
   min-height: 100dvh;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  overflow-wrap: anywhere;
-  border-right: 1px solid var(--color-dd-border);
+  align-content: start;
+  gap: 24px;
+  padding: 24px 16px calc(112px + env(safe-area-inset-bottom));
 }
-.arena * {
+.arena > *,
+.duelList > * {
   min-width: 0;
 }
-.arena :is(:global(.text-blue-400), :global(.text-blue-500)) {
-  color: #1765ab;
-}
-:global(.dark) .arena :is(:global(.text-blue-400), :global(.text-blue-500)) {
-  color: #79b9ff;
-}
-.arena :global([aria-label^='Iniciais de']) {
-  color: var(--color-dd-text);
-}
-.arena button {
-  min-height: 44px;
-  cursor: pointer;
-}
-.arena button:disabled {
-  cursor: wait;
-}
-.arena :is(button, a, input, select, textarea):focus-visible,
-.guide a:focus-visible {
-  outline: 2px solid var(--color-dd-accent);
+.layout :is(a, input):focus-visible,
+.primary:focus-visible {
+  outline: 3px solid #0083fe;
   outline-offset: 3px;
 }
+.layout h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+/* ── Header ── */
 .header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color-dd-border);
-  background: var(--color-dd-bg);
-}
-.headerSubtitle {
-  display: none;
-}
-.content {
-  display: grid;
-  gap: 24px;
-  padding: 20px 16px;
-}
-.quickMatch {
-  display: grid;
-  gap: 20px;
-  padding: 20px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 16px;
-  background: var(--color-dd-surface);
-}
-.quickIntro {
-  display: flex;
-  align-items: center;
   gap: 16px;
 }
-.matchIcon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
+.header h1 {
+  font-size: clamp(2rem, 6vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.header p {
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-bg));
+  font-size: 1rem;
+}
+.primary {
+  display: inline-flex;
+  min-height: 52px;
   flex-shrink: 0;
-  border-radius: 14px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 999px;
+  background: var(--color-dd-text);
+  padding: 0 24px;
+  color: var(--color-dd-bg);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
+}
+.primary[data-quiet] {
+  background: var(--rail);
+  color: var(--color-dd-text);
+}
+.primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.primary:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.alert {
+  border-radius: 16px;
+  background: #ffe1e6;
+  padding: 14px 18px;
+  color: #7d0f24;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+:global(.dark) .alert {
+  background: #3a0d16;
+  color: #ffd3da;
+}
+
+/* ── Quick match ── */
+.match,
+.create {
+  border-radius: 32px;
+  background: var(--color-dd-surface);
+  padding: 10px;
+}
+.match,
+.create,
+.duelCard {
+  --pills-track: var(--rail);
+}
+.matchBody {
+  display: grid;
+  gap: 18px;
+  padding: 22px 14px 14px;
+}
+.matchBody > div > p {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ── Create ── */
+.create {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  scroll-margin-top: 24px;
+}
+.choice {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.choice > :is(span, label) {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.choice input {
+  width: 100%;
+  height: 54px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--rail);
+  padding: 0 18px;
+  color: var(--color-dd-text);
+  font-size: 1.0625rem;
+  outline: none;
+}
+.choice input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.choice input:focus-visible {
+  border-color: #0083fe;
+  outline: none;
+}
+.preview {
+  min-width: 0;
+  border-radius: 22px;
   background: var(--color-dd-bg);
-  color: var(--color-dd-accent);
+  padding: 20px;
+  overflow-wrap: anywhere;
 }
-.matchIcon svg {
-  width: 28px;
-  height: 28px;
+.preview h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
-.description {
-  font-size: 14px;
+.preview > p {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.preview code {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-variant-ligatures: none;
+}
+.preview .statement {
+  margin-top: 12px;
+  color: var(--color-dd-text);
+  font-size: 1rem;
   line-height: 1.55;
-  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-bg));
 }
-.languages {
+.preview ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.preview li {
+  display: grid;
+  gap: 2px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.preview li code {
+  color: var(--color-dd-text);
+  font-size: 0.9375rem;
+}
+.createActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
-.languages button {
-  flex: 1 0 auto;
-  padding: 8px 12px;
+.createActions .primary {
+  flex: 1 1 200px;
 }
-.quickMatch > button {
-  min-height: 48px;
-  border-radius: 999px;
-  padding: 12px;
-}
-.createForm {
+
+/* ── Community ── */
+.community {
   display: grid;
-  gap: 16px;
-  border-block: 1px solid var(--color-dd-border);
-  padding-block: 24px;
-  scroll-margin-top: 88px;
+  gap: 14px;
+  margin-top: 12px;
 }
-.createForm :is(input, select, textarea) {
-  min-height: 48px;
-  font-size: 16px;
-}
-.communityHeader {
-  display: grid;
-  gap: 16px;
-}
-.filters {
+.communityHead {
   display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-dd-border) transparent;
-  border-bottom: 1px solid var(--color-dd-border);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
 }
-.filter {
-  flex: 1 0 auto;
-  padding: 12px 10px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: transparent;
-  color: var(--color-dd-muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-.arena .filter[aria-pressed='true'] {
-  color: var(--color-dd-text);
-  background: transparent;
-  border-bottom-color: var(--color-dd-accent);
-}
-.languageLabel > span,
-.arena .status {
-  color: var(--color-dd-text);
-}
-.filter:hover {
-  background: var(--color-dd-surface);
+.communityHead span {
+  color: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-bg));
+  font-size: 1rem;
 }
 .duelList {
   display: grid;
@@ -158,136 +224,210 @@
 }
 .duelCard {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  align-items: start;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 14px;
-  background: var(--color-dd-bg);
-  transition:
-    background-color 150ms,
-    border-color 150ms;
-}
-.duelCard:hover {
-  border-color: var(--color-dd-accent);
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 16px;
+  border-radius: 28px;
   background: var(--color-dd-surface);
+  padding: 18px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .languageTile {
   display: grid;
+  width: 60px;
+  height: 60px;
   place-items: center;
-  aspect-ratio: 1;
-  border-radius: 10px;
-  background: #102e4c;
-  color: #83bfff;
-  font-size: 18px;
-  font-weight: 800;
+  border-radius: 18px;
+  background: var(--color-dd-bg);
 }
-.languageTile[data-language='JS'] {
-  background: #332d13;
-  color: #f7df1e;
-}
-.languageTile[data-language='PYTHON'] {
-  background: #183c36;
-  color: #94dcc8;
+.languageTile img {
+  border-radius: 8px;
 }
 .cardBody {
-  display: grid;
-  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cardBody h3 {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.status {
+  margin-top: 3px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.status[data-open] {
+  color: #0062c4;
+}
+:global(.dark) .status[data-open] {
+  color: #7cc0ff;
+}
+.cardBody .statement {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 .cardFooter {
   display: flex;
-  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 4px;
+  grid-column: 1 / -1;
 }
 .participants {
   display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 14px;
-  padding: 12px 8px 8px;
-}
-.emptyState {
-  padding: 28px 12px;
-  display: grid;
   gap: 8px;
+}
+.participants > :nth-child(2) {
+  margin-left: -4px;
+}
+.vacancy {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--rail);
+  font-weight: 800;
+}
+.names {
+  min-width: 0;
+  overflow: hidden;
+  margin-left: 4px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.enter {
+  display: inline-flex;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--rail);
+  padding: 0 20px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.enter[data-open] {
+  background: #0062c4;
+  color: #fff;
+}
+.empty {
+  border-radius: 28px;
+  background: var(--color-dd-surface);
+  padding: 28px 24px;
   text-align: center;
 }
+.emptyBot {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+  width: 116px;
+  margin: 0 auto 10px;
+}
+.empty h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.empty p {
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.countdown {
+  display: block;
+  margin-top: 14px;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+/* ── Guide ── */
 .guide {
   display: none;
 }
-@media (min-width: 480px) {
-  .headerSubtitle {
-    display: block;
-    font-size: 13px;
-    color: var(--color-dd-muted);
+@media (hover: hover) {
+  .duelCard:hover {
+    transform: translateY(-3px);
   }
-  .duelCard {
-    grid-template-columns: 72px minmax(0, 1fr);
-    gap: 16px;
-    padding: 20px;
+}
+@media (max-width: 420px) {
+  .header .primary {
+    min-height: 48px;
+    padding: 0 18px;
   }
-  .languageTile {
-    font-size: 24px;
-    border-radius: 12px;
+  .names {
+    display: none;
+  }
+  .create {
+    padding: 20px 16px;
   }
 }
 @media (min-width: 768px) {
   .arena {
-    flex: 1;
-    width: auto;
-    max-width: none;
-    padding-bottom: 40px;
-  }
-  .content {
-    padding: 24px;
-  }
-  .header {
-    padding: 16px 24px;
-  }
-  .quickMatch {
-    padding: 24px;
+    padding: 28px 24px 56px;
   }
 }
 @media (min-width: 1280px) {
-  .layout {
-    justify-content: flex-start;
-  }
   .guide {
-    display: grid;
-    gap: 16px;
-    width: 380px;
-    flex-shrink: 0;
-    padding: 28px 20px;
     position: sticky;
-    top: 0;
+    top: 28px;
+    display: block;
+    width: 340px;
+    flex-shrink: 0;
+    margin: 28px 24px 28px 0;
+    border-radius: 28px;
+    background: var(--color-dd-surface);
+    padding: 24px;
   }
-  .steps {
+  .guide h2 {
+    font-size: 1.375rem;
+  }
+  .guide ol {
     display: grid;
-    gap: 16px;
-    padding-left: 18px;
-    list-style: decimal;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--color-dd-muted);
+    gap: 14px;
+    margin-top: 16px;
+    counter-reset: step;
   }
-  .steps li::marker {
-    color: var(--color-dd-accent);
+  .guide li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    color: var(--soft);
+    counter-increment: step;
+    font-size: 1rem;
+    line-height: 1.45;
   }
-  .rankingLink {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--color-dd-accent);
-    min-height: 44px;
-    font-size: 14px;
-    font-weight: 600;
+  .guide li::before {
+    content: counter(step);
+    color: var(--color-dd-text);
+    font-weight: 800;
+  }
+  .guide .primary {
+    width: 100%;
+    margin-top: 22px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .duelCard {
+  .duelCard,
+  .primary {
     transition: none;
+  }
+  .duelCard:hover {
+    transform: none;
   }
 }

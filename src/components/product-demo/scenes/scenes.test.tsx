@@ -11,6 +11,15 @@ vi.mock('@/contexts/MusicPlayerContext', () => ({
   useMusicPlayerControls: () => ({ currentTrack: null, isPlaying: false, playTrack: vi.fn() }),
 }));
 
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+);
+
 function renderScene(node: React.ReactNode) {
   return render(<LanguageProvider>{node}</LanguageProvider>);
 }
@@ -68,16 +77,16 @@ describe('walkthrough scenes', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Avatar salvo!');
     act(() => clock.set(TRAILS_MARKS.journey + 0.1));
     rerender(view());
-    expect(screen.getByText('SUA PRÓXIMA LIÇÃO')).toBeInTheDocument();
-    expect(screen.getAllByText(/2\/13/).length).toBeGreaterThan(0);
+    expect(screen.getByText('Você está aqui')).toBeInTheDocument();
+    expect(screen.getByText('2 de 13 lições')).toBeInTheDocument();
     act(() => clock.set(TRAILS_MARKS.correct + 0.1));
     rerender(view());
     expect(screen.getByTestId('demo-lesson')).toBeInTheDocument();
     expect(screen.getAllByText('+10 XP').length).toBeGreaterThan(0);
     act(() => clock.set(TRAILS_MARKS.done + 0.1));
     rerender(view());
-    expect(screen.queryByText('SUA PRÓXIMA LIÇÃO')).toBeInTheDocument();
-    expect(screen.getAllByText(/3\/13/).length).toBeGreaterThan(0);
+    expect(screen.getByText('Você está aqui')).toBeInTheDocument();
+    expect(screen.getByText('3 de 13 lições')).toBeInTheDocument();
   });
 
   it('re-ranks the fictional player once the XP reaches the next level', () => {
@@ -89,12 +98,12 @@ describe('walkthrough scenes', () => {
     );
     const { rerender } = render(view());
     const rowFor = (name: string) =>
-      screen.getByRole('link', { name: new RegExp(`${name},`) }).closest('[data-demo-rank]');
-    expect(rowFor('stack_sam')).toHaveAttribute('data-demo-rank', '5');
+      screen.getByRole('link', { name: new RegExp(`${name},`) }).closest('[data-rank]');
+    expect(rowFor('stack_sam')).toHaveAttribute('data-rank', '5');
     act(() => clock.set(RANKING_MARKS[1] + 0.1));
     rerender(view());
-    expect(rowFor('stack_sam')).toHaveAttribute('data-demo-rank', '4');
-    expect(screen.getByRole('link', { name: /stack_sam, 1\.500 XP/ })).toBeInTheDocument();
+    expect(rowFor('stack_sam')).toHaveAttribute('data-rank', '4');
+    expect(screen.getByRole('link', { name: /stack_sam, 1\.500 XP, você/ })).toBeInTheDocument();
   });
 
   it('shows the current profile with statistics and certificates tabs', () => {

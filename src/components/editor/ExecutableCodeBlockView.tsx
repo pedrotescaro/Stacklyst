@@ -4,6 +4,7 @@ import { NodeViewContent, NodeViewWrapper } from '@tiptap/react';
 import type { NodeViewProps } from '@tiptap/react';
 import { useCallback, useState } from 'react';
 import { Play, Loader2, Copy, Check, Trash2, Maximize2, Minimize2 } from 'lucide-react';
+import { CodeOutput, NUMBERED_FROM_LINES } from '@/components/CodeBlockFrame';
 import { CodeEditor } from '@/components/CodeEditor';
 import { CODE_LANGUAGES, codemirrorLanguageId, isRunnableLanguage } from '@/lib/editor/languages';
 import { runCodeInSandbox } from '@/lib/code-runner';
@@ -60,11 +61,11 @@ export function ExecutableCodeBlockView({
   return (
     <NodeViewWrapper
       className={cn(
-        'notion-code-block my-3 overflow-hidden rounded-xl border bg-dd-bg transition-colors',
+        'notion-code-block my-3 overflow-hidden rounded-[20px] border bg-dd-bg transition-colors',
         selected ? 'border-dd-accent/60' : 'border-dd-border'
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dd-border bg-dd-surface/80 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
         <select
           aria-label="Linguagem do código"
           value={language}
@@ -124,13 +125,13 @@ export function ExecutableCodeBlockView({
               type="button"
               onClick={handleRun}
               disabled={running || !code.trim()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-dd-accent px-2.5 py-1 text-[10px] font-bold text-white transition-colors hover:bg-dd-accent/90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              className="dd-code-run ml-1"
               contentEditable={false}
             >
               {running ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
+                <Loader2 className="animate-spin" aria-hidden="true" />
               ) : (
-                <Play className="h-3 w-3" />
+                <Play data-fill="" aria-hidden="true" />
               )}
               Executar
             </button>
@@ -150,6 +151,7 @@ export function ExecutableCodeBlockView({
           value={code}
           onChange={handleCodeChange}
           language={codemirrorLanguageId(language)}
+          lineNumbers={code.split('\n').length >= NUMBERED_FROM_LINES}
           height={expanded ? '360px' : '180px'}
         />
       </div>
@@ -158,21 +160,9 @@ export function ExecutableCodeBlockView({
         <NodeViewContent />
       </pre>
 
-      {(output || error) && (
-        <div
-          className="border-t border-dd-border bg-dd-surface/40 px-3 py-2"
-          contentEditable={false}
-        >
-          <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-dd-muted">
-            Output
-          </p>
-          {error ? (
-            <pre className="whitespace-pre-wrap font-mono text-xs text-red-400">{error}</pre>
-          ) : (
-            <pre className="whitespace-pre-wrap font-mono text-xs text-dd-text">{output}</pre>
-          )}
-        </div>
-      )}
+      <div contentEditable={false}>
+        <CodeOutput output={output} error={error} />
+      </div>
     </NodeViewWrapper>
   );
 }

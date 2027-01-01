@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HeaderRefreshLogo } from '../HeaderRefreshLogo';
 import { MobileRefreshHeader } from '../MobileRefreshHeader';
 import { MobilePullToRefresh } from '../MobilePullToRefresh';
-import { brandGeometry } from '@/lib/brand-geometry';
+import { brandGeometry, brandMark } from '@/lib/brand-geometry';
 
 function touch(x: number, y: number) {
   return { clientX: x, clientY: y };
@@ -40,7 +40,7 @@ describe('mobile pull to refresh', () => {
     expect(container.querySelector('clipPath rect')?.getAttribute('height')).toBe(
       String(brandGeometry.height / 2)
     );
-    expect(container.querySelector('svg path')?.getAttribute('d')).toBe(brandGeometry.path);
+    expect(container.querySelector('svg path')?.getAttribute('d')).toBe(brandMark.parts[0].d);
     fireEvent.touchMove(feed, { touches: [touch(10, 100)] });
     fireEvent.touchEnd(feed, { touches: [] });
     await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));

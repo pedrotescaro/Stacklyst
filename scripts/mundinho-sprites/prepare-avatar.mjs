@@ -71,7 +71,16 @@ function ramp(palette, hexes, baseIndex = hexes.length - 2) {
 }
 
 function lighten(hex, amount) {
-  return '#' + hexToRgb(hex).map((v) => Math.round(v + (255 - v) * amount).toString(16).padStart(2, '0')).join('');
+  return (
+    '#' +
+    hexToRgb(hex)
+      .map((v) =>
+        Math.round(v + (255 - v) * amount)
+          .toString(16)
+          .padStart(2, '0')
+      )
+      .join('')
+  );
 }
 
 export async function prepareAvatar(root, palette) {
@@ -79,7 +88,9 @@ export async function prepareAvatar(root, palette) {
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
   });
-  const mod = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+  const mod = await import(
+    `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
+  );
   const { SKIN_PALETTES, OUTFIT_SPECS, EYE_COLORS, HAIR_SHADES } = mod;
 
   const avatar = {

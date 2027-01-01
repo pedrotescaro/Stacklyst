@@ -297,7 +297,7 @@ Fonte: [src/lib/credentials/badge-art.ts](../../../src/lib/credentials/badge-art
 
 Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
 
-Símbolos localizados: `credentialBadgePalette`, `credentialBadgeRibbon`, `credentialBadgeIdPrefix`, `escapeXml`, `credentialBadgeTitle`, `renderCredentialBadgeContents`, `renderCredentialBadgeSvg`, `credentialBadgePaths`, `credentialLaurelLeaves`, `CredentialBadgeSvgOptions`.
+Símbolos localizados: `credentialBadgePalette`, `credentialBadgeLabel`, `credentialBadgeIdPrefix`, `escapeXml`, `credentialBadgeTitle`, `renderCredentialBadgeContents`, `renderCredentialBadgeSvg`, `credentialBadgePaths`, `credentialLaurelLeaves`, `CredentialBadgeSvgOptions`.
 
 Dependências locais declaradas: `./language-logos`.
 
@@ -1909,6 +1909,24 @@ Símbolos localizados: `signature`, `issueRecoveryProof`, `verifyRecoveryProof`,
 Dependências locais declaradas: `@/lib/config`.
 
 Integrações/imports externos: `node:crypto`.
+
+## src/lib/supabase/reachable.ts
+
+Fonte: [src/lib/supabase/reachable.ts](../../../src/lib/supabase/reachable.ts)
+
+Módulo de apoio: consulte seus símbolos, comentários e dependências para o papel exato no fluxo.
+
+Símbolos localizados: `isAuthReachable`.
+
+Dependências locais declaradas: `@/lib/supabase/env`.
+
+Comentários de contrato presentes na fonte:
+
+> Whether the auth service answers at all. OAuth leaves the site, so when the
+> project is paused or offline the person would land on a browser error page.
+> Any HTTP answer counts as reachable; the sign-in itself reports real errors.
+
+Testes associados pelo nome: [src/lib/supabase/**tests**/reachable.test.ts](../../../src/lib/supabase/__tests__/reachable.test.ts). Outros testes de integração podem cobrir este módulo.
 
 ## src/lib/supabase/server.ts
 

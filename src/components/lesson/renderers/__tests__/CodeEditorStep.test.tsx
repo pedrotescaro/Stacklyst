@@ -63,7 +63,7 @@ describe('CodeEditorStep renderer', () => {
     expect(expectedDiv.textContent).not.toContain('Saída:');
   });
 
-  it('renders console run output with whitespace-pre-wrap', () => {
+  it('shows the program output under the code with its line breaks', () => {
     render(
       <CodeEditorStep
         step={stepWithMultilineOutput}
@@ -75,15 +75,7 @@ describe('CodeEditorStep renderer', () => {
       />
     );
 
-    const consoleOutputs = screen.getAllByText((content, element) => {
-      return Boolean(
-        element?.classList.contains('whitespace-pre-wrap') &&
-        content.includes('Stacklyst') &&
-        content.includes('Meu primeiro programa')
-      );
-    });
-
-    // Both the test case output and the console output preserve newlines
-    expect(consoleOutputs.length).toBe(2);
+    const output = screen.getByText('Saída:').parentElement?.querySelector('pre');
+    expect(output?.textContent).toBe('Stacklyst\nMeu primeiro programa');
   });
 });

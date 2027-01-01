@@ -1,164 +1,263 @@
 .summary {
   width: 100%;
-  max-width: 520px;
-  padding: 32px 12px;
+  max-width: 480px;
+  padding-block: 24px;
   text-align: center;
 }
-.mascot {
-  width: 136px;
-  height: 136px;
-  margin: 0 auto 24px;
-  object-fit: contain;
-}
 .summary h1 {
-  color: var(--color-dd-text);
-  font-size: 28px;
-  font-weight: 750;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.25rem, 9vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-wrap: balance;
 }
 .description {
-  margin-top: 12px;
-  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-bg));
-  font-size: 16px;
-  line-height: 1.7;
+  margin-top: 14px;
+  color: color-mix(in srgb, var(--color-dd-text) 72%, var(--color-dd-bg));
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 .description strong {
   color: var(--color-dd-text);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+/* ── The robot on its blue stage ── */
+.stage {
+  position: relative;
+  display: grid;
+  height: 220px;
+  overflow: hidden;
+  align-items: end;
+  justify-items: center;
+  margin-bottom: 28px;
+  border-radius: 32px;
+  background: #0062c4;
+}
+.jump,
+.slump {
+  --bot-phones: #07142e;
+  width: 176px;
+  margin-bottom: -10px;
+  transform-origin: 50% 100%;
+}
+.jump {
+  animation: party 2.6s 200ms cubic-bezier(0.33, 0, 0.3, 1) 2 backwards;
+}
+.slump {
+  animation: slump 700ms cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+}
+.noLives {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #07142e;
+  padding: 8px 16px 8px 12px;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.noLives svg {
+  width: 26px;
+}
+@keyframes party {
+  0% {
+    transform: translateY(0);
+  }
+  6% {
+    transform: scale(1.1, 0.86);
+  }
+  18% {
+    transform: translateY(-40px) rotate(-9deg) scale(0.96, 1.06);
+  }
+  30% {
+    transform: scale(1.08, 0.88);
+  }
+  42% {
+    transform: translateY(-40px) rotate(9deg) scale(0.96, 1.06);
+  }
+  54% {
+    transform: scale(1.06, 0.92);
+  }
+  64%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes slump {
+  from {
+    transform: translateY(-70px) rotate(8deg);
+  }
+}
+.stars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.stars > :nth-child(2) {
+  transform: translateY(-8px);
+}
+.starEarned,
+.starEmpty {
+  animation: star-pop 520ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.starEarned {
+  fill: #ffd02e;
+  color: #ffd02e;
+}
+.starEmpty {
+  --empty: color-mix(in srgb, var(--color-dd-text) 18%, var(--color-dd-bg));
+  fill: var(--empty);
+  color: var(--empty);
 }
 .reward {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 20px;
-  color: var(--color-dd-accent);
-  font-size: 20px;
-  font-weight: 700;
+  margin-top: 22px;
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.reward svg {
+  width: 34px;
 }
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 28px;
-  padding: 24px 0;
-  border-block: 1px solid var(--color-dd-border);
+  gap: 10px;
+  margin-top: 20px;
 }
 .stats > div {
+  display: flex;
   min-width: 0;
-  padding-inline: 8px;
-}
-.stats > div + div {
-  border-left: 1px solid var(--color-dd-border);
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  border-radius: 24px;
+  background: var(--color-dd-surface);
+  padding: 18px 8px;
 }
 .stats dt {
-  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-bg));
-  font-size: 13px;
-  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-surface));
+  font-size: 0.9375rem;
+  line-height: 1.35;
 }
 .stats dd {
-  margin-top: 6px;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
-.finish {
-  display: flex;
-  width: 100%;
-  min-height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 28px;
-  padding: 12px 18px;
-  border-radius: 999px;
-  background: var(--color-dd-accent);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.finish:hover {
-  background: color-mix(in srgb, var(--color-dd-accent) 85%, #000);
-}
-
-/* ── Victory and game over ── */
-.stars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 10px;
-  margin: -8px 0 16px;
-}
-.starEarned,
-.starEmpty {
-  opacity: 0;
-  animation: star-pop 520ms cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
-}
-.stars > :nth-child(2) {
-  transform: translateY(-10px);
-}
-.starEarned {
-  color: #ffc800;
-  fill: #ffc800;
-  filter: drop-shadow(0 2px 10px rgb(255 200 0 / 0.55));
-}
-.starEmpty {
-  color: var(--color-dd-border);
-  fill: var(--color-dd-border);
-}
-.bossTrophy,
-.gameOverIcon {
-  display: flex;
-  width: 120px;
-  height: 120px;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 20px;
-  border-radius: 999px;
-}
-.bossTrophy {
-  background: radial-gradient(circle, rgb(245 158 11 / 0.28), transparent 70%);
-  color: #f59e0b;
-  animation: star-pop 600ms cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-.gameOverIcon {
-  background: rgb(244 63 94 / 0.12);
-  color: #f43f5e;
-}
+.finish,
 .secondary {
   display: flex;
   width: 100%;
-  min-height: 48px;
+  min-height: 54px;
   align-items: center;
   justify-content: center;
-  margin-top: 10px;
   border-radius: 999px;
-  border: 1px solid var(--color-dd-border);
-  color: var(--color-dd-text);
-  font-size: 15px;
-  font-weight: 700;
+  padding: 12px 24px;
   cursor: pointer;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
 }
-.secondary:hover {
+.finish {
+  margin-top: 28px;
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
+}
+.secondary {
+  margin-top: 10px;
   background: var(--color-dd-surface);
 }
-@keyframes star-pop {
-  0% {
-    opacity: 0;
-    scale: 0.3;
-    rotate: -25deg;
+.finish:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .finish:hover {
+    background: color-mix(in srgb, var(--color-dd-text) 86%, #0083fe);
   }
-  100% {
-    opacity: 1;
-    scale: 1;
-    rotate: 0deg;
+  .secondary:hover {
+    background: color-mix(in srgb, var(--color-dd-text) 14%, var(--color-dd-bg));
+  }
+}
+
+/* ── Leaving in the middle ── */
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.72);
+}
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+.sheetBot {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+  width: 124px;
+  margin: 0 auto -16px;
+}
+.sheetCard {
+  position: relative;
+  border-radius: 32px;
+  background: var(--color-dd-bg);
+  padding: 32px 24px 24px;
+  color: var(--color-dd-text);
+}
+:global(.dark) .sheetCard {
+  background: var(--color-dd-surface);
+}
+.sheetCard h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.sheetCard .description {
+  margin-top: 10px;
+}
+.sheetCard .finish {
+  margin-top: 24px;
+}
+.sheetCard .secondary {
+  background: color-mix(in srgb, var(--color-dd-text) 10%, var(--color-dd-surface));
+}
+@keyframes star-pop {
+  from {
+    opacity: 0;
+    rotate: -25deg;
+    scale: 0.3;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .jump,
+  .slump,
   .starEarned,
-  .starEmpty,
-  .bossTrophy {
-    animation-duration: 1ms;
+  .starEmpty {
+    animation: none;
   }
 }

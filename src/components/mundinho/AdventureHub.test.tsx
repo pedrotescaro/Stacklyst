@@ -146,8 +146,9 @@ describe('Mundinho battle navigation', () => {
     });
     render(<AdventureHub transport={transport} courses={[]} onCourse={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: /Loja de Itens/ }));
-    const titleHeading = screen.getByRole('heading', { name: 'Títulos e cosméticos' });
-    expect(titleHeading.nextElementSibling?.querySelector('h3')).toHaveTextContent('Caça-bugs');
+    // The title that changes battles opens the looks section.
+    const looks = screen.getByRole('region', { name: 'Títulos e visual' });
+    expect(looks.querySelector('h3')).toHaveTextContent('Caça-bugs');
     expect(screen.getByRole('button', { name: 'Comprar Caça-bugs por 120 moedas' })).toBeEnabled();
     expect(
       screen.getByText(/Equipado, permite atacar sem resolver exercícios/)
@@ -160,7 +161,7 @@ describe('Mundinho battle navigation', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Equipar Escudo do bosque' }));
     await screen.findByRole('button', { name: 'Desequipar Escudo do bosque' });
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Meu Inventário' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Meu inventário' }));
     expect(screen.getByRole('heading', { name: 'Escudo do bosque' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Desequipar Escudo do bosque' })).toBeEnabled();
     expect(transport).toHaveBeenCalledWith({ type: 'buy', item: 'gear-wood' });
@@ -311,7 +312,7 @@ describe('Mundinho battle navigation', () => {
         '130'
       );
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(350);
+        await vi.advanceTimersByTimeAsync(460);
       });
       expect(document.querySelector('.combat-player-hurt')).toBeInTheDocument();
       expect(screen.getByRole('progressbar', { name: 'Vida de Jogador' })).toHaveAttribute(
@@ -408,10 +409,10 @@ describe('Mundinho battle navigation', () => {
       return saved;
     });
     render(<AdventureHub transport={transport} courses={[]} onCourse={() => {}} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Personalizar avatar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Armário' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Feminino' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Roupas' }));
-    expect(document.querySelectorAll('.ad-option-tile')).toHaveLength(12);
+    expect(document.querySelectorAll('[data-piece]')).toHaveLength(12);
     fireEvent.click(screen.getByRole('button', { name: 'Túnica do bosque' }));
     expect(screen.getByRole('button', { name: 'Túnica do bosque' })).toHaveAttribute(
       'aria-pressed',
@@ -430,7 +431,7 @@ describe('Mundinho battle navigation', () => {
       return saved;
     });
     render(<AdventureHub transport={transport} courses={[]} onCourse={() => {}} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Personalizar avatar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Armário' }));
     const portrait = screen.getByRole('img', { name: 'Retrato de Jogador' });
     expect(portrait).toHaveAttribute('data-silhouette', 'masculine');
     fireEvent.click(screen.getByRole('radio', { name: 'Feminino' }));
@@ -451,9 +452,9 @@ describe('Mundinho battle navigation', () => {
       return structuredClone(saved);
     });
     const view = render(<AdventureHub transport={transport} courses={[]} onCourse={() => {}} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Personalizar avatar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Armário' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Cabelo' }));
-    expect(document.querySelectorAll('.ad-option-tile')).toHaveLength(9);
+    expect(document.querySelectorAll('[data-piece]')).toHaveLength(9);
     for (const [index, name] of [
       'Cachos volumosos',
       'Coques duplos',
@@ -467,7 +468,7 @@ describe('Mundinho battle navigation', () => {
     }
     view.unmount();
     render(<AdventureHub transport={transport} courses={[]} onCourse={() => {}} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Personalizar avatar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Armário' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Cabelo' }));
     expect(screen.getByRole('button', { name: 'Ondulado em camadas' })).toHaveAttribute(
       'aria-pressed',
@@ -583,7 +584,7 @@ describe('Mundinho battle navigation', () => {
       <AdventureHub transport={transport} courses={[]} onCourse={() => {}} />
     );
     await screen.findByText('Nível 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Personalizar avatar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Armário' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Cabelo' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cor do cabelo: #2563eb' }));
     expect(screen.getByRole('button', { name: 'Cor do cabelo: #2563eb' })).toHaveAttribute(
@@ -602,7 +603,7 @@ describe('Mundinho battle navigation', () => {
     unmount();
     render(<AdventureHub transport={transport} courses={[]} onCourse={() => {}} />);
     await screen.findByText('Nível 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Personalizar avatar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Armário' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Cabelo' }));
     expect(screen.getByRole('button', { name: 'Cor do cabelo: #2563eb' })).toHaveAttribute(
       'aria-pressed',
@@ -625,7 +626,7 @@ describe('Mundinho battle navigation', () => {
       );
     render(<AdventureHub transport={transport} courses={[]} onCourse={() => {}} />);
     await screen.findByText('Nível 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Personalizar avatar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Armário' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Cabelo' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cor do cabelo: Roxo' }));
     expect(screen.getByRole('button', { name: 'Cor do cabelo: Roxo' })).toHaveAttribute(
@@ -882,7 +883,9 @@ describe('Battle challenges and potions on screen', () => {
     // The heal shows first, then the creature's counter on the hero.
     await waitFor(() => expect(screen.getByText('+40')).toBeInTheDocument());
     expect(sound).toHaveBeenCalledWith('heal');
-    await waitFor(() => expect(screen.getByText('−11')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('−11')).toBeInTheDocument(), {
+      timeout: 2000,
+    });
     expect(sound).toHaveBeenCalledWith('hurt');
     expect(sound).not.toHaveBeenCalledWith('attack');
     await waitFor(() =>

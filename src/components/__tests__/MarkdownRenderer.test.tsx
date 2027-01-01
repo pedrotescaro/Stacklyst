@@ -89,6 +89,27 @@ describe('compact Markdown previews', () => {
     expect(code).not.toHaveClass('overflow-y-hidden');
   });
 
+  it('numbers the lines only when the code has more than five', () => {
+    const block = (lines: number, lang = 'python') =>
+      `\`\`\`${lang}\n${Array.from({ length: lines }, (_, i) => `print(${i})`).join('\n')}\n\`\`\``;
+    const { container, rerender } = render(<MarkdownRenderer content={block(5)} />);
+    expect(container.querySelector('.dd-code-numbers')).toBeNull();
+
+    rerender(<MarkdownRenderer content={block(6)} />);
+    expect(container.querySelector('.dd-code-numbers')).toHaveTextContent('1 2 3 4 5 6');
+    expect(container.querySelector('code')).not.toHaveTextContent('1 2 3');
+  });
+
+  it('highlights code marked as static without offering to run it', () => {
+    const { container } = render(
+      <MarkdownRenderer content={'```python-static\nprint("oi")\n```'} />
+    );
+    expect(screen.getByText('Python')).toBeVisible();
+    expect(container.querySelector('.hljs-string')).toHaveTextContent('"oi"');
+    expect(screen.queryByRole('button', { name: 'Executar' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Copiar' })).toBeVisible();
+  });
+
   it('keeps short three-line posts visible without showing Ver mais', () => {
     mockRenderedLines((fragment) => {
       const match = fragment.match(/\d+/);

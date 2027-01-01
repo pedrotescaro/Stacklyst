@@ -2,27 +2,26 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { BrandLogo } from '@/components/BrandLogo';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { isSupabasePublicConfigured } from '@/lib/supabase/env';
+import { isAuthReachable } from '@/lib/supabase/reachable';
 import { getAuthReturnPath } from '@/lib/auth-redirect';
 import { OAUTH_PROVIDER_LABELS, type OAuthProvider } from '@/lib/supabase/oauth';
-import { ArrowLeft, CheckCircle2, Eye, EyeOff } from 'lucide-react';
-import AuthHero from '@/components/auth/AuthHero';
-import { DiscordIcon, GitHubIcon, GoogleIcon } from '@/components/auth/OAuthProviderIcons';
+import { Check } from 'lucide-react';
+import { Field, OAuthButtons, PasswordField } from '@/components/auth/AuthFields';
+import { AuthShell } from '@/components/auth/AuthShell';
+import styles from '@/components/auth/Auth.module.css';
 import { BrandReveal } from '@/components/BrandReveal';
 import SiteEntryLoader from '@/components/landing/SiteEntryLoader';
-import LanguageToggle from '@/components/LanguageToggle';
 import { useLanguage } from '@/contexts/LanguageContext';
-import styles from '../login/login.module.css';
 
 export default function RegisterPage() {
   const router = useRouter();
   const { isEnglish } = useLanguage();
   const copy = isEnglish
     ? {
-        backHome: 'Back to home',
+        line: 'Ready to code?',
         heading: 'Create your account',
         subtitle: 'Join the community today',
         google: 'Sign up with Google',
@@ -34,9 +33,9 @@ export default function RegisterPage() {
         email: 'Email address',
         emailPlaceholder: 'you@email.com',
         password: 'Password',
-        passwordPlaceholder: 'At least 6 characters',
+        passwordPlaceholder: '6+ characters',
         confirmPassword: 'Confirm password',
-        confirmPasswordPlaceholder: 'Repeat your password',
+        confirmPasswordPlaceholder: 'Repeat it',
         hidePassword: 'Hide password',
         showPassword: 'Show password',
         hideConfirmation: 'Hide confirmation',
@@ -58,7 +57,7 @@ export default function RegisterPage() {
         loadingSubtitle: 'We’re preparing your Stacklyst profile',
       }
     : {
-        backHome: 'Voltar para a página inicial',
+        line: 'Bora codar?',
         heading: 'Crie sua conta',
         subtitle: 'Junte-se à comunidade hoje',
         google: 'Cadastrar com Google',
@@ -70,9 +69,9 @@ export default function RegisterPage() {
         email: 'Endereço de e-mail',
         emailPlaceholder: 'voce@email.com',
         password: 'Senha',
-        passwordPlaceholder: 'Pelo menos 6 caracteres',
+        passwordPlaceholder: '6+ caracteres',
         confirmPassword: 'Confirmar senha',
-        confirmPasswordPlaceholder: 'Repita sua senha',
+        confirmPasswordPlaceholder: 'Repita a senha',
         hidePassword: 'Ocultar senha',
         showPassword: 'Mostrar senha',
         hideConfirmation: 'Ocultar confirmação',
@@ -98,8 +97,11 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmationVisible, setConfirmationVisible] = useState(false);
+  const [focused, setFocused] = useState<'username' | 'email' | 'password' | 'confirmation' | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [successDestination, setSuccessDestination] = useState<string | null>(null);
@@ -126,6 +128,10 @@ export default function RegisterPage() {
     if (!checkSupabaseConfig()) return;
 
     try {
+      if (!(await isAuthReachable())) {
+        setError(copy.configError);
+        return;
+      }
       const supabase = createClient();
       const callbackUrl = new URL('/api/auth/callback', window.location.origin);
       callbackUrl.searchParams.set('next', returnPath);
@@ -219,253 +225,133 @@ export default function RegisterPage() {
     );
   }
 
+  const matches = confirmPassword.length > 0 && password === confirmPassword;
+  // The robot looks away while a hidden password is typed.
+  const hidden =
+    (focused === 'password' && !passwordVisible) ||
+    (focused === 'confirmation' && !confirmationVisible);
+  const mood = loading
+    ? 'effort'
+    : matches
+      ? 'happy'
+      : hidden
+        ? 'sleep'
+        : focused === 'username' || focused === 'email'
+          ? 'idle'
+          : error && !focused
+            ? 'oops'
+            : 'prompt';
+  const written = focused === 'username' ? username : focused === 'email' ? email : null;
+  const watch = (field: NonNullable<typeof focused>) => ({
+    onFocus: () => setFocused(field),
+    onBlur: () => setFocused(null),
+  });
+
   return (
-    <main className="min-h-svh bg-black font-sans text-white antialiased">
-      <div className="grid min-h-svh w-full lg:grid-cols-[53%_47%]">
-        <AuthHero />
-
-        <section
-          className={[
-            styles.formPanel,
-            'relative flex min-h-svh flex-col items-center justify-start px-4 py-4 sm:px-8 sm:py-6 lg:justify-center lg:py-[8vh] lg:px-[clamp(3rem,5.4vw,4rem)]',
-          ].join(' ')}
-        >
-          {/* Top navigation bar */}
-          <header className="relative flex w-full max-w-[466px] lg:max-w-none items-center justify-between mb-4 sm:mb-6 lg:absolute lg:top-8 lg:inset-x-0 lg:px-8 lg:mb-0 lg:pointer-events-none">
-            {/* Seta para voltar para a landing page */}
-            <Link
-              href="/landing"
-              aria-label={copy.backHome}
-              title={copy.backHome}
-              className="group z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-[#1a1a1a] text-zinc-400 transition-all duration-200 hover:border-white/20 hover:bg-[#222] hover:text-white lg:pointer-events-auto"
-            >
-              <ArrowLeft className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-0.5" />
-            </Link>
-
-            {/* Logo centralizado no mobile e tablet (< lg) */}
-            <div className="absolute inset-x-0 flex items-center justify-center pointer-events-none lg:hidden">
-              <Link
-                href="/landing"
-                className="pointer-events-auto inline-flex items-center gap-2.5 transition-opacity hover:opacity-85"
-              >
-                <BrandLogo size={28} />
-              </Link>
+    <AuthShell
+      page="register"
+      title={loading ? undefined : copy.heading}
+      description={loading ? undefined : copy.subtitle}
+      line={copy.line}
+      mood={mood}
+      reading={written === null ? null : Math.min(1, written.length / 32)}
+      done={[username.trim().length > 1, email.includes('@'), password.length >= 6, matches]}
+    >
+      {loading ? (
+        <BrandReveal title={copy.loadingTitle} subtitle={copy.loadingSubtitle} className="py-16" />
+      ) : (
+        <>
+          {error && (
+            <div role="alert" className={styles.alert}>
+              {error}
             </div>
+          )}
 
-            {/* Seletor de idioma */}
-            <div className="z-10 flex items-center lg:pointer-events-auto">
-              <LanguageToggle />
-            </div>
-          </header>
+          <OAuthButtons
+            labels={{ google: copy.google, github: copy.github, discord: copy.discord }}
+            or={copy.emailContinue}
+            onSelect={handleOAuthLogin}
+          />
 
-          <div className="w-full max-w-[466px] my-auto lg:my-0 pb-6 lg:pb-0">
-            {loading ? (
-              <BrandReveal
-                title={copy.loadingTitle}
-                subtitle={copy.loadingSubtitle}
-                className="min-h-[520px]"
+          <form onSubmit={handleRegister} className={styles.fields}>
+            <Field
+              id="username"
+              type="text"
+              label={copy.username}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              {...watch('username')}
+              required
+              autoComplete="username"
+              autoCapitalize="none"
+              placeholder={copy.usernamePlaceholder}
+            />
+            <Field
+              id="email"
+              type="email"
+              label={copy.email}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              {...watch('email')}
+              required
+              autoComplete="email"
+              placeholder={copy.emailPlaceholder}
+            />
+            <div className={styles.pair}>
+              <PasswordField
+                id="password"
+                label={copy.password}
+                show={copy.showPassword}
+                hide={copy.hidePassword}
+                onVisibleChange={setPasswordVisible}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                {...watch('password')}
+                required
+                minLength={6}
+                autoComplete="new-password"
+                placeholder={copy.passwordPlaceholder}
               />
-            ) : (
-              <>
-                <header className="text-center">
-                  <h2 className="text-2xl sm:text-[28px] font-semibold leading-tight tracking-[-0.045em] text-white">
-                    {copy.heading}
-                  </h2>
-                  <p className="mt-2 sm:mt-3 text-sm sm:text-[15px] leading-6 text-zinc-300">
-                    {copy.subtitle}
-                  </p>
-                </header>
-
-                {error && (
-                  <div
-                    role="alert"
-                    className="mt-5 rounded-lg border border-rose-400/25 bg-rose-400/[0.08] px-4 py-3 text-sm leading-5 text-rose-200"
-                  >
-                    {error}
-                  </div>
-                )}
-
-                <div className="mt-6 sm:mt-8 grid grid-cols-3 gap-2.5 sm:gap-3">
-                  <button
-                    type="button"
-                    aria-label={copy.google}
-                    onClick={() => handleOAuthLogin('google')}
-                    className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-2 text-xs font-medium text-white/90 transition-all hover:border-[#4285F4]/50 hover:bg-[#222] cursor-pointer"
-                  >
-                    <GoogleIcon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">Google</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label={copy.github}
-                    onClick={() => handleOAuthLogin('github')}
-                    className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-2 text-xs font-medium text-white/90 transition-all hover:border-white/25 hover:bg-[#222] cursor-pointer"
-                  >
-                    <GitHubIcon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">GitHub</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label={copy.discord}
-                    onClick={() => handleOAuthLogin('discord')}
-                    className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-2 text-xs font-medium text-white/90 transition-all hover:border-[#5865F2]/50 hover:bg-[#222] cursor-pointer"
-                  >
-                    <DiscordIcon className="h-4 w-4 shrink-0 text-[#5865F2]" />
-                    <span className="truncate">Discord</span>
-                  </button>
-                </div>
-
-                <div className="relative my-5 sm:my-6">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-white/[0.08]" />
-                  </div>
-                  <div className="relative flex justify-center">
-                    <span className="bg-black px-4 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                      {copy.emailContinue}
-                    </span>
-                  </div>
-                </div>
-
-                <form onSubmit={handleRegister} className="space-y-3.5 sm:space-y-4">
-                  <div>
-                    <label
-                      className="mb-1.5 block text-xs sm:text-[13px] font-medium text-white"
-                      htmlFor="username"
-                    >
-                      {copy.username}
-                    </label>
-                    <input
-                      id="username"
-                      type="text"
-                      value={username}
-                      onChange={(event) => setUsername(event.target.value)}
-                      required
-                      autoComplete="username"
-                      className="h-11 sm:h-[49px] w-full rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 hover:border-white/15 focus:border-[#469cff]"
-                      placeholder={copy.usernamePlaceholder}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      className="mb-1.5 block text-xs sm:text-[13px] font-medium text-white"
-                      htmlFor="email"
-                    >
-                      {copy.email}
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      required
-                      autoComplete="email"
-                      className="h-11 sm:h-[49px] w-full rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 hover:border-white/15 focus:border-[#469cff]"
-                      placeholder={copy.emailPlaceholder}
-                    />
-                  </div>
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label
-                        className="mb-1.5 block text-xs sm:text-[13px] font-medium text-white"
-                        htmlFor="password"
-                      >
-                        {copy.password}
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="password"
-                          type={showPassword ? 'text' : 'password'}
-                          value={password}
-                          onChange={(event) => setPassword(event.target.value)}
-                          required
-                          minLength={6}
-                          autoComplete="new-password"
-                          className="h-11 sm:h-[49px] w-full rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-4 pr-11 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 hover:border-white/15 focus:border-[#469cff]"
-                          placeholder={copy.passwordPlaceholder}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((current) => !current)}
-                          aria-label={showPassword ? copy.hidePassword : copy.showPassword}
-                          aria-pressed={showPassword}
-                          className="absolute right-1.5 top-1/2 flex size-8 sm:size-9 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
-                        >
-                          {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label
-                        className="mb-1.5 block text-xs sm:text-[13px] font-medium text-white"
-                        htmlFor="confirmPassword"
-                      >
-                        {copy.confirmPassword}
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="confirmPassword"
-                          type={showConfirmPassword ? 'text' : 'password'}
-                          value={confirmPassword}
-                          onChange={(event) => setConfirmPassword(event.target.value)}
-                          required
-                          minLength={6}
-                          autoComplete="new-password"
-                          className="h-11 sm:h-[49px] w-full rounded-lg border border-white/[0.08] bg-[#1a1a1a] px-4 pr-11 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 hover:border-white/15 focus:border-[#469cff]"
-                          placeholder={copy.confirmPasswordPlaceholder}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowConfirmPassword((current) => !current)}
-                          aria-label={
-                            showConfirmPassword ? copy.hideConfirmation : copy.showConfirmation
-                          }
-                          aria-pressed={showConfirmPassword}
-                          className="absolute right-1.5 top-1/2 flex size-8 sm:size-9 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
-                        >
-                          {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {confirmPassword && password === confirmPassword && (
-                    <p className="flex items-center gap-1.5 text-[11px] text-emerald-400">
-                      <CheckCircle2 size={13} /> {copy.passwordsMatch}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="flex h-11 sm:h-[49px] w-full items-center justify-center rounded-lg bg-[#f1f1f3] text-sm font-semibold text-black transition-colors hover:bg-white disabled:cursor-wait disabled:opacity-60 cursor-pointer"
-                  >
-                    {loading ? copy.creating : copy.create}
-                  </button>
-                </form>
-
-                <p className="mt-5 sm:mt-6 text-center text-xs text-zinc-300">
-                  {copy.hasAccount}{' '}
-                  <Link
-                    href={
-                      returnPath === '/feed'
-                        ? '/login'
-                        : `/login?${new URLSearchParams({ next: returnPath })}`
-                    }
-                    className="font-semibold text-white hover:underline"
-                  >
-                    {copy.signIn}
-                  </Link>
-                </p>
-              </>
+              <PasswordField
+                id="confirmPassword"
+                label={copy.confirmPassword}
+                show={copy.showConfirmation}
+                hide={copy.hideConfirmation}
+                onVisibleChange={setConfirmationVisible}
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                {...watch('confirmation')}
+                required
+                minLength={6}
+                autoComplete="new-password"
+                placeholder={copy.confirmPasswordPlaceholder}
+              />
+            </div>
+            {matches && (
+              <p className={styles.match}>
+                <Check size={18} strokeWidth={3} aria-hidden="true" /> {copy.passwordsMatch}
+              </p>
             )}
-          </div>
-        </section>
-      </div>
-    </main>
+            <button type="submit" className={styles.submit}>
+              {copy.create}
+            </button>
+          </form>
+
+          <p className={styles.after}>
+            {copy.hasAccount}
+            <Link
+              href={
+                returnPath === '/feed'
+                  ? '/login'
+                  : `/login?${new URLSearchParams({ next: returnPath })}`
+              }
+              className={styles.link}
+            >
+              {copy.signIn}
+            </Link>
+          </p>
+        </>
+      )}
+    </AuthShell>
   );
 }

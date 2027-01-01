@@ -18,10 +18,7 @@ describe('TrailResourceBar', () => {
     expect(
       screen.getByRole('button', { name: 'Trocar curso. JavaScript, 380 XP' })
     ).toBeInTheDocument();
-    expect(screen.getByTestId('trail-resource-flame')).toHaveAttribute(
-      'src',
-      expect.stringContaining('streak-flame.png')
-    );
+    expect(screen.getByTestId('trail-resource-flame')).toHaveAttribute('data-icon', 'flame');
     expect(
       screen.getByRole('button', { name: 'Abrir detalhes da ofensiva: 7 dias' })
     ).toBeInTheDocument();

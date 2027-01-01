@@ -1,10 +1,5 @@
-import Image, { type StaticImageData } from 'next/image';
-import javascriptLogo from 'devicon/icons/javascript/javascript-original.svg';
-import typescriptLogo from 'devicon/icons/typescript/typescript-original.svg';
-import pythonLogo from 'devicon/icons/python/python-original.svg';
-import rustLogo from 'devicon/icons/rust/rust-original.svg';
-import goLogo from 'devicon/icons/go/go-original.svg';
-import javaLogo from 'devicon/icons/java/java-original.svg';
+import Image from 'next/image';
+import { languageIcons } from '@/lib/game-icons';
 
 export const TRAIL_LANGUAGE_CODES = ['JS', 'TS', 'PYTHON', 'RUST', 'GO', 'JAVA'] as const;
 
@@ -15,49 +10,36 @@ export type TrailCourseCode = (typeof TRAIL_COURSE_CODES)[number];
 interface TrailLanguageMetadata {
   color: string;
   label: string;
-  logo: StaticImageData | string;
-  logoClassName?: string;
 }
 
 export const TRAIL_LANGUAGE_METADATA: Record<TrailCourseCode, TrailLanguageMetadata> = {
   ENADE: {
     color: '#0083fe',
     label: 'Curso Enade · ADS',
-    logo: '/enade/logo.png',
-    logoClassName: 'rounded bg-white p-0.5',
   },
   JS: {
     color: '#f0db4f',
     label: 'JavaScript',
-    logo: javascriptLogo,
-    logoClassName: 'rounded-[5px]',
   },
   TS: {
     color: '#007acc',
     label: 'TypeScript',
-    logo: typescriptLogo,
-    logoClassName: 'rounded-[5px]',
   },
   PYTHON: {
     color: '#5a9fd4',
     label: 'Python',
-    logo: pythonLogo,
   },
   RUST: {
     color: '#dea584',
     label: 'Rust',
-    logo: rustLogo,
-    logoClassName: 'rounded-full bg-[#dea584] p-1',
   },
   GO: {
     color: '#6ad7e5',
     label: 'Go',
-    logo: goLogo,
   },
   JAVA: {
     color: '#ea2d2e',
     label: 'Java',
-    logo: javaLogo,
   },
 };
 
@@ -80,19 +62,33 @@ interface TrailLanguageLogoProps {
   className?: string;
 }
 
-export function TrailLanguageLogo({ language, className }: TrailLanguageLogoProps) {
-  const metadata = getTrailLanguageMetadata(language);
+export function TrailLanguageLogo({ language, className = '' }: TrailLanguageLogoProps) {
+  const code = language.toUpperCase();
 
+  // Enade is not a language: it keeps the exam's own logo.
+  if (code === 'ENADE') {
+    return (
+      <Image
+        src="/enade/logo.png"
+        alt=""
+        aria-hidden="true"
+        width={32}
+        height={32}
+        unoptimized
+        draggable={false}
+        className={`${className} rounded bg-white object-contain p-0.5`}
+      />
+    );
+  }
+
+  const icon = isTrailLanguage(code) ? code : 'JS';
   return (
-    <Image
-      src={metadata.logo}
-      alt=""
+    <svg
+      viewBox="0 0 64 64"
       aria-hidden="true"
-      width={32}
-      height={32}
-      unoptimized
-      draggable={false}
-      className={`${className ?? ''} object-contain ${metadata.logoClassName ?? ''}`}
+      data-language={icon}
+      className={className}
+      dangerouslySetInnerHTML={{ __html: languageIcons[icon] }}
     />
   );
 }

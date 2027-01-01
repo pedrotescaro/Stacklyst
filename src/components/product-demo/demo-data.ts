@@ -7,8 +7,8 @@ import type { LeaderboardRow } from '@/app/leaderboard/LeaderboardClient';
 
 export type Text = (portuguese: string, english: string) => string;
 
-/** A frozen "today" keeps every date-derived render identical on server and client. */
-export const DEMO_NOW = '2026-11-10T15:00:00.000Z';
+/** A frozen "today", a Thursday, keeps every date-derived render identical on server and client. */
+export const DEMO_NOW = '2026-11-12T15:00:00.000Z';
 
 export const DEMO_USER = {
   id: 'demo-stack-sam',
@@ -44,10 +44,12 @@ export const DEMO_AVATAR: Avatar = {
   accessory: 0,
 };
 
+/** Monday to Thursday; with last Sunday, the five days of the streak. */
 export const DEMO_WEEKLY_ACTIVITY: ReadonlyMap<number, number> = new Map([
-  [1, 2],
-  [2, 1],
-  [3, 3],
+  [0, 2],
+  [1, 1],
+  [2, 3],
+  [3, 2],
 ]);
 
 export const DEMO_TRAILS = [{ id: 'demo-trail-js', language: 'JS', xp: 1480, level: 4 }];
@@ -110,8 +112,8 @@ export function demoCopy(text: Text) {
         'Alguém topa um duelo de TypeScript hoje à noite? ⚔️',
         'Anyone up for a TypeScript duel tonight? ⚔️'
       ),
-      twoHoursAgo: text('Postado há 2 h', 'Posted 2h ago'),
-      yesterday: text('Postado ontem', 'Posted yesterday'),
+      twoHoursAgo: text('Postado 2h atrás', 'Posted 2h ago'),
+      yesterday: text('Postado 1d atrás', 'Posted 1d ago'),
     },
     trails: {
       course: {

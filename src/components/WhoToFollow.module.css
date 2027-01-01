@@ -1,64 +1,29 @@
-.widget {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 16px;
-  background: var(--color-dd-bg);
-  color: var(--color-dd-text);
-}
-.header {
-  padding: 20px 18px 14px;
-}
-.header h2 {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 18px;
-  line-height: 1.4;
-  font-weight: 750;
-  letter-spacing: -0.015em;
-}
-.header h2 svg {
-  color: var(--color-dd-accent);
-  flex-shrink: 0;
-}
-.header p {
-  margin-top: 7px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-bg));
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 16px 18px;
-  border-top: 1px solid var(--color-dd-border);
-}
 /* Each suggestion is a small profile card: cover, overlapping avatar, identity. */
+.list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
 .card {
   position: relative;
+  overflow: hidden;
   min-width: 0;
-  border-top: 1px solid var(--color-dd-border);
+  border-radius: 20px;
+  background: var(--color-dd-bg);
 }
 .identity {
   display: flex;
-  flex-direction: column;
   min-width: 0;
-  padding-bottom: 14px;
-  text-decoration: none;
-  transition: background-color 150ms ease;
-}
-.identity:hover {
-  background: color-mix(in srgb, var(--color-dd-surface) 45%, transparent);
+  flex-direction: column;
+  border-radius: inherit;
+  padding-bottom: 16px;
 }
 .banner {
-  display: block;
   position: relative;
-  height: 76px;
+  display: block;
   overflow: hidden;
-  background: var(--color-dd-surface);
+  height: 64px;
+  background: var(--rail);
 }
 .banner img {
   width: 100%;
@@ -66,11 +31,7 @@
   object-fit: cover;
 }
 .bannerDefault {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-dd-accent) 55%, var(--color-dd-bg)),
-    color-mix(in srgb, #7c3aed 45%, var(--color-dd-bg))
-  );
+  background: linear-gradient(120deg, #0062c4, #0083fe);
 }
 .avatar {
   /* Above the cover, which is positioned and would otherwise paint over it. */
@@ -81,157 +42,142 @@
   margin: -26px 0 0 16px;
   border-radius: 999px;
   background: var(--color-dd-bg);
-  box-shadow: 0 0 0 3px var(--color-dd-bg);
-}
-.identity:focus-visible,
-.follow:focus-visible,
-.retry:focus-visible,
-.refresh:focus-visible {
-  outline: 2px solid var(--color-dd-accent);
-  outline-offset: 3px;
-  border-radius: 8px;
-}
-.identity:hover .name {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.identity :global(.text-blue-400) {
-  color: color-mix(in srgb, var(--color-dd-accent) 72%, var(--color-dd-text));
+  box-shadow: 0 0 0 4px var(--color-dd-bg);
 }
 .copy {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  /* Starts below the Seguir button (84px + 34px) so a long name row never runs under it. */
-  padding: 24px 18px 0;
-}
-.name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.5;
+  /* Starts below the Seguir button (74px + 40px) so a long name row never runs under it. */
+  padding: 28px 16px 0;
 }
 .nameRow {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 6px;
-  min-width: 0;
 }
-.nameRow .name {
+.name {
+  overflow: hidden;
   min-width: 0;
   max-width: 100%;
-}
-.handle {
-  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-bg));
-  font-size: 13px;
-  line-height: 1.5;
+}
+.handle,
+.reason {
+  overflow: hidden;
+  color: color-mix(in srgb, var(--color-dd-text) 66%, var(--color-dd-bg));
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.handle {
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .reason {
   display: -webkit-box;
+  margin-top: 6px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin-top: 4px;
-  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-bg));
-  font-size: 12px;
-  line-height: 1.5;
 }
 .follow {
   position: absolute;
-  top: 84px;
-  right: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: 76px;
-  height: 34px;
-  padding: 0 16px;
+  top: 74px;
+  right: 14px;
+  min-width: 84px;
+  height: 40px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-dd-accent) 85%, black);
-  color: white;
-  font-size: 14px;
+  background: var(--color-dd-text);
+  padding: 0 18px;
+  color: var(--color-dd-bg);
+  font-size: 0.9375rem;
   font-weight: 700;
-  cursor: pointer;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
 }
-.follow:hover {
-  filter: brightness(0.94);
+.follow:active {
+  transform: scale(0.95);
 }
 .follow:disabled {
   cursor: wait;
-  opacity: 0.65;
+  opacity: 0.6;
 }
+@media (hover: hover) {
+  .identity:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .follow:hover {
+    background: color-mix(in srgb, var(--color-dd-text) 86%, #0083fe);
+  }
+}
+.identity:focus-visible,
+.follow:focus-visible {
+  outline: 3px solid #0083fe;
+  outline-offset: -3px;
+}
+.follow:focus-visible {
+  outline-offset: 3px;
+}
+
+/* ── Messages ── */
 .status {
-  padding: 0 18px 14px;
-  font-size: 13px;
-  line-height: 1.6;
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .empty {
-  padding: 4px 18px 18px;
-  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-bg));
-  font-size: 14px;
-  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
 }
-.retry,
-.refresh {
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 650;
-  color: color-mix(in srgb, var(--color-dd-accent) 72%, var(--color-dd-text));
-  cursor: pointer;
+.robot {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+  width: 72px;
+  flex-shrink: 0;
 }
-.retry {
-  display: block;
-  margin-top: 4px;
+
+/* ── Loading ── */
+.row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
 }
-.refresh {
-  width: 100%;
-  border-top: 1px solid var(--color-dd-border);
-  text-align: left;
-  padding: 12px 18px;
-}
-.refresh:hover {
-  background: var(--color-dd-surface);
-}
-.refresh:disabled {
-  opacity: 0.5;
-  cursor: wait;
+.skeletonAvatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--rail);
 }
 .skeleton {
-  flex: 1;
-  min-width: 0;
   display: grid;
+  min-width: 0;
+  flex: 1;
   gap: 8px;
 }
 .skeleton span {
-  height: 11px;
-  border-radius: 6px;
-  background: var(--color-dd-surface);
+  height: 12px;
+  border-radius: 999px;
+  background: var(--rail);
 }
 .skeleton span:last-child {
   width: 65%;
 }
-@media (max-width: 359px) {
-  .header {
-    padding: 18px 14px 12px;
-  }
-  .row {
-    padding: 14px;
-    gap: 8px;
-  }
-  .copy {
-    padding-inline: 14px;
-  }
+@media (prefers-reduced-motion: reduce) {
   .follow {
-    right: 12px;
-    min-width: 70px;
-    padding-inline: 10px;
+    transition: none;
   }
 }

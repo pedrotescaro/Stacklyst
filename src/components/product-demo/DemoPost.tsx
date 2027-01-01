@@ -11,6 +11,7 @@ import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { PostActionsBar, postActionClassName, InteractionCount } from '@/components/PostActionsBar';
 import { ProfileName } from '@/components/profile/ProfileIdentity';
 import { LikeButton } from '@/components/motion/LikeButton';
+import { POST_MENU_TRIGGER } from '@/components/posts/menu-styles';
 import { RepostMenu } from '@/components/motion/RepostMenu';
 import { BookmarkButton } from '@/components/motion/BookmarkButton';
 import { cn } from '@/lib/cn';
@@ -81,6 +82,9 @@ export function DemoPost({
               <span className="text-[10px]">{createdLabel}</span>
             </div>
           </div>
+          <span className={cn('shrink-0', POST_MENU_TRIGGER)}>
+            <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+          </span>
         </div>
 
         <div className={cn('mb-3 min-w-0 text-dd-muted', styles.content)}>
@@ -90,6 +94,7 @@ export function DemoPost({
         {code && (
           <CodeBlockFrame
             language={code.language}
+            lines={code.source.split('\n').length}
             canRun
             running={code.running}
             output={code.output ?? null}
@@ -120,13 +125,6 @@ export function DemoPost({
             title={text('Compartilhar post', 'Share post')}
           >
             <Share2 aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={postActionClassName}
-            title={text('Mais opções', 'More options')}
-          >
-            <MoreHorizontal aria-hidden="true" />
           </button>
         </PostActionsBar>
       </article>

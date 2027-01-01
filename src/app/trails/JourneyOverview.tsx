@@ -1,81 +1,60 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import styles from './JourneyOverview.module.css';
 
+/** Top of a trail: its name, how much is done and a way to switch. */
 export function JourneyOverview({
   title,
   description,
   completedLessons,
   totalLessons,
-  completedExercises,
-  totalExercises,
-  units,
-  pathId,
-  action,
+  note,
+  picker,
 }: {
   title: string;
   description: string;
   completedLessons: number;
   totalLessons: number;
-  completedExercises: number;
-  totalExercises: number;
-  units: string[];
-  pathId: string;
-  action: ReactNode;
+  /** Said once the trail is finished. */
+  note?: ReactNode;
+  /** Control that switches to another trail. */
+  picker?: ReactNode;
 }) {
   const { text } = useLocalizedText();
-  const completed = Math.max(0, Math.min(totalExercises, completedExercises));
-  const percentage = totalExercises > 0 ? Math.round((completed / totalExercises) * 100) : 0;
+  const completed = Math.max(0, Math.min(totalLessons, completedLessons));
+  const percentage = totalLessons > 0 ? Math.round((completed / totalLessons) * 100) : 0;
+  const summary = text(
+    `${completed} de ${totalLessons} lições`,
+    `${completed} of ${totalLessons} lessons`
+  );
   return (
     <div className={styles.overview}>
       <h1 id="journey-title" className={styles.title}>
         {title}
       </h1>
       <p className={styles.description}>{description}</p>
-      <div className={styles.progressSummary}>
-        <span>
-          {completedLessons}/{totalLessons} {text('lições', 'lessons')}{' '}
-          <span aria-hidden="true">·</span> {completed}/{totalExercises}{' '}
-          {text('exercícios', 'exercises')}
-        </span>
-        <span className={styles.percentage}>{percentage}%</span>
-      </div>
-      <div
-        role="progressbar"
-        aria-label={text('Exercícios concluídos', 'Completed exercises')}
-        aria-valuemin={0}
-        aria-valuemax={Math.max(1, totalExercises)}
-        aria-valuenow={completed}
-        aria-valuetext={text(
-          `${completed} de ${totalExercises} exercícios · ${percentage}%`,
-          `${completed} of ${totalExercises} exercises · ${percentage}%`
-        )}
-        className={styles.progress}
-      >
-        <span style={{ width: `${percentage}%` }} />
-      </div>
-      <div className={styles.action}>{action}</div>
-      <nav aria-label={text('Unidades da trilha', 'Trail units')} className={styles.units}>
-        <div className={styles.unitsHeading}>
-          <span>{text('Explorar unidades', 'Explore units')}</span>
-          <span>
-            {units.length}{' '}
-            {units.length === 1 ? text('unidade', 'unit') : text('unidades', 'units')}
-          </span>
+      <div className={styles.progressRow}>
+        <div
+          role="progressbar"
+          aria-label={text('Lições concluídas', 'Completed lessons')}
+          aria-valuemin={0}
+          aria-valuemax={Math.max(1, totalLessons)}
+          aria-valuenow={completed}
+          aria-valuetext={summary}
+          className={styles.progress}
+        >
+          <span style={{ width: `${percentage}%` }} />
         </div>
-        <div className={styles.unitLinks}>
-          {units.map((unit, index) => (
-            <a key={unit} href={`#unit-${pathId}-${index}`} className={styles.unitLink}>
-              <span className={styles.unitNumber}>{index + 1}</span>
-              <span className={styles.unitName}>{unit}</span>
-              <ChevronRight size={15} aria-hidden="true" />
-            </a>
-          ))}
-        </div>
-      </nav>
+        <span className={styles.summary}>{summary}</span>
+      </div>
+      {note && (
+        <p role="status" className={styles.note}>
+          {note}
+        </p>
+      )}
+      {picker && <div className={styles.picker}>{picker}</div>}
     </div>
   );
 }

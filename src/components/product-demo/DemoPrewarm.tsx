@@ -38,8 +38,8 @@ const PREWARM_STEP_MS = 220;
 /** Hold off while the visitor scrolls, types or moves the pointer, so input never competes with it. */
 const PREWARM_INPUT_QUIET_MS = 500;
 
-/** Inside the warm-up copy, cascades render settled instead of animating. */
-const DemoStillContext = createContext(false);
+/** Cascades render settled in the warm-up copy and when the scroll goes back up. */
+export const DemoStillContext = createContext(false);
 export const useDemoStill = () => useContext(DemoStillContext);
 
 type SceneComponent = ComponentType<{ clock: MotionValue<number>; mobile: boolean }>;

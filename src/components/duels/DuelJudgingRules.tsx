@@ -1,19 +1,18 @@
 'use client';
 
 import { useLocalizedText } from '@/i18n/useLocalizedText';
+import styles from './DuelJudgingRules.module.css';
 
 export function DuelJudgingRules() {
   const { text } = useLocalizedText();
 
   return (
     <section
-      className="mt-8 border-t border-dd-border pt-5 text-xs leading-6 text-dd-muted"
+      className={styles.rules}
       aria-label={text('Como o duelo é decidido', 'How duels are decided')}
     >
-      <h3 className="mb-2 text-sm font-bold text-dd-text">
-        {text('Como o duelo é decidido', 'How duels are decided')}
-      </h3>
-      <ol className="list-decimal space-y-1 pl-4">
+      <h3>{text('Como o duelo é decidido', 'How duels are decided')}</h3>
+      <ol>
         <li>
           {text(
             'Correção primeiro: passar em todos os testes públicos e ocultos tem prioridade.',
@@ -39,7 +38,7 @@ export function DuelJudgingRules() {
           )}
         </li>
       </ol>
-      <p className="mt-3">
+      <p>
         {text(
           'Big-O é uma estimativa estática. Quando a análise é inconclusiva, esse critério é ignorado. Milissegundos variam entre execuções e não decidem o vencedor.',
           'Big-O is a static estimate. When analysis is inconclusive, this rule is skipped. Runtime variations in milliseconds do not decide the winner.'

@@ -17,13 +17,13 @@ describe('StreakPopover', () => {
       </StreakPopover>
     );
 
-    expect(screen.queryByText('Ritmo Stacklyst')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Atividade semanal')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /abrir detalhes da ofensiva/i }));
 
-    expect(screen.getByText('Ritmo Stacklyst')).toBeInTheDocument();
+    expect(screen.getByLabelText('Atividade semanal')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '3 dias de ofensiva' })).toBeInTheDocument();
-    expect(screen.getByText('Ofensiva garantida por hoje. Continue assim!')).toBeInTheDocument();
+    expect(screen.getByText('Garantida por hoje. Continue assim!')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /fechar detalhes da ofensiva/i })
     ).not.toBeInTheDocument();

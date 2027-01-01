@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { GameIcon } from '@/components/GameIcon';
 import { StreakPopover } from '@/components/StreakPopover';
 
 interface StreakBadgeProps {
@@ -19,13 +19,7 @@ export function StreakBadge({ streak, language }: StreakBadgeProps) {
         shouldPulse ? 'animate-pulse' : ''
       }`}
     >
-      <Image
-        src="/assets/trails/streak-flame.png"
-        alt=""
-        width={16}
-        height={16}
-        className="h-4 w-4 shrink-0 object-contain"
-      />
+      <GameIcon name="flame" className="h-4 w-4 shrink-0" />
 
       <span className="font-bold">{streak}</span>
       <span>{streak === 1 ? 'dia' : 'dias'}</span>

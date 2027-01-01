@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useId, useState } from 'react';
 import { brandGeometry } from '@/lib/brand-geometry';
+import { BrandMark } from './BrandMark';
 import styles from './HeaderRefreshLogo.module.css';
 
 /**
- * Mobile header S that mirrors the landing loader: while pulling, the S rises
- * from the bottom with the gesture; while refreshing, it replays the loader's
- * bottom-up reveal in a loop.
+ * Mobile header robot: while pulling, it rises from the bottom with the gesture;
+ * while refreshing, it replays that bottom-up reveal in a loop.
  */
 export function HeaderRefreshLogo() {
   const [state, setState] = useState({ progress: 0, refreshing: false });
@@ -36,12 +36,12 @@ export function HeaderRefreshLogo() {
           />
         </clipPath>
       </defs>
-      <path d={brandGeometry.path} fill="#0083fe" opacity={active ? 0.2 : 1} />
+      <BrandMark blink={!active} opacity={active ? 0.25 : 1} />
       {state.refreshing ? (
-        <path className={styles.reveal} d={brandGeometry.path} fill="#0083fe" />
-      ) : (
-        <path d={brandGeometry.path} fill="#0083fe" clipPath={`url(#${id})`} />
-      )}
+        <BrandMark blink={false} className={styles.reveal} />
+      ) : active ? (
+        <BrandMark blink={false} clipPath={`url(#${id})`} />
+      ) : null}
     </svg>
   );
 }

@@ -1,15 +1,6 @@
 'use client';
 
-import {
-  CheckCircle2,
-  XCircle,
-  Lightbulb,
-  ArrowRight,
-  RotateCcw,
-  LoaderCircle,
-  X,
-  Info,
-} from 'lucide-react';
+import { Info, Lightbulb, LoaderCircle, X, XCircle } from 'lucide-react';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import styles from './LessonFooter.module.css';
 
@@ -59,7 +50,10 @@ export function LessonFooter({
 }: LessonFooterProps) {
   const { text } = useLocalizedText();
   return (
-    <footer className={styles.footer}>
+    <footer
+      className={styles.footer}
+      data-result={answered ? (isCorrect ? 'right' : 'wrong') : undefined}
+    >
       {(errorMessage || notice) && (
         <div className={styles.banner} data-tone={errorMessage ? 'error' : 'info'}>
           {errorMessage ? (
@@ -82,26 +76,19 @@ export function LessonFooter({
       )}
       <div className={styles.inner}>
         {answered ? (
-          <div className={styles.feedback} data-correct={isCorrect} role="status">
-            {isCorrect ? (
-              <CheckCircle2 size={24} aria-hidden="true" />
-            ) : (
-              <XCircle size={24} aria-hidden="true" />
+          <div className={styles.feedback} role="status">
+            <h3>
+              {isCorrect
+                ? text('Mandou muito bem!', 'Well done!')
+                : text('Ops, não foi dessa vez!', 'Oops, not this time!')}
+            </h3>
+            {feedbackMessage && <p>{feedbackMessage}</p>}
+            {feedbackDetails && <pre>{feedbackDetails}</pre>}
+            {isCorrect && earnedXp > 0 && (
+              <span>
+                +{earnedXp} XP{combo > 1 ? ` · ${combo}× combo` : ''}
+              </span>
             )}
-            <div>
-              <h3>
-                {isCorrect
-                  ? text('Mandou muito bem!', 'Well done!')
-                  : text('Ops, não foi dessa vez!', 'Oops, not this time!')}
-              </h3>
-              {feedbackMessage && <p>{feedbackMessage}</p>}
-              {feedbackDetails && <pre>{feedbackDetails}</pre>}
-              {isCorrect && earnedXp > 0 && (
-                <span>
-                  +{earnedXp} XP{combo > 1 ? ` · ${combo}× combo` : ''}
-                </span>
-              )}
-            </div>
           </div>
         ) : hints && hints.length > 0 && onOpenHint ? (
           <div className={styles.hintArea}>
@@ -109,10 +96,7 @@ export function LessonFooter({
               {revealedHints > 0 && (
                 <ol className={styles.hintList}>
                   {hints.slice(0, revealedHints).map((hint) => (
-                    <li key={hint}>
-                      <Lightbulb size={16} aria-hidden="true" />
-                      <span>{hint}</span>
-                    </li>
+                    <li key={hint}>{hint}</li>
                   ))}
                 </ol>
               )}
@@ -131,24 +115,11 @@ export function LessonFooter({
               </button>
             )}
           </div>
-        ) : (
-          <span className={styles.guidance}>
-            {isConceptOnly
-              ? text(
-                  'Leia o conteúdo e avance quando estiver pronto.',
-                  'Read the content and move on when you are ready.'
-                )
-              : text(
-                  'Responda à atividade para verificar sua solução.',
-                  'Answer the activity to check your solution.'
-                )}
-          </span>
-        )}
+        ) : null}
         <div className={styles.actions}>
           {answered && !isCorrect && onRetry ? (
             <button type="button" onClick={onRetry} className={styles.primaryButton}>
-              <RotateCcw size={17} aria-hidden="true" />{' '}
-              <span>{text('Tentar Novamente', 'Try again')}</span>
+              {text('Tentar Novamente', 'Try again')}
             </button>
           ) : (
             <button
@@ -171,7 +142,6 @@ export function LessonFooter({
                         ? text('Entendi, Continuar', 'Got it, continue')
                         : text('Verificar', 'Check')}
               </span>
-              {!isVerifying && <ArrowRight size={18} aria-hidden="true" />}
             </button>
           )}
         </div>

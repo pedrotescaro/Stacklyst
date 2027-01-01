@@ -1,5 +1,7 @@
 # Meu Mundinho — floresta ao redor do mapa
 
+> Atualização de 31/12/2026: a floresta ao redor agora sai de `scripts/build-mundinho-world.mjs`. Veja [a arte nova do Mundinho](mundinho-art-2026-12-31.md).
+
 O modo de mapa completo preserva a proporção da clareira, deixando espaço acima/abaixo ou nas laterais conforme a janela. Esse espaço agora usa uma continuação decorativa da floresta, com o mesmo gramado e as mesmas árvores do cenário.
 
 `scripts/build-bluestar-world.py` gera `blue-forest-fringe.png`, uma textura opaca de 512 × 384 px com árvores extraídas do atlas existente e cópias nas bordas para repetição contínua. Uma semente separada preserva os recursos anteriores: a comparação SHA-256 dos PNGs `blue-*` antes/depois confirmou que nenhum deles mudou.

@@ -1,0 +1,379 @@
+.wardrobe {
+  --soft: color-mix(in srgb, var(--color-dd-text) 66%, var(--color-dd-surface));
+  --rail: color-mix(in srgb, var(--color-dd-text) 14%, var(--color-dd-surface));
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: var(--color-dd-text);
+}
+.wardrobe :is(button, label):focus-visible,
+.gender label:focus-within {
+  outline: 3px solid #0083fe;
+  outline-offset: 3px;
+}
+
+/* ── Stage ── */
+.stage {
+  position: relative;
+  display: grid;
+  height: 300px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #0062c4;
+}
+.floor {
+  position: relative;
+  min-width: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.floor:active {
+  cursor: grabbing;
+}
+/* The round rug the character stands on. */
+.floor::before {
+  content: '';
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  width: 208px;
+  height: 60px;
+  border-radius: 50%;
+  background: #0083fe;
+  box-shadow: 0 9px 0 #004a99;
+  translate: -50% 0;
+}
+.hero {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+.body {
+  transform-origin: 50% 79%;
+}
+/* 48-pixel cells drawn eight times larger; the soles sit on the rug. */
+.wardrobe .hero :global(.pixel-avatar) {
+  width: 384px;
+  height: 384px !important;
+  margin-bottom: 4px;
+}
+.turns {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 8px;
+}
+.wardrobe .turns button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #004a99;
+  color: #fff;
+  transition:
+    background-color 160ms ease-out,
+    transform 140ms ease-out;
+}
+.wardrobe .turns button:active {
+  transform: scale(0.92);
+}
+.wardrobe .turns button:focus-visible {
+  outline-color: #fff;
+}
+.portrait {
+  display: flex;
+  align-items: flex-end;
+  padding-right: 20px;
+  pointer-events: none;
+}
+.wardrobe .portrait :global(.rpg-portrait) {
+  width: 240px;
+}
+.burst {
+  position: absolute;
+  bottom: 122px;
+  left: 50%;
+  pointer-events: none;
+}
+.burst i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  opacity: 0;
+  animation: burst 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.burst i:nth-child(even) {
+  background: #ffd34f;
+}
+@keyframes burst {
+  from {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateX(44px) scale(1);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateX(112px) scale(0.4);
+  }
+}
+
+/* ── Sliding pills ── */
+.gender,
+.tabs {
+  display: flex;
+  min-width: 0;
+  gap: 4px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-dd-surface);
+  padding: 5px;
+}
+.tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gender label,
+.tabs button {
+  position: relative;
+  display: grid;
+  min-height: 46px;
+  flex: 1 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  padding: 0 18px;
+  color: var(--soft);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: color 160ms ease-out;
+}
+.gender label[data-selected='true'],
+.tabs button[aria-selected='true'] {
+  color: var(--color-dd-bg);
+}
+.gender input {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+.thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-dd-text);
+}
+.thumb ~ span {
+  position: relative;
+}
+
+/* ── Hair color ── */
+.panel {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+.colors {
+  border-radius: 28px;
+  background: var(--color-dd-surface);
+  padding: 22px 24px 20px;
+}
+.wardrobe .colors h2 {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.colors .palette {
+  gap: 10px;
+}
+.colors .palette button {
+  border: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-dd-text) 22%, transparent);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.colors .palette button[aria-pressed='true'] {
+  outline: 3px solid #0083fe;
+  outline-offset: 2px;
+  transform: scale(1.08);
+}
+
+/* ── Pieces ── */
+.pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+.piece {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-dd-surface);
+  padding: 18px 12px;
+  box-shadow: inset 0 0 0 0 #0083fe;
+  color: var(--color-dd-text);
+  animation: arrive 420ms calc(var(--order) * 26ms) cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  transition:
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out,
+    transform 140ms ease-out;
+}
+@keyframes arrive {
+  from {
+    transform: translateY(18px) scale(0.94);
+  }
+}
+.piece:active {
+  transform: scale(0.96);
+}
+.piece[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 4px #0083fe;
+}
+.preview {
+  display: grid;
+  width: 100%;
+  height: 96px;
+  place-items: center;
+  overflow: hidden;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wardrobe .preview :global(.pixel-avatar) {
+  width: 240px;
+  height: 240px !important;
+  margin: -72px;
+  transform: translateY(-36px);
+}
+.wardrobe .preview[data-zoom='true'] :global(.rpg-portrait) {
+  width: 192px;
+  margin: -72px -40px;
+}
+.name {
+  max-width: 100%;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: var(--rail);
+  padding: 5px 12px 5px 6px;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.price :global(.gold-coin) {
+  width: 20px;
+  height: 20px;
+}
+.check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #0062c4;
+  color: #fff;
+  animation: pop 320ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+@media (hover: hover) {
+  .wardrobe .turns button:hover {
+    background: #07142e;
+  }
+  .piece:hover {
+    background: var(--rail);
+  }
+  .piece:hover .preview {
+    transform: translateY(-6px);
+  }
+  .gender label:not([data-selected='true']):hover,
+  .tabs button:not([aria-selected='true']):hover {
+    color: var(--color-dd-text);
+  }
+  .colors .palette button:hover {
+    transform: scale(1.14);
+  }
+}
+@media (max-width: 600px) {
+  .stage {
+    height: 248px;
+    border-radius: 28px;
+  }
+  .floor::before {
+    bottom: 68px;
+    width: 148px;
+    height: 44px;
+  }
+  .wardrobe .hero :global(.pixel-avatar) {
+    width: 288px;
+    height: 288px !important;
+    margin-bottom: 34px;
+  }
+  .burst {
+    bottom: 124px;
+  }
+  .turns {
+    right: 0;
+    left: 0;
+    top: auto;
+    bottom: 10px;
+    justify-content: center;
+  }
+  .portrait {
+    padding-right: 8px;
+  }
+  .wardrobe .portrait :global(.rpg-portrait) {
+    width: 144px;
+  }
+  .pieces {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tabs {
+    gap: 0;
+  }
+  .tabs button {
+    padding: 0 7px;
+    font-size: 0.9375rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piece,
+  .check,
+  .burst i {
+    animation: none;
+  }
+  .piece:hover .preview,
+  .colors .palette button {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,94 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  overflow-y: auto;
+  place-items: center;
+  padding: 20px;
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.72);
+}
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+.bot {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+  width: 124px;
+  margin: 0 auto -16px;
+}
+.card {
+  position: relative;
+  border-radius: 32px;
+  background: var(--color-dd-bg);
+  padding: 32px 24px 24px;
+  color: var(--color-dd-text);
+}
+:global(.dark) .card {
+  background: var(--color-dd-surface);
+}
+.card h2 {
+  outline: none;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.card p {
+  margin-top: 10px;
+  color: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-surface));
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.card button {
+  display: flex;
+  width: 100%;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-dd-text) 10%, var(--color-dd-surface));
+  padding: 12px 24px;
+  color: var(--color-dd-text);
+  cursor: pointer;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition: transform 140ms ease-out;
+}
+.card button[data-primary] {
+  margin-top: 24px;
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
+}
+.card button[data-danger] {
+  color: #c01c38;
+}
+:global(.dark) .card button[data-danger] {
+  color: #ff9aa8;
+}
+.card button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.card button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.card button:focus-visible {
+  outline: 3px solid #0083fe;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card button {
+    transition: none;
+  }
+}

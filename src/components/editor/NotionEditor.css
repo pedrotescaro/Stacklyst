@@ -74,6 +74,11 @@
   text-decoration: underline;
 }
 
+.notion-code-block .cm-editor,
+.notion-code-block .cm-gutters {
+  background: transparent !important;
+}
+
 .notion-code-block .cm-editor {
   border: none !important;
   border-radius: 0 !important;

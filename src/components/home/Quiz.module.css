@@ -1,0 +1,121 @@
+.section {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: center;
+  background: #fff;
+  color: var(--home-ink);
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 72px;
+}
+.card {
+  position: relative;
+  padding-top: 118px;
+}
+.bot {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+  position: absolute;
+  top: 0;
+  right: 44px;
+  width: 172px;
+}
+.face {
+  position: relative;
+  border-radius: 32px;
+  background: var(--home-ink);
+  padding: clamp(24px, 3vw, 40px);
+  color: #fff;
+}
+.question {
+  font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.code {
+  font-variant-ligatures: none;
+  margin-top: 20px;
+  overflow-x: auto;
+  color: #dcebff;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.75;
+}
+.code code {
+  font-family: inherit;
+}
+.code b {
+  color: #8fd3ff;
+  font-weight: 700;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 28px;
+}
+.pop {
+  display: grid;
+}
+.option {
+  --side: #b9cde8;
+  min-height: 64px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 0 var(--side);
+  color: var(--home-ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  transition:
+    transform 110ms ease-out,
+    box-shadow 110ms ease-out,
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.option:active,
+.option[aria-pressed='true'] {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--side);
+}
+.option[data-result='right'] {
+  --side: #0b7a4c;
+  background: #22d48a;
+  color: #00261a;
+}
+.option[data-result='wrong'] {
+  --side: #b32638;
+  background: #ff8a97;
+  color: #3d0009;
+}
+.feedback {
+  min-height: 3em;
+  margin-top: 26px;
+  color: #b7c9e6;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.feedback[data-right='true'] {
+  color: #5cf0b1;
+}
+@media (max-width: 899px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .card {
+    padding-top: 92px;
+  }
+  .bot {
+    right: 24px;
+    width: 134px;
+  }
+}
+@media (max-width: 480px) {
+  .options {
+    grid-template-columns: 1fr 1fr;
+  }
+}

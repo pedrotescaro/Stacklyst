@@ -1,0 +1,67 @@
+/* The cards of the right column: plain surface, big title, one clear action. */
+.card {
+  --soft: color-mix(in srgb, var(--color-dd-text) 66%, var(--color-dd-surface));
+  --rail: color-mix(in srgb, var(--color-dd-text) 14%, var(--color-dd-surface));
+  min-width: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--color-dd-surface);
+  padding: 24px;
+  color: var(--color-dd-text);
+}
+.title {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.text {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.button {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  border-radius: 999px;
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
+  font-size: 1rem;
+  font-weight: 700;
+  transition:
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
+}
+.button[data-quiet='true'] {
+  background: var(--rail);
+  color: var(--color-dd-text);
+}
+.button:active {
+  transform: scale(0.97);
+}
+.button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+@media (hover: hover) {
+  .button:hover {
+    background: color-mix(in srgb, var(--color-dd-text) 86%, #0083fe);
+  }
+  .button[data-quiet='true']:hover {
+    background: color-mix(in srgb, var(--color-dd-text) 20%, var(--color-dd-surface));
+  }
+}
+.button:focus-visible {
+  outline: 3px solid #0083fe;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

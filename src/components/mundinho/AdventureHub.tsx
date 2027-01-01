@@ -2,7 +2,6 @@
 
 import { useLocalizedText } from '../../i18n/useLocalizedText';
 import { translateMundinho } from '../../lib/mundinho/i18n';
-import HAIRSTYLES from '../../lib/mundinho/hairstyles.json';
 import {
   lazy,
   Suspense,
@@ -12,33 +11,10 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
+import { ArrowLeft, Check, Sparkles, Swords, Volume2, VolumeX } from 'lucide-react';
 import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  Backpack,
-  Check,
-  ChevronRight,
-  Crown,
-  Flame,
-  Globe2,
-  Pause,
-  Pencil,
-  Play,
-  RotateCcw,
-  RotateCw,
-  Shield,
-  Sparkles,
-  Swords,
-  Volume2,
-  VolumeX,
-  PackageOpen as TreasureChest,
-} from 'lucide-react';
-import {
-  CHECKIN_REWARDS,
   CREATURES,
   DEFAULT_AVATAR,
-  ITEMS,
   LANGUAGES,
   LANGUAGE_NAMES,
   levelProgress,
@@ -55,21 +31,17 @@ import { CodeBattle } from './CodeBattle';
 import { BattleEffects, CREATURE_ELEMENTS } from './BattleEffects';
 import { HitSpark } from './BattleHit';
 import { QuizChallenge } from './QuizChallenge';
+import { SKILL_ICONS } from './skillIcons';
 import { PotionMenu, potionTotal } from './PotionBag';
-import { CoinPackArt, type CoinPackId } from './CoinPackArt';
-import { ColorPalette, PROFILE_COLORS } from '../ColorPalette';
-import {
-  avatarHairColor,
-  LEGACY_HAIR_NAMES,
-  NATURAL_HAIR_OPTIONS,
-  withAvatarHairColor,
-} from '../../lib/mundinho/hair-colors';
+import { AdventureHome } from './AdventureHome';
+import { Wardrobe, type WardrobeCategory } from './Wardrobe';
 import { WORLD } from '../../lib/mundinho/world';
-import { Coin, HAIR, OUTFIT, OUTFIT_SPECS, PixelAvatar, PixelCreature, SKIN } from './PixelArt';
+import { GameIcon } from '../GameIcon';
+import { Coin, PixelAvatar, PixelCreature } from './PixelArt';
 import './mundinho.css';
+import './battle-ui.css';
 import { adventureAsset } from './assets';
 import { PixelMeter } from './PixelMeter';
-import { Portrait } from './Portrait';
 import {
   EQUIPMENT,
   equipmentStats,
@@ -77,9 +49,9 @@ import {
   hasBugHunterTitle,
   BUG_HUNTER_TITLE_ID,
 } from '../../lib/mundinho/equipment';
-import { EquipmentInventory } from './EquipmentInventory';
 import { RetroTransition, useRetroTransition, type RetroTransitionKind } from './RetroTransition';
-import { EquipmentStore } from './EquipmentStore';
+import { Store } from './Store';
+import { TopUp, Wallet } from './Wallet';
 import { EquipmentSprite } from './EquipmentSprite';
 import { MultiplayerArena } from './MultiplayerArena';
 import type { ArenaInvitation, ArenaState, ArenaTransport } from '../../lib/mundinho/arena-types';
@@ -89,15 +61,6 @@ const World = lazy(() => import('./World'));
 /** The three skills, then "Usar poções", which opens the potion picker. */
 const POTION_ACTION = SKILLS.length;
 const BATTLE_ACTIONS = SKILLS.length + 1;
-const hairColors = [
-  ...new Set([...HAIR, ...NATURAL_HAIR_OPTIONS.map((item) => item.color), ...PROFILE_COLORS]),
-];
-const hairColorNames = hairColors.map(
-  (color) =>
-    LEGACY_HAIR_NAMES[HAIR.indexOf(color)] ??
-    NATURAL_HAIR_OPTIONS.find((item) => item.color === color)?.name ??
-    color
-);
 
 type View =
   | 'boss'
@@ -113,16 +76,23 @@ type View =
   | 'missions'
   | 'profile';
 
+/** Shown at zero until the player's data arrives. */
+const EMPTY_MISSIONS = [
+  { id: 'activity', name: 'Conclua uma lição de aprendizagem', target: 1, reward: 20 },
+  { id: 'answers', name: 'Acerte 5 questões de código', target: 5, reward: 15 },
+  { id: 'battle', name: 'Vença uma batalha de conceitos', target: 1, reward: 20 },
+].map((mission) => ({ ...mission, progress: 0, claimed: false }));
+
 const TITLES: Record<View, string> = {
   boss: 'Guardião da Fenda',
   home: 'Trilhas de aprendizagem',
   world: 'Meu Mundinho',
   arena: 'Arena multiplayer',
   battle: 'Batalha de Conceitos',
-  avatar: 'Avatar',
+  avatar: 'Armário',
   wallet: 'Moedas',
-  store: 'Loja de Itens',
-  inventory: 'Meu Inventário',
+  store: 'Loja',
+  inventory: 'Meu inventário',
   recharge: 'Recarga',
   missions: 'Missões Diárias',
   profile: 'Perfil de Aventureiro',
@@ -134,45 +104,14 @@ const TITLES_EN: Record<View, string> = {
   world: 'My World',
   arena: 'Multiplayer arena',
   battle: 'Concept Battle',
-  avatar: 'Avatar',
+  avatar: 'Wardrobe',
   wallet: 'Coins',
-  store: 'Item Store',
-  inventory: 'My Inventory',
+  store: 'Store',
+  inventory: 'My inventory',
   recharge: 'Top up',
   missions: 'Daily Missions',
   profile: 'Adventurer Profile',
 };
-
-function formatTransactionDate(iso: string, language: 'pt' | 'en' = 'pt') {
-  try {
-    const d = new Date(iso);
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    const months =
-      language === 'en'
-        ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-        : [
-            'jan.',
-            'fev.',
-            'mar.',
-            'abr.',
-            'mai.',
-            'jun.',
-            'jul.',
-            'ago.',
-            'set.',
-            'out.',
-            'nov.',
-            'dez.',
-          ];
-    const month = months[d.getMonth()] || '';
-    const year = String(d.getFullYear()).slice(-2);
-    return `${hours}:${minutes} ${day} ${month} ${year}`;
-  } catch {
-    return iso;
-  }
-}
 
 export function AdventureHub({
   transport,
@@ -196,7 +135,7 @@ export function AdventureHub({
   languagePreference?: (typeof LANGUAGES)[number];
   onLanguageChange?: (language: (typeof LANGUAGES)[number]) => void;
 }) {
-  const { text, language: uiLanguage, locale } = useLocalizedText();
+  const { text, language: uiLanguage } = useLocalizedText();
   const m = useCallback((value: string) => translateMundinho(value, uiLanguage), [uiLanguage]);
   const [data, setData] = useState<AdventureState | null>(null);
   const [view, setView] = useState<View>('home');
@@ -232,7 +171,6 @@ export function AdventureHub({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [radioPlaying, setRadioPlaying] = useState(false);
   const [combatPhase, setCombatPhase] = useState('idle');
   const [impact, setImpact] = useState(0);
   const [attackEffect, setAttackEffect] = useState('strike');
@@ -293,8 +231,7 @@ export function AdventureHub({
 
   // Avatar Editor State
   const [draft, setDraft] = useState<Avatar>(DEFAULT_AVATAR);
-  const [category, setCategory] = useState<Exclude<keyof Avatar, 'hairTint' | 'gender'>>('skin');
-  const [direction, setDirection] = useState(0); // 0: down, 1: right, 2: up, 3: left
+  const [category, setCategory] = useState<WardrobeCategory>('skin');
   const [confirm, setConfirm] = useState<string | null>(null);
 
   const heading = useRef<HTMLHeadingElement>(null);
@@ -455,7 +392,7 @@ export function AdventureHub({
         setIncomingDamage(counterDamage);
         if (counterDamage > 0 && next.battle.enemyHp > 0) {
           setCombatPhase('enemy-attack');
-          await pause(350);
+          await pause(460);
           battleAudio.play('hurt');
           showBattleHealth(resolvedBattle.hp);
           setCombatPhase('player-hurt');
@@ -495,29 +432,6 @@ export function AdventureHub({
     } finally {
       pending.current = false;
       setBusy(false);
-    }
-  };
-
-  // Sound generator for radio demo
-  const audioContext = useRef<AudioContext | null>(null);
-  const toggleRadio = () => {
-    if (!radioPlaying) {
-      try {
-        if (!audioContext.current) {
-          const AudioCtx =
-            window.AudioContext ||
-            (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-          audioContext.current = new AudioCtx();
-        }
-        if (audioContext.current.state === 'suspended') {
-          audioContext.current.resume();
-        }
-      } catch {}
-      setRadioPlaying(true);
-      setNotice(text('Tocando rádio de estudos lo-fi.', 'Playing lo-fi study radio.'));
-    } else {
-      setRadioPlaying(false);
-      setNotice('');
     }
   };
 
@@ -735,8 +649,8 @@ export function AdventureHub({
           {view === 'home' && (
             <p className="ad-subtitle">
               {text(
-                'Aprenda programação de forma gamificada e divertida.',
-                'Learn programming in a fun, gamified way.'
+                'Escolha uma linguagem e siga uma lição de cada vez.',
+                'Pick a language and take one lesson at a time.'
               )}
             </p>
           )}
@@ -756,16 +670,6 @@ export function AdventureHub({
             {soundEnabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
           </button>
         )}
-        {view === 'home' && (
-          <button
-            className="ad-lessons-link"
-            onClick={() => onCourse()}
-            title={text('Acessar mapa completo de lições', 'Open the full lesson map')}
-          >
-            {text('Mapa de Lições', 'Lesson map')} <ArrowRight size={16} />
-          </button>
-        )}
-
         {view === 'avatar' && (
           <button
             className="ad-save-pill"
@@ -834,736 +738,64 @@ export function AdventureHub({
       {/* 1. VIEW: HOME (Matching Image 1)                            */}
       {/* ============================================================ */}
       {view === 'home' && (
-        <>
-          {/* Top Hero Banner */}
-          <section
-            className="ad-hero-banner"
-            aria-label={text('Prévia do Meu Mundinho', 'My World preview')}
-            style={{
-              backgroundImage: `url(${adventureAsset('blue-clearing.png', assetBase)})`,
-            }}
-          >
-            <div className="ad-hero-overlay" />
-            <div className="ad-hero-avatar-center">
-              <PixelAvatar avatar={equippedAvatar} effect={Boolean(data?.equipped.effect)} />
-            </div>
-
-            <label className="ad-home-language">
-              {text('Linguagem do Mundinho', 'World language')}
-              <select
-                value={language}
-                onChange={(event) => {
-                  const selected = event.target.value as typeof language;
-                  setLanguage(selected);
-                  onLanguageChange?.(selected);
-                }}
-              >
-                {LANGUAGES.map((item) => (
-                  <option key={item} value={item}>
-                    {LANGUAGE_NAMES[item]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="ad-hero-buttons-row">
-              <button
-                className="ad-enter-world-button"
-                aria-label={text('Entrar no Mundinho', 'Enter the World')}
-                onClick={() => go('world')}
-              >
-                <Globe2 size={22} />
-                <span>{text('Entrar no Mundinho', 'Enter the World')}</span>
-              </button>
-              <button
-                className="ad-hero-pencil-button"
-                aria-label={text('Personalizar avatar', 'Customize avatar')}
-                onClick={() => go('avatar')}
-              >
-                <Pencil size={20} />
-              </button>
-            </div>
-          </section>
-
-          {onEnade && (
-            <button type="button" className="ad-enade-card" onClick={onEnade}>
-              <span className="ad-enade-logo" aria-hidden="true">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/enade/logo.png" alt="" />
-              </span>
-              <span className="ad-enade-text">
-                <strong>{text('Simulados do ENADE · ADS', 'ENADE practice exams · ADS')}</strong>
-                <span>
-                  {text(
-                    'Provas anteriores com correção e simulado personalizado.',
-                    'Past exams with answers and a custom practice exam.'
-                  )}
-                </span>
-              </span>
-              <span className="ad-enade-cta">
-                {text('Fazer simulado', 'Start practicing')}
-                <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </button>
-          )}
-
-          {/* Stats Row (Moedas + Sequência, Matching Image 1) */}
-          <div className="ad-stats-two-cards">
-            <button
-              onClick={() => go('wallet')}
-              className="ad-card-stat"
-              title={text('Ver extrato de moedas', 'View coin history')}
-            >
-              <span className="ad-stat-title">{text('Moedas', 'Coins')}</span>
-              <div className="ad-stat-value-row">
-                <span className="ad-stat-number">
-                  {data ? data.coins.toLocaleString(locale) : '0'}
-                </span>
-                <Coin className="ad-stat-coin" />
-                <ChevronRight size={18} className="ad-stat-arrow" />
-              </div>
-            </button>
-
-            <button
-              onClick={() => {
-                document
-                  .getElementById('daily-checkin')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-              className="ad-card-stat"
-              title={text('Sequência de dias', 'Day streak')}
-            >
-              <span className="ad-stat-title">{text('Sequência', 'Streak')}</span>
-              <div className="ad-stat-value-row">
-                <Flame size={20} className="text-blue-400 fill-blue-400" />
-                <span className="ad-stat-number">
-                  {data ? data.checkin.streak : 0}{' '}
-                  {data?.checkin.streak === 1 ? text('dia', 'day') : text('dias', 'days')}
-                </span>
-              </div>
-            </button>
-          </div>
-
-          {/* Radio Player Card (Matching Image 1) */}
-          <div className="ad-radio-card" onClick={toggleRadio}>
-            <button
-              className={`ad-radio-play-btn ${radioPlaying ? 'is-playing' : ''}`}
-              aria-label={
-                radioPlaying
-                  ? text('Pausar rádio', 'Pause radio')
-                  : text('Ouvir rádio', 'Play radio')
-              }
-            >
-              {radioPlaying ? <Pause size={18} /> : <Play size={18} className="translate-x-0.5" />}
-            </button>
-            <div className="ad-radio-info">
-              <span>
-                {radioPlaying
-                  ? text('Tocando rádio de estudos lo-fi', 'Playing lo-fi study radio')
-                  : text('Toque para ouvir o rádio', 'Tap to listen to the radio')}
-              </span>
-            </div>
-            {radioPlaying && (
-              <div className="ad-radio-waves">
-                <span className="wave-bar bar-1" />
-                <span className="wave-bar bar-2" />
-                <span className="wave-bar bar-3" />
-              </div>
-            )}
-          </div>
-
-          {/* XP & Level Bar (Matching Image 1) */}
-          <div className="ad-level-bar-card">
-            <div className="ad-level-bar-labels">
-              <strong>
-                {text('Nível', 'Level')} {data ? xp.level : 1}
-              </strong>
-              <span>{data ? `${xp.current} / ${xp.needed} XP` : '0 / 100 XP'}</span>
-            </div>
-            <div className="ad-level-track">
-              <div
-                className="ad-level-fill"
-                style={{
-                  width: `${Math.min(100, Math.max(5, (xp.current / Math.max(1, xp.needed)) * 100))}%`,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Daily Check-In Section (Matching Image 1) */}
-          <section className="ad-checkin-section" id="daily-checkin">
-            <h2 className="ad-section-title">Check-In</h2>
-            <div className="ad-checkin-badges-row">
-              {CHECKIN_REWARDS.map((reward, i) => {
-                const isToday = data?.checkin.cycle === i;
-                const isClaimed =
-                  Boolean(data) &&
-                  (i < data!.checkin.cycle || (i === data!.checkin.cycle && data!.checkin.claimed));
-
-                return (
-                  <div
-                    key={i}
-                    className={`ad-checkin-day-pill ${isToday ? 'is-today' : ''} ${isClaimed ? 'is-claimed' : ''}`}
-                  >
-                    <div className="ad-checkin-coin-badge">
-                      <Coin />
-                      <span className="ad-checkin-badge-number">{reward}</span>
-                    </div>
-                    <span className="ad-checkin-day-label">
-                      {isToday
-                        ? data?.checkin.claimed
-                          ? text('Resgatado', 'Claimed')
-                          : text('Hoje', 'Today')
-                        : `${text('Dia', 'Day')} ${i + 1}`}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Prominent Yellow Button from Image 1 */}
-            <button
-              className="ad-checkin-yellow-button"
-              disabled={!data || busy || data.checkin.claimed}
-              onClick={() =>
-                void act(
-                  { type: 'checkin' },
-                  text(
-                    `Check-in realizado com sucesso! +${data?.checkin.reward} moedas adicionadas.`,
-                    `Checked in! +${data?.checkin.reward} coins added.`
-                  )
-                )
-              }
-            >
-              {data?.checkin.claimed ? (
-                <>
-                  <Check size={20} strokeWidth={3} />
-                  <span>{text('Check-in de hoje realizado', "Today's check-in done")}</span>
-                </>
-              ) : busy ? (
-                text('Resgatando moedas…', 'Claiming coins…')
-              ) : (
-                text('Fazer check-in', 'Check in')
-              )}
-            </button>
-          </section>
-
-          {/* Daily Missions (Matching Image 1) */}
-          <section className="ad-missions-section">
-            <h2 className="ad-section-title">{text('Missões diárias', 'Daily missions')}</h2>
-            <div className="ad-missions-list">
-              {(
-                data?.missions ?? [
-                  {
-                    id: 'activity',
-                    name: 'Conclua uma lição de aprendizagem',
-                    progress: 0,
-                    target: 1,
-                    reward: 20,
-                    claimed: false,
-                  },
-                  {
-                    id: 'answers',
-                    name: 'Acerte 5 questões de código',
-                    progress: 0,
-                    target: 5,
-                    reward: 15,
-                    claimed: false,
-                  },
-                  {
-                    id: 'battle',
-                    name: 'Vença uma batalha de conceitos',
-                    progress: 0,
-                    target: 1,
-                    reward: 20,
-                    claimed: false,
-                  },
-                ]
-              ).map((m, idx) => {
-                const tag = idx === 0 ? 'Fácil' : idx === 1 ? 'Médio' : 'Lendário';
-                const tagLabel =
-                  idx === 0
-                    ? text('Fácil', 'Easy')
-                    : idx === 1
-                      ? text('Médio', 'Medium')
-                      : text('Lendário', 'Legendary');
-                return (
-                  <article key={m.id} className="ad-mission-item">
-                    <div className="ad-mission-header">
-                      <span className={`ad-mission-tag tag-${tag.toLowerCase()}`}>{tagLabel}</span>
-                      <span className="ad-mission-progress-badge">
-                        {m.progress} / {m.target}
-                      </span>
-                    </div>
-                    <div className="ad-mission-body">
-                      <p className="ad-mission-name">{translateMundinho(m.name, uiLanguage)}</p>
-                      <div className="ad-mission-reward-row">
-                        <span className="ad-mission-reward">
-                          <Coin /> +{m.reward} {text('moedas', 'coins')}
-                        </span>
-                        <button
-                          className="ad-claim-mission-btn"
-                          disabled={busy || m.claimed || m.progress < m.target}
-                          onClick={() =>
-                            void act(
-                              { type: 'mission', mission: m.id },
-                              text('Missão resgatada com sucesso!', 'Mission claimed!')
-                            )
-                          }
-                        >
-                          {m.claimed ? text('Resgatado', 'Claimed') : text('Resgatar', 'Claim')}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Trilhas de Aprendizagem (Section 9) */}
-          <section className="ad-courses-section">
-            <div className="ad-section-header-row">
-              <h2 className="ad-section-title">
-                {text('Trilhas de Aprendizagem', 'Learning Trails')}
-              </h2>
-              <button className="ad-see-all-btn" onClick={() => onCourse()}>
-                {text('Ver todas', 'See all')} <ChevronRight size={16} />
-              </button>
-            </div>
-
-            <div className="ad-courses-grid">
-              {courses.map((course) => (
-                <button
-                  key={course.language}
-                  className="ad-course-card"
-                  onClick={() => onCourse(course.language)}
-                >
-                  <div className="ad-course-icon-box">
-                    <img
-                      src={adventureAsset(`${course.language.toLowerCase()}.svg`, assetBase)}
-                      alt=""
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="ad-course-info">
-                    <h3>{LANGUAGE_NAMES[course.language] ?? course.language}</h3>
-                    <p className="ad-course-progress-text">
-                      {course.completed} / {course.total} {text('conhecimentos', 'topics')}
-                    </p>
-                    <div className="ad-course-progress-track">
-                      <div
-                        className="ad-course-progress-fill"
-                        style={{
-                          width: `${Math.min(100, (course.completed / Math.max(1, course.total)) * 100)}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="ad-course-action">
-                      {text('Continuar aprendendo', 'Continue learning')} <ArrowRight size={13} />
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Quick Shortcuts to Features */}
-          <div className="ad-shortcuts-grid">
-            <button className="ad-shortcut-btn" onClick={() => go('battle')}>
-              <Swords className="text-sky-400" size={24} />
-              <div>
-                <strong>{text('Batalhas de Conceitos', 'Concept Battles')}</strong>
-                <small>
-                  {text('Duelo de perguntas e habilidades', 'Question and skill duels')}
-                </small>
-              </div>
-              <ChevronRight size={18} />
-            </button>
-
-            <button className="ad-shortcut-btn" onClick={() => go('avatar')}>
-              <PixelAvatar avatar={equippedAvatar} />
-              <div>
-                <strong>{text('Personalizar Avatar', 'Customize Avatar')}</strong>
-                <small>
-                  {text('Roupas, cabelos e acessórios', 'Outfits, hair and accessories')}
-                </small>
-              </div>
-              <ChevronRight size={18} />
-            </button>
-
-            <button className="ad-shortcut-btn" onClick={() => go('store')}>
-              <TreasureChest className="text-amber-400" size={24} />
-              <div>
-                <strong>{text('Loja de Itens', 'Item Store')}</strong>
-                <small>
-                  {text(
-                    'Equipamentos e cosméticos com suas moedas',
-                    'Equipment and cosmetics with your coins'
-                  )}
-                </small>
-              </div>
-              <ChevronRight size={18} />
-            </button>
-
-            <button className="ad-shortcut-btn" onClick={() => go('inventory')}>
-              <Backpack className="text-indigo-400" size={24} />
-              <div>
-                <strong>{text('Meu Inventário', 'My Inventory')}</strong>
-                <small>
-                  {text(
-                    'Equipar itens, títulos e acessórios',
-                    'Equip items, titles and accessories'
-                  )}
-                </small>
-              </div>
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        </>
+        <AdventureHome
+          language={language}
+          courses={courses}
+          avatar={equippedAvatar}
+          effect={Boolean(data?.equipped.effect)}
+          frame={Boolean(data?.equipped.frame)}
+          coins={data?.coins ?? 0}
+          level={data ? xp : { level: 1, current: 0, needed: 100 }}
+          checkin={data?.checkin ?? null}
+          missions={(data?.missions ?? EMPTY_MISSIONS).map((mission) => ({
+            ...mission,
+            name: translateMundinho(mission.name, uiLanguage),
+          }))}
+          busy={busy}
+          assetBase={assetBase}
+          onLanguage={(selected) => {
+            setLanguage(selected);
+            onLanguageChange?.(selected);
+          }}
+          onCourse={onCourse}
+          onOpen={go}
+          onCheckin={() =>
+            void act(
+              { type: 'checkin' },
+              text(
+                `Check-in realizado com sucesso! +${data?.checkin.reward} moedas adicionadas.`,
+                `Checked in! +${data?.checkin.reward} coins added.`
+              )
+            )
+          }
+          onMission={(mission) =>
+            void act(
+              { type: 'mission', mission },
+              text('Missão resgatada com sucesso!', 'Mission claimed!')
+            )
+          }
+          onEnade={onEnade}
+        />
       )}
 
-      {/* ============================================================ */}
-      {/* 2. VIEW: WALLET / MOEDAS & EXTRATO (Matching Image 5)       */}
-      {/* ============================================================ */}
-      {view === 'wallet' && (
-        <div className="ad-wallet-view">
-          {/* Card: Saldo Atual (Matching Image 5) */}
-          <div className="ad-balance-card">
-            <div className="ad-balance-left">
-              <span className="ad-balance-label">{text('Saldo atual', 'Current balance')}</span>
-              <div className="ad-balance-amount-row">
-                <strong className="ad-balance-number">
-                  {data ? data.coins.toLocaleString(locale) : '0'}
-                </strong>
-                <Coin className="ad-balance-coin" />
-              </div>
-            </div>
-            {/* Blue circle button with up arrow leading to Recarga (Image 2) */}
-            <button
-              className="ad-recharge-blue-circle"
-              aria-label={text('Abrir tela de recarga', 'Open top-up screen')}
-              title={text('Recarregar moedas', 'Top up coins')}
-              onClick={() => go('recharge')}
-            >
-              <ArrowUp size={24} strokeWidth={2.8} />
-            </button>
-          </div>
-
-          {/* Section: Extrato (Matching Image 5) */}
-          <section className="ad-ledger-section">
-            <h2 className="ad-ledger-heading">{text('Extrato', 'History')}</h2>
-            <div className="ad-ledger-list">
-              {(data?.transactions ?? []).map((t) => (
-                <article key={t.id} className="ad-ledger-card">
-                  <div className="ad-ledger-details">
-                    <h3 className="ad-ledger-label">{m(t.label)}</h3>
-                    <span className="ad-ledger-date">
-                      {formatTransactionDate(t.createdAt, uiLanguage)}
-                    </span>
-                  </div>
-                  <strong
-                    className={`ad-ledger-value ${t.amount >= 0 ? 'is-positive' : 'is-negative'}`}
-                  >
-                    {t.amount > 0 ? `+${t.amount}` : t.amount}
-                  </strong>
-                </article>
-              ))}
-
-              {data && data.transactions.length === 0 && (
-                <div className="ad-empty-ledger">
-                  <p>{text('Nenhuma transação recente.', 'No recent transactions.')}</p>
-                  <small>
-                    {text(
-                      'Faça o check-in diário ou conclua lições para receber suas primeiras moedas.',
-                      'Check in daily or complete lessons to get your first coins.'
-                    )}
-                  </small>
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-      )}
+      {view === 'wallet' && <Wallet data={data} onOpen={go} />}
+      {view === 'recharge' && <TopUp onPick={setNotice} />}
 
       {/* ============================================================ */}
-      {/* 3. VIEW: RECARGA (Matching Image 2)                         */}
-      {/* ============================================================ */}
-      {view === 'recharge' && (
-        <div className="ad-recharge-view">
-          <div className="ad-recharge-notice">
-            <Shield size={20} className="text-amber-400 flex-shrink-0" />
-            <p>
-              <strong>{text('Em breve:', 'Coming soon:')}</strong>{' '}
-              {text(
-                'Pacotes demonstrativos. Pagamentos e cobranças estão desativados no momento.',
-                'Demo packages. Payments and charges are currently disabled.'
-              )}
-            </p>
-          </div>
-
-          <div className="ad-packages-list">
-            {[
-              {
-                id: 'punhado',
-                name: 'Punhado',
-                nameEn: 'Handful',
-                amount: 100,
-                bonus: '+50 para apoiadores',
-                price: 'R$ 2,90',
-              },
-              {
-                id: 'bolsa',
-                name: 'Bolsa',
-                nameEn: 'Pouch',
-                amount: 300,
-                bonus: '+150 para apoiadores',
-                price: 'R$ 5,90',
-              },
-              {
-                id: 'bau',
-                name: 'Baú',
-                nameEn: 'Chest',
-                amount: 900,
-                bonus: '+450 para apoiadores',
-                price: 'R$ 12,90',
-              },
-              {
-                id: 'cofre',
-                name: 'Cofre',
-                nameEn: 'Vault',
-                amount: 2000,
-                bonus: '+1.000 para apoiadores',
-                price: 'R$ 24,90',
-              },
-              {
-                id: 'tesouro',
-                name: 'Tesouro',
-                nameEn: 'Treasure',
-                amount: 4500,
-                bonus: '+2.250 para apoiadores',
-                price: 'R$ 49,90',
-              },
-              {
-                id: 'montanha',
-                name: 'Montanha',
-                nameEn: 'Mountain',
-                amount: 10000,
-                bonus: '+5.000 para apoiadores',
-                price: 'R$ 99,90',
-              },
-            ].map((pkg) => (
-              <article key={pkg.id} className="ad-package-card">
-                <div className="ad-pkg-icon-wrap">
-                  <CoinPackArt pack={pkg.id as CoinPackId} />
-                </div>
-                <div className="ad-pkg-info">
-                  <h3 className="ad-pkg-name">{text(pkg.name, pkg.nameEn)}</h3>
-                  <div className="ad-pkg-amount-row">
-                    <span className="ad-pkg-amount">{pkg.amount.toLocaleString(locale)}</span>
-                    <Coin className="ad-pkg-coin" />
-                  </div>
-                  <small className="ad-pkg-bonus">
-                    {text(pkg.bonus, pkg.bonus.replace('para apoiadores', 'for supporters'))}
-                  </small>
-                </div>
-                <button
-                  className="ad-pkg-buy-btn"
-                  onClick={() =>
-                    setNotice(
-                      text(
-                        `O pacote "${pkg.name}" estará disponível para aquisição em breve!`,
-                        `The "${pkg.nameEn}" package will be available for purchase soon!`
-                      )
-                    )
-                  }
-                >
-                  {pkg.price}
-                </button>
-              </article>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ============================================================ */}
-      {/* 4. VIEW: AVATAR CUSTOMIZER (Matching Image 4)                */}
+      {/* 4. VIEW: WARDROBE                                            */}
       {/* ============================================================ */}
       {view === 'avatar' && (
-        <div className="ad-avatar-editor-view">
-          <section
-            className="ad-portrait-editor"
-            aria-label={text('Retrato de diálogo', 'Dialogue portrait')}
-          >
-            <Portrait
-              avatar={draft}
-              name={data?.username ?? text('Seu personagem', 'Your character')}
-              assetBase={assetBase}
-            />
-            <div>
-              <h2>{text('Seu retrato nas conversas', 'Your portrait in conversations')}</h2>
-              <p>
-                {text(
-                  'Pele, olhos, cabelo, roupas e acessórios acompanham suas escolhas.',
-                  'Skin, eyes, hair, outfits and accessories follow your choices.'
-                )}
-              </p>
-              <div className="ad-character-turntable">
-                <button
-                  className="ad-rotate-btn"
-                  aria-label={text('Girar à esquerda', 'Rotate left')}
-                  onClick={() => setDirection((direction + 3) % 4)}
-                >
-                  <RotateCcw size={18} />
-                </button>
-                <div className="ad-avatar-preview-box">
-                  <PixelAvatar
-                    avatar={draft}
-                    direction={['down', 'right', 'up', 'left'][direction]}
-                  />
-                </div>
-                <button
-                  className="ad-rotate-btn"
-                  aria-label={text('Girar à direita', 'Rotate right')}
-                  onClick={() => setDirection((direction + 1) % 4)}
-                >
-                  <RotateCw size={18} />
-                </button>
-              </div>
-              <fieldset className="ad-gender-picker">
-                <legend>{text('Gênero do personagem', 'Character gender')}</legend>
-                {(
-                  [
-                    { value: 'masculine', label: text('Masculino', 'Masculine') },
-                    { value: 'feminine', label: text('Feminino', 'Feminine') },
-                  ] as const
-                ).map((option) => (
-                  <label key={option.value}>
-                    <input
-                      type="radio"
-                      name="portrait-gender"
-                      value={option.value}
-                      checked={(draft.gender ?? 'masculine') === option.value}
-                      onChange={() => setDraft({ ...draft, gender: option.value })}
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </fieldset>
-              <p className="ad-portrait-note">
-                {text(
-                  'Define as feições do personagem e do retrato. Todas as peças podem ser usadas nas duas opções.',
-                  'Sets the features of the character and portrait. Every piece works with both options.'
-                )}
-              </p>
-            </div>
-          </section>
-
-          {/* Category Tabs (Matching Image 4) */}
-          <div className="ad-category-tabs-row" role="tablist">
-            {[
-              { id: 'skin', label: text('Corpo', 'Body') },
-              { id: 'eyes', label: text('Olhos', 'Eyes') },
-              { id: 'outfit', label: text('Roupas', 'Outfits') },
-              { id: 'hair', label: text('Cabelo', 'Hair') },
-              { id: 'accessory', label: text('Acessórios', 'Accessories') },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={category === tab.id}
-                className={`ad-category-tab ${category === tab.id ? 'is-selected' : ''}`}
-                onClick={() => setCategory(tab.id as Exclude<keyof Avatar, 'hairTint' | 'gender'>)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {category === 'hair' && (
-            <section className="ad-hair-colors" aria-label={text('Cor do cabelo', 'Hair color')}>
-              <h2>{text('Cor do cabelo', 'Hair color')}</h2>
-              <ColorPalette
-                aria-label={text('Cor do cabelo', 'Hair color')}
-                colors={hairColors}
-                names={hairColorNames.map(m)}
-                value={avatarHairColor(draft)}
-                onChange={(event) => setDraft(withAvatarHairColor(draft, event.target.value))}
-              />
-            </section>
-          )}
-          {/* 3-Column Grid of Avatar Options (Matching Image 4) */}
-          <div className="ad-options-grid-three">
-            {Array.from(
-              {
-                length:
-                  {
-                    skin: SKIN.length,
-                    eyes: 5,
-                    hair: HAIRSTYLES.length,
-                    hairColor: HAIR.length,
-                    outfit: OUTFIT.length,
-                    accessory: 6,
-                  }[category] || 4,
-              },
-              (_, i) => {
-                const isSelected = draft[category] === i;
-                const item = ITEMS.find((it) => it.category === category && it.value === i);
-                const locked = Boolean(item && !data?.inventory.includes(item.id));
-
-                return (
-                  <button
-                    key={i}
-                    className={`ad-option-tile ${isSelected ? 'is-selected' : ''}`}
-                    aria-label={
-                      category === 'outfit'
-                        ? m(OUTFIT_SPECS[i].name)
-                        : category === 'hair'
-                          ? text(HAIRSTYLES[i].name, HAIRSTYLES[i].nameEn)
-                          : `${category === 'skin' ? text('Corpo', 'Body') : category === 'eyes' ? text('Olhos', 'Eyes') : text('Acessório', 'Accessory')} ${i + 1}`
-                    }
-                    aria-pressed={isSelected}
-                    title={category === 'outfit' ? m(OUTFIT_SPECS[i].name) : undefined}
-                    onClick={() => {
-                      if (locked) {
-                        go('store');
-                      } else {
-                        setDraft({ ...draft, [category]: i });
-                      }
-                    }}
-                  >
-                    {isSelected && (
-                      <div className="ad-option-checkmark">
-                        <Check size={14} strokeWidth={3} />
-                      </div>
-                    )}
-                    <div className="ad-option-avatar-inner">
-                      <PixelAvatar
-                        avatar={
-                          category === 'skin'
-                            ? { ...draft, skin: i, hair: -1, outfit: -1, accessory: 0 }
-                            : { ...draft, [category]: i }
-                        }
-                      />
-                    </div>
-                    {(category === 'hair' || category === 'outfit') && (
-                      <span className="ad-hairstyle-name">
-                        {category === 'outfit'
-                          ? m(OUTFIT_SPECS[i].name)
-                          : text(HAIRSTYLES[i].name, HAIRSTYLES[i].nameEn)}
-                      </span>
-                    )}
-                    {locked && (
-                      <div className="ad-option-locked-badge">
-                        <Coin className="w-3.5 h-3.5" />
-                        <span>{item?.price}</span>
-                      </div>
-                    )}
-                  </button>
-                );
-              }
-            )}
-          </div>
-        </div>
+        <Wardrobe
+          draft={draft}
+          category={category}
+          inventory={data?.inventory ?? []}
+          name={data?.username ?? text('Seu personagem', 'Your character')}
+          assetBase={assetBase}
+          saved={Boolean(notice)}
+          onDraft={setDraft}
+          onCategory={setCategory}
+          onLocked={() => go('store')}
+        />
       )}
 
       {/* ============================================================ */}
@@ -1579,6 +811,8 @@ export function AdventureHub({
         >
           <World
             avatar={equippedAvatar}
+            effect={Boolean(data?.equipped.effect)}
+            frame={Boolean(data?.equipped.frame)}
             playerLevel={xp.level}
             initialPosition={worldPosition.current}
             onPositionChange={(position) => {
@@ -1752,7 +986,15 @@ export function AdventureHub({
                     <PixelCreature
                       kind={opponent.id}
                       color={opponent.color}
-                      className={combatPhase === 'enemy-attack' ? 'is-attacking' : ''}
+                      pose={
+                        battle.status === 'won'
+                          ? 'out'
+                          : combatPhase === 'enemy-attack'
+                            ? 'attack'
+                            : combatPhase === 'enemy-hurt'
+                              ? 'hurt'
+                              : 'idle'
+                      }
                     />
                     {combatPhase === 'enemy-attack' && (
                       <BattleEffects
@@ -1856,14 +1098,28 @@ export function AdventureHub({
 
               {/* Console & Battle Turn Actions */}
               <div className="ad-battle-bottom-console">
-                <p className="ad-battle-narrative" role="status" aria-live="polite">
-                  {combatPhase === 'flee'
-                    ? text(
-                        'Você fugiu. Voltando para a clareira…',
-                        'You fled. Heading back to the clearing…'
-                      )
-                    : m(battle.feedback)}
-                </p>
+                <div
+                  className="battle-say"
+                  data-ended={battle.status === 'active' ? undefined : ''}
+                >
+                  <p className="ad-battle-narrative" role="status" aria-live="polite">
+                    {combatPhase === 'flee'
+                      ? text(
+                          'Você fugiu. Voltando para a clareira…',
+                          'You fled. Heading back to the clearing…'
+                        )
+                      : m(battle.feedback)}
+                  </p>
+                  {battle.status === 'active' && (
+                    <button
+                      className="ad-flee-btn"
+                      disabled={busy}
+                      onClick={() => void act({ type: 'battle-flee', battle: battle.id })}
+                    >
+                      {text('Fugir', 'Flee')}
+                    </button>
+                  )}
+                </div>
 
                 {battle.status === 'active' ? (
                   battle.question?.code ? (
@@ -1924,27 +1180,6 @@ export function AdventureHub({
                     />
                   ) : (
                     <>
-                      <p className="ad-battle-odds">
-                        {bugHunter && (
-                          <strong>
-                            {text(
-                              'Caça-bugs equipado: exercícios de código dispensados.',
-                              'Bug Hunter equipped: code exercises skipped.'
-                            )}
-                            <br />
-                          </strong>
-                        )}
-                        {text('Golpe direto:', 'Direct hit:')}{' '}
-                        {battle.directChance ?? combatStats.directChance}% ·{' '}
-                        {text('Exercício:', 'Exercise:')}{' '}
-                        {100 - (battle.directChance ?? combatStats.directChance)}%
-                        <span>
-                          {text('Proteção:', 'Protection:')} −
-                          {battle.protection ?? combatStats.protection}{' '}
-                          {text('por golpe', 'per hit')} · {text('Vida máxima:', 'Max HP:')}{' '}
-                          {battle.maxHp ?? combatStats.maxHp} {text('PV', 'HP')}
-                        </span>
-                      </p>
                       {potionMenu ? (
                         <PotionMenu
                           inventory={data?.inventory ?? []}
@@ -1994,7 +1229,7 @@ export function AdventureHub({
                                   });
                                 }}
                               >
-                                <span className="rpg-selection-cursor" aria-hidden="true" />
+                                <GameIcon name={SKILL_ICONS[skill.id]} />
                                 <strong>{m(skill.name)}</strong>
                                 <small>{m(skill.description)}</small>
                                 <em className="ad-skill-challenge">
@@ -2013,7 +1248,7 @@ export function AdventureHub({
                               onFocus={() => setSelectedSkill(POTION_ACTION)}
                               onClick={openPotionMenu}
                             >
-                              <span className="rpg-selection-cursor" aria-hidden="true" />
+                              <GameIcon name="potion" />
                               <strong>{text('Usar poções', 'Use potions')}</strong>
                               <small>
                                 {text(
@@ -2036,6 +1271,27 @@ export function AdventureHub({
                           </p>
                         </>
                       )}
+                      <p className="ad-battle-odds">
+                        {bugHunter && (
+                          <strong>
+                            {text(
+                              'Caça-bugs equipado: exercícios de código dispensados.',
+                              'Bug Hunter equipped: code exercises skipped.'
+                            )}
+                            <br />
+                          </strong>
+                        )}
+                        {text('Golpe direto:', 'Direct hit:')}{' '}
+                        {battle.directChance ?? combatStats.directChance}% ·{' '}
+                        {text('Exercício:', 'Exercise:')}{' '}
+                        {100 - (battle.directChance ?? combatStats.directChance)}%
+                        <span>
+                          {text('Proteção:', 'Protection:')} −
+                          {battle.protection ?? combatStats.protection}{' '}
+                          {text('por golpe', 'per hit')} · {text('Vida máxima:', 'Max HP:')}{' '}
+                          {battle.maxHp ?? combatStats.maxHp} {text('PV', 'HP')}
+                        </span>
+                      </p>
                     </>
                   )
                 ) : (
@@ -2048,19 +1304,26 @@ export function AdventureHub({
                           )
                         : text('Batalha encerrada.', 'Battle over.')}
                     </h2>
-                    <p>
-                      {battle.status === 'won'
-                        ? battle.reward
-                          ? text(
-                              `+${battle.reward} moedas · +30 XP creditados no seu perfil!`,
-                              `+${battle.reward} coins · +30 XP credited to your profile!`
-                            )
-                          : text('Você venceu a batalha!', 'You won the battle!')
-                        : text(
-                            'Revise o conceito e tente novamente! Suas lições continuam salvas.',
-                            'Review the concept and try again! Your lessons are still saved.'
-                          )}
-                    </p>
+                    {battle.status === 'won' && battle.reward ? (
+                      <div className="battle-rewards">
+                        <span>
+                          <Coin />+{battle.reward} {text('moedas', 'coins')}
+                        </span>
+                        <span>
+                          <GameIcon name="bolt" />
+                          +30 XP
+                        </span>
+                      </div>
+                    ) : (
+                      <p>
+                        {battle.status === 'won'
+                          ? text('Você venceu a batalha!', 'You won the battle!')
+                          : text(
+                              'Revise o conceito e tente novamente! Suas lições continuam salvas.',
+                              'Review the concept and try again! Your lessons are still saved.'
+                            )}
+                      </p>
+                    )}
                     {battleDrop && (
                       <div className="ad-battle-drop" role="status">
                         <EquipmentSprite itemId={battleDrop.id} />
@@ -2093,7 +1356,7 @@ export function AdventureHub({
                       </p>
                     )}
                     <button
-                      className="ad-primary mt-4"
+                      className="ad-primary"
                       onClick={() =>
                         travel('world', battle.status === 'won' ? 'victory' : 'defeat')
                       }
@@ -2102,236 +1365,54 @@ export function AdventureHub({
                     </button>
                   </div>
                 )}
-
-                {battle.status === 'active' && (
-                  <button
-                    className="ad-flee-btn"
-                    disabled={busy}
-                    onClick={() => void act({ type: 'battle-flee', battle: battle.id })}
-                  >
-                    {text('Fugir', 'Flee')}
-                  </button>
-                )}
               </div>
             </div>
           )}
         </div>
       )}
 
-      {/* ============================================================ */}
-      {/* 7. VIEW: STORE & INVENTORY (Section 7)                       */}
-      {/* ============================================================ */}
       {(view === 'store' || view === 'inventory') && (
-        <div className="ad-store-view">
-          <div className="ad-store-top-bar">
-            <span className="ad-store-balance">
-              {text('Saldo:', 'Balance:')}{' '}
-              <strong>{data?.coins.toLocaleString(locale) ?? 0}</strong> <Coin />
-            </span>
-            <button
-              className="ad-store-toggle-btn"
-              onClick={() => go(view === 'store' ? 'inventory' : 'store')}
-            >
-              {view === 'store'
-                ? text('Ver Meu Inventário', 'View My Inventory')
-                : text('Visitar a Loja', 'Visit the Store')}
-              <ChevronRight size={16} />
-            </button>
-          </div>
-          {(view === 'store' || ITEMS.some((item) => data?.inventory.includes(item.id))) && (
-            <nav
-              className="ad-store-sections"
-              aria-label={
-                view === 'store'
-                  ? text('Categorias da loja', 'Store categories')
-                  : text('Seções do inventário', 'Inventory sections')
-              }
-            >
-              {[
-                [
-                  view === 'store' ? 'ad-equipment-store-title' : 'ad-equipment-inventory-title',
-                  text('Equipamentos', 'Equipment'),
-                ],
-                [
-                  'ad-store-personalization-title',
-                  text('Títulos e cosméticos', 'Titles and cosmetics'),
-                ],
-              ].map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    const target = document.getElementById(id);
-                    target?.scrollIntoView({ block: 'start' });
-                    target?.focus({ preventScroll: true });
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </nav>
-          )}
-          {view === 'inventory' && (
-            <EquipmentInventory
-              inventory={data?.inventory ?? []}
-              equipped={data?.equipped ?? {}}
-              stats={combatStats}
-              busy={busy}
-              locked={battle?.status === 'active'}
-              onEquip={(item, remove) =>
-                void act(
-                  { type: 'equip', item, remove },
-                  remove
-                    ? text('Equipamento removido.', 'Equipment removed.')
-                    : text(
-                        'Equipamento pronto para a próxima batalha!',
-                        'Equipment ready for the next battle!'
-                      )
-                )
-              }
-            />
-          )}
-          {view === 'store' && (
-            <EquipmentStore
-              inventory={data?.inventory ?? []}
-              equipped={data?.equipped ?? {}}
-              coins={data?.coins ?? 0}
-              busy={!data || busy}
-              locked={battle?.status === 'active'}
-              confirming={confirm}
-              onConfirmChange={setConfirm}
-              onBuy={async (item) => {
-                const result = await act(
-                  { type: 'buy', item },
-                  text(
+        <Store
+          view={view}
+          data={data}
+          avatar={equippedAvatar}
+          stats={combatStats}
+          busy={busy}
+          locked={battle?.status === 'active'}
+          confirming={confirm}
+          onConfirmChange={setConfirm}
+          onOpen={go}
+          onBuy={async (item, equipment) => {
+            const result = await act(
+              { type: 'buy', item },
+              equipment
+                ? text(
                     'Equipamento comprado e guardado no inventário!',
                     'Equipment bought and stored in your inventory!'
                   )
-                );
-                if (result) setConfirm(null);
-              }}
-              onEquip={(item, remove) =>
-                void act(
-                  { type: 'equip', item, remove },
-                  remove
-                    ? text('Equipamento removido.', 'Equipment removed.')
-                    : text(
-                        'Equipamento pronto para a próxima batalha!',
-                        'Equipment ready for the next battle!'
-                      )
-                )
-              }
-            />
-          )}
-          {(view === 'store' || ITEMS.some((item) => data?.inventory.includes(item.id))) && (
-            <h2
-              id="ad-store-personalization-title"
-              tabIndex={-1}
-              className="ad-store-section-heading"
-            >
-              {text('Títulos e cosméticos', 'Titles and cosmetics')}
-            </h2>
-          )}
-          <div className="ad-store-grid">
-            {ITEMS.filter((item) => view === 'store' || data?.inventory.includes(item.id))
-              .sort((a, b) => Number(b.category === 'title') - Number(a.category === 'title'))
-              .map((item) => {
-                const owned = data?.inventory.includes(item.id);
-                const worn = ['hair', 'outfit', 'accessory'].includes(item.category)
-                  ? equippedAvatar[item.category as keyof Avatar] === item.value
-                  : data?.equipped[item.category] === item.id;
-
-                return (
-                  <article key={item.id} className="ad-store-card">
-                    <div className="ad-store-item-preview">
-                      {item.category === 'title' ? (
-                        <Crown size={48} className="text-amber-400" />
-                      ) : (
-                        <PixelAvatar
-                          avatar={{
-                            ...equippedAvatar,
-                            ...(['outfit', 'hair', 'accessory'].includes(item.category)
-                              ? { [item.category]: item.value }
-                              : {}),
-                          }}
-                          effect={item.category === 'effect'}
-                        />
-                      )}
-                    </div>
-                    <small className="ad-item-rarity">{m(item.rarity)}</small>
-                    <h3 className="ad-item-name">{m(item.name)}</h3>
-                    <p className="ad-item-desc">{m(item.description)}</p>
-
-                    {owned ? (
-                      <button
-                        className={`ad-equip-btn ${worn ? 'is-worn' : ''}`}
-                        disabled={busy}
-                        aria-label={`${worn ? text('Desequipar', 'Unequip') : text('Equipar', 'Equip')} ${m(item.name)}`}
-                        onClick={() =>
-                          void act(
-                            { type: 'equip', item: item.id, remove: worn },
-                            worn
-                              ? text('Item desequipado.', 'Item unequipped.')
-                              : text('Item equipado com sucesso!', 'Item equipped!')
-                          )
-                        }
-                      >
-                        {worn ? text('Desequipar', 'Unequip') : text('Equipar', 'Equip')}
-                      </button>
-                    ) : confirm === item.id ? (
-                      <div className="ad-confirm-box">
-                        <p>
-                          {text('Confirmar por', 'Confirm for')} {item.price}{' '}
-                          {text('moedas?', 'coins?')}
-                        </p>
-                        <button
-                          className="ad-primary w-full text-xs py-2"
-                          disabled={busy}
-                          aria-label={text(
-                            `Confirmar compra de ${item.name} por ${item.price} moedas`,
-                            `Confirm purchase of ${m(item.name)} for ${item.price} coins`
-                          )}
-                          onClick={async () => {
-                            await act(
-                              { type: 'buy', item: item.id },
-                              text(
-                                'Item comprado e adicionado ao inventário!',
-                                'Item bought and added to your inventory!'
-                              )
-                            );
-                            setConfirm(null);
-                          }}
-                        >
-                          {text('Confirmar', 'Confirm')}
-                        </button>
-                        <button className="ad-cancel-text" onClick={() => setConfirm(null)}>
-                          {text('Cancelar', 'Cancel')}
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        className="ad-buy-btn"
-                        disabled={!data || busy || data.coins < item.price}
-                        aria-label={text(
-                          `Comprar ${item.name} por ${item.price} moedas`,
-                          `Buy ${m(item.name)} for ${item.price} coins`
-                        )}
-                        onClick={() => setConfirm(item.id)}
-                      >
-                        <Coin />
-                        <span>
-                          {text('Comprar ·', 'Buy ·')} {item.price}
-                        </span>
-                        {data && data.coins < item.price && (
-                          <small>{text('(Saldo insuficiente)', '(Not enough coins)')}</small>
-                        )}
-                      </button>
-                    )}
-                  </article>
-                );
-              })}
-          </div>
-        </div>
+                : text(
+                    'Item comprado e adicionado ao inventário!',
+                    'Item bought and added to your inventory!'
+                  )
+            );
+            if (result) setConfirm(null);
+          }}
+          onEquip={(item, remove, equipment) =>
+            void act(
+              { type: 'equip', item, remove },
+              equipment
+                ? remove
+                  ? text('Equipamento removido.', 'Equipment removed.')
+                  : text(
+                      'Equipamento pronto para a próxima batalha!',
+                      'Equipment ready for the next battle!'
+                    )
+                : remove
+                  ? text('Item desequipado.', 'Item unequipped.')
+                  : text('Item equipado com sucesso!', 'Item equipped!')
+            )
+          }
+        />
       )}
 
       {/* FOOTER */}

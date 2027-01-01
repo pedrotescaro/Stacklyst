@@ -57,15 +57,15 @@ try {
       if (route === '/')
         await page.waitForFunction(
           () => !document.querySelector('[data-testid="site-entry-loader"]'),
-          { timeout: 6000 },
+          { timeout: 6000 }
         );
       if (route === '/')
         await page.waitForFunction(
           () =>
             [...document.querySelectorAll('#hero .lp-hero-content > *')].every(
-              (n) => Number(getComputedStyle(n).opacity) >= 0.99,
+              (n) => Number(getComputedStyle(n).opacity) >= 0.99
             ),
-          { timeout: 6000 },
+          { timeout: 6000 }
         );
       await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
       const axe = await page.evaluate(async () =>
@@ -74,7 +74,7 @@ try {
             type: 'tag',
             values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
           },
-        }),
+        })
       );
       const state = await page.evaluate(() => ({
         ...window.__quality,
@@ -83,12 +83,12 @@ try {
         overflow: document.documentElement.scrollWidth > innerWidth,
         brands: [...document.querySelectorAll('[role="img"][aria-label="Stacklyst"]')].map(
           (brand) => ({
-            mark: getComputedStyle(brand.querySelector('path')).fill,
+            mark: getComputedStyle(brand.querySelector('path')).stroke,
             text: brand.querySelector('span')
               ? getComputedStyle(brand.querySelector('span')).color
               : null,
             label: brand.getAttribute('aria-label'),
-          }),
+          })
         ),
       }));
       await page.screenshot({
@@ -124,9 +124,9 @@ try {
       passed: (await page.$('[data-testid="site-entry-loader"]')) === null,
     });
     const motion = await page.evaluate(() =>
-      [...document.querySelectorAll('[role="img"][aria-label="Stacklyst"] svg')].every(
-        (n) => getComputedStyle(n).animationName === 'none',
-      ),
+      [...document.querySelectorAll('[role="img"][aria-label="Stacklyst"] :is(svg, svg *)')].every(
+        (n) => getComputedStyle(n).animationName === 'none'
+      )
     );
     report.checks.push({
       name: `${device}: reduced motion disables logo animation`,
@@ -137,7 +137,7 @@ try {
   report.checks.push({
     name: 'all brand lettering matches the monogram blue',
     passed: report.pages.every((p) =>
-      p.brands.every((b) => b.mark === 'rgb(0, 131, 254)' && (!b.text || b.text === b.mark)),
+      p.brands.every((b) => b.mark === 'rgb(0, 131, 254)' && (!b.text || b.text === b.mark))
     ),
   });
   report.checks.push({
@@ -178,8 +178,8 @@ try {
         output,
       },
       null,
-      2,
-    ),
+      2
+    )
   );
   if (report.checks.some((c) => !c.passed)) process.exitCode = 1;
 } finally {

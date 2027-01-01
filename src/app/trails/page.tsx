@@ -11,7 +11,6 @@ import { calculateTrailDailyProgress } from '@/app/trails/trailDailyProgress';
 import { getAuthUser } from '@/lib/auth';
 import { getKnowledgeMapForUser } from '@/lib/learning/repository';
 import { prisma } from '@/lib/prisma';
-import { readTrailMascotAvatar } from './readTrailMascotAvatar';
 import { TrailsContent } from '@/app/trails/TrailsContent';
 import { buildLearningMap, mergeLearningMaps } from '@/lib/learning/catalog';
 import { calculateTrailGems } from './trailRailStats';
@@ -96,7 +95,7 @@ export default async function TrailsPage({ searchParams }: TrailsPageProps) {
     }),
     prisma.rpgPlayer.findUnique({
       where: { userId: user.id },
-      select: { coins: true, avatar: true },
+      select: { coins: true },
     }),
     prisma.mobileState.findUnique({
       where: { user_id_key: { user_id: user.id, key: TRAIL_STARS_STATE_KEY } },
@@ -191,15 +190,8 @@ export default async function TrailsPage({ searchParams }: TrailsPageProps) {
     completedTrailStepAttempts.filter((a) => a.is_correct).map((attempt) => attempt.quiz_id)
   );
 
-  const savedViewModeCookie = cookieStore.get('stacklyst_trail_view_mode')?.value;
-  const initialViewMode =
-    firstSearchValue(query.view) === 'trail' || firstSearchValue(query.view) === 'map'
-      ? (firstSearchValue(query.view) as 'map' | 'trail')
-      : savedViewModeCookie === 'trail'
-        ? 'trail'
-        : 'map';
-
-  // `resume=1` (the feed's "Continue studying") goes straight to the course in the saved view.
+  // `resume=1` (the feed's "Continue studying") goes straight to the course.
+  // Old links ask for `view=map` or `view=trail`; both open the same path now.
   const resumeStudying = firstSearchValue(query.resume) === '1';
   if (
     !resumeStudying &&
@@ -251,11 +243,9 @@ export default async function TrailsPage({ searchParams }: TrailsPageProps) {
       initialCourses={courses}
       initialActiveLanguage={initialActiveLanguage}
       gems={userCoins}
-      mascotAvatar={readTrailMascotAvatar(rpgPlayer?.avatar)}
       globalRank={usersAhead + 1}
       totalParticipants={totalParticipants}
       dailyProgress={dailyProgress}
-      initialViewMode={initialViewMode}
       initialPathSlug={initialPathSlug}
       initialSectionNumber={initialSectionNumber}
       jumpUnlockIds={jumpAttempts.map((attempt) => attempt.quiz_id)}
