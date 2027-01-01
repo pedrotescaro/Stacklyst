@@ -83,8 +83,8 @@ export function AuthEmailFlow({ mode }: { mode: 'forgot' | 'reset' | 'confirmati
             'Use at least 8 characters and a password you do not use elsewhere.'
           )
         : text(
-            'Abra o link enviado ao seu e-mail para ativar sua conta e entrar no feed. Se precisar, solicite outro abaixo.',
-            'Open the link in your email to activate your account and enter the feed. You can request another below.'
+            'Abra o link enviado ao seu e-mail para ativar sua conta e entrar. Se precisar, solicite outro abaixo.',
+            'Open the link in your email to activate your account and get in. You can request another below.'
           );
 
   async function submit(event: React.FormEvent) {

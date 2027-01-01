@@ -43,6 +43,24 @@ describe('Persistent onboarding', () => {
       languages: ['JS', 'PYTHON'],
     });
   });
+  it('keeps the study answers when the feed editor saves without them, and the other way round', async () => {
+    const study = {
+      goal: 'job',
+      level: 'zero',
+      blockers: ['forget', 'time'],
+      minutes: 15,
+      days: [1, 3, 5],
+    };
+    const settings = getFeedSettings();
+    settings.feeds[1].blockedTerms = ['spam'];
+    mocks.findUnique.mockResolvedValue({ value: { ...body, feedSettings: settings, study } });
+    const editor = await PUT(request({ ...body, feedSettings: settings }), context);
+    expect((await editor.json()).study).toEqual(study);
+    const onboarding = await PUT(request({ ...body, study: { ...study, minutes: 30 } }), context);
+    const saved = await onboarding.json();
+    expect(saved.study.minutes).toBe(30);
+    expect(saved.feedSettings.feeds[1].blockedTerms).toEqual(['spam']);
+  });
   it('persists preferences under the authenticated owner and initializes language trail selection', async () => {
     const response = await PUT(request({ ...body, user_id: 'another-user' }), context);
     expect(response.status).toBe(200);
