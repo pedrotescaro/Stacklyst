@@ -177,7 +177,9 @@
   transform: rotate(90deg);
 }
 .treeCount {
-  font-size: 11px;
+  flex: none;
+  margin-left: 6px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-dd-muted);
   font-variant-numeric: tabular-nums;

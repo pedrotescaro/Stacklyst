@@ -26,7 +26,8 @@ export function BotSheet({ title, mood = 'idle', onClose, children }: BotSheetPr
     const before = document.activeElement as HTMLElement | null;
     // On the question, not on an answer: it may open while the person is typing.
     heading.current?.focus();
-    return () => before?.focus();
+    // An answer may have moved the page: give the focus back without scrolling to it.
+    return () => before?.focus({ preventScroll: true });
   }, []);
 
   return (
