@@ -71,7 +71,7 @@ const STATES: Record<EmptyStateType, { title: [string, string]; desc: [string, s
   },
 };
 
-function StateMessage({
+export function StateMessage({
   title,
   description,
   action,

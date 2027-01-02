@@ -12,13 +12,12 @@
   padding: max(8px, env(safe-area-inset-top)) 16px 8px;
   border-bottom: 1px solid var(--color-dd-border);
   background: var(--color-dd-bg);
-  backdrop-filter: blur(12px);
 }
 
 .iconButton {
   display: grid;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
   place-items: center;
   border: 0;
@@ -33,7 +32,7 @@
 }
 .iconButton:focus-visible,
 .search:focus-within {
-  outline: 2px solid #0083fe;
+  outline: 2px solid var(--color-dd-accent);
   outline-offset: 2px;
 }
 .identity {
@@ -41,18 +40,18 @@
   flex: 1;
 }
 .identity h1 {
-  overflow: hidden;
   margin: 0;
   color: var(--color-dd-text);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
 .identity p {
   margin: 0;
   color: var(--color-dd-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .search {
   display: flex;
@@ -73,7 +72,7 @@
   outline: 0;
   color: var(--color-dd-text);
   background: transparent;
-  font-size: 13px;
+  font-size: 15px;
 }
 .search input::placeholder {
   color: var(--color-dd-muted);
@@ -86,41 +85,174 @@
 .searchArea p {
   margin: 8px 2px 0;
   color: var(--color-dd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
+.navigation {
+  position: relative;
+  z-index: 20;
+  scroll-margin-top: 170px;
+}
+.navigation button[role='tab'] {
+  padding-inline: 12px;
+}
+.mediaLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+[aria-expanded='true'] .mediaLabel svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 767px) {
+  .navigation .desktopTabs {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .navigation .mobileTabs {
+    display: none;
+  }
+}
+.certificatesHeading {
+  margin: 0;
+  padding: 24px 20px 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.certificates [data-earned] {
+  grid-template-columns: clamp(110px, 20vw, 160px) minmax(0, 1fr);
+  gap: 18px;
+}
+.certificates [data-earned] > svg {
+  width: 100%;
+}
+.certificates [data-earned] h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.certificates [data-earned] p,
+.certificates input {
+  font-size: 15px;
+}
+.certificates [data-earned] > div > div:first-child {
+  font-size: 13px;
+  font-weight: 700;
+}
+.certificates summary {
+  min-height: 44px;
+  padding-block: 10px;
+}
+@media (max-width: 480px) {
+  .certificates [data-earned] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .certificates [data-earned] > svg {
+    width: 140px;
+    justify-self: center;
+  }
+}
+.mediaDropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 50;
+  width: 168px;
+  max-width: calc(100vw - 16px);
+  border-radius: 16px;
+  border: 1px solid var(--color-dd-border);
+  background: var(--color-dd-surface);
+  padding: 6px;
+  box-shadow: 0 8px 24px #0002;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top center;
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.mediaDropdownItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-dd-text);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mediaDropdownItem:hover,
+.mediaDropdownItem:focus-visible {
+  background: color-mix(in srgb, var(--color-dd-text) 8%, transparent);
+}
+.mediaDropdownItem:focus-visible {
+  outline: 2px solid var(--color-dd-accent);
+}
+
+.mediaDropdownItemActive {
+  font-weight: 800;
+  background: var(--color-dd-bg);
+}
+
+.mediaCheckIcon {
+  margin-left: auto;
+  color: var(--profile-button, var(--color-dd-accent));
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mediaDropdown {
+    animation: dropdownFade 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .iconButton,
+  .mediaDropdownItem,
+  .mediaLabel svg {
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .iconButton:active,
+  .mediaDropdownItem:active {
+    transform: scale(0.97);
+  }
+}
+
+/* The non-interactive ProfileScene in the product tour renders its own tab markup. */
 .tabs {
   scroll-margin-top: 170px;
 }
 
-/* Responsive Desktop Tabs */
 .desktopNavigation {
   position: relative;
   z-index: 20;
 }
-.desktopNavigation .desktopMediaDropdown {
-  right: auto;
-  /* Mídias is the 4th of 6 equal-width tabs. */
-  left: 50%;
-  transform-origin: top left;
-}
-.desktopTabs > button {
+.desktopNavigation .desktopTabs > button {
   min-width: max-content;
   gap: 4px;
   padding-inline: 8px;
   white-space: nowrap;
 }
-.desktopTabs > button > svg {
+.desktopNavigation .desktopTabs > button > svg {
   flex-shrink: 0;
 }
-.certificatesHeading {
-  margin: 0;
-  padding: 24px 20px 0;
-  font-size: 17px;
-  font-weight: 650;
-}
 @media (max-width: 767px) {
-  .desktopNavigation,
-  .desktopTabs {
+  .desktopNavigation {
     display: none !important;
   }
 }
@@ -131,7 +263,6 @@
   }
 }
 
-/* Twitter/X style Mobile Profile Navigation Bar */
 .mobileTabsBar {
   display: flex;
   position: relative;
@@ -165,9 +296,6 @@
   font-family: inherit;
   cursor: pointer;
   outline: none;
-  transition:
-    color 180ms ease,
-    flex 200ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -184,7 +312,7 @@
   flex: 0 0 auto;
   max-width: calc(100% - 180px);
   padding-inline: 8px;
-  color: var(--profile-button, var(--color-dd-accent, #0083fe));
+  color: var(--profile-button, var(--color-dd-accent));
   font-weight: 700;
 }
 
@@ -199,24 +327,12 @@
 }
 
 .mobileTabLabel {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  animation: mobileLabelFade 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes mobileLabelFade {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 .mobileIndicator {
@@ -227,77 +343,7 @@
   width: min(72%, 60px);
   min-width: 32px;
   height: 3.5px;
-  background-color: var(--profile-button, var(--color-dd-accent, #0083fe));
+  background-color: var(--profile-button, var(--color-dd-accent));
   border-radius: 9999px;
   pointer-events: none;
-  transition: width 200ms ease;
-}
-
-/* Grouped Media Dropdown Menu */
-.mediaDropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  /* Right edge of the Mídias tab (4th of 6) so the menu stays on narrow screens. */
-  right: 33.3333%;
-  z-index: 50;
-  width: 168px;
-  max-width: calc(100vw - 16px);
-  border-radius: 16px;
-  border: 1px solid var(--color-dd-border);
-  background: var(--color-dd-surface);
-  padding: 6px;
-  box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.25),
-    0 8px 10px -6px rgba(0, 0, 0, 0.25);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  transform-origin: top right;
-  animation: dropdownFade 150ms ease;
-}
-
-@keyframes dropdownFade {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.mediaDropdownItem {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 10px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: 0;
-  background: transparent;
-  color: var(--color-dd-text);
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 150ms ease;
-}
-
-.mediaDropdownItem:hover,
-.mediaDropdownItem:focus-visible {
-  background: color-mix(in srgb, var(--color-dd-text) 8%, transparent);
-  outline: none;
-}
-
-.mediaDropdownItemActive {
-  color: var(--profile-button, var(--color-dd-accent, #0083fe));
-}
-
-.mediaCheckIcon {
-  margin-left: auto;
-  color: var(--profile-button, var(--color-dd-accent, #0083fe));
-  flex-shrink: 0;
 }

@@ -22,8 +22,8 @@ export function DmName({
 }) {
   const identity = readProfileIdentity(person.avatar_config);
   return (
-    <span className={cn('flex min-w-0 items-center gap-1.5', className)}>
-      <span className="truncate font-extrabold text-dd-text">
+    <span className={cn('flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1', className)}>
+      <span className="min-w-0 [overflow-wrap:anywhere] font-extrabold text-dd-text">
         <ProfileName config={person.avatar_config}>{getAuthorDisplayName(person)}</ProfileName>
       </span>
       {identity.flags?.length ? (

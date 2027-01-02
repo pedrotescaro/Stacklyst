@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Circle, Search } from 'lucide-react';
 import type { ProfilePreferences } from '@/lib/profile-customization';
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import styles from './ContextSelectors.module.css';
 
 type Track = NonNullable<ProfilePreferences['music']>;
@@ -40,6 +41,7 @@ export function MusicSelector({
   disabled?: boolean;
   context?: 'profile' | 'post';
 }) {
+  const { text } = useLocalizedText();
   const [query, setQuery] = useState('');
   const [url, setUrl] = useState('');
   const [tracks, setTracks] = useState<Track[]>([]);
@@ -82,8 +84,15 @@ export function MusicSelector({
           const retry = Number(response.headers.get('Retry-After') || result.retryAfter);
           throw new Error(
             response.status === 429
-              ? `O Spotify limitou as consultas. ${retry > 0 ? `Tente novamente em ${retry} segundos.` : 'Aguarde um pouco e tente novamente.'}`
-              : result.message || 'A pesquisa está indisponível. Você pode usar um link de faixa.'
+              ? text(
+                  `O Spotify limitou as consultas. ${retry > 0 ? `Tente novamente em ${retry} segundos.` : 'Aguarde um pouco e tente novamente.'}`,
+                  `Spotify has temporarily limited requests. ${retry > 0 ? `Try again in ${retry} seconds.` : 'Please wait and try again.'}`
+                )
+              : result.message ||
+                  text(
+                    'A pesquisa está indisponível. Você pode usar um link de faixa.',
+                    'Search is unavailable. You can use a track link.'
+                  )
           );
         }
         if (!result.configured || result.unavailable) {
@@ -91,7 +100,10 @@ export function MusicSelector({
           setNextOffset(null);
           setAvailability(
             result.message ||
-              'A busca por nome ainda não está disponível neste ambiente. Use o link oficial de uma faixa do Spotify.'
+              text(
+                'A busca por nome ainda não está disponível neste ambiente. Use o link oficial de uma faixa do Spotify.',
+                'Search by name is unavailable here. Use an official Spotify track link.'
+              )
           );
           return;
         }
@@ -112,10 +124,17 @@ export function MusicSelector({
         if (!mounted.current || current !== sequence.current) return;
         if (controller.signal.aborted) {
           if (request.current === controller)
-            setError('A consulta demorou mais que o esperado. Tente novamente ou use um link.');
+            setError(
+              text(
+                'A consulta demorou mais que o esperado. Tente novamente ou use um link.',
+                'The search took too long. Try again or use a link.'
+              )
+            );
         } else
           setError(
-            failure instanceof Error ? failure.message : 'Não foi possível pesquisar o Spotify.'
+            failure instanceof Error
+              ? failure.message
+              : text('Não foi possível pesquisar o Spotify.', 'Could not search Spotify.')
           );
       } finally {
         window.clearTimeout(timeout);
@@ -123,7 +142,7 @@ export function MusicSelector({
         if (request.current === controller) request.current = null;
       }
     },
-    [disabled]
+    [disabled, text]
   );
   useEffect(() => {
     request.current?.abort();
@@ -164,7 +183,11 @@ export function MusicSelector({
         body: JSON.stringify({ url: url.trim() }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Não foi possível consultar essa faixa.');
+      if (!response.ok)
+        throw new Error(
+          result.message ||
+            text('Não foi possível consultar essa faixa.', 'Could not look up this track.')
+        );
       if (mounted.current && current === sequence.current) {
         onChange(persistedTrack(result));
         setUrl('');
@@ -173,10 +196,13 @@ export function MusicSelector({
       if (mounted.current && current === sequence.current)
         setError(
           controller.signal.aborted
-            ? 'A consulta demorou. Sua música anterior continua selecionada.'
+            ? text(
+                'A consulta demorou. Sua música anterior continua selecionada.',
+                'The request timed out. Your previous song is still selected.'
+              )
             : failure instanceof Error
               ? failure.message
-              : 'Não foi possível consultar o Spotify.'
+              : text('Não foi possível consultar o Spotify.', 'Could not reach Spotify.')
         );
     } finally {
       window.clearTimeout(timeout);
@@ -188,14 +214,14 @@ export function MusicSelector({
     <div className={styles.selector}>
       {value && (
         <div className={styles.selectedMusic}>
-          <strong>{value.title || 'Faixa do Spotify'}</strong>
+          <strong>{value.title || text('Faixa do Spotify', 'Spotify track')}</strong>
           {value.artist && <p className={styles.help}>{value.artist}</p>}
           <a
             href={`https://open.spotify.com/track/${value.trackId}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Abrir no Spotify
+            {text('Abrir no Spotify', 'Open in Spotify')}
           </a>
           <div>
             <button
@@ -204,19 +230,19 @@ export function MusicSelector({
               disabled={disabled || busy}
               onClick={() => onChange(null)}
             >
-              Remover música
+              {text('Remover música', 'Remove song')}
             </button>
           </div>
         </div>
       )}
       <label className={styles.field}>
-        <span>Pesquisar música ou artista</span>
+        <span>{text('Pesquisar música ou artista', 'Search for a song or artist')}</span>
         <div className={styles.search}>
           <Search size={16} aria-hidden="true" />
           <input
             type="search"
             placeholder="Lady Gaga, Bad Romance…"
-            aria-label="Pesquisar música ou artista"
+            aria-label={text('Pesquisar música ou artista', 'Search for a song or artist')}
             value={query}
             disabled={disabled}
             maxLength={100}
@@ -233,7 +259,7 @@ export function MusicSelector({
       </label>
       {busy && (
         <p className={styles.help} role="status">
-          Consultando Spotify…
+          {text('Consultando Spotify…', 'Searching Spotify…')}
         </p>
       )}
       {availability && (
@@ -246,7 +272,11 @@ export function MusicSelector({
           {error}
         </p>
       )}
-      <ul className={styles.results} aria-label="Músicas do Spotify" aria-busy={busy}>
+      <ul
+        className={styles.results}
+        aria-label={text('Músicas do Spotify', 'Spotify tracks')}
+        aria-busy={busy}
+      >
         {tracks.map((track) => (
           <li className={styles.trackResult} key={track.trackId}>
             <button
@@ -254,14 +284,17 @@ export function MusicSelector({
               type="button"
               disabled={disabled || busy}
               onClick={() => onChange(persistedTrack(track))}
-              aria-label={`Selecionar ${track.title}${track.artist ? ` de ${track.artist}` : ''}`}
+              aria-label={text(
+                `Selecionar ${track.title}${track.artist ? ` de ${track.artist}` : ''}`,
+                `Select ${track.title}${track.artist ? ` by ${track.artist}` : ''}`
+              )}
               aria-pressed={value?.trackId === track.trackId}
             >
               {track.artworkUrl && (
                 <img src={track.artworkUrl} width={42} height={42} alt="" loading="lazy" />
               )}
               <span className={styles.trackInfo}>
-                <strong>{track.title || 'Faixa do Spotify'}</strong>
+                <strong>{track.title || text('Faixa do Spotify', 'Spotify track')}</strong>
                 {track.artist && <span>{track.artist}</span>}
                 {(track.album || track.durationMs) && (
                   <span>
@@ -280,9 +313,9 @@ export function MusicSelector({
               href={`https://open.spotify.com/track/${track.trackId}`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Abrir ${track.title} no Spotify`}
+              aria-label={text(`Abrir ${track.title} no Spotify`, `Open ${track.title} in Spotify`)}
             >
-              Abrir no Spotify
+              {text('Abrir no Spotify', 'Open in Spotify')}
             </a>
           </li>
         ))}
@@ -294,7 +327,10 @@ export function MusicSelector({
         searchedQuery.length >= 2 &&
         tracks.length === 0 && (
           <p className={styles.help} role="status">
-            Nenhuma faixa encontrada. Tente outra música ou artista.
+            {text(
+              'Nenhuma faixa encontrada. Tente outra música ou artista.',
+              'No tracks found. Try another song or artist.'
+            )}
           </p>
         )}
       {nextOffset !== null && (
@@ -304,7 +340,7 @@ export function MusicSelector({
           disabled={disabled || busy}
           onClick={() => void search(query.trim(), nextOffset)}
         >
-          Carregar mais músicas
+          {text('Carregar mais músicas', 'Load more songs')}
         </button>
       )}
       {error && query.trim().length >= 2 && (
@@ -314,14 +350,14 @@ export function MusicSelector({
           disabled={disabled || busy}
           onClick={() => void search(query.trim())}
         >
-          Tentar pesquisa novamente
+          {text('Tentar pesquisa novamente', 'Retry search')}
         </button>
       )}
       <label className={styles.field}>
-        <span>Ou cole um link do Spotify</span>
+        <span>{text('Ou cole um link do Spotify', 'Or paste a Spotify link')}</span>
         <input
           type="url"
-          aria-label="Link alternativo do Spotify"
+          aria-label={text('Link alternativo do Spotify', 'Alternative Spotify link')}
           placeholder="https://open.spotify.com/track/…"
           maxLength={500}
           value={url}
@@ -343,14 +379,20 @@ export function MusicSelector({
           disabled={disabled || busy || !url.trim()}
           onClick={() => void resolve()}
         >
-          Usar link da faixa
+          {text('Usar link da faixa', 'Use track link')}
         </button>
       </div>
       <p className={styles.help} style={{ marginTop: 12 }}>
         {context === 'post'
-          ? 'A música será anexada ao publicar. '
-          : 'A música muda só depois de salvar o perfil. '}
-        A reprodução usa o player oficial e não começa automaticamente.
+          ? text('A música será anexada ao publicar. ', 'The song will be attached when you post. ')
+          : text(
+              'A música muda só depois de salvar o perfil. ',
+              'The song changes when you save your profile. '
+            )}
+        {text(
+          'A reprodução usa o player oficial e não começa automaticamente.',
+          'Playback uses the official player and starts only when you press play.'
+        )}
       </p>
     </div>
   );

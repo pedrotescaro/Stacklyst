@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import { Pencil, X } from 'lucide-react';
 import styles from './ContextSelectors.module.css';
 
@@ -20,6 +21,7 @@ export function ContextPopover({
   className?: string;
   disabled?: boolean;
 }) {
+  const { text } = useLocalizedText();
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -81,6 +83,19 @@ export function ContextPopover({
         setOpen(false);
     };
     const keyboard = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' && panel.current) {
+        const controls = Array.from(
+          panel.current.querySelectorAll<HTMLElement>(
+            'input:not([disabled], [type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex="0"]'
+          )
+        ).filter((control) => control.tabIndex >= 0 && !control.closest('[hidden], [inert]'));
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -139,7 +154,7 @@ export function ContextPopover({
               <button
                 type="button"
                 data-popover-close
-                aria-label={`Fechar ${label.toLowerCase()}`}
+                aria-label={text(`Fechar ${label.toLowerCase()}`, `Close ${label.toLowerCase()}`)}
                 onClick={() => close()}
               >
                 <X size={17} aria-hidden="true" />

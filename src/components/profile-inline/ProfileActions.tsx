@@ -21,7 +21,7 @@ export function ProfileActions({
   username: string;
   following: boolean;
   onFollowToggle: () => Promise<void>;
-  onChallenge?: () => void;
+  onChallenge?: (trigger: HTMLButtonElement | null) => void;
 }) {
   const { text } = useLocalizedText();
   const [confirmBlock, setConfirmBlock] = useState(false);
@@ -55,7 +55,10 @@ export function ProfileActions({
               aria-label={text('Opções do perfil', 'Profile options')}
             >
               {onChallenge && (
-                <Menu.Item className={styles.menuItem} onClick={onChallenge}>
+                <Menu.Item
+                  className={styles.menuItem}
+                  onClick={() => onChallenge(moreButton.current)}
+                >
                   <Swords size={18} aria-hidden="true" />
                   {text('Desafiar', 'Challenge')}
                 </Menu.Item>

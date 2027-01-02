@@ -74,7 +74,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.underline button[aria-selected='true'],
+.underline button:is([aria-selected='true'], [aria-pressed='true']),
 .underline button:hover {
   color: var(--color-dd-text);
 }

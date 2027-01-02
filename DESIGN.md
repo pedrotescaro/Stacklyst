@@ -54,6 +54,13 @@ Give the writer most of the dialog. Keep images, GIFs and code in the toolbar an
 
 Use text and a check or cross for quiz feedback. Poll results pair the selected choice with a check, a percentage and a fill that grows from the left. Keep duel progress in the language color. Use RecoveryScreen for a short heading, one sentence and two ways forward. Give the connection banner a polite live region. Level celebrations use the happy robot, a short lift and a localized title. Keep the controls beneath the announcement usable.
 
+## People and conversations
+
+- Give the profile name and biography room to wrap. Keep actions close to the avatar and group following and follower counts. Preserve the person's cover, frame, colors, music, flags and titles. Use text labels in the scrolling tab strip, including the media selector. Show total XP first in Statistics and use the original badge art as the focal point of each credential.
+- Keep the conversation list and history readable at 15px or larger with 13px timestamps. Use one action to start an empty inbox. Keep the settings control neutral and honor private chat colors. When a message arrives, move just that bubble up 8px from its side over 200ms. Open history, older pages and existing reactions in place.
+- Pair each notification with a small type icon. Add an explicit unread label and a dot alongside the timestamp. Use `UnderlineTabs` with `filters` for navigation with pressed buttons. Let the remaining rows close a deletion gap in 220ms. Put bulk deletion behind a quiet icon and a confirmation with initial focus on Cancel.
+- Lead Explore with a search field. Rank the first four hashtags by their position in the response, then show the rest as compact topics. Keep counts localized. Use `Pills` to switch between posts and people. Use the feed post layout and let names and handles wrap next to the follow action.
+- Use `StateMessage` for a localized empty state that needs its own copy. Reserve one mascot for the whole scene. Skip spatial transitions when reduced motion is active.
 
 ## Mundinho: sprite and scale refinement
 
