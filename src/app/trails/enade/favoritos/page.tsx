@@ -27,6 +27,7 @@ export default async function FavoritesPage() {
   return (
     <EnadeShell
       title="Favoritos"
+      mood="happy"
       description="Conteúdos e questões que você marcou com a estrela para voltar depois."
     >
       <section className={ui.section} aria-labelledby="fav-articles">

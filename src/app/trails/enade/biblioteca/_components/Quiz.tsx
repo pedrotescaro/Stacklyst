@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
+import { Bot } from '@/components/home/Bot';
 import type { QuizItem } from '@/lib/enade/library/markdown';
 import styles from './article.module.css';
 
@@ -97,28 +98,33 @@ export function Quiz({
         })}
       </ol>
       {done && (
-        <p className={styles.quizResult} role="status">
-          Você acertou {score} de {items.length}. {saved === 'saving' && 'Salvando resultado… '}
-          {saved === 'saved' && 'Resultado salvo. '}
-          {saved === 'error' && (
-            <>
-              Não foi possível salvar.{' '}
-              <button type="button" onClick={() => void save(answers)}>
-                Salvar novamente
-              </button>{' '}
-            </>
-          )}
-          <button
-            type="button"
-            disabled={saved === 'saving'}
-            onClick={() => {
-              setAnswers(items.map(() => null));
-              setSaved('idle');
-            }}
-          >
-            <RotateCcw size={14} aria-hidden="true" /> Refazer
-          </button>
-        </p>
+        <div className={styles.quizEnd}>
+          <div className={styles.quizBot} aria-hidden="true">
+            <Bot mood={score * 2 >= items.length ? 'happy' : 'effort'} />
+          </div>
+          <p className={styles.quizResult} role="status">
+            Você acertou {score} de {items.length}. {saved === 'saving' && 'Salvando resultado… '}
+            {saved === 'saved' && 'Resultado salvo. '}
+            {saved === 'error' && (
+              <>
+                Não foi possível salvar.{' '}
+                <button type="button" onClick={() => void save(answers)}>
+                  Salvar novamente
+                </button>{' '}
+              </>
+            )}
+            <button
+              type="button"
+              disabled={saved === 'saving'}
+              onClick={() => {
+                setAnswers(items.map(() => null));
+                setSaved('idle');
+              }}
+            >
+              <RotateCcw size={16} aria-hidden="true" /> Refazer
+            </button>
+          </p>
+        </div>
       )}
     </section>
   );

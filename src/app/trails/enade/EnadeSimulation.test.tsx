@@ -135,6 +135,20 @@ describe('Enade course simulations', () => {
     expect(cache.finishedAt).toBeTruthy();
   });
 
+  it('asks before finishing, holds the arrow keys and goes to the first blank question', async () => {
+    render(simulation());
+    await screen.findByLabelText('Escreva sua resposta');
+    fireEvent.click(screen.getByRole('button', { name: /^Questão 1 de \d+/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Ir para questão 3 ·/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finalizar simulado' }));
+    const dialog = screen.getByRole('dialog', { name: 'Finalizar e ver o gabarito?' });
+    fireEvent.keyDown(dialog, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: /^Questão 3 de \d+/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para a primeira em branco' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: /^Questão 1 de \d+/ })).toBeInTheDocument();
+  });
+
   it('finishes an expired attempt and preserves its answers on reopening', async () => {
     const stamp = Date.now() - 5 * 60 * 60 * 1000;
     render(

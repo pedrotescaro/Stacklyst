@@ -58,13 +58,9 @@ export default async function SmartReviewPage() {
   return (
     <EnadeShell
       title="Revisão inteligente"
-      description={
-        <>
-          Repetição espaçada sobre os seus próprios erros: uma questão errada volta no dia seguinte;
-          cada acerto aumenta o intervalo (3 dias, depois cerca de uma semana, e assim por diante).
-          Com {RECOVERY_STREAK} acertos seguidos o conceito é marcado como recuperado.
-        </>
-      }
+      tone="ink"
+      mood="effort"
+      description={`Cada erro volta no dia seguinte e vai espaçando conforme você acerta. Com ${RECOVERY_STREAK} acertos seguidos, conta como recuperado.`}
     >
       <section className={ui.section} aria-labelledby="due-title">
         <div className={ui.sectionHead}>

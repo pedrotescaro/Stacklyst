@@ -1,0 +1,30 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  align-items: end;
+  gap: 16px 10px;
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--enade-soft);
+}
+.modes {
+  /* Inside the card the pills need their own tone to stand out. */
+  --enade-soft: color-mix(in srgb, var(--color-dd-text) 9%, var(--color-dd-surface));
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+.form > :last-child {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (max-width: 560px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 16px;
+  }
+  .form > :last-child {
+    width: 100%;
+  }
+}

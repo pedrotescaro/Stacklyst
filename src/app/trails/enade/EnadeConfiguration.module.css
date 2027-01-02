@@ -1,0 +1,348 @@
+.configuration {
+  --face: color-mix(in srgb, var(--color-dd-text) 5%, var(--color-dd-bg));
+  --side: color-mix(in srgb, var(--color-dd-text) 20%, var(--color-dd-bg));
+}
+:global(.dark) .configuration {
+  --face: color-mix(in srgb, var(--color-dd-text) 13%, var(--color-dd-bg));
+  --side: color-mix(in srgb, var(--color-dd-text) 26%, var(--color-dd-bg));
+}
+.configForm {
+  display: grid;
+  gap: 32px;
+}
+.configForm fieldset {
+  min-width: 0;
+  border: 0;
+}
+.configForm legend {
+  margin-bottom: 14px;
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.muted,
+.saveStatus {
+  margin-top: 8px;
+  color: var(--color-dd-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ── Every option is a key that goes down and stays down ── */
+.sectionChoices label,
+.modeChoices label,
+.yearChoices label,
+.presets button {
+  position: relative;
+  margin-bottom: 6px;
+  border-radius: 18px;
+  background: var(--face);
+  box-shadow: 0 6px 0 var(--side);
+  cursor: pointer;
+  transition:
+    translate 110ms ease-out,
+    box-shadow 110ms ease-out,
+    background-color 140ms ease-out;
+}
+.sectionChoices label:has(input:checked),
+.modeChoices label:has(input:checked),
+.yearChoices label:has(input:checked),
+.presets button[aria-pressed='true'] {
+  --side: #00438a;
+  background: #0062c4;
+  box-shadow: 0 2px 0 var(--side);
+  color: #fff;
+  translate: 0 4px;
+}
+.sectionChoices label:active:not(:has(input:disabled)),
+.modeChoices label:active,
+.yearChoices label:active,
+.presets button:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--side);
+  translate: 0 5px;
+}
+.sectionChoices label:has(input:disabled),
+.presets button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.configForm label:has(input:focus-visible),
+.configForm :is(button, select, .numberInput):focus-visible {
+  outline: 3px solid var(--color-dd-accent);
+  outline-offset: 3px;
+}
+/* The whole key shows the choice; the native control stays for the keyboard. */
+.sectionChoices input,
+.modeChoices input,
+.yearChoices input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.sectionChoices {
+  display: grid;
+  gap: 10px;
+}
+.sectionChoices label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+}
+.sectionIcon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-dd-text) 10%, var(--color-dd-bg));
+}
+.sectionChoices label:has(input:checked) .sectionIcon {
+  background: #fff;
+  color: #0062c4;
+  animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.7) rotate(-12deg);
+  }
+}
+.sectionText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+  line-height: 1.35;
+}
+.sectionText strong {
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.sectionText small,
+.sectionText em,
+.modeChoices small {
+  color: var(--color-dd-muted);
+  font-size: 0.9375rem;
+  font-style: normal;
+  line-height: 1.45;
+}
+.sectionText em {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.configForm label:has(input:checked) :is(small, em) {
+  color: #fff;
+}
+
+.moreOptions {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-dd-text) 9%, var(--color-dd-surface));
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: transform 140ms ease-out;
+}
+.moreOptions:active {
+  transform: scale(0.97);
+}
+.moreOptions svg[data-open] {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.moreOptions svg[data-open='true'] {
+  transform: rotate(180deg);
+}
+.advancedOptions {
+  display: grid;
+  gap: 32px;
+  animation: open 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.yearChoices,
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.yearChoices label,
+.presets button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 15px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.yearRange {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-block: 20px 12px;
+}
+.yearRange label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.yearRange select,
+.numberInput {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--face);
+  color: var(--color-dd-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.yearRange option {
+  background: var(--color-dd-bg);
+  color: var(--color-dd-text);
+}
+.numberInput {
+  display: block;
+  width: 100%;
+  margin-bottom: 14px;
+}
+.numberInput:disabled {
+  opacity: 0.5;
+}
+.fieldLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-dd-muted);
+  font-size: 0.9375rem;
+}
+.checkLine {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.checkLine input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: #0062c4;
+}
+.configColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+.modeChoices {
+  display: grid;
+  gap: 10px;
+}
+.modeChoices label {
+  display: block;
+  padding: 16px 18px;
+  font-size: 1.0625rem;
+  font-weight: 750;
+}
+.modeChoices small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 450;
+}
+
+/* ── Start: the robot sits on the panel ── */
+.start {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+}
+.startBot {
+  width: 116px;
+  margin: 0 0 -14px 28px;
+}
+.startBar {
+  --bot-phones: #07142e;
+  --enade-cta: #fff;
+  --enade-cta-hover: #dbe8f7;
+  --enade-cta-fg: #07142e;
+  --enade-focus: #fff;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
+  border-radius: 28px;
+  background: #0062c4;
+  color: #fff;
+}
+.startSummary {
+  min-width: 0;
+  flex: 1 1 260px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.startSummary span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.formError {
+  flex-basis: 100%;
+  order: 3;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .configColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sectionChoices label {
+    gap: 14px;
+    padding: 14px;
+  }
+  .startBar button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sectionChoices label,
+  .modeChoices label,
+  .yearChoices label,
+  .presets button,
+  .moreOptions,
+  .moreOptions svg[data-open] {
+    transition: none;
+  }
+  .advancedOptions,
+  .sectionChoices label:has(input:checked) .sectionIcon {
+    animation: none;
+  }
+}

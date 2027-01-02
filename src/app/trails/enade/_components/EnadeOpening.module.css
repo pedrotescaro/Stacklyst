@@ -1,0 +1,38 @@
+.opening {
+  --bot-phones: #07142e;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  background: #0083fe;
+  color: #fff;
+  text-align: center;
+}
+.opening p {
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.bot {
+  width: clamp(132px, 24vw, 184px);
+}
+.curtain {
+  pointer-events: none;
+  animation: lift 620ms 160ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+@keyframes lift {
+  to {
+    border-radius: 0 0 56px 56px;
+    transform: translateY(-101%);
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
+}

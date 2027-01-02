@@ -63,7 +63,9 @@ export default async function ErrorNotebookPage({
   return (
     <EnadeShell
       title="Caderno de erros"
-      description="Toda questão objetiva que você errar entra aqui automaticamente. Ela é considerada recuperada depois de dois acertos seguidos em revisões espaçadas."
+      tone="sky"
+      mood="oops"
+      description="Toda objetiva que você erra vem para cá. Com dois acertos seguidos na revisão, ela conta como recuperada."
       actions={
         counts.open > 0 ? (
           <StartAttemptButton payload={{ kind: 'REVIEW', scope: 'open', topic, limit: 20 }}>

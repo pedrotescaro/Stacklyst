@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -23,13 +23,17 @@ import { EnadeQuestion } from './EnadeQuestion';
 import { EnadeResults } from './EnadeResults';
 import { QuestionPicker } from './QuestionPicker';
 import { startAttempt } from './_components/StartAttemptButton';
+import { EnadeCurtain, EnadeOpening } from './_components/EnadeOpening';
+import { EnadeStage, RiseTitle } from './_components/EnadeStage';
+import { BotSheet } from '@/components/BotSheet';
+import ui from './_components/ui.module.css';
 import type { QuestionStudyAids } from './_components/QuestionExplanation';
 import styles from './EnadeCourse.module.css';
 
 /** Label with three dots lighting up in turn, above a plain spinning ring. */
-function LoadingState({ label, page = false }: { label: string; page?: boolean }) {
+function LoadingState({ label }: { label: string }) {
   return (
-    <div role="status" className={`${styles.loading} ${page ? styles.loadingPage : ''}`}>
+    <div role="status" className={styles.loading}>
       <p className={styles.loadingText}>
         {label}
         <span className={styles.loadingDots} aria-hidden="true">
@@ -61,6 +65,14 @@ export function EnadeSimulation(props: {
   const [repeatError, setRepeatError] = useState('');
   const [repeating, setRepeating] = useState(false);
   const [showResults, setShowResults] = useState(true);
+  const [curtain, setCurtain] = useState(true);
+  // Which side the next question comes from: the right going forward, the left going back.
+  const [trail, setTrail] = useState({ index: 0, from: 0 });
+  if (session && session.currentIndex !== trail.index)
+    setTrail({
+      index: session.currentIndex,
+      from: session.currentIndex > trail.index ? 32 : -32,
+    });
   const questionStart = useRef<HTMLElement>(null);
   const resultsStart = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -127,12 +139,8 @@ export function EnadeSimulation(props: {
       setRepeating(false);
     }
   }
-  if (!ready || !question)
-    return (
-      <main className={`${styles.main} ${styles.activity}`}>
-        <LoadingState label="Preparando simulado" page />
-      </main>
-    );
+  if (!ready || !question) return <EnadeOpening />;
+  const blanks = simulation.questions.length - result.answered;
   const firstBlank = simulation.presentations.findIndex((q) => !q.answered && !q.annulled);
   const saveState = simulation.saveStatus.startsWith('Salvando')
     ? 'saving'
@@ -141,6 +149,7 @@ export function EnadeSimulation(props: {
       : 'saved';
   return (
     <main className={`${styles.main} ${styles.activity}`}>
+      {curtain && <EnadeCurtain onDone={() => setCurtain(false)} />}
       <header className={styles.activityHeader}>
         <Link
           className={styles.exit}
@@ -165,7 +174,11 @@ export function EnadeSimulation(props: {
             aria-valuetext={`${result.answered} de ${simulation.questions.length} questões respondidas`}
             className={styles.progressTrack}
           >
-            <div style={{ width: `${(result.answered / simulation.questions.length) * 100}%` }} />
+            <div
+              style={{
+                transform: `translateX(${(result.answered / simulation.questions.length) * 100 - 100}%)`,
+              }}
+            />
           </div>
         </div>
         <div className={styles.timerControls}>
@@ -207,8 +220,8 @@ export function EnadeSimulation(props: {
             ? `${SECTION_LABELS[session.config.section]} · `
             : ''}
           {session.config.mode === 'training'
-            ? 'Modo estudo · correção comentada logo após responder.'
-            : 'Modo simulado · o gabarito e os comentários aparecem ao finalizar.'}
+            ? 'Modo estudo, com correção depois de cada resposta.'
+            : 'Modo simulado, com gabarito só no final.'}
           {remaining === null && !session.finishedAt ? ' Sem limite de tempo.' : ''}
         </p>
       </div>
@@ -229,7 +242,7 @@ export function EnadeSimulation(props: {
         <>
           {session.finishedAt && (
             <button
-              className={styles.secondaryButton}
+              className={`${ui.secondary} ${styles.toResults}`}
               onClick={() => {
                 setShowResults(true);
                 window.scrollTo?.({ top: 0 });
@@ -254,14 +267,15 @@ export function EnadeSimulation(props: {
             </a>
           </div>
           {session.paused ? (
-            <section className={styles.pausedPanel} aria-label="Simulado pausado">
-              <Pause size={32} />
-              <h2>Uma pausa para respirar</h2>
-              <p>O cronômetro está parado. Suas respostas continuam salvas.</p>
-              <button className={styles.startButton} onClick={simulation.pause}>
-                <Play size={17} />
-                Retomar simulado
-              </button>
+            <section className={styles.paused} aria-label="Simulado pausado">
+              <EnadeStage mood="sleep">
+                <RiseTitle as="h2">Uma pausa para respirar</RiseTitle>
+                <p>O relógio parou e suas respostas estão salvas.</p>
+                <button className={ui.primary} onClick={simulation.pause}>
+                  <Play size={17} aria-hidden="true" />
+                  Retomar simulado
+                </button>
+              </EnadeStage>
             </section>
           ) : (
             <article
@@ -272,24 +286,29 @@ export function EnadeSimulation(props: {
               {simulation.contentError ? (
                 <div className={styles.loadError} role="alert">
                   <p>Não foi possível carregar a questão. Suas respostas continuam salvas.</p>
-                  <button className={styles.primary} onClick={simulation.retryLoad}>
+                  <button className={ui.primary} onClick={simulation.retryLoad}>
                     Tentar novamente
                   </button>
                 </div>
               ) : !question.content ? (
                 <LoadingState label="Carregando questão" />
               ) : (
-                <EnadeQuestion
+                <div
                   key={question.id}
-                  favorite={props.favorites.includes(question.id)}
-                  aids={props.aids[question.id]}
-                  question={question}
-                  index={session.currentIndex}
-                  total={simulation.questions.length}
-                  onAnswer={simulation.answer}
-                  onMark={simulation.mark}
-                  onCheckDiscursive={simulation.checkDiscursive}
-                />
+                  className={styles.enter}
+                  style={{ '--from': `${trail.from}px` } as CSSProperties}
+                >
+                  <EnadeQuestion
+                    favorite={props.favorites.includes(question.id)}
+                    aids={props.aids[question.id]}
+                    question={question}
+                    index={session.currentIndex}
+                    total={simulation.questions.length}
+                    onAnswer={simulation.answer}
+                    onMark={simulation.mark}
+                    onCheckDiscursive={simulation.checkDiscursive}
+                  />
+                </div>
               )}
               <div className={styles.questionNav} aria-label="Navegar entre questões" role="group">
                 <button
@@ -328,7 +347,7 @@ export function EnadeSimulation(props: {
               <p className={styles.keyboardHint}>
                 <ChevronLeft size={13} aria-hidden="true" />
                 <ChevronRight size={13} aria-hidden="true" />
-                <span>Use as setas do teclado para trocar de questão</span>
+                <span>As setas do teclado trocam de questão</span>
               </p>
             </article>
           )}
@@ -356,19 +375,27 @@ export function EnadeSimulation(props: {
           </button>
         </div>
         {!session.finishedAt && (
-          <button className={styles.finishButton} onClick={() => setConfirmFinish(true)}>
+          <button className={ui.secondary} onClick={() => setConfirmFinish(true)}>
             Finalizar simulado
-            <Check size={16} />
           </button>
         )}
+      </footer>
+      <AnimatePresence>
         {confirmFinish && !session.finishedAt && (
-          <div className={styles.confirm}>
+          <BotSheet
+            title="Finalizar e ver o gabarito?"
+            mood={blanks ? 'oops' : 'happy'}
+            onClose={() => setConfirmFinish(false)}
+          >
             <p>
-              Finalizar e conferir o gabarito? Há {simulation.questions.length - result.answered}{' '}
-              respostas em branco.
+              {blanks === 0
+                ? 'Você respondeu tudo.'
+                : blanks === 1
+                  ? 'Falta uma resposta. Objetiva em branco conta como erro.'
+                  : `Faltam ${blanks} respostas. Objetiva em branco conta como erro.`}
             </p>
             <button
-              className={styles.primary}
+              data-primary
               onClick={() => {
                 simulation.finish();
                 setConfirmFinish(false);
@@ -380,9 +407,9 @@ export function EnadeSimulation(props: {
               <button onClick={() => navigate(firstBlank)}>Ir para a primeira em branco</button>
             )}
             <button onClick={() => setConfirmFinish(false)}>Continuar respondendo</button>
-          </div>
+          </BotSheet>
         )}
-      </footer>
+      </AnimatePresence>
     </main>
   );
 }

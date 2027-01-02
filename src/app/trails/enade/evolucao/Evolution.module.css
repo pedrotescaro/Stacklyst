@@ -1,7 +1,7 @@
 .layout {
   container: enade-evolution / inline-size;
   display: grid;
-  gap: 28px;
+  gap: 56px;
   min-width: 0;
 }
 
@@ -20,40 +20,24 @@
 
 .filters select {
   padding-inline: 12px 20px;
-  border-color: var(--enade-border);
-  border-radius: 10px;
-  font-weight: 450;
 }
 
 .filterActions {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding-block-start: 24px;
+  padding-block-start: 28px;
 }
 
 .filterActions > * {
   width: 100%;
   padding-inline: 8px;
-  border-radius: 10px;
-}
-
-.filterActions button {
-  background: var(--enade-action);
-}
-
-.filterActions button:hover {
-  background: color-mix(in srgb, var(--enade-action) 86%, black);
 }
 
 .metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--enade-line);
-  border-radius: 14px;
-  background: var(--enade-line);
+  gap: 10px;
 }
 
 .metric {
@@ -62,8 +46,9 @@
   grid-row: span 2;
   gap: 4px;
   min-width: 0;
-  padding: 12px 14px 14px;
-  background: var(--enade-softer);
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--enade-soft);
 }
 
 .metric:last-child {
@@ -71,25 +56,25 @@
 }
 
 .metric dt {
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 0.9375rem;
+  font-weight: 600;
   line-height: 1.35;
   color: var(--color-dd-muted);
 }
 
 .metric dd {
   margin: 0;
-  font-size: 27px;
-  font-weight: 750;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .metric small {
   display: block;
-  margin-top: 5px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 0.875rem;
   font-weight: 450;
   line-height: 1.45;
   letter-spacing: 0;
@@ -100,14 +85,15 @@
   display: grid;
   justify-items: start;
   gap: 8px;
-  padding: 20px;
-  border-radius: 14px;
-  background: var(--enade-softer);
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--enade-soft);
 }
 
 .empty h2 {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .empty p {
@@ -115,12 +101,7 @@
 }
 
 .empty a {
-  margin-top: 4px;
-  background: var(--enade-action);
-}
-
-.empty a:hover {
-  background: color-mix(in srgb, var(--enade-action) 86%, black);
+  margin-top: 10px;
 }
 
 .section,
@@ -128,38 +109,32 @@
   min-width: 0;
 }
 
-.section,
-.pair {
-  padding-block-start: 20px;
-  border-block-start: 1px solid var(--enade-line);
-}
-
 .sectionHead {
   display: grid;
-  gap: 4px;
-  margin-block-end: 12px;
+  gap: 8px;
+  margin-block-end: 20px;
 }
 
 .sectionHead h2 {
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.5rem, 3.4vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .sectionHead p,
 .empty p,
 .emptyNote {
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.5;
   color: var(--color-dd-muted);
 }
 
 .streak {
   padding: clamp(12px, 3cqi, 20px);
-  border: 1px solid var(--enade-line);
-  border-radius: 14px;
+  border-radius: 28px;
+  background: var(--enade-soft);
 }
 
 .streakStats {
@@ -167,7 +142,7 @@
   flex-wrap: wrap;
   gap: 4px 18px;
   margin: 0 0 16px;
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--color-dd-muted);
 }
 
@@ -187,17 +162,7 @@
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-
-.pair .section {
-  padding: 0;
-  border: 0;
-}
-
-.pair .section + .section {
-  padding-block-start: 20px;
-  border-block-start: 1px solid var(--enade-line);
+  gap: 56px 20px;
 }
 
 .topicRow {
@@ -209,7 +174,7 @@
 }
 
 .topicTitle {
-  font-size: 14px;
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 
@@ -218,14 +183,14 @@
   align-items: center;
   gap: 6px;
   margin-inline-start: auto;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 0.9375rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .topicScore > span:first-child {
   width: clamp(24px, 6cqi, 56px);
-  height: 5px;
+  height: 10px;
 }
 
 @container enade-evolution (min-width: 560px) {
@@ -252,14 +217,6 @@
 
   .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-  }
-
-  .pair .section + .section {
-    padding-block-start: 0;
-    padding-inline-start: 24px;
-    border-block-start: 0;
-    border-inline-start: 1px solid var(--enade-line);
   }
 }
 
@@ -275,6 +232,6 @@
 
 @container enade-evolution (max-width: 350px) {
   .filterActions button {
-    font-size: 13px;
+    font-size: 0.875rem;
   }
 }

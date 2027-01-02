@@ -1,0 +1,71 @@
+.anchor {
+  scroll-margin-top: calc(var(--enade-topbar, 113px) + 16px);
+}
+.meter {
+  display: block;
+  max-width: 320px;
+  margin-top: 12px;
+}
+.pdf {
+  color: var(--enade-link);
+  font-weight: 600;
+}
+.pdf:hover {
+  text-decoration: underline;
+}
+
+/* The year of the exam is a block, like the letters of the opening. */
+.year {
+  --face: #0062c4;
+  --side: #00438a;
+  --ink: #fff;
+  display: grid;
+  width: 76px;
+  height: 58px;
+  flex: none;
+  place-items: center;
+  margin-bottom: 6px;
+  border-radius: 17px;
+  background: var(--face);
+  box-shadow: 0 6px 0 var(--side);
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.edition:nth-child(3n + 2) .year {
+  --face: #8fd3ff;
+  --side: #4aa6e6;
+  --ink: #07142e;
+}
+.edition:nth-child(3n) .year {
+  --face: #1b2a4a;
+  --side: #0a1226;
+}
+:global(.dark) .edition:nth-child(3n) .year {
+  --face: #fff;
+  --side: #b9cde8;
+  --ink: #07142e;
+}
+@media (hover: hover) {
+  .edition:hover .year {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+}
+@media (max-width: 560px) {
+  .edition > :nth-child(2) {
+    flex: 1 1 0;
+  }
+  .edition > :last-child,
+  .edition > :last-child > *,
+  .edition > :last-child button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .year {
+    transition: none;
+  }
+}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StartAttemptButton } from './StartAttemptButton';
 import { MenuSelect } from './MenuSelect';
 import ui from './ui.module.css';
+import styles from './TopicPractice.module.css';
 import { plural } from '@/lib/enade/format';
 
 export function TopicPractice({
@@ -20,10 +21,9 @@ export function TopicPractice({
   const selected = topics.find((t) => t.slug === topic);
   if (!topics.length) return null;
   return (
-    <div className={ui.filters} style={{ alignItems: 'flex-end' }}>
+    <div className={styles.form}>
       <MenuSelect
         label="Assunto"
-        className="w-full"
         value={topic}
         onChange={setTopic}
         groups={categories
@@ -45,7 +45,7 @@ export function TopicPractice({
         onChange={(value) => setLimit(Number(value))}
         options={[5, 10, 20].map((n) => ({ value: String(n), label: `até ${n}` }))}
       />
-      <div role="radiogroup" aria-label="Modo" className={ui.filters} style={{ margin: 0 }}>
+      <div role="group" aria-label="Modo" className={styles.modes}>
         <button
           type="button"
           className={ui.chip}
