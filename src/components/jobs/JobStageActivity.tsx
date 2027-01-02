@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from '@/app/jobs/jobs.module.css';
+import { PlatformButton, platformButtonClass } from '@/components/PlatformButton';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 
 interface Activity {
@@ -97,37 +98,28 @@ export function JobStageActivity({ jobId }: { jobId: string }) {
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
                 {activity.href && !activity.restartable ? (
-                  <Link
-                    className="dd-focus-ring rounded-full bg-dd-accent px-4 py-3 text-white"
-                    href={activity.href}
-                  >
+                  <Link className={platformButtonClass()} href={activity.href}>
                     {text('Continuar atividade', 'Continue activity')}
                   </Link>
                 ) : (
-                  <button
-                    type="button"
-                    className="dd-focus-ring rounded-full bg-dd-accent px-4 py-3 text-white disabled:opacity-50"
-                    disabled={busy}
-                    onClick={() => update('start')}
-                  >
+                  <PlatformButton disabled={busy} onClick={() => update('start')}>
                     {busy
                       ? text('Iniciando…', 'Starting…')
                       : activity.kind === 'duel'
                         ? text('Iniciar duelo', 'Start duel')
                         : text('Iniciar desafio', 'Start challenge')}
-                  </button>
+                  </PlatformButton>
                 )}
                 {activity.started && (
-                  <button
-                    type="button"
-                    className="dd-focus-ring rounded-full border border-dd-border px-4 py-3 disabled:opacity-50"
+                  <PlatformButton
+                    variant="neutral"
                     disabled={busy}
                     onClick={() => update('refresh')}
                   >
                     {busy
                       ? text('Verificando…', 'Checking…')
                       : text('Verificar resultado', 'Check result')}
-                  </button>
+                  </PlatformButton>
                 )}
               </div>
             </>
@@ -135,14 +127,14 @@ export function JobStageActivity({ jobId }: { jobId: string }) {
         </>
       )}
       {error && (
-        <button
-          type="button"
-          className="dd-focus-ring mt-3 min-h-11 underline"
+        <PlatformButton
+          variant="neutral"
+          className="mt-3"
           disabled={busy}
           onClick={() => update('refresh')}
         >
           {text('Tentar novamente', 'Try again')}
-        </button>
+        </PlatformButton>
       )}
     </section>
   );

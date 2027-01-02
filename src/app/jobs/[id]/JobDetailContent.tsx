@@ -2,8 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, CircleAlert, Send, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowLeft, BadgeCheck } from 'lucide-react';
 import { PlatformPageShell } from '@/components/PlatformPageShell';
+import { PageStage, stageBackClass } from '@/components/stage/PageStage';
+import { PageToast, usePageNotice } from '@/components/stage/PageToast';
+import { formatJobSalary, getJobLabels } from '@/lib/job-display';
 import styles from '../jobs.module.css';
 import { isJobAcceptingApplications } from '@/lib/job-availability';
 import { JobStageActivity } from '@/components/jobs/JobStageActivity';
@@ -92,55 +95,17 @@ const getNextSteps = (text: (pt: string, en: string) => string): Record<string, 
   ),
 });
 
-function salaryLabel(
-  job: JobDetailProps['job'],
-  text: (pt: string, en: string) => string,
-  locale: string
-) {
-  const format = (value: number) =>
-    new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'BRL',
-      maximumFractionDigits: 0,
-    }).format(value);
-  if (job.salary_min != null && job.salary_max != null) {
-    return job.salary_min === job.salary_max
-      ? format(job.salary_min)
-      : `${format(job.salary_min)} – ${format(job.salary_max)}`;
-  }
-  if (job.salary_min != null) return `${text('A partir de', 'From')} ${format(job.salary_min)}`;
-  if (job.salary_max != null) return `${text('Até', 'Up to')} ${format(job.salary_max)}`;
-  return text('Não informada pela empresa', 'Not disclosed by company');
-}
-
 export function JobDetailContent({ user, job }: JobDetailProps) {
   const { text, locale } = useLocalizedText();
   const [application, setApplication] = useState<Application | null>(job.userApplication || null);
   const [applying, setApplying] = useState(false);
-  const [applySuccess, setApplySuccess] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { notice, notify, clear } = usePageNotice();
   const acceptingApplications = isJobAcceptingApplications(job);
   const stages = [...job.stages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const currentStageId = application?.stage_id ?? application?.stage?.id;
   const statusLabels = getStatusLabels(text);
   const nextSteps = getNextSteps(text);
-  const levelLabels: Record<string, string> = {
-    ESTAGIO: text('Estágio', 'Internship'),
-    JUNIOR: text('Júnior', 'Junior'),
-    PLENO: text('Pleno', 'Mid-level'),
-    SENIOR: text('Sênior', 'Senior'),
-    ESPECIALISTA: text('Especialista', 'Specialist'),
-  };
-  const modalityLabels: Record<string, string> = {
-    REMOTE: text('Remoto', 'Remote'),
-    HYBRID: text('Híbrido', 'Hybrid'),
-    ONSITE: text('Presencial', 'On-site'),
-  };
-  const contractLabels: Record<string, string> = {
-    CLT: text('CLT', 'Full-time (CLT)'),
-    PJ: text('PJ', 'Contractor (PJ)'),
-    ESTAGIO: text('Estágio', 'Internship'),
-  };
+  const labels = getJobLabels(text);
   const statusLabel = application
     ? (statusLabels[application.status] ?? text('Em acompanhamento', 'In progress'))
     : null;
@@ -148,13 +113,13 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
   const handleApply = async () => {
     if (applying || application || !acceptingApplications) return;
     setApplying(true);
-    setErrorMessage(null);
+    clear();
     try {
       const response = await fetch(`/api/jobs/${job.id}/apply`, { method: 'POST' });
       const data = await response.json();
       if (!response.ok || !data.application) {
         const message = data.message || data.error;
-        setErrorMessage(
+        notify(
           typeof message === 'string' &&
             !/^[A-Z_]+$/.test(message) &&
             message !== 'Internal server error'
@@ -162,185 +127,143 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
             : text(
                 'Não foi possível enviar sua candidatura. Tente novamente em instantes.',
                 'Could not submit your application. Please try again shortly.'
-              )
+              ),
+          'error'
         );
         return;
       }
       setApplication(data.application);
-      setApplySuccess(true);
+      notify(
+        text(
+          'Candidatura enviada! Acompanhe o retorno da empresa nesta página.',
+          'Application submitted! Follow the company response on this page.'
+        )
+      );
     } catch {
-      setErrorMessage(
+      notify(
         text(
           'Não foi possível conectar ao Stacklyst. Verifique sua conexão e tente novamente.',
           'Could not connect to Stacklyst. Please check your connection and try again.'
-        )
+        ),
+        'error'
       );
     } finally {
       setApplying(false);
     }
   };
 
+  const location =
+    job.location || job.company.location || text('A combinar com a empresa', 'To be discussed');
+  const facts = [
+    [
+      text('Modelo', 'Modality'),
+      labels.modality[job.modality] ?? text('A combinar', 'To be discussed'),
+    ],
+    [text('Local', 'Location'), location],
+    [
+      text('Contrato', 'Contract'),
+      job.contract_type
+        ? (labels.contract[job.contract_type] ?? job.contract_type)
+        : text('Não informado', 'Not specified'),
+    ],
+    [text('Nível', 'Level'), labels.level[job.level] ?? text('A combinar', 'To be discussed')],
+  ];
+
   return (
     <PlatformPageShell user={user}>
-      <header className={styles.detailHeader}>
-        <Link
-          href="/jobs"
-          aria-label={text('Voltar para Vagas', 'Back to Jobs')}
-          className={styles.back}
-        >
-          <ArrowLeft size={21} aria-hidden="true" />
-        </Link>
-        <span>{text('Detalhes da vaga', 'Job details')}</span>
-      </header>
-      <div className={styles.detail}>
-        <div className={styles.company}>
-          <div className={styles.companyAvatar} aria-hidden="true">
-            {job.company.name
-              .split(/\s+/)
-              .filter(Boolean)
-              .slice(0, 2)
-              .map((part) => part[0]?.toUpperCase())
-              .join('')}
-          </div>
-          <p>
-            {job.company.name}
-            {job.company.is_verified && (
-              <>
-                <ShieldCheck size={17} aria-hidden="true" />
-                <span className="sr-only">{text('Empresa verificada', 'Verified company')}</span>
-              </>
-            )}
-          </p>
-        </div>
-        <h1 className={styles.detailTitle}>{job.title}</h1>
-        <div className={styles.tags}>
-          <span className={styles.level}>
-            {levelLabels[job.level] ?? text('Nível a combinar', 'Level TBD')}
-          </span>
-          <span>
-            {acceptingApplications
-              ? text('Inscrições abertas', 'Applications open')
-              : text('Inscrições encerradas', 'Applications closed')}
-          </span>
-        </div>
-        <dl className={styles.facts}>
-          <div>
-            <dt>{text('Modelo de trabalho', 'Work modality')}</dt>
-            <dd>{modalityLabels[job.modality] ?? text('A combinar', 'To be discussed')}</dd>
-          </div>
-          <div>
-            <dt>{text('Local de trabalho', 'Workplace')}</dt>
-            <dd>
-              {job.location ||
-                job.company.location ||
-                text('A combinar com a empresa', 'To be discussed with company')}
-            </dd>
-          </div>
-          <div>
-            <dt>{text('Contrato', 'Contract')}</dt>
-            <dd>
-              {job.contract_type
-                ? (contractLabels[job.contract_type] ?? job.contract_type)
-                : text('Não informado', 'Not specified')}
-            </dd>
-          </div>
-          <div>
-            <dt>{text('Remuneração', 'Compensation')}</dt>
-            <dd>{salaryLabel(job, text, locale)}</dd>
-          </div>
-        </dl>
-
-        {!application ? (
-          <div className={styles.applyArea}>
-            {acceptingApplications ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleApply}
-                  disabled={applying}
-                  aria-busy={applying}
-                  className={styles.primaryButton}
-                >
-                  <Send size={17} aria-hidden="true" />
-                  {applying
-                    ? text('Enviando candidatura...', 'Submitting application...')
-                    : text('Candidatar-se com Stacklyst', 'Apply with Stacklyst')}
-                </button>
-                <p>
-                  {text(
-                    'Seu perfil do Stacklyst será vinculado à candidatura para avaliação da empresa.',
-                    'Your Stacklyst profile will be attached to the application for company review.'
-                  )}
-                </p>
-              </>
+      <div className={styles.page}>
+        <PageStage
+          compact
+          tone="ink"
+          mood={notice ? (notice.type === 'error' ? 'oops' : 'happy') : 'idle'}
+          title={job.title}
+          lead={
+            <p className={styles.company}>
+              {job.company.name}
+              {job.company.is_verified && (
+                <>
+                  <BadgeCheck size={20} aria-hidden="true" />
+                  <span className="sr-only">{text('Empresa verificada', 'Verified company')}</span>
+                </>
+              )}
+            </p>
+          }
+          back={
+            <Link
+              href="/jobs"
+              aria-label={text('Voltar para Vagas', 'Back to Jobs')}
+              className={stageBackClass}
+            >
+              <ArrowLeft size={21} aria-hidden="true" />
+            </Link>
+          }
+          sign={
+            <>
+              <span className="sr-only">{text('Remuneração:', 'Compensation:')}</span>
+              <p className={styles.signSalary}>{formatJobSalary(job, text, locale)}</p>
+            </>
+          }
+          actions={
+            application ? (
+              <a href="#application">
+                {text('Acompanhar minha candidatura', 'Track my application')}
+                <ArrowDown size={18} aria-hidden="true" />
+              </a>
+            ) : acceptingApplications ? (
+              <button type="button" onClick={handleApply} disabled={applying} aria-busy={applying}>
+                {applying
+                  ? text('Enviando candidatura...', 'Submitting application...')
+                  : text('Candidatar-se com Stacklyst', 'Apply with Stacklyst')}
+              </button>
             ) : (
-              <p>
-                {text(
-                  'Esta vaga não aceita novas candidaturas.',
-                  'This position is no longer accepting applications.'
-                )}{' '}
-                <Link href="/jobs" className={styles.recruiterLink}>
-                  {text('Ver vagas abertas', 'View open jobs')}
-                </Link>
-              </p>
-            )}
-          </div>
-        ) : (
-          <a href="#application" className={styles.secondaryButton}>
-            <CheckCircle2 size={17} aria-hidden="true" />
-            {text('Acompanhar minha candidatura', 'Track my application')}
-          </a>
-        )}
+              <Link href="/jobs">{text('Ver vagas abertas', 'View open jobs')}</Link>
+            )
+          }
+        >
+          {!application && (
+            <p className={styles.stageNote}>
+              {acceptingApplications
+                ? text(
+                    'A empresa recebe o seu perfil do Stacklyst.',
+                    'The company receives your Stacklyst profile.'
+                  )
+                : text('Inscrições encerradas', 'Applications closed')}
+            </p>
+          )}
+        </PageStage>
+        <PageToast notice={notice} onClose={clear} />
 
-        {errorMessage && (
-          <p role="alert" className={styles.notice}>
-            <CircleAlert size={17} aria-hidden="true" />
-            {errorMessage}
-          </p>
-        )}
-        {applySuccess && (
-          <p role="status" className={styles.notice}>
-            <CheckCircle2 size={17} aria-hidden="true" />
-            {text(
-              'Candidatura enviada! Acompanhe seu status e o feedback da empresa abaixo.',
-              'Application submitted! Track your status and company feedback below.'
-            )}
-          </p>
-        )}
+        <dl className={styles.facts}>
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
 
         {application && (
           <section
             id="application"
             aria-labelledby="application-title"
-            className={styles.detailSection}
+            className={`${styles.section} ${styles.application}`}
           >
-            <div className={styles.applicationHeading}>
-              <h2 id="application-title">{text('Sua candidatura', 'Your application')}</h2>
-              <span className={styles.status}>
-                <CheckCircle2 size={15} aria-hidden="true" />
-                {statusLabel}
-              </span>
-            </div>
-            <dl className={styles.applicationData}>
-              <div>
-                <dt>{text('Status', 'Status')}</dt>
-                <dd>{statusLabel}</dd>
-              </div>
-              <div>
-                <dt>{text('Etapa atual', 'Current stage')}</dt>
-                <dd>
-                  {application.stage?.title ??
-                    text('Aguardando definição da empresa', 'Awaiting company definition')}
-                </dd>
-              </div>
-            </dl>
-            <p className={styles.statusCopy}>
+            <h2 id="application-title">{text('Sua candidatura', 'Your application')}</h2>
+            <p className={styles.status}>{statusLabel}</p>
+            <p className={styles.copy}>
               {nextSteps[application.status] ??
                 text(
                   'Acompanhe o status da candidatura e as orientações da empresa nesta página.',
                   'Track application status and company instructions on this page.'
                 )}
             </p>
+            <dl className={styles.applicationData}>
+              <dt>{text('Etapa atual', 'Current stage')}</dt>
+              <dd>
+                {application.stage?.title ??
+                  text('Aguardando definição da empresa', 'Awaiting company definition')}
+              </dd>
+            </dl>
             {application.stage?.type &&
               ['DESAFIO_TECNICO', 'DUELO_TECNICO'].includes(application.stage.type) &&
               !['REJECTED', 'OFFER'].includes(application.status) && (
@@ -351,15 +274,15 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
               <p className={styles.prose}>
                 {application.feedback ||
                   text(
-                    'A empresa ainda não enviou feedback. Acompanhe as atualizações por aqui.',
-                    'The company has not submitted feedback yet. Check back here for updates.'
+                    'A empresa ainda não enviou feedback. Ele aparece aqui.',
+                    'The company has not sent feedback yet. It appears here.'
                   )}
               </p>
             </div>
           </section>
         )}
 
-        <section aria-labelledby="job-description-title" className={styles.detailSection}>
+        <section aria-labelledby="job-description-title" className={styles.section}>
           <h2 id="job-description-title">{text('Sobre a oportunidade', 'About the role')}</h2>
           <p className={styles.prose}>
             {job.description ||
@@ -370,7 +293,7 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
           </p>
         </section>
 
-        <section aria-labelledby="job-technologies-title" className={styles.detailSection}>
+        <section aria-labelledby="job-technologies-title" className={styles.section}>
           <h2 id="job-technologies-title">{text('Tecnologias', 'Technologies')}</h2>
           {job.technologies.length ? (
             <div className={styles.tags}>
@@ -379,7 +302,7 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
               ))}
             </div>
           ) : (
-            <p className={styles.sectionCopy}>
+            <p className={styles.copy}>
               {text(
                 'A empresa não informou tecnologias específicas.',
                 'No specific technologies listed by the company.'
@@ -389,7 +312,7 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
         </section>
 
         {!!job.requirements?.length && (
-          <section aria-labelledby="job-requirements-title" className={styles.detailSection}>
+          <section aria-labelledby="job-requirements-title" className={styles.section}>
             <h2 id="job-requirements-title">
               {text('Requisitos e diferenciais', 'Requirements & qualifications')}
             </h2>
@@ -401,7 +324,7 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
           </section>
         )}
         {!!job.benefits?.length && (
-          <section aria-labelledby="job-benefits-title" className={styles.detailSection}>
+          <section aria-labelledby="job-benefits-title" className={styles.section}>
             <h2 id="job-benefits-title">{text('Benefícios', 'Benefits')}</h2>
             <ul className={styles.plainList}>
               {job.benefits.map((benefit, index) => (
@@ -411,16 +334,10 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
           </section>
         )}
 
-        <section aria-labelledby="job-stages-title" className={styles.detailSection}>
+        <section aria-labelledby="job-stages-title" className={styles.section}>
           <h2 id="job-stages-title">{text('Etapas do processo', 'Hiring stages')}</h2>
           {stages.length ? (
             <>
-              <p className={styles.sectionCopy}>
-                {text(
-                  'Esta é a sequência definida pela empresa. A etapa da sua candidatura aparece em destaque.',
-                  'This is the sequence defined by the company. Your current stage is highlighted.'
-                )}
-              </p>
               <ol className={styles.stages}>
                 {stages.map((stage, index) => (
                   <li
@@ -443,16 +360,14 @@ export function JobDetailContent({ user, job }: JobDetailProps) {
                           </span>
                         )}
                       </div>
-                      {stage.description && (
-                        <p className={styles.sectionCopy}>{stage.description}</p>
-                      )}
+                      {stage.description && <p className={styles.copy}>{stage.description}</p>}
                     </div>
                   </li>
                 ))}
               </ol>
             </>
           ) : (
-            <p className={styles.sectionCopy}>
+            <p className={styles.copy}>
               {text(
                 'A empresa ainda não definiu as etapas. As orientações serão exibidas na sua candidatura.',
                 'The company has not defined stages yet. Instructions will appear under your application.'

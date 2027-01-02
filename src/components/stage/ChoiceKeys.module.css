@@ -1,0 +1,83 @@
+.group {
+  min-width: 0;
+}
+.group legend {
+  margin-bottom: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  padding-bottom: 4px;
+}
+.key {
+  --face: color-mix(in srgb, var(--color-dd-text) 7%, var(--color-dd-bg));
+  --side: color-mix(in srgb, var(--color-dd-text) 20%, var(--color-dd-bg));
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 16px;
+  background: var(--face);
+  box-shadow: 0 4px 0 var(--side);
+  padding: 8px 16px;
+  color: var(--color-dd-text);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition:
+    translate 120ms ease-out,
+    box-shadow 120ms ease-out,
+    background-color 160ms ease-out;
+}
+:global(.dark) .key {
+  --face: color-mix(in srgb, var(--color-dd-text) 17%, var(--color-dd-bg));
+  --side: color-mix(in srgb, var(--color-dd-text) 30%, var(--color-dd-bg));
+}
+.key:has(input:checked) {
+  --face: #0062c4;
+  --side: #00438a;
+  box-shadow: 0 1px 0 var(--side);
+  color: #fff;
+  translate: 0 3px;
+}
+.key:active {
+  box-shadow: 0 0 0 var(--side);
+  translate: 0 4px;
+}
+/* The native control covers the key, so touch and screen readers find it where it is seen. */
+.key input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+.key svg {
+  display: none;
+  margin: 0 6px 0 -3px;
+}
+.key:has(input:checked) svg {
+  display: block;
+}
+.key:has(input:focus-visible) {
+  outline: 3px solid var(--color-dd-accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .key {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .key {
+    border: 1px solid ButtonText;
+  }
+  .key:has(input:checked) {
+    border: 3px solid Highlight;
+  }
+}

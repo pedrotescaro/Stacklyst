@@ -24,3 +24,24 @@ export function formatEventDuration(start: string, end: string, english = false)
     .filter(Boolean)
     .join(' ');
 }
+
+/** Day and month for a calendar page, in the same time zone as the full date. */
+export function getEventDay(value: string, locale: string) {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { timeZone: 'America/Sao_Paulo', ...options })
+      .format(new Date(value))
+      .replace('.', '');
+  return { day: part({ day: 'numeric' }), month: part({ month: 'short' }) };
+}
+
+export type EventType = 'HACKATHON' | 'CHAMPIONSHIP' | 'WORKSHOP' | 'CHALLENGE';
+
+export function getEventTypeLabel(type: EventType, english = false) {
+  const labels: Record<EventType, string> = {
+    HACKATHON: 'Hackathon',
+    CHAMPIONSHIP: english ? 'Championship' : 'Campeonato',
+    WORKSHOP: 'Workshop',
+    CHALLENGE: english ? 'Live challenge' : 'Desafio ao vivo',
+  };
+  return labels[type] ?? type;
+}

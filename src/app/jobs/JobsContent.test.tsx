@@ -150,7 +150,7 @@ describe('JobsContent', () => {
     render(<JobsContent user={{ id: 'member-1', role: 'MEMBER' }} />);
     await screen.findByText('2 vagas encontradas');
 
-    const filterToggle = screen.getByRole('button', { name: 'Filtrar oportunidades' });
+    const filterToggle = screen.getByRole('button', { name: 'Filtros' });
     expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('searchbox', { name: 'Tecnologia' })).not.toBeInTheDocument();
     await user.click(filterToggle);

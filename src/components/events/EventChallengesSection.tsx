@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Braces, CheckCircle, Loader2, Pencil, Plus, Save, Trash2 } from 'lucide-react';
+import { CheckCircle, Loader2, Pencil, Plus, Save, Trash2 } from 'lucide-react';
+import { platformButtonClass } from '@/components/PlatformButton';
 import { LanguageTag } from '@/components/LanguageTag';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import {
@@ -202,8 +203,8 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-dd-border bg-dd-surface p-4 text-xs font-bold text-dd-muted">
-        <Loader2 className="h-4 w-4 animate-spin text-dd-accent" />
+      <div className="flex items-center gap-2 rounded-2xl bg-dd-surface p-4 text-[0.9375rem] font-bold text-dd-muted">
+        <Loader2 className="h-4 w-4 animate-spin text-[#0062c4] dark:text-[#8fd3ff]" />
         {text('Carregando desafios de código...', 'Loading coding challenges...')}
       </div>
     );
@@ -213,15 +214,11 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
     <section aria-labelledby="event-challenges-title" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3
-            id="event-challenges-title"
-            className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-dd-accent"
-          >
-            <Braces className="h-4 w-4" />
+          <h3 id="event-challenges-title" className="text-xl font-extrabold tracking-[-0.03em]">
             {text('Desafios de código', 'Coding challenges')}
             {data && data.challenges.length > 0 && ` (${data.challenges.length})`}
           </h3>
-          <p className="mt-1 text-[11px] font-medium text-dd-muted">
+          <p className="mt-1 text-[0.9375rem] text-dd-muted">
             {text(
               `O conjunto deve ter de ${MIN_EVENT_CHALLENGES} a ${MAX_EVENT_CHALLENGES} desafios.`,
               `The set must contain ${MIN_EVENT_CHALLENGES} to ${MAX_EVENT_CHALLENGES} challenges.`
@@ -230,11 +227,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
         </div>
 
         {!editing && data?.can_edit && (
-          <button
-            type="button"
-            onClick={beginEditing}
-            className="dd-focus-ring inline-flex min-h-10 items-center gap-2 rounded-xl border border-dd-accent/20 bg-dd-accent/10 px-3 text-xs font-black text-dd-accent hover:bg-dd-accent/15"
-          >
+          <button type="button" onClick={beginEditing} className={platformButtonClass('neutral')}>
             <Pencil className="h-3.5 w-3.5" />
             {data.challenges.length > 0
               ? text('Editar desafios', 'Edit challenges')
@@ -244,12 +237,15 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-bold text-red-400">
+        <div
+          role="alert"
+          className="rounded-2xl bg-dd-surface p-3 text-[0.9375rem] font-bold text-[#a81532] dark:text-[#ff9aa8]"
+        >
           {error}
         </div>
       )}
       {success && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-bold text-emerald-400">
+        <div className="flex items-center gap-2 rounded-2xl bg-dd-surface p-3 text-[0.9375rem] font-bold text-dd-text">
           <CheckCircle className="h-4 w-4" />
           {success}
         </div>
@@ -258,12 +254,9 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
       {editing ? (
         <div className="space-y-4">
           {drafts.map((challenge, challengeIndex) => (
-            <div
-              key={challenge.localId}
-              className="space-y-4 rounded-2xl border border-dd-border bg-dd-surface p-4"
-            >
+            <div key={challenge.localId} className="space-y-4 rounded-3xl bg-dd-surface p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-black text-dd-text">
+                <span className="text-[0.9375rem] font-bold text-dd-text">
                   {text('Desafio', 'Challenge')} {challengeIndex + 1}
                 </span>
                 <button
@@ -275,14 +268,14 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                   }
                   disabled={drafts.length <= MIN_EVENT_CHALLENGES}
                   aria-label={text('Remover desafio', 'Remove challenge')}
-                  className="rounded-lg p-2 text-red-400 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-30"
+                  className="rounded-xl p-2 text-[#a81532] dark:text-[#ff9aa8] hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px]">
-                <label className="space-y-1 text-[11px] font-bold text-dd-muted">
+                <label className="space-y-1 text-[0.9375rem] font-bold text-dd-muted">
                   {text('Título', 'Title')}
                   <input
                     value={challenge.title}
@@ -290,11 +283,11 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                       updateChallenge(challengeIndex, { title: event.target.value })
                     }
                     maxLength={120}
-                    className="dd-focus-ring mt-1 w-full rounded-xl border border-dd-border bg-dd-bg px-3 py-2.5 text-xs font-semibold text-dd-text"
+                    className="dd-focus-ring mt-1 w-full rounded-2xl bg-dd-bg px-3 py-2.5 text-[0.9375rem] font-semibold text-dd-text"
                     placeholder={text('Ex.: Soma eficiente', 'E.g. Efficient sum')}
                   />
                 </label>
-                <label className="space-y-1 text-[11px] font-bold text-dd-muted">
+                <label className="space-y-1 text-[0.9375rem] font-bold text-dd-muted">
                   {text('Linguagem', 'Language')}
                   <select
                     value={challenge.language}
@@ -303,7 +296,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                         language: event.target.value as ChallengeDraft['language'],
                       })
                     }
-                    className="dd-focus-ring mt-1 w-full rounded-xl border border-dd-border bg-dd-bg px-3 py-2.5 text-xs font-semibold text-dd-text"
+                    className="dd-focus-ring mt-1 w-full rounded-2xl bg-dd-bg px-3 py-2.5 text-[0.9375rem] font-semibold text-dd-text"
                   >
                     {LANGUAGES.map((language) => (
                       <option key={language} value={language}>
@@ -314,7 +307,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                 </label>
               </div>
 
-              <label className="block space-y-1 text-[11px] font-bold text-dd-muted">
+              <label className="block space-y-1 text-[0.9375rem] font-bold text-dd-muted">
                 {text('Enunciado', 'Statement')}
                 <textarea
                   value={challenge.statement}
@@ -323,7 +316,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                   }
                   maxLength={10_000}
                   rows={5}
-                  className="dd-focus-ring mt-1 w-full resize-y rounded-xl border border-dd-border bg-dd-bg px-3 py-2.5 text-xs font-semibold leading-5 text-dd-text"
+                  className="dd-focus-ring mt-1 w-full resize-y rounded-2xl bg-dd-bg px-3 py-2.5 text-[0.9375rem] font-semibold leading-6 text-dd-text"
                   placeholder={text(
                     'Explique o problema, as entradas, as saídas e as restrições.',
                     'Explain the problem, inputs, outputs, and constraints.'
@@ -331,7 +324,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                 />
               </label>
 
-              <label className="block space-y-1 text-[11px] font-bold text-dd-muted">
+              <label className="block space-y-1 text-[0.9375rem] font-bold text-dd-muted">
                 {text('Resposta esperada', 'Expected answer')}
                 <textarea
                   value={challenge.expected_answer}
@@ -340,13 +333,13 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                   }
                   maxLength={20_000}
                   rows={4}
-                  className="dd-focus-ring mt-1 w-full resize-y rounded-xl border border-dd-border bg-dd-bg px-3 py-2.5 font-mono text-xs leading-5 text-dd-text"
+                  className="dd-focus-ring mt-1 w-full resize-y rounded-2xl bg-dd-bg px-3 py-2.5 font-mono text-[0.9375rem] leading-6 text-dd-text"
                   placeholder={text(
                     'Informe a saída ou solução usada como referência privada.',
                     'Enter the output or solution used as the private reference.'
                   )}
                 />
-                <span className="block font-medium text-dd-muted/80">
+                <span className="block text-dd-muted">
                   {text(
                     'Visível somente para o criador do evento e administradores.',
                     'Visible only to the event creator and administrators.'
@@ -356,14 +349,14 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-black uppercase tracking-wide text-dd-muted">
+                  <span className="text-[0.9375rem] font-bold text-dd-muted">
                     {text('Exemplos', 'Examples')}
                   </span>
                   <button
                     type="button"
                     onClick={() => addExample(challengeIndex)}
                     disabled={challenge.examples.length >= MAX_EVENT_CHALLENGE_EXAMPLES}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black text-dd-accent hover:bg-dd-accent/10 disabled:opacity-30"
+                    className="inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-[0.9375rem] font-bold text-[#0062c4] dark:text-[#8fd3ff] hover:bg-dd-accent/10 disabled:opacity-30"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     {text('Adicionar exemplo', 'Add example')}
@@ -373,9 +366,9 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                 {challenge.examples.map((example, exampleIndex) => (
                   <div
                     key={`${challenge.localId}-example-${exampleIndex}`}
-                    className="grid gap-3 rounded-xl border border-dd-border/70 bg-dd-bg/60 p-3 sm:grid-cols-2"
+                    className="grid gap-3 rounded-2xl bg-dd-bg p-3 sm:grid-cols-2"
                   >
-                    <label className="text-[10px] font-bold text-dd-muted">
+                    <label className="text-[0.9375rem] font-bold text-dd-muted">
                       {text('Entrada', 'Input')}
                       <textarea
                         value={example.input}
@@ -383,10 +376,10 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                           updateExample(challengeIndex, exampleIndex, { input: event.target.value })
                         }
                         rows={2}
-                        className="dd-focus-ring mt-1 w-full resize-y rounded-lg border border-dd-border bg-dd-bg p-2 font-mono text-xs text-dd-text"
+                        className="dd-focus-ring mt-1 w-full resize-y rounded-xl bg-dd-surface p-2 font-mono text-[0.9375rem] text-dd-text"
                       />
                     </label>
-                    <label className="text-[10px] font-bold text-dd-muted">
+                    <label className="text-[0.9375rem] font-bold text-dd-muted">
                       {text('Saída', 'Output')}
                       <textarea
                         value={example.output}
@@ -396,10 +389,10 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                           })
                         }
                         rows={2}
-                        className="dd-focus-ring mt-1 w-full resize-y rounded-lg border border-dd-border bg-dd-bg p-2 font-mono text-xs text-dd-text"
+                        className="dd-focus-ring mt-1 w-full resize-y rounded-xl bg-dd-surface p-2 font-mono text-[0.9375rem] text-dd-text"
                       />
                     </label>
-                    <label className="text-[10px] font-bold text-dd-muted sm:col-span-2">
+                    <label className="text-[0.9375rem] font-bold text-dd-muted sm:col-span-2">
                       {text('Explicação opcional', 'Optional explanation')}
                       <input
                         value={example.explanation ?? ''}
@@ -408,14 +401,14 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                             explanation: event.target.value,
                           })
                         }
-                        className="dd-focus-ring mt-1 w-full rounded-lg border border-dd-border bg-dd-bg p-2 text-xs text-dd-text"
+                        className="dd-focus-ring mt-1 w-full rounded-xl bg-dd-surface p-2 text-[0.9375rem] text-dd-text"
                       />
                     </label>
                     <button
                       type="button"
                       onClick={() => removeExample(challengeIndex, exampleIndex)}
                       disabled={challenge.examples.length <= 1}
-                      className="justify-self-end rounded-lg px-2 py-1 text-[10px] font-bold text-red-400 hover:bg-red-500/10 disabled:opacity-30 sm:col-span-2"
+                      className="justify-self-end rounded-xl px-2 py-1 text-[0.9375rem] font-bold text-[#a81532] dark:text-[#ff9aa8] hover:bg-red-500/10 disabled:opacity-30 sm:col-span-2"
                     >
                       {text('Remover exemplo', 'Remove example')}
                     </button>
@@ -430,9 +423,9 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
               type="button"
               onClick={() => setDrafts((current) => [...current, emptyChallenge()])}
               disabled={drafts.length >= MAX_EVENT_CHALLENGES}
-              className="dd-focus-ring inline-flex min-h-10 items-center gap-2 rounded-xl border border-dd-border px-3 text-xs font-black text-dd-text hover:border-dd-accent/50 disabled:opacity-40"
+              className={platformButtonClass('neutral')}
             >
-              <Plus className="h-4 w-4 text-dd-accent" />
+              <Plus className="h-4 w-4 text-[#0062c4] dark:text-[#8fd3ff]" />
               {text('Adicionar desafio', 'Add challenge')} ({drafts.length}/{MAX_EVENT_CHALLENGES})
             </button>
 
@@ -441,7 +434,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                 type="button"
                 onClick={cancelEditing}
                 disabled={saving}
-                className="min-h-10 rounded-xl px-3 text-xs font-bold text-dd-muted hover:bg-dd-surface"
+                className={platformButtonClass('neutral')}
               >
                 {text('Cancelar', 'Cancel')}
               </button>
@@ -449,7 +442,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                 type="button"
                 onClick={saveChallenges}
                 disabled={saving}
-                className="dd-focus-ring inline-flex min-h-10 items-center gap-2 rounded-xl bg-dd-accent px-4 text-xs font-black text-white hover:brightness-110 disabled:opacity-50"
+                className={platformButtonClass()}
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -464,47 +457,44 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
       ) : data && data.challenges.length > 0 ? (
         <div className="space-y-2">
           {data.challenges.map((challenge) => (
-            <details
-              key={challenge.id}
-              className="group rounded-xl border border-dd-border bg-dd-surface open:border-dd-accent/35"
-            >
+            <details key={challenge.id} className="group rounded-2xl bg-dd-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
-                <span className="min-w-0 text-xs font-black text-dd-text">
+                <span className="min-w-0 text-[0.9375rem] font-bold text-dd-text">
                   {challenge.position}. {challenge.title}
                 </span>
                 <LanguageTag language={challenge.language} size="sm" />
               </summary>
-              <div className="space-y-4 border-t border-dd-border px-4 py-4">
-                <p className="whitespace-pre-line text-xs font-medium leading-5 text-dd-text">
+              <div className="space-y-4 px-4 py-4">
+                <p className="whitespace-pre-line text-[0.9375rem] leading-6 text-dd-text">
                   {challenge.statement}
                 </p>
                 <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase tracking-wide text-dd-muted">
+                  <span className="text-[0.9375rem] font-bold text-dd-muted">
                     {text('Exemplos', 'Examples')}
                   </span>
                   {challenge.examples.map((example, index) => (
                     <div
                       key={`${challenge.id}-view-example-${index}`}
-                      className="grid gap-2 rounded-lg border border-dd-border/70 bg-dd-bg p-3 sm:grid-cols-2"
+                      className="grid gap-2 rounded-xl bg-dd-bg p-3 sm:grid-cols-2"
                     >
                       <div>
-                        <span className="text-[9px] font-black uppercase text-dd-muted">
+                        <span className="text-[0.9375rem] font-bold text-dd-muted">
                           {text('Entrada', 'Input')}
                         </span>
-                        <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[11px] text-dd-text">
+                        <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[0.9375rem] text-dd-text">
                           {example.input || text('Sem entrada', 'No input')}
                         </pre>
                       </div>
                       <div>
-                        <span className="text-[9px] font-black uppercase text-dd-muted">
+                        <span className="text-[0.9375rem] font-bold text-dd-muted">
                           {text('Saída', 'Output')}
                         </span>
-                        <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[11px] text-dd-text">
+                        <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[0.9375rem] text-dd-text">
                           {example.output}
                         </pre>
                       </div>
                       {example.explanation && (
-                        <p className="text-[11px] font-medium leading-5 text-dd-muted sm:col-span-2">
+                        <p className="text-[0.9375rem] leading-6 text-dd-muted sm:col-span-2">
                           {example.explanation}
                         </p>
                       )}
@@ -512,11 +502,11 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
                   ))}
                 </div>
                 {challenge.expected_answer && data.can_manage && (
-                  <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 p-3">
-                    <span className="text-[9px] font-black uppercase text-amber-400">
+                  <div className="rounded-xl bg-dd-bg p-3">
+                    <span className="text-[0.9375rem] font-bold text-dd-text">
                       {text('Resposta esperada — privada', 'Expected answer — private')}
                     </span>
-                    <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[11px] text-dd-text">
+                    <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[0.9375rem] text-dd-text">
                       {challenge.expected_answer}
                     </pre>
                   </div>
@@ -526,7 +516,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-dd-border bg-dd-surface/50 p-5 text-center text-xs font-medium text-dd-muted">
+        <div className="rounded-2xl bg-dd-surface p-5 text-center text-[0.9375rem] text-dd-muted">
           {data?.can_manage
             ? text(
                 'Este evento ainda não possui desafios. Crie o conjunto antes do encerramento.',
@@ -540,7 +530,7 @@ export function EventChallengesSection({ eventId }: { eventId: string }) {
       )}
 
       {data?.can_manage && !data.can_edit && (
-        <p className="text-[11px] font-medium text-dd-muted">
+        <p className="text-[0.9375rem] text-dd-muted">
           {text(
             'O evento foi encerrado; os desafios agora estão disponíveis somente para leitura.',
             'The event has ended; challenges are now read-only.'

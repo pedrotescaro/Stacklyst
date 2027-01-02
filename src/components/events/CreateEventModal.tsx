@@ -2,23 +2,12 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import {
-  X,
-  Calendar,
-  Clock,
-  Trophy,
-  Users,
-  Zap,
-  ShieldAlert,
-  Loader2,
-  Sparkles,
-  AlertCircle,
-  Image as ImageIcon,
-} from 'lucide-react';
+import { CircleAlert, X } from 'lucide-react';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
+import { PlatformButton } from '@/components/PlatformButton';
 import { useEventDialog } from './useEventDialog';
 import styles from './event-dialog.module.css';
-import type { EventType } from '@/app/events/EventsContent';
+import { getEventTypeLabel, type EventType } from '@/lib/event-display';
 
 interface CreateEventModalProps {
   open: boolean;
@@ -135,17 +124,14 @@ export function CreateEventModal({ open, onClose, onCreated }: CreateEventModalP
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.15 }}
+          transition={{ duration: reduceMotion ? 0 : 0.16 }}
         >
-          {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+            className={styles.scrim}
             onClick={() => {
               if (!submitting) onClose();
             }}
           />
-
-          {/* Dialog */}
           <motion.div
             ref={dialogRef}
             role="dialog"
@@ -153,32 +139,13 @@ export function CreateEventModal({ open, onClose, onCreated }: CreateEventModalP
             aria-labelledby="create-event-title"
             tabIndex={-1}
             className={styles.dialog}
-            initial={reduceMotion ? false : { scale: 0.95, y: 15 }}
-            animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.95, y: 15 }}
-            transition={
-              reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 350, damping: 28 }
-            }
+            initial={reduceMotion ? false : { y: 24 }}
+            animate={{ y: 0 }}
+            exit={reduceMotion ? undefined : { y: 24 }}
+            transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-dd-border/80 bg-dd-surface shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-dd-accent/10 text-dd-accent border border-dd-accent/20">
-                  <Trophy className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 id="create-event-title" className="text-base font-black text-dd-text">
-                    {text('Criar Novo Evento', 'Create New Event')}
-                  </h2>
-                  <p className="text-xs text-dd-muted font-medium">
-                    {text(
-                      'Organize um hackathon, campeonato ou workshop comunitário',
-                      'Host a hackathon, championship or community workshop'
-                    )}
-                  </p>
-                </div>
-              </div>
-
+            <div className={styles.topbar}>
+              <h2 id="create-event-title">{text('Criar Novo Evento', 'Create New Event')}</h2>
               <button
                 type="button"
                 onClick={onClose}
@@ -186,29 +153,20 @@ export function CreateEventModal({ open, onClose, onCreated }: CreateEventModalP
                 aria-label={text('Fechar criação de evento', 'Close event creation')}
                 className={styles.close}
               >
-                <X className="w-5 h-5" />
+                <X size={22} aria-hidden="true" />
               </button>
             </div>
 
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-              <div className="p-4 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto">
+            <form onSubmit={handleSubmit} className={styles.form}>
+              <div className={styles.scroll}>
                 {error && (
-                  <div
-                    role="alert"
-                    className="flex items-center gap-2.5 p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-dd-text text-sm font-medium"
-                  >
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{error}</span>
-                  </div>
+                  <p role="alert" className={styles.feedback} data-error="true">
+                    <CircleAlert size={20} aria-hidden="true" />
+                    {error}
+                  </p>
                 )}
-
-                {/* Title */}
-                <div>
-                  <label
-                    htmlFor="create-event-field-1"
-                    className="block text-xs font-bold text-dd-text mb-1.5"
-                  >
+                <div className={styles.field}>
+                  <label htmlFor="create-event-field-1">
                     {text('Título do Evento *', 'Event Title *')}
                   </label>
                   <input
@@ -221,64 +179,43 @@ export function CreateEventModal({ open, onClose, onCreated }: CreateEventModalP
                       'Ex: Hackathon de Inteligência Artificial 2026',
                       'Ex: AI Hackathon 2026'
                     )}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-sm text-dd-text placeholder:text-dd-muted/60 focus:outline-none focus:border-dd-accent transition-colors"
                   />
                 </div>
-
-                {/* Type & XP Reward */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="create-event-field-2"
-                      className="block text-xs font-bold text-dd-text mb-1.5"
-                    >
+                <div className={styles.pair}>
+                  <div className={styles.field}>
+                    <label htmlFor="create-event-field-2">
                       {text('Tipo de Evento', 'Event Type')}
                     </label>
                     <select
                       id="create-event-field-2"
                       value={type}
                       onChange={(e) => setType(e.target.value as EventType)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-sm text-dd-text focus:outline-none focus:border-dd-accent transition-colors cursor-pointer"
                     >
-                      <option value="HACKATHON">Hackathon</option>
-                      <option value="CHAMPIONSHIP">
-                        {isEnglish ? 'Championship' : 'Campeonato'}
-                      </option>
-                      <option value="WORKSHOP">Workshop</option>
-                      <option value="CHALLENGE">
-                        {isEnglish ? 'Live Challenge' : 'Desafio ao Vivo'}
-                      </option>
+                      {(['HACKATHON', 'CHAMPIONSHIP', 'WORKSHOP', 'CHALLENGE'] as const).map(
+                        (value) => (
+                          <option key={value} value={value}>
+                            {getEventTypeLabel(value, isEnglish)}
+                          </option>
+                        )
+                      )}
                     </select>
                   </div>
-
-                  <div>
-                    <label
-                      htmlFor="create-event-field-3"
-                      className="block text-xs font-bold text-dd-text mb-1.5"
-                    >
+                  <div className={styles.field}>
+                    <label htmlFor="create-event-field-3">
                       {text('Recompensa (XP)', 'Reward (XP)')}
                     </label>
-                    <div className="relative">
-                      <Zap className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-yellow-400" />
-                      <input
-                        id="create-event-field-3"
-                        type="number"
-                        min="0"
-                        step="50"
-                        value={xpReward}
-                        onChange={(e) => setXpReward(Number(e.target.value))}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-sm font-mono text-dd-text focus:outline-none focus:border-dd-accent transition-colors"
-                      />
-                    </div>
+                    <input
+                      id="create-event-field-3"
+                      type="number"
+                      min="0"
+                      step="50"
+                      value={xpReward}
+                      onChange={(e) => setXpReward(Number(e.target.value))}
+                    />
                   </div>
                 </div>
-
-                {/* Description */}
-                <div>
-                  <label
-                    htmlFor="create-event-field-4"
-                    className="block text-xs font-bold text-dd-text mb-1.5"
-                  >
+                <div className={styles.field}>
+                  <label htmlFor="create-event-field-4">
                     {text('Descrição e Regras *', 'Description & Rules *')}
                   </label>
                   <textarea
@@ -288,68 +225,43 @@ export function CreateEventModal({ open, onClose, onCreated }: CreateEventModalP
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={text(
-                      'Explique o objetivo do evento, regras de participação, critérios de avaliação e prazos...',
-                      'Explain event objectives, participation rules, grading criteria and deadlines...'
+                      'Objetivo, como participar e como será avaliado.',
+                      'Goal, how to take part and how it is graded.'
                     )}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-sm text-dd-text placeholder:text-dd-muted/60 focus:outline-none focus:border-dd-accent transition-colors resize-none"
                   />
                 </div>
-
-                {/* Dates */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="create-event-field-5"
-                      className="block text-xs font-bold text-dd-text mb-1.5 flex items-center gap-1.5"
-                    >
-                      <Calendar className="w-3.5 h-3.5 text-dd-accent" />
-                      {text('Início *', 'Start *')}
-                    </label>
+                <div className={`${styles.pair} ${styles.dates}`}>
+                  <div className={styles.field}>
+                    <label htmlFor="create-event-field-5">{text('Início *', 'Start *')}</label>
                     <input
                       id="create-event-field-5"
                       type="datetime-local"
                       required
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-xs sm:text-sm text-dd-text focus:outline-none focus:border-dd-accent transition-colors"
                     />
                   </div>
-
-                  <div>
-                    <label
-                      htmlFor="create-event-field-6"
-                      className="block text-xs font-bold text-dd-text mb-1.5 flex items-center gap-1.5"
-                    >
-                      <Clock className="w-3.5 h-3.5 text-dd-accent" />
-                      {text('Término *', 'End *')}
-                    </label>
+                  <div className={styles.field}>
+                    <label htmlFor="create-event-field-6">{text('Término *', 'End *')}</label>
                     <input
                       id="create-event-field-6"
                       type="datetime-local"
                       required
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-xs sm:text-sm text-dd-text focus:outline-none focus:border-dd-accent transition-colors"
                     />
                   </div>
                 </div>
-
-                <p className={styles.timezone}>
+                <p className={styles.hint}>
                   {text(
-                    'As datas usam o horário do seu dispositivo. A lista de eventos mostra o horário de Brasília (UTC−3).',
-                    'Dates use your device time zone. The event list shows Brasília time (UTC−3).'
+                    'Use o horário do seu dispositivo. A lista de eventos mostra o horário de Brasília (UTC−3).',
+                    'Use your device time zone. The event list shows Brasília time (UTC−3).'
                   )}
                 </p>
-
-                {/* Min Level & Max Participants */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="create-event-field-7"
-                      className="block text-xs font-bold text-dd-text mb-1.5 flex items-center gap-1.5"
-                    >
-                      <ShieldAlert className="w-3.5 h-3.5 text-cyan-400" />
-                      {text('Nível Mínimo do Usuário', 'Minimum User Level')}
+                <div className={styles.pair}>
+                  <div className={styles.field}>
+                    <label htmlFor="create-event-field-7">
+                      {text('Nível mínimo', 'Minimum level')}
                     </label>
                     <input
                       id="create-event-field-7"
@@ -358,17 +270,11 @@ export function CreateEventModal({ open, onClose, onCreated }: CreateEventModalP
                       max="1000"
                       value={minLevel}
                       onChange={(e) => setMinLevel(Math.max(1, Number(e.target.value)))}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-sm text-dd-text focus:outline-none focus:border-dd-accent transition-colors"
                     />
                   </div>
-
-                  <div>
-                    <label
-                      htmlFor="create-event-field-8"
-                      className="block text-xs font-bold text-dd-text mb-1.5 flex items-center gap-1.5"
-                    >
-                      <Users className="w-3.5 h-3.5 text-dd-accent" />
-                      {text('Limite de Vagas (opcional)', 'Max Participants (optional)')}
+                  <div className={styles.field}>
+                    <label htmlFor="create-event-field-8">
+                      {text('Limite de vagas (opcional)', 'Spots (optional)')}
                     </label>
                     <input
                       id="create-event-field-8"
@@ -377,61 +283,34 @@ export function CreateEventModal({ open, onClose, onCreated }: CreateEventModalP
                       placeholder={text('Sem limite', 'No limit')}
                       value={maxParticipants}
                       onChange={(e) => setMaxParticipants(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-sm text-dd-text placeholder:text-dd-muted/60 focus:outline-none focus:border-dd-accent transition-colors"
                     />
                   </div>
                 </div>
-
-                {/* Banner URL (optional) */}
-                <div>
-                  <label
-                    htmlFor="create-event-field-9"
-                    className="block text-xs font-bold text-dd-text mb-1.5 flex items-center gap-1.5"
-                  >
-                    <ImageIcon className="w-3.5 h-3.5 text-dd-accent" />
-                    {text('URL do Banner (opcional)', 'Banner Image URL (optional)')}
+                <div className={styles.field}>
+                  <label htmlFor="create-event-field-9">
+                    {text(
+                      'Endereço da imagem de capa (opcional)',
+                      'Cover image address (optional)'
+                    )}
                   </label>
                   <input
                     id="create-event-field-9"
                     type="url"
                     value={bannerUrl}
                     onChange={(e) => setBannerUrl(e.target.value)}
-                    placeholder="https://images.unsplash.com/..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-dd-surface border border-dd-border text-sm text-dd-text placeholder:text-dd-muted/60 focus:outline-none focus:border-dd-accent transition-colors"
+                    placeholder="https://"
                   />
                 </div>
               </div>
-
-              {/* Footer Actions */}
-              <div
-                className={`flex items-center justify-end gap-3 px-6 py-4 border-t border-dd-border bg-dd-bg shrink-0 ${styles.footer}`}
-              >
-                <button
-                  type="button"
-                  onClick={onClose}
-                  disabled={submitting}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-dd-muted hover:text-dd-text hover:bg-dd-surface-subtle transition-colors cursor-pointer"
-                >
+              <div className={styles.footer}>
+                <PlatformButton variant="neutral" onClick={onClose} disabled={submitting}>
                   {text('Cancelar', 'Cancel')}
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-dd-accent hover:brightness-110 text-white text-xs font-black transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>{text('Criando...', 'Creating...')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" />
-                      <span>{text('Publicar Evento', 'Publish Event')}</span>
-                    </>
-                  )}
-                </button>
+                </PlatformButton>
+                <PlatformButton type="submit" disabled={submitting}>
+                  {submitting
+                    ? text('Criando...', 'Creating...')
+                    : text('Publicar Evento', 'Publish Event')}
+                </PlatformButton>
               </div>
             </form>
           </motion.div>

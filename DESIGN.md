@@ -42,6 +42,16 @@ The titles page opens with `EnadeStage` on blue. The robot holds a flat ink sign
 
 Titles are grouped by what they ask for. Each card puts the original badge on a plate: ink for the ones the person has, neutral for the rest, always with an icon and text. One line states the goal (`getTitleGoal`) and "How to obtain" opens the complete rule. Keep the limits and dates in that rule, never only in the short line.
 
+## Events and jobs
+
+The stage, the sign, the search field, the filter keys and the notice are shared pieces in `src/components/stage/`: `PageStage`, `SignFact`, `SearchField`, `ChoiceKeys` and `PageToast`. Titles, events and jobs use them. The stage already has the robot, so loading, empty and error states below it are text only, and the robot changes its mood instead.
+
+Events open on light blue, and the sign shows the day of the next event. Events are grouped as happening now, upcoming and ended. Each card starts with its day. A refresh that fails keeps the list on screen.
+
+Jobs open on ink, and the sign shows how many are open. A card leads with the role and the salary. On the page of one job, the sign holds the salary, the stages form a numbered path and the application sits on light blue, because the company's answer is the reason to come back.
+
+Event dialogs use one plain surface over a dark scrim and fill the screen on a phone. Deleting an event asks for confirmation in the footer of the dialog, with the focus on keeping it.
+
 ## Page layout on desktop
 
 From 768 px, the navigation and the content form a single centered group with equal outer margins. The sidebar touches the main column and shares a single divider with it; the right column keeps the inner spacing of its panels. The width of the group is limited on large screens and when zoomed out, which keeps posts readable instead of spreading the columns across the viewport.

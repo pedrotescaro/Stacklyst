@@ -1,19 +1,12 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  Check,
-  ChevronDown,
-  CircleAlert,
-  CircleCheck,
-  Lock,
-  Search,
-  X,
-} from 'lucide-react';
-import { EnadeStage, RiseTitle } from '@/app/trails/enade/_components/EnadeStage';
+import { ArrowLeft, Check, ChevronDown, CircleCheck, Lock } from 'lucide-react';
+import { PageStage, stageBackClass } from '@/components/stage/PageStage';
+import { PageToast, usePageNotice } from '@/components/stage/PageToast';
+import { SearchField } from '@/components/stage/SearchField';
 import { Pills } from '@/components/Pills';
 import { PlatformButton } from '@/components/PlatformButton';
 import { ProfileTitle } from '@/components/profile/ProfileIdentity';
@@ -75,11 +68,9 @@ export function TitlesShowcaseView({ initialData }: TitlesShowcaseViewProps) {
   const [version, setVersion] = useState(initialData.version);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<FilterType>('all');
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const { notice: toast, notify: showToast, clear: clearToast } = usePageNotice();
   const [equippingId, setEquippingId] = useState<string | null>(null);
   const saving = useRef(false);
-  const searchInput = useRef<HTMLInputElement>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const filters = useMemo<
     { id: FilterType; label: string; buttonProps: { 'aria-label': string } }[]
@@ -109,23 +100,10 @@ export function TitlesShowcaseView({ initialData }: TitlesShowcaseViewProps) {
     [text]
   );
 
-  useEffect(
-    () => () => {
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-    },
-    []
-  );
-
   const achievements = initialData.achievements;
   const events = initialData.catalog.events;
   const unlockedCount = achievements.filter((item) => item.unlocked).length;
   const equippedTitle = achievements.find((item) => item.id === preferences.equippedTitleId);
-
-  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    setToast({ message, type });
-    toastTimer.current = setTimeout(() => setToast(null), 4500);
-  };
 
   const handleEquipTitle = async (achievementId: string | null) => {
     if (saving.current) return;
@@ -317,59 +295,56 @@ export function TitlesShowcaseView({ initialData }: TitlesShowcaseViewProps) {
 
   return (
     <section className={styles.surface} aria-label={text('Coleção de títulos', 'Title collection')}>
-      <header className={styles.header}>
-        <button
-          type="button"
-          onClick={() => (window.history.length > 1 ? router.back() : router.push('/feed'))}
-          aria-label={text('Voltar', 'Back')}
-          className={styles.iconButton}
-        >
-          <ArrowLeft size={21} aria-hidden="true" />
-        </button>
-        <EnadeStage
-          mood={mood}
-          sign={
-            <div key={equippedTitle?.id ?? 'none'} className={styles.sign}>
-              {equippedTitle ? (
-                <>
-                  <span className="sr-only">{text('No seu perfil:', 'On your profile:')}</span>
-                  <ProfileTitle title={equippedTitle} className={styles.signTitle} />
-                </>
-              ) : (
-                <p>
-                  {unlockedCount
-                    ? text('Escolha um título', 'Choose a title')
-                    : text('Seu primeiro título vem aqui', 'Your first title goes here')}
-                </p>
-              )}
-            </div>
-          }
-        >
-          <RiseTitle>{text('Títulos', 'Titles')}</RiseTitle>
-          <p className={styles.lead}>
-            {text('Conquiste e mostre no seu perfil.', 'Earn them and show one on your profile.')}
-          </p>
-          <div className={styles.collection}>
+      <PageStage
+        title={text('Títulos', 'Titles')}
+        lead={text('Conquiste e mostre no seu perfil.', 'Earn them and show one on your profile.')}
+        mood={mood}
+        back={
+          <button
+            type="button"
+            onClick={() => (window.history.length > 1 ? router.back() : router.push('/feed'))}
+            aria-label={text('Voltar', 'Back')}
+            className={stageBackClass}
+          >
+            <ArrowLeft size={21} aria-hidden="true" />
+          </button>
+        }
+        signKey={equippedTitle?.id ?? 'none'}
+        sign={
+          equippedTitle ? (
+            <>
+              <span className="sr-only">{text('No seu perfil:', 'On your profile:')}</span>
+              <ProfileTitle title={equippedTitle} className={styles.signTitle} />
+            </>
+          ) : (
             <p>
-              {unlockedCount} {text('de', 'of')} {achievements.length}{' '}
-              {text('títulos conquistados', 'titles unlocked')}
+              {unlockedCount
+                ? text('Escolha um título', 'Choose a title')
+                : text('Seu primeiro título vem aqui', 'Your first title goes here')}
             </p>
-            <span
-              className={styles.collectionBar}
-              style={
-                { '--part': unlockedCount / Math.max(1, achievements.length) } as CSSProperties
-              }
-              aria-hidden="true"
-            />
-          </div>
-          <div className={styles.links}>
+          )
+        }
+        actions={
+          <>
             <Link href="/personalize?section=identity">
               {text('Personalizar perfil', 'Customize profile')}
             </Link>
             <Link href="/certificates">{text('Certificados', 'Certificates')}</Link>
-          </div>
-        </EnadeStage>
-      </header>
+          </>
+        }
+      >
+        <div className={styles.collection}>
+          <p>
+            {unlockedCount} {text('de', 'of')} {achievements.length}{' '}
+            {text('títulos conquistados', 'titles unlocked')}
+          </p>
+          <span
+            className={styles.collectionBar}
+            style={{ '--part': unlockedCount / Math.max(1, achievements.length) } as CSSProperties}
+            aria-hidden="true"
+          />
+        </div>
+      </PageStage>
 
       <div className={styles.controls}>
         <Pills
@@ -379,30 +354,13 @@ export function TitlesShowcaseView({ initialData }: TitlesShowcaseViewProps) {
           onChange={setFilter}
           className={styles.filters}
         />
-        <div className={styles.search}>
-          <Search size={19} aria-hidden="true" />
-          <input
-            ref={searchInput}
-            type="search"
-            aria-label={text('Buscar títulos', 'Search titles')}
-            placeholder={text('Buscar por título ou hashtag', 'Search by title or hashtag')}
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label={text('Limpar busca', 'Clear search')}
-              className={styles.iconButton}
-              onClick={() => {
-                setSearchQuery('');
-                searchInput.current?.focus();
-              }}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        <SearchField
+          label={text('Buscar títulos', 'Search titles')}
+          placeholder={text('Buscar por título ou hashtag', 'Search by title or hashtag')}
+          value={searchQuery}
+          onChange={setSearchQuery}
+          className={styles.search}
+        />
       </div>
 
       {GROUPS.map(({ category, label }) => {
@@ -436,27 +394,7 @@ export function TitlesShowcaseView({ initialData }: TitlesShowcaseViewProps) {
           </PlatformButton>
         </div>
       )}
-      {toast && (
-        <div
-          className={styles.toast}
-          data-type={toast.type}
-          role={toast.type === 'error' ? 'alert' : 'status'}
-        >
-          {toast.type === 'success' ? (
-            <CircleCheck size={22} aria-hidden="true" />
-          ) : (
-            <CircleAlert size={22} aria-hidden="true" />
-          )}
-          <p>{toast.message}</p>
-          <button
-            type="button"
-            aria-label={text('Fechar aviso', 'Close notification')}
-            onClick={() => setToast(null)}
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      <PageToast notice={toast} onClose={clearToast} />
     </section>
   );
 }

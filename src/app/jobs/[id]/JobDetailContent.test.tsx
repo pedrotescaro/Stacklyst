@@ -99,8 +99,8 @@ describe('candidate feedback', () => {
     );
     expect(screen.queryByText(status)).not.toBeInTheDocument();
     expect(
-      within(screen.getByRole('region', { name: 'Sua candidatura' })).getAllByText(label)
-    ).toHaveLength(2);
+      within(screen.getByRole('region', { name: 'Sua candidatura' })).getByText(label)
+    ).toBeInTheDocument();
   });
 
   it('explica falha na candidatura e permite tentar novamente', async () => {

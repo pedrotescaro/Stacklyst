@@ -149,6 +149,62 @@ describe('EventsContent', () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByText('EVENT_CLOSED')).not.toBeInTheDocument();
   });
+  it('keeps the list on screen when the refresh after a registration fails', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(eventsResponse([events[0]]))
+        .mockResolvedValueOnce(eventsResponse({ success: true }))
+        .mockResolvedValueOnce(eventsResponse({}, false))
+    );
+    render(<EventsContent user={{ id: 'member-1', role: 'MEMBER' }} />);
+    await user.click(await screen.findByRole('button', { name: 'Inscrever-se no evento' }));
+    expect(await screen.findByRole('button', { name: 'Cancelar inscrição' })).toBeVisible();
+    expect(screen.getByText('Você está inscrito')).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Falha ao carregar os eventos' })
+    ).not.toBeInTheDocument();
+  });
+  it('asks before deleting an event, and keeps it when the deletion fails', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'DELETE') return eventsResponse({ error: 'Sem permissão.' }, false);
+      if (url.endsWith('/challenges')) return eventsResponse({ challenges: [] });
+      if (url === '/api/events') return eventsResponse([events[0]]);
+      return eventsResponse({ ...events[0], participants: [] });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const deletions = () =>
+      fetchMock.mock.calls.filter(([, init]) => init?.method === 'DELETE').length;
+    render(<EventsContent user={{ id: 'admin-1', role: 'ADMIN' }} />);
+    await user.click(await screen.findByRole('button', { name: /Ver detalhes/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Detalhes do evento' }));
+
+    await user.click(await dialog.findByRole('button', { name: 'Excluir evento' }));
+    expect(deletions()).toBe(0);
+    expect(dialog.getByRole('button', { name: 'Manter evento' })).toHaveFocus();
+    await user.click(dialog.getByRole('button', { name: 'Manter evento' }));
+    expect(deletions()).toBe(0);
+
+    await user.click(dialog.getByRole('button', { name: 'Excluir evento' }));
+    await user.click(dialog.getByRole('button', { name: 'Excluir' }));
+    expect(await dialog.findByRole('alert')).toBeVisible();
+    expect(deletions()).toBe(1);
+    expect(dialog.getByRole('button', { name: 'Excluir evento' })).toBeVisible();
+    expect(screen.getByRole('article')).toBeInTheDocument();
+  });
+  it('puts live events before the upcoming ones', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(eventsResponse(events)));
+    render(<EventsContent user={{ id: 'member-1', role: 'MEMBER' }} />);
+    await screen.findByText('3 eventos encontrados');
+    expect(screen.getAllByRole('heading', { level: 2 }).map((item) => item.textContent)).toEqual([
+      'Acontecendo agora',
+      'Próximos',
+    ]);
+    expect(screen.getAllByRole('article')[0]).toHaveTextContent(events[2].title);
+  });
   it('does not offer registration or cancellation on completed events', async () => {
     vi.stubGlobal(
       'fetch',
@@ -171,11 +227,6 @@ describe('EventsContent', () => {
       'true'
     );
     await screen.findByText('3 eventos encontrados');
-
-    const mobileToggle = screen.getByRole('button', { name: /Filtrar eventos/ });
-    expect(mobileToggle).toHaveAttribute('aria-expanded', 'false');
-    await user.click(mobileToggle);
-    expect(mobileToggle).toHaveAttribute('aria-expanded', 'true');
 
     const typeGroup = screen.getByRole('group', { name: 'Tipo de evento' });
     const hackathonFilter = within(typeGroup).getByRole('checkbox', { name: 'Hackathon' });
@@ -260,10 +311,9 @@ describe('EventsContent', () => {
       expect(screen.queryByText('Criar Novo Evento')).toBeNull();
     });
 
-    // Test participating in the first event
-    const joinButtons = screen.getAllByRole('button', { name: /Inscrever-se no evento/ });
-    expect(joinButtons.length).toBeGreaterThan(0);
-    await user.click(joinButtons[0]);
+    // Live events come first, so find this one by its name
+    const card = screen.getByRole('heading', { name: events[0].title }).closest('article')!;
+    await user.click(within(card).getByRole('button', { name: 'Inscrever-se no evento' }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
