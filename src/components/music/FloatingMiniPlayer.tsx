@@ -41,7 +41,7 @@ function PreviewBadge() {
   const { text } = useLocalizedText();
   return (
     <span
-      className="shrink-0 rounded-[3px] bg-white/15 px-1 py-px text-[10px] font-semibold leading-tight text-white"
+      className="shrink-0 rounded-[3px] bg-(--player-chip) px-1 py-px text-[10px] font-semibold leading-tight text-(--player-text)"
       title={text(
         'Prévia de 30 segundos. Conecte o Spotify Premium para ouvir a faixa inteira.',
         '30-second preview. Connect Spotify Premium to hear the full track.'
@@ -115,7 +115,7 @@ export function FloatingMiniPlayer() {
           data-testid="floating-mini-player-minimized"
           aria-label={`Expandir player: ${currentTrack.title} - ${currentTrack.artist}`}
           title={`${currentTrack.title} · ${currentTrack.artist} (Clique para expandir)`}
-          className={`${styles.minimizedRing} group relative flex h-14 w-14 items-center justify-center rounded-xl border border-white/[0.08] bg-[#181818] shadow-xl transition-all hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer`}
+          className={`${styles.minimizedRing} group relative flex h-14 w-14 items-center justify-center rounded-xl border border-(--player-line) bg-(--player-bg) shadow-xl transition-all hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--player-text) cursor-pointer`}
           data-playing={isPlaying}
         >
           {currentTrack.artworkUrl ? (
@@ -126,7 +126,7 @@ export function FloatingMiniPlayer() {
               loading="lazy"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-neutral-800 text-neutral-400 rounded-xl">
+            <div className="flex h-full w-full items-center justify-center bg-(--player-chip) text-(--player-muted) rounded-xl">
               <Music2 size={24} />
             </div>
           )}
@@ -172,13 +172,13 @@ export function FloatingMiniPlayer() {
   // ==========================================
   if (isMobile) {
     const controlClass =
-      'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white';
+      'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors active:bg-(--player-chip) focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--player-text)';
     return (
       <aside
         aria-label="Mini player de música"
         data-testid="floating-mini-player"
         data-layout="mobile"
-        className={`${styles.playerContainer} ${styles.slideIn} ${styles.mobileBar} inset-x-2 overflow-hidden rounded-xl border border-white/[0.08] bg-[#181818] text-white shadow-[0_8px_24px_rgba(0,0,0,0.5)]`}
+        className={`${styles.playerContainer} ${styles.slideIn} ${styles.mobileBar} inset-x-2 overflow-hidden rounded-xl border border-(--player-line) bg-(--player-bg) text-(--player-text) shadow-(--player-shadow)`}
       >
         <span role="status" className="sr-only">
           {statusText}
@@ -190,9 +190,9 @@ export function FloatingMiniPlayer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Abrir ${currentTrack.title} no Spotify`}
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-0.5 pr-2 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-white"
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-0.5 pr-2 active:bg-(--player-chip) focus-visible:outline-2 focus-visible:outline-(--player-text)"
           >
-            <span className="h-11 w-11 shrink-0 overflow-hidden rounded-md bg-neutral-800">
+            <span className="h-11 w-11 shrink-0 overflow-hidden rounded-md bg-(--player-chip)">
               {currentTrack.artworkUrl ? (
                 <img
                   src={currentTrack.artworkUrl}
@@ -201,7 +201,7 @@ export function FloatingMiniPlayer() {
                   loading="lazy"
                 />
               ) : (
-                <span className="flex h-full w-full items-center justify-center text-neutral-500">
+                <span className="flex h-full w-full items-center justify-center text-(--player-muted)">
                   <Music2 size={20} />
                 </span>
               )}
@@ -210,7 +210,7 @@ export function FloatingMiniPlayer() {
               <span className="block truncate text-[14px] font-semibold leading-tight">
                 {currentTrack.title}
               </span>
-              <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs leading-tight text-neutral-400">
+              <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs leading-tight text-(--player-muted)">
                 {!isBuffering && (
                   <span className={styles.equalizer} data-playing={isPlaying} aria-hidden="true">
                     <span className={styles.bar} />
@@ -233,7 +233,7 @@ export function FloatingMiniPlayer() {
             type="button"
             onClick={togglePlay}
             aria-label={playLabel}
-            className={`${controlClass} text-white`}
+            className={controlClass}
           >
             {isBuffering ? (
               <LoaderCircle size={22} className="motion-safe:animate-spin" aria-hidden="true" />
@@ -247,7 +247,7 @@ export function FloatingMiniPlayer() {
             type="button"
             onClick={minimize}
             aria-label="Minimizar player"
-            className={`${controlClass} text-neutral-400`}
+            className={`${controlClass} text-(--player-muted)`}
           >
             <ChevronDown size={22} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -255,7 +255,7 @@ export function FloatingMiniPlayer() {
             type="button"
             onClick={closePlayer}
             aria-label="Fechar player"
-            className={`${controlClass} text-neutral-400`}
+            className={`${controlClass} text-(--player-muted)`}
           >
             <X size={20} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -273,13 +273,13 @@ export function FloatingMiniPlayer() {
     <aside
       aria-label="Mini player de música"
       data-testid="floating-mini-player"
-      className={`${styles.playerContainer} ${styles.slideIn} bottom-[4.75rem] right-3 sm:bottom-6 sm:right-6 w-[calc(100vw-1.5rem)] max-w-[350px] sm:w-[350px] overflow-hidden rounded-xl border border-white/[0.08] bg-[#181818] text-white shadow-[0_16px_40px_rgba(0,0,0,0.6)] transition-all`}
+      className={`${styles.playerContainer} ${styles.slideIn} bottom-[4.75rem] right-3 sm:bottom-6 sm:right-6 w-[calc(100vw-1.5rem)] max-w-[350px] sm:w-[350px] overflow-hidden rounded-xl border border-(--player-line) bg-(--player-bg) text-(--player-text) shadow-(--player-shadow) transition-all`}
     >
       {/* ── Header: "Ouvindo agora..." + action buttons ── */}
       <div className="flex items-center justify-between px-4 pt-3 pb-2.5">
         <span
           role="status"
-          className="flex items-center gap-2 text-[13px] text-neutral-400 font-normal select-none"
+          className="flex items-center gap-2 text-[13px] text-(--player-muted) font-normal select-none"
         >
           {!isBuffering && (
             <span className={styles.equalizer} data-playing={isPlaying} aria-hidden="true">
@@ -298,7 +298,7 @@ export function FloatingMiniPlayer() {
             onClick={handleShare}
             aria-label="Compartilhar faixa do Spotify"
             title={copied ? 'Link copiado!' : 'Compartilhar faixa'}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-(--player-muted) transition-colors hover:bg-(--player-chip) hover:text-(--player-text) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--player-text) cursor-pointer"
           >
             <Share2 size={14} strokeWidth={1.8} />
           </button>
@@ -309,7 +309,7 @@ export function FloatingMiniPlayer() {
             onClick={minimize}
             aria-label="Minimizar player"
             title="Minimizar"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-(--player-muted) transition-colors hover:bg-(--player-chip) hover:text-(--player-text) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--player-text) cursor-pointer"
           >
             <svg
               width="14"
@@ -335,7 +335,7 @@ export function FloatingMiniPlayer() {
             onClick={closePlayer}
             aria-label="Fechar player"
             title="Fechar"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-(--player-muted) transition-colors hover:bg-(--player-chip) hover:text-(--player-text) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--player-text) cursor-pointer"
           >
             <X size={15} strokeWidth={1.8} />
           </button>
@@ -343,12 +343,12 @@ export function FloatingMiniPlayer() {
       </div>
 
       {/* ── Separator ── */}
-      <div className="mx-4 h-px bg-white/[0.08]" />
+      <div className="mx-4 h-px bg-(--player-line)" />
 
       {/* ── Content: artwork + track details + controls ── */}
       <div className="flex items-center gap-3.5 px-4 py-3.5">
         {/* Album Artwork — square rounded */}
-        <div className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-lg bg-neutral-800 shadow-sm">
+        <div className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-lg bg-(--player-chip) shadow-sm">
           {currentTrack.artworkUrl ? (
             <img
               src={currentTrack.artworkUrl}
@@ -357,7 +357,7 @@ export function FloatingMiniPlayer() {
               loading="lazy"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-neutral-500">
+            <div className="flex h-full w-full items-center justify-center text-(--player-muted)">
               <Music2 size={26} />
             </div>
           )}
@@ -366,13 +366,13 @@ export function FloatingMiniPlayer() {
         {/* Track Title, Artist, & Platform */}
         <div className="min-w-0 flex-1">
           <p
-            className="truncate text-[15px] font-semibold leading-tight text-white"
+            className="truncate text-[15px] font-semibold leading-tight"
             title={currentTrack.title}
           >
             {currentTrack.title}
           </p>
           <p
-            className="mt-1 truncate text-[13px] text-neutral-400 leading-tight"
+            className="mt-1 truncate text-[13px] text-(--player-muted) leading-tight"
             title={currentTrack.artist}
           >
             {currentTrack.artist}
@@ -381,9 +381,9 @@ export function FloatingMiniPlayer() {
             href={spotifyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded text-[12px] leading-tight text-neutral-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded text-[12px] leading-tight text-(--player-text) opacity-85 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--player-text)"
           >
-            <SpotifyLogo className="h-4 w-4 shrink-0 text-white" />
+            <SpotifyLogo className="h-4 w-4 shrink-0" />
             <span className="truncate underline-offset-2 hover:underline">
               {text('Abrir no Spotify', 'Open in Spotify')}
             </span>
@@ -392,19 +392,19 @@ export function FloatingMiniPlayer() {
 
         {/* Controls: Play/Pause circle + Next button */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Circular Play / Pause — solid white circle with black icon */}
+          {/* Circular Play / Pause — solid circle in the text color */}
           <button
             type="button"
             onClick={togglePlay}
             aria-label={playLabel}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black shadow-md transition-all hover:bg-neutral-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-(--player-text) text-(--player-bg) shadow-md transition-all hover:opacity-85 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--player-text) cursor-pointer"
           >
             {isBuffering ? (
               <LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden="true" />
             ) : isPlaying ? (
-              <Pause size={18} className="fill-black text-black" />
+              <Pause size={18} className="fill-current" />
             ) : (
-              <Play size={18} className="ml-0.5 fill-black text-black" />
+              <Play size={18} className="ml-0.5 fill-current" />
             )}
           </button>
 
@@ -415,7 +415,7 @@ export function FloatingMiniPlayer() {
             rel="noopener noreferrer"
             aria-label="Abrir faixa completa no Spotify"
             title="Abrir no Spotify"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-(--player-muted) transition-colors hover:text-(--player-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--player-text) cursor-pointer"
           >
             <SkipForward size={20} className="fill-current text-current" />
           </a>

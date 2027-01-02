@@ -67,7 +67,7 @@ export function MusicSeekBar({ className = '' }: MusicSeekBarProps) {
 
   return (
     <div
-      className={`flex items-center gap-2 text-[11px] tabular-nums text-neutral-400 ${className}`}
+      className={`flex items-center gap-2 text-[11px] tabular-nums text-(--player-muted) ${className}`}
       data-testid="music-seek-bar"
     >
       <span className="w-9 shrink-0 text-right">{formatTrackTime(shown)}</span>
