@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import { LanguageTag, getLanguageColor } from './LanguageTag';
 
 interface DuelUser {
@@ -27,6 +28,7 @@ interface DuelCardProps {
 }
 
 export function DuelCard({ duel }: DuelCardProps) {
+  const { text } = useLocalizedText();
   const totalVotes = duel.solutions.reduce((s, sol) => s + sol.vote_count, 0);
 
   const challengerVotes = duel.solutions[0]?.vote_count ?? 0;
@@ -37,109 +39,51 @@ export function DuelCard({ duel }: DuelCardProps) {
 
   const langColor = getLanguageColor(duel.language);
 
-  const statusLabel: Record<Duel['status'], string> = {
-    PENDING: 'Aguardando oponente',
-    ACTIVE: 'Em andamento',
-    VOTING: 'Em votação',
-    FINISHED: 'Finalizado',
+  const statusLabel = {
+    PENDING: text('Aguardando oponente', 'Waiting for an opponent'),
+    ACTIVE: text('Em andamento', 'In progress'),
+    VOTING: text('Em votação', 'Voting open'),
+    FINISHED: text('Finalizado', 'Finished'),
   };
-
-  const statusColor: Record<Duel['status'], string> = {
-    PENDING: 'text-dd-amber',
-    ACTIVE: 'text-dd-blue',
-    VOTING: 'text-blue-400',
-    FINISHED: 'text-dd-green',
-  };
-
   return (
-    <article className="bg-dd-card border border-blue-500/30 rounded-xl p-5">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <span className="text-dd-muted text-xs font-semibold uppercase tracking-wider">
-            Duelo de Código
-          </span>
-          <span className="text-dd-muted text-xs">·</span>
-          <LanguageTag language={duel.language} size="sm" />
-        </div>
-        <span className={`text-xs font-medium ${statusColor[duel.status]}`}>
-          {statusLabel[duel.status]}
-        </span>
+    <article
+      className="min-w-0 rounded-[28px] bg-dd-surface p-5 text-dd-text"
+      aria-label={text('Duelo de código', 'Code duel')}
+    >
+      <h3 className="text-xl font-extrabold tracking-[-.03em] [overflow-wrap:anywhere]">
+        {duel.problem_title}
+      </h3>
+      <div className="mb-6 mt-2 flex flex-wrap items-center gap-3 text-[13px] font-medium">
+        <LanguageTag language={duel.language} flat className="text-[13px]" />
+        {statusLabel[duel.status]}
       </div>
-
-      {/* Title */}
-      <h3 className="text-dd-text font-semibold text-base mb-4">{duel.problem_title}</h3>
-
-      {/* Competitors */}
-      <div className="space-y-3">
-        {/* Challenger */}
-        <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-[10px] font-semibold shrink-0">
-            {duel.challenger.username.slice(0, 2).toUpperCase()}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-dd-text text-sm font-medium truncate">
-                {duel.challenger.username}
-              </span>
-              <span className="text-dd-muted text-xs">
-                {challengerVotes} {challengerVotes === 1 ? 'voto' : 'votos'} ({challengerPercent}%)
+      {(
+        [
+          [duel.challenger, challengerVotes, challengerPercent, langColor],
+          [duel.opponent, opponentVotes, opponentPercent, '#f5a623'],
+        ] as const
+      ).map(([person, votes, percent, color], index) =>
+        person ? (
+          <div className="mt-4" key={index}>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <strong className="text-[15px] [overflow-wrap:anywhere]">{person.username}</strong>
+              <span className="text-[13px] tabular-nums">
+                {votes} {votes === 1 ? text('voto', 'vote') : text('votos', 'votes')} ({percent}%)
               </span>
             </div>
-            <div className="w-full h-2 bg-dd-bg rounded-full overflow-hidden">
+            <div className="h-2 overflow-hidden rounded-full bg-dd-bg">
               <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${challengerPercent}%`,
-                  backgroundColor: langColor,
-                }}
+                className="h-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200"
+                style={{ transform: 'scaleX(' + percent / 100 + ')', backgroundColor: color }}
               />
             </div>
           </div>
-        </div>
-
-        {/* VS divider */}
-        <div className="flex items-center gap-2">
-          <div className="flex-1 border-t border-dd-border" />
-          <span className="text-dd-muted text-xs font-bold">VS</span>
-          <div className="flex-1 border-t border-dd-border" />
-        </div>
-
-        {/* Opponent */}
-        {duel.opponent ? (
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-full bg-dd-amber/20 text-dd-amber flex items-center justify-center text-[10px] font-semibold shrink-0">
-              {duel.opponent.username.slice(0, 2).toUpperCase()}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-dd-text text-sm font-medium truncate">
-                  {duel.opponent.username}
-                </span>
-                <span className="text-dd-muted text-xs">
-                  {opponentVotes} {opponentVotes === 1 ? 'voto' : 'votos'} ({opponentPercent}%)
-                </span>
-              </div>
-              <div className="w-full h-2 bg-dd-bg rounded-full overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${opponentPercent}%`,
-                    backgroundColor: '#f5a623',
-                  }}
-                />
-              </div>
-            </div>
-          </div>
         ) : (
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-full border border-dashed border-dd-border flex items-center justify-center shrink-0">
-              <span className="text-dd-muted text-lg leading-none">?</span>
-            </div>
-            <span className="text-dd-muted text-sm italic">Aguardando oponente...</span>
-          </div>
-        )}
-      </div>
+          <p key={index} className="mt-4 text-[15px] text-dd-muted">
+            {statusLabel.PENDING}
+          </p>
+        )
+      )}
     </article>
   );
 }

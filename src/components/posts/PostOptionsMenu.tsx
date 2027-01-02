@@ -19,6 +19,7 @@ import { BlockUserButton } from '@/components/BlockUserButton';
 import { MarkdownEditor, type NotionEditorRef } from '@/components/MarkdownEditor';
 import { CharCounter } from '@/components/motion/CharCounter';
 import { ComposeModal } from '@/components/motion/ComposeModal';
+import { PlatformButton } from '@/components/PlatformButton';
 import { PostActionDialog } from '@/components/posts/PostActionDialog';
 import { ReportPostDialog } from '@/components/posts/ReportPostDialog';
 import {
@@ -372,29 +373,29 @@ export function PostOptionsMenu({
             </p>
           )}
           <div className="mt-6 flex flex-col gap-3">
-            <button
-              type="button"
+            <PlatformButton
+              variant="danger"
               onClick={(event) => {
                 event.stopPropagation();
                 void handleDelete();
               }}
               disabled={busy}
-              className="dd-touch min-h-11 w-full cursor-pointer rounded-full bg-[#f4212e] px-6 text-[15px] font-bold text-white transition-colors hover:bg-[#dc1e29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4212e] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full"
             >
               {busy ? text('Deletando...', 'Deleting...') : text('Deletar', 'Delete')}
-            </button>
-            <button
-              type="button"
+            </PlatformButton>
+            <PlatformButton
+              variant="neutral"
               data-dialog-initial-focus
               disabled={busy}
               onClick={(event) => {
                 event.stopPropagation();
                 setDialog(null);
               }}
-              className="dd-touch min-h-11 w-full cursor-pointer rounded-full border border-dd-border px-6 text-[15px] font-bold text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-accent disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full"
             >
               {text('Cancelar', 'Cancel')}
-            </button>
+            </PlatformButton>
           </div>
         </PostActionDialog>
       )}
@@ -443,7 +444,7 @@ export function PostOptionsMenu({
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1d9bf0] text-white"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-dd-accent text-[#07142e]"
                   >
                     <Icon className="h-5 w-5" />
                   </span>
@@ -452,7 +453,7 @@ export function PostOptionsMenu({
                   </span>
                   {selected && (
                     <Check
-                      className="h-5 w-5 shrink-0 text-[#1d9bf0]"
+                      className="h-5 w-5 shrink-0 text-dd-accent"
                       strokeWidth={3}
                       aria-hidden="true"
                     />

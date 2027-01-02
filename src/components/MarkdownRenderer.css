@@ -148,3 +148,11 @@
 .dd-markdown .task-list-item input {
   margin-right: 0.5rem;
 }
+
+/* The same reading measure in posts, replies and their ancestors. */
+.social-copy .dd-markdown,
+.social-copy .dd-markdown :is(p, li) {
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}

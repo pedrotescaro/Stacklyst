@@ -14,18 +14,9 @@ import { QuizWidget } from '@/components/QuizWidget';
 import { AnswerThread, countAnswers, removeAnswerFromTree } from '@/components/AnswerThread';
 import type { AnswerNode } from '@/components/answer-types';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
-import {
-  Sparkles,
-  MessageCircle,
-  ArrowLeft,
-  Flag,
-  Check,
-  Zap,
-  Pin,
-  Share2,
-  MoreHorizontal,
-} from 'lucide-react';
+import { MessageCircle, ArrowLeft, Flag, Check, Pin, Share2, MoreHorizontal } from 'lucide-react';
 import { PostActionsBar, postActionClassName, InteractionCount } from '@/components/PostActionsBar';
+import { platformButtonClass } from '@/components/PlatformButton';
 import { RepostMenu } from '@/components/motion/RepostMenu';
 import { BookmarkButton } from '@/components/motion/BookmarkButton';
 import { LikeButton } from '@/components/motion/LikeButton';
@@ -35,6 +26,7 @@ import {
   REPLY_CREATED_EVENT,
   type ReplyCreatedDetail,
 } from '@/components/composer/ReplyComposerDialog';
+import { createSnippetMarkdown } from '@/components/posts/snippet';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { PostAttachments } from '@/components/posts/PostAttachments';
 import { ReportPostDialog } from '@/components/posts/ReportPostDialog';
@@ -156,13 +148,19 @@ function computeVoteTransition(currentVote: 'up' | 'down' | null, type: 'up' | '
   return { newValue, diff, newUserVote };
 }
 
-function confirmDownvoteJustification(): boolean {
+function confirmDownvoteJustification(text: ReturnType<typeof useLocalizedText>['text']): boolean {
   const justification = prompt(
-    'No Stacklyst, o downvote exige uma justificativa construtiva. Escreva seu motivo para o autor melhorar:'
+    text(
+      'No Stacklyst, o downvote exige uma justificativa construtiva. Escreva seu motivo para o autor melhorar:',
+      'Downvoting requires constructive feedback. What could the author improve?'
+    )
   );
   if (!justification || justification.trim().length <= 3) {
     alert(
-      'O downvote foi cancelado. É necessária uma justificativa construtiva de pelo menos 4 caracteres.'
+      text(
+        'O downvote foi cancelado. É necessária uma justificativa construtiva de pelo menos 4 caracteres.',
+        'Downvote canceled. Please give at least four characters of constructive feedback.'
+      )
     );
     return false;
   }
@@ -206,7 +204,7 @@ export function PostDetailContent({
   focusedAnswerId,
 }: PostDetailContentProps) {
   const router = useRouter();
-  const { text } = useLocalizedText();
+  const { text, locale } = useLocalizedText();
   const [post, setPost] = useState<any>(initialPost);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -282,7 +280,11 @@ export function PostDetailContent({
       setPost((prev: any) => ({ ...prev, is_pinned: savedPinned }));
     } catch (err) {
       setPost((prev: any) => ({ ...prev, is_pinned: previousPinned }));
-      setPinError(err instanceof Error ? err.message : 'Não foi possível fixar este post.');
+      setPinError(
+        err instanceof Error
+          ? err.message
+          : text('Não foi possível fixar este post.', 'Could not pin this post.')
+      );
     } finally {
       pinLock.current = false;
       setPinPending(false);
@@ -345,7 +347,9 @@ export function PostDetailContent({
       setIsSaved(await writePostBookmark(post.id, nextSaved));
     } catch (err) {
       setIsSaved(!nextSaved);
-      setBookmarkError(err instanceof Error ? err.message : 'Não foi possível salvar.');
+      setBookmarkError(
+        err instanceof Error ? err.message : text('Não foi possível salvar.', 'Could not save.')
+      );
     } finally {
       bookmarkLock.current = false;
       setBookmarkPending(false);
@@ -384,7 +388,7 @@ export function PostDetailContent({
   };
 
   const handleQuotePost = () => {
-    alert('Citação mockada no detalhe do post!');
+    alert(text('A opção de citar ainda não está disponível.', 'Quoting is not available yet.'));
   };
 
   const postUserVote: 'up' | 'down' | null =
@@ -397,7 +401,7 @@ export function PostDetailContent({
     const currentVote = postUserVote;
     const currentCount = postVotesCount;
     const { newValue, diff, newUserVote } = computeVoteTransition(currentVote, type);
-    if (newValue === -1 && !confirmDownvoteJustification()) return;
+    if (newValue === -1 && !confirmDownvoteJustification(text)) return;
 
     setPost((prev: any) => ({
       ...prev,
@@ -435,7 +439,7 @@ export function PostDetailContent({
     const currentVote = readAnswerVote(targetAnswer);
     const currentCount = targetAnswer.upvotes ?? 0;
     const { newValue, diff, newUserVote } = computeVoteTransition(currentVote, type);
-    if (newValue === -1 && !confirmDownvoteJustification()) return;
+    if (newValue === -1 && !confirmDownvoteJustification(text)) return;
 
     const patchAnswerVote = (votesCount: number, vote: 'up' | 'down' | null) => {
       setPost((prev: any) => ({
@@ -530,57 +534,6 @@ export function PostDetailContent({
     }
   };
 
-  // Simulated syntax highlighter for code snippets
-  const highlightCode = (code: string) => {
-    if (!code) return null;
-    const lines = code.split('\n');
-    return (
-      <pre className="font-mono text-[11px] leading-relaxed text-dd-text">
-        <code>
-          {lines.map((line, idx) => {
-            let html = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-            // Highlight keywords
-            const keywords =
-              /\b(const|let|var|function|return|fn|impl|pub|use|import|from|def|class|async|await|struct|enum|if|else|for|while|match)\b/g;
-            html = html.replace(keywords, '<span class="text-blue-400 font-semibold">$1</span>');
-
-            // Highlight types
-            const types =
-              /\b(string|number|boolean|any|void|User|Post|Language|int|float|str|char)\b/g;
-            html = html.replace(types, '<span class="text-cyan-400 font-medium">$1</span>');
-
-            // Highlight comments
-            if (html.includes('//')) {
-              const parts = html.split('//');
-              html =
-                parts[0] +
-                '<span class="text-dd-muted italic">//' +
-                parts.slice(1).join('//') +
-                '</span>';
-            } else if (html.startsWith('#') || html.includes(' #')) {
-              const parts = html.split('#');
-              html =
-                parts[0] +
-                '<span class="text-dd-muted italic">#' +
-                parts.slice(1).join('#') +
-                '</span>';
-            }
-
-            return (
-              <div key={idx} className="table-row">
-                <span className="table-cell text-right pr-4 select-none opacity-20 text-[9px] w-6">
-                  {idx + 1}
-                </span>
-                <span className="table-cell" dangerouslySetInnerHTML={{ __html: html }} />
-              </div>
-            );
-          })}
-        </code>
-      </pre>
-    );
-  };
-
   const presentedFocal = unwrapFocalContent(post, focusedAnswer);
   const focalAuthor = focusedAnswer ? focusedAnswer.author : post.author;
   const focalCreatedAt = focusedAnswer ? focusedAnswer.created_at : post.created_at;
@@ -591,16 +544,16 @@ export function PostDetailContent({
     : `/post/${post.id}`;
 
   return (
-    <div className="dd-platform-shell dd-platform-shell--fullscreen selection:bg-blue-500/35 selection:text-white">
+    <div className="dd-platform-shell dd-platform-shell--fullscreen selection:bg-dd-accent/35 selection:text-dd-text">
       {/* XP Toast */}
       {toastXp && (
-        <div className="fixed top-20 right-6 z-50 animate-slide-in-right rounded-xl border border-emerald-500/30 bg-dd-surface/90 backdrop-blur-xl p-4 shadow-2xl flex items-center gap-3">
+        <div className="fixed top-20 right-6 z-50  rounded-xl border border-emerald-500/30 bg-dd-surface/90  p-4  flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-extrabold text-base ring-1 ring-emerald-500/30">
             +{toastXp.amount}
           </div>
           <div>
-            <p className="font-bold text-sm text-dd-text">XP Concedido!</p>
-            <p className="text-xs text-dd-muted">
+            <p className="font-bold text-sm text-dd-text">{text('XP Concedido!', 'XP Awarded!')}</p>
+            <p className="text-[13px] text-dd-muted">
               {toastXp.language
                 ? text(
                     `Você progrediu na trilha de ${toastXp.language}`,
@@ -620,7 +573,7 @@ export function PostDetailContent({
           className="dd-platform-main flex min-h-screen w-full min-w-0 max-w-[720px] xl:max-w-[820px] 2xl:max-w-[920px] flex-grow flex-col border-dd-border/60 bg-dd-bg pb-24 md:border-x md:pb-8"
         >
           {/* Header (Twitter style: Back arrow + Title) */}
-          <div className="sticky top-0 z-30 bg-dd-bg/95 backdrop-blur-md border-b border-dd-border/60 px-4 py-3 flex items-center gap-4">
+          <div className="sticky top-0 z-30 bg-dd-bg  border-b border-dd-border/60 px-4 py-3 flex items-center gap-4">
             <button
               type="button"
               onClick={() => {
@@ -630,14 +583,14 @@ export function PostDetailContent({
                 }
                 router.back();
               }}
-              className="flex items-center text-dd-muted hover:text-dd-text transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-dd-muted hover:text-dd-text transition-colors cursor-pointer"
               style={{ background: 'transparent', border: 'none', padding: '4px' }}
-              title="Voltar"
+              title={text('Voltar', 'Back')}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="text-dd-text text-base font-extrabold tracking-tight">Post</h1>
+              <h1 className="text-dd-text text-2xl font-extrabold tracking-[-0.03em]">Post</h1>
             </div>
           </div>
 
@@ -675,11 +628,13 @@ export function PostDetailContent({
             data-testid={focusedAnswer ? 'focal-reply-article' : 'focal-post-article'}
             className={cn(
               'bg-transparent border-b border-dd-border/50 scroll-mt-14 space-y-6',
-              focusedAnswer ? 'px-4 sm:px-6 pt-2 pb-4 sm:pb-6' : 'p-4 sm:p-6'
+              focusedAnswer
+                ? 'social-copy px-4 sm:px-6 pt-2 pb-4 sm:pb-6'
+                : 'social-copy p-4 sm:p-6'
             )}
           >
             {!focusedAnswer && post.is_pinned && (
-              <div className="-mb-3 flex items-center gap-1.5 text-[11px] font-semibold text-dd-accent">
+              <div className="-mb-3 flex items-center gap-1.5 text-[13px] font-semibold text-dd-accent">
                 <Pin className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{text('Fixado no perfil', 'Pinned to profile')}</span>
               </div>
@@ -702,9 +657,9 @@ export function PostDetailContent({
                   <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                     <Link
                       href={`/profile/${focalAuthor.username}`}
-                      className="hover:underline truncate group/author min-w-0"
+                      className="hover:underline [overflow-wrap:anywhere] group/author min-w-0"
                     >
-                      <span className="text-xs sm:text-sm font-bold text-dd-text truncate min-w-0 group-hover/author:underline">
+                      <span className="text-base font-bold text-dd-text [overflow-wrap:anywhere] min-w-0 group-hover/author:underline">
                         <ProfileName config={focalAuthor.avatar_config}>
                           {getAuthorDisplayName(focalAuthor)}
                         </ProfileName>
@@ -724,10 +679,10 @@ export function PostDetailContent({
                   </div>
 
                   {/* Bottom row: @username */}
-                  <div className="mt-0.5 text-[11px] text-dd-muted font-medium">
+                  <div className="mt-0.5 text-[13px] text-dd-muted font-medium">
                     <Link
                       href={`/profile/${focalAuthor.username}`}
-                      className="hover:underline truncate"
+                      className="hover:underline [overflow-wrap:anywhere]"
                     >
                       @{focalAuthor.username.toLowerCase()}
                     </Link>
@@ -741,10 +696,10 @@ export function PostDetailContent({
                     <button
                       type="button"
                       onClick={() => handleAcceptAnswer(focusedAnswer.id)}
-                      className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20 cursor-pointer"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[13px] font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20 cursor-pointer"
                     >
                       <Check className="h-3 w-3" />
-                      <span>Aceitar</span>
+                      <span>{text('Aceitar', 'Accept')}</span>
                     </button>
                   )}
                   {isFocusedOwnAnswer && (
@@ -775,23 +730,23 @@ export function PostDetailContent({
               )}
             </div>
             {pinError && (
-              <p role="alert" className="text-xs text-red-400">
+              <p role="alert" className="text-[13px] text-red-400">
                 {pinError}
               </p>
             )}
 
             {focusedAnswer && parentUsername && (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-dd-muted">
+              <div className="flex flex-wrap items-center gap-2 text-[13px] text-dd-muted">
                 <span>
-                  Respondendo a{' '}
+                  {text('Respondendo a', 'Replying to')}{' '}
                   <Link href={parentHref} className="text-dd-accent hover:underline">
                     @{parentUsername.toLowerCase()}
                   </Link>
                 </span>
                 {focusedAnswer.is_accepted && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[13px] font-bold text-emerald-400">
                     <Check className="h-3 w-3" />
-                    Resposta aceita
+                    {text('Resposta aceita', 'Accepted answer')}
                   </span>
                 )}
               </div>
@@ -828,24 +783,27 @@ export function PostDetailContent({
                 />
 
                 {presentedFocal.codeSnippet && !presentedFocal.content.includes('```') && (
-                  <div className="rounded-lg border border-dd-border bg-dd-bg p-4 overflow-x-auto shadow-inner">
-                    {highlightCode(presentedFocal.codeSnippet)}
-                  </div>
+                  <MarkdownRenderer
+                    content={createSnippetMarkdown(
+                      presentedFocal.codeSnippet,
+                      focusedAnswer ? null : post.language
+                    )}
+                  />
                 )}
               </SensitiveContentGate>
             )}
 
             {/* Metadata Row: Time, Date, Views (Twitter style) */}
-            <div className="text-[11px] text-dd-muted font-medium pt-3 border-t border-dd-border/30 flex flex-wrap items-center gap-1.5 select-none">
+            <div className="text-[13px] text-dd-muted font-medium pt-3 border-t border-dd-border/30 flex flex-wrap items-center gap-1.5 select-none">
               <span>
-                {new Date(focalCreatedAt).toLocaleTimeString('pt-BR', {
+                {new Date(focalCreatedAt).toLocaleTimeString(locale, {
                   hour: '2-digit',
                   minute: '2-digit',
                 })}
               </span>
               <span>·</span>
               <span>
-                {new Date(focalCreatedAt).toLocaleDateString('pt-BR', {
+                {new Date(focalCreatedAt).toLocaleDateString(locale, {
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric',
@@ -862,17 +820,17 @@ export function PostDetailContent({
                   <span>·</span>
                   <span className="text-dd-text font-bold">
                     {focalViewCount >= 1000
-                      ? `${(focalViewCount / 1000).toFixed(0)} mil`
+                      ? `${(focalViewCount / 1000).toFixed(0)}${text(' mil', 'k')}`
                       : focalViewCount}
                   </span>
-                  <span>Visualizações</span>
+                  <span>{text('Visualizações', 'Views')}</span>
                 </>
               )}
             </div>
 
             {/* Post bottom actions section: the divider bleeds to the column borders. */}
             <div
-              className="-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2.5 mt-2 border-t border-dd-border/50 text-xs select-none text-dd-muted"
+              className="-mx-4 sm:-mx-6 px-4 sm:px-6 pt-2.5 mt-2 border-t border-dd-border/50 text-[13px] select-none text-dd-muted"
               onClick={(e) => {
                 e.stopPropagation();
                 e.preventDefault();
@@ -882,8 +840,11 @@ export function PostDetailContent({
                 <button
                   type="button"
                   className={postActionClassName}
-                  title="Responder"
-                  aria-label={`Responder (${focalReplyCount} respostas)`}
+                  title={text('Responder', 'Reply')}
+                  aria-label={text(
+                    `Responder (${focalReplyCount} respostas)`,
+                    'Reply (' + focalReplyCount + ' replies)'
+                  )}
                   onClick={() => {
                     const replyTarget = focusedAnswer
                       ? {
@@ -917,7 +878,11 @@ export function PostDetailContent({
                   count={focalVotesCount}
                   isActive={focalUserVote === 'up'}
                   onToggle={() => handleFocalVote('up')}
-                  title={focusedAnswer ? 'Curtir resposta' : 'Curtir post'}
+                  title={
+                    focusedAnswer
+                      ? text('Curtir resposta', 'Like reply')
+                      : text('Curtir post', 'Like post')
+                  }
                 />
 
                 {/* 4. BookmarkButton */}
@@ -932,7 +897,7 @@ export function PostDetailContent({
                   disabled={focusedAnswer ? focusedBookmark.bookmarkPending : bookmarkPending}
                 />
                 {(focusedAnswer ? focusedBookmark.bookmarkError : bookmarkError) && (
-                  <span role="alert" className="text-xs text-red-400">
+                  <span role="alert" className="text-[13px] text-red-400">
                     {focusedAnswer ? focusedBookmark.bookmarkError : bookmarkError}
                   </span>
                 )}
@@ -952,7 +917,8 @@ export function PostDetailContent({
                         try {
                           await navigator.share({
                             title: focusedAnswer
-                              ? `Resposta de @${focusedAnswer.author.username}`
+                              ? text('Resposta de @', 'Reply from @') +
+                                focusedAnswer.author.username
                               : post.title || 'Stacklyst Post',
                             text: presentedFocal.content.substring(0, 100),
                             url,
@@ -970,8 +936,12 @@ export function PostDetailContent({
                         console.error('Failed to copy share link:', err);
                       }
                     }}
-                    className={`${postActionClassName} hover:bg-blue-500/10 hover:text-blue-400`}
-                    title={focusedAnswer ? 'Compartilhar resposta' : 'Compartilhar post'}
+                    className={`${postActionClassName} hover:bg-dd-accent/10 hover:text-dd-accent`}
+                    title={
+                      focusedAnswer
+                        ? text('Compartilhar resposta', 'Share reply')
+                        : text('Compartilhar post', 'Share post')
+                    }
                   >
                     {shareCopied ? (
                       <Check className="w-[18px] h-[18px] text-emerald-400" />
@@ -980,8 +950,8 @@ export function PostDetailContent({
                     )}
                   </button>
                   {shareCopied && (
-                    <div className="absolute bottom-full right-0 mb-2 whitespace-nowrap bg-dd-surface border border-dd-border text-dd-text text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-xl animate-slide-up z-50">
-                      Link copiado!
+                    <div className="absolute bottom-full right-0 mb-2 whitespace-nowrap bg-dd-surface border border-dd-border text-dd-text text-[13px] font-bold px-2.5 py-1 rounded-lg z-50">
+                      {text('Link copiado!', 'Link copied!')}
                     </div>
                   )}
                 </div>
@@ -996,7 +966,7 @@ export function PostDetailContent({
                         e.preventDefault();
                         setMenuOpen(!menuOpen);
                       }}
-                      className={`${postActionClassName} hover:bg-blue-500/10 hover:text-blue-400`}
+                      className={`${postActionClassName} hover:bg-dd-accent/10 hover:text-dd-accent`}
                       ref={menuButtonRef}
                       aria-expanded={menuOpen}
                       title={text('Mais opções', 'More options')}
@@ -1006,7 +976,7 @@ export function PostDetailContent({
 
                     {menuOpen && (
                       <div
-                        className="absolute right-0 bottom-full mb-1.5 w-48 rounded-2xl border border-dd-border/80 bg-dd-surface p-1.5 shadow-2xl z-40 animate-slide-up"
+                        className="absolute right-0 bottom-full mb-1.5 w-48 rounded-2xl border border-dd-border/80 bg-dd-surface p-1.5  z-40 animate-slide-up"
                         onClick={(e) => {
                           e.stopPropagation();
                           e.preventDefault();
@@ -1019,7 +989,7 @@ export function PostDetailContent({
                             setReportModalOpen(true);
                             setMenuOpen(false);
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-dd-text hover:bg-dd-bg transition-colors cursor-pointer text-left"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-semibold text-dd-text hover:bg-dd-bg transition-colors cursor-pointer text-left"
                         >
                           <Flag className="w-4 h-4 text-dd-muted" />
                           <span>{text('Denunciar', 'Report')}</span>
@@ -1042,81 +1012,32 @@ export function PostDetailContent({
               );
               return (
                 <div className="px-4 sm:px-6 py-4 border-b border-dd-border/50 flex flex-col gap-4">
-                  {/* Duolingo style quiz card */}
                   <div
                     onClick={() => setShowQuiz(!showQuiz)}
-                    className={cn(
-                      'p-4 rounded-2xl border-2 border-b-4 transition-all duration-200 group/quiz cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4',
-                      hasCompleted
-                        ? 'border-emerald-500/40 bg-emerald-950/20 hover:border-emerald-400 hover:bg-emerald-950/30'
-                        : 'border-blue-500/40 bg-blue-950/20 hover:border-blue-400 hover:bg-blue-950/30'
-                    )}
+                    className="flex flex-wrap cursor-pointer items-center justify-between gap-3"
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div
-                        className={cn(
-                          'w-12 h-12 rounded-2xl border-2 border-b-4 flex items-center justify-center shrink-0 shadow-md group-hover/quiz:scale-105 transition-transform duration-200',
-                          hasCompleted
-                            ? 'border-emerald-600 bg-emerald-500 text-white'
-                            : 'border-blue-600 bg-blue-500 text-white'
-                        )}
-                      >
-                        {hasCompleted ? (
-                          <Check className="w-6 h-6 stroke-[3]" />
-                        ) : (
-                          <Sparkles className="w-6 h-6 fill-white stroke-[2.5]" />
-                        )}
-                      </div>
-                      <div className="text-left min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            className={cn(
-                              'text-[10px] font-black uppercase tracking-widest',
-                              hasCompleted ? 'text-emerald-400' : 'text-blue-400'
-                            )}
-                          >
-                            {hasCompleted ? 'Desafio Concluído' : 'Quiz de Aprendizado'}
-                          </span>
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl text-[11px] font-black border-2 border-b-[3px] border-amber-500/40 bg-amber-500/15 text-amber-300">
-                            <Zap className="w-3.5 h-3.5 fill-amber-300 stroke-none" />
-                            +15 XP
-                          </span>
-                        </div>
-                        <h4 className="text-sm font-black text-white tracking-tight mt-0.5">
-                          {hasCompleted
-                            ? 'Você já completou este desafio!'
-                            : 'Coloque seus conhecimentos em prática e ganhe XP!'}
-                        </h4>
-                      </div>
-                    </div>
-
+                    <p className="text-base font-bold text-dd-text">
+                      {hasCompleted
+                        ? text('Desafio concluído', 'Challenge completed')
+                        : text('Quiz de aprendizado', 'Learning quiz')}{' '}
+                      · +15 XP
+                    </p>
                     <button
                       type="button"
-                      className={cn(
-                        'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider text-white transition-all duration-150 shrink-0 self-start sm:self-auto cursor-pointer border-b-[4px] active:border-b-0 active:translate-y-[4px]',
-                        hasCompleted
-                          ? 'border-emerald-700 bg-emerald-500 hover:bg-emerald-400 shadow-md shadow-emerald-500/20'
-                          : 'border-blue-700 bg-blue-500 hover:bg-blue-400 shadow-md shadow-blue-500/20'
+                      aria-expanded={showQuiz}
+                      className={platformButtonClass(
+                        showQuiz || hasCompleted ? 'neutral' : 'primary'
                       )}
                     >
-                      {showQuiz ? (
-                        <span>Ocultar Quiz</span>
-                      ) : hasCompleted ? (
-                        <>
-                          <Check className="w-4 h-4 stroke-[3]" />
-                          <span>Ver Resultados</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-4 h-4 fill-white" />
-                          <span>Resolver Quiz</span>
-                        </>
-                      )}
+                      {showQuiz
+                        ? text('Ocultar Quiz', 'Hide quiz')
+                        : hasCompleted
+                          ? text('Ver Resultados', 'View results')
+                          : text('Resolver Quiz', 'Take quiz')}
                     </button>
                   </div>
-
                   {showQuiz && (
-                    <div className="rounded-2xl border-2 border-b-4 border-dd-border/80 bg-dd-card p-2 sm:p-4 backdrop-blur-sm shadow-lg">
+                    <div>
                       <QuizWidget
                         quiz={post.quizzes[0]}
                         postId={post.id}
@@ -1146,17 +1067,16 @@ export function PostDetailContent({
                     className="w-9 h-9 rounded-full object-cover border border-dd-border shrink-0"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold border border-blue-500/10 shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-dd-accent/20 text-dd-accent flex items-center justify-center text-[13px] font-bold border border-dd-accent/10 shrink-0">
                     {user.username.slice(0, 2).toUpperCase()}
                   </div>
                 )}
-                <span className="text-sm text-dd-muted select-none">Postar sua resposta</span>
+                <span className="text-base text-dd-muted select-none">
+                  {text('Postar sua resposta', 'Post your reply')}
+                </span>
               </div>
-              <button
-                type="button"
-                className="cursor-pointer rounded-full bg-dd-accent px-5 py-2 text-sm font-semibold text-white"
-              >
-                Responder
+              <button type="button" className={platformButtonClass()}>
+                {text('Responder', 'Reply')}
               </button>
             </div>
           ) : (

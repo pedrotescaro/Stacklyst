@@ -10,6 +10,8 @@ import { PostActionsBar, postActionClassName } from '@/components/PostActionsBar
 import { LikeButton } from '@/components/motion/LikeButton';
 import { BookmarkButton } from '@/components/motion/BookmarkButton';
 import { RepostMenu } from '@/components/motion/RepostMenu';
+import { createSnippetMarkdown } from '@/components/posts/snippet';
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { PostAttachments } from '@/components/posts/PostAttachments';
 import { ReplyOwnerMenu } from '@/components/replies/ReplyOwnerMenu';
@@ -78,6 +80,7 @@ export function AnswerCard({
     Boolean(currentUser)
   );
   const [reposted, setReposted] = useState(false);
+  const { text } = useLocalizedText();
   const isOwnAnswer = Boolean(
     currentUser &&
     (answer.author_id && currentUser.id
@@ -110,11 +113,17 @@ export function AnswerCard({
 
     if (newValue === -1) {
       const justification = prompt(
-        'No Stacklyst, o downvote exige uma justificativa construtiva. Escreva seu motivo para o autor melhorar:'
+        text(
+          'No Stacklyst, o downvote exige uma justificativa construtiva. Escreva seu motivo para o autor melhorar:',
+          'Downvoting requires constructive feedback. What could the author improve?'
+        )
       );
       if (!justification || justification.trim().length <= 3) {
         alert(
-          'O downvote foi cancelado. É necessária uma justificativa construtiva de pelo menos 4 caracteres.'
+          text(
+            'O downvote foi cancelado. É necessária uma justificativa construtiva de pelo menos 4 caracteres.',
+            'Downvote canceled. Please give at least four characters of constructive feedback.'
+          )
         );
         return;
       }
@@ -234,7 +243,7 @@ export function AnswerCard({
     <div
       id={`answer-${answer.id}`}
       onClick={handleReplyClick}
-      className={`flex scroll-mt-20 scroll-mb-24 gap-3 md:scroll-mb-6 ${
+      className={`social-copy flex scroll-mt-20 scroll-mb-24 gap-3 md:scroll-mb-6 ${
         replyHref && !editing ? 'cursor-pointer' : ''
       }`}
     >
@@ -265,9 +274,9 @@ export function AnswerCard({
         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
           <Link
             href={`/profile/${answer.author.username}`}
-            className="hover:underline truncate group/author min-w-0"
+            className="hover:underline [overflow-wrap:anywhere] group/author min-w-0"
           >
-            <span className="text-dd-text text-xs sm:text-sm font-bold truncate min-w-0 group-hover/author:underline">
+            <span className="text-dd-text text-base font-bold [overflow-wrap:anywhere] min-w-0 group-hover/author:underline">
               <ProfileName config={answer.author.avatar_config}>
                 {getAuthorDisplayName(answer.author)}
               </ProfileName>
@@ -292,8 +301,11 @@ export function AnswerCard({
         </div>
 
         {/* Row 2: @username · relativeTime */}
-        <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-dd-muted font-medium flex-wrap min-w-0">
-          <Link href={`/profile/${answer.author.username}`} className="hover:underline truncate">
+        <div className="flex items-center gap-1.5 mt-0.5 text-[13px] text-dd-muted font-medium flex-wrap min-w-0">
+          <Link
+            href={`/profile/${answer.author.username}`}
+            className="hover:underline [overflow-wrap:anywhere]"
+          >
             @{answer.author.username.toLowerCase()}
           </Link>
           <span>·</span>
@@ -301,19 +313,19 @@ export function AnswerCard({
             <Link
               href={replyHref}
               onClick={(event) => event.stopPropagation()}
-              className="text-[10px] hover:underline"
+              className="text-[13px] hover:underline"
             >
               {relativeTime}
             </Link>
           ) : (
-            <span className="text-[10px]">{relativeTime}</span>
+            <span className="text-[13px]">{relativeTime}</span>
           )}
         </div>
 
         {replyingTo && (
-          <p className="mt-1 text-[11px] text-dd-muted">
-            Respondendo a{' '}
-            <Link href={`/profile/${replyingTo}`} className="text-blue-400 hover:underline">
+          <p className="mt-1 text-[13px] text-dd-muted">
+            {text('Respondendo a', 'Replying to')}{' '}
+            <Link href={`/profile/${replyingTo}`} className="text-dd-accent hover:underline">
               @{replyingTo}
             </Link>
           </p>
@@ -321,7 +333,7 @@ export function AnswerCard({
 
         {/* Accepted badge */}
         {answer.is_accepted && (
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-dd-green/10 px-2 py-0.5 text-dd-green text-[11px] font-semibold">
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-dd-green/10 px-2 py-0.5 text-dd-green text-[13px] font-semibold">
             <svg
               width="12"
               height="12"
@@ -334,7 +346,7 @@ export function AnswerCard({
             >
               <path d="M20 6L9 17l-5-5" />
             </svg>
-            Resposta aceita
+            {text('Resposta aceita', 'Accepted answer')}
           </div>
         )}
 
@@ -371,15 +383,11 @@ export function AnswerCard({
 
         {/* Legacy code snippet fallback */}
         {answer.code_snippet && !body.includes('```') && (
-          <div className="bg-dd-bg rounded-lg p-3 mt-3 overflow-x-auto">
-            <pre className="text-dd-text text-xs font-mono whitespace-pre">
-              {answer.code_snippet}
-            </pre>
-          </div>
+          <MarkdownRenderer content={createSnippetMarkdown(answer.code_snippet)} />
         )}
 
         {/* Footer */}
-        <div className="mt-2 w-full select-none text-xs">
+        <div className="mt-2 w-full select-none text-[13px]">
           <PostActionsBar>
             {/* 1. Comment bubble */}
             <button
@@ -391,8 +399,8 @@ export function AnswerCard({
               onClick={() => {
                 if (!replyBusy) setShowReplyBox((open) => !open);
               }}
-              className={`${postActionClassName} hover:bg-blue-500/10 hover:text-blue-400`}
-              title="Responder a este comentário"
+              className={`${postActionClassName} hover:bg-dd-accent/10 hover:text-dd-accent`}
+              title={text('Responder a este comentário', 'Reply to this comment')}
             >
               <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
@@ -406,7 +414,14 @@ export function AnswerCard({
                 setReposted(!reposted);
                 setRepostCount((prev) => (reposted ? prev - 1 : prev + 1));
               }}
-              onQuote={() => alert('Citação de resposta mockada!')}
+              onQuote={() =>
+                alert(
+                  text(
+                    'A opção de citar ainda não está disponível.',
+                    'Quoting is not available yet.'
+                  )
+                )
+              }
             />
 
             {/* 3. Heart/Like button */}
@@ -415,7 +430,7 @@ export function AnswerCard({
               count={voteCount}
               isActive={userVote === 'up'}
               onToggle={() => handleVote('up')}
-              title="Curtir resposta"
+              title={text('Curtir resposta', 'Like reply')}
             />
 
             {/* 4. BookmarkButton */}
@@ -427,15 +442,18 @@ export function AnswerCard({
             />
 
             {/* 5. Views */}
-            <span className={`${postActionClassName} pointer-events-none`} title="Visualizações">
+            <span
+              className={`${postActionClassName} pointer-events-none`}
+              title={text('Visualizações', 'Views')}
+            >
               <BarChart2 className="h-4 w-4" aria-hidden="true" />
-              <span className="text-[11px] font-semibold">{Math.abs(voteCount) * 4 + 12}</span>
+              <span className="text-[13px] font-semibold">{Math.abs(voteCount) * 4 + 12}</span>
             </span>
 
             {/* 6. Share button */}
             <ShareLinkButton
               path={replyHref ?? `/post/${targetPostId || ''}#answer-${answer.id}`}
-              label="Compartilhar resposta"
+              label={text('Compartilhar resposta', 'Share reply')}
               shareText={replyExtras.content.slice(0, 100)}
             />
 
@@ -449,7 +467,7 @@ export function AnswerCard({
             )}
           </PostActionsBar>
           {bookmarkError && (
-            <p role="alert" className="mt-1 text-xs text-red-400">
+            <p role="alert" className="mt-1 text-[13px] text-red-400">
               {bookmarkError}
             </p>
           )}
@@ -460,7 +478,7 @@ export function AnswerCard({
               <button
                 onClick={handleAccept}
                 disabled={accepting}
-                className="flex items-center gap-1 text-[10px] font-bold text-dd-green bg-dd-green/10 hover:bg-dd-green/20 px-2.5 py-1.5 rounded-full transition-colors disabled:opacity-50 shrink-0"
+                className="flex min-h-11 items-center gap-1 text-[13px] font-bold text-dd-green bg-dd-green/10 hover:bg-dd-green/20 px-2.5 py-1.5 rounded-full transition-colors disabled:opacity-50 shrink-0"
               >
                 <svg
                   width="12"
@@ -474,7 +492,7 @@ export function AnswerCard({
                 >
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
-                Aceitar
+                {text('Aceitar', 'Accept')}
               </button>
             </div>
           )}

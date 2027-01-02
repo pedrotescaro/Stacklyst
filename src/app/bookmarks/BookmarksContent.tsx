@@ -6,6 +6,10 @@ import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Bookmark, Code2, Image as ImageIcon, Search, X } from 'lucide-react';
 import { PlatformPageShell } from '@/components/PlatformPageShell';
+import { PlatformPageHeader } from '@/components/PlatformPageHeader';
+import { PlatformButton, platformButtonClass } from '@/components/PlatformButton';
+import { Pills } from '@/components/Pills';
+import { EmptyState } from '@/components/motion/EmptyState';
 import { PostCard } from '@/components/PostCard';
 import { ProfileReplyThread } from '@/components/ProfileReplyThread';
 import { parseReplyMedia } from '@/lib/reply-media';
@@ -61,7 +65,7 @@ export function BookmarksContent({
   initialReplies = EMPTY_REPLIES,
 }: BookmarksContentProps) {
   const router = useRouter();
-  const { text } = useLocalizedText();
+  const { text, isEnglish } = useLocalizedText();
   const reduced = useReducedMotion();
   const [posts, setPosts] = useState(initialPosts);
   const [removedIds, setRemovedIds] = useState<Set<string>>(() => new Set());
@@ -162,27 +166,31 @@ export function BookmarksContent({
 
   return (
     <PlatformPageShell user={user} className={styles.surface}>
-      <header className={styles.header}>
-        <div className={styles.toolbar}>
+      <PlatformPageHeader
+        title={text('Itens salvos', 'Bookmarks')}
+        back={
           <button
             type="button"
             className={styles.iconButton}
             aria-label={text('Voltar', 'Back')}
             onClick={() => (window.history.length > 1 ? router.back() : router.push('/feed'))}
           >
-            <ArrowLeft size={21} aria-hidden="true" />
+            <ArrowLeft size={22} aria-hidden="true" />
           </button>
-          <h1>{text('Itens salvos', 'Bookmarks')}</h1>
+        }
+        count={
           <output
             className={styles.count}
             aria-label={`${savedCount} ${savedCount === 1 ? text('item salvo', 'saved item') : text('itens salvos', 'saved items')}`}
           >
-            {savedCount.toLocaleString()}
+            {savedCount.toLocaleString(isEnglish ? 'en-US' : 'pt-BR')}
           </output>
-          <button
+        }
+        actions={
+          <PlatformButton
             ref={searchButton}
-            type="button"
-            className={styles.iconButton}
+            variant="neutral"
+            className={styles.toggle}
             aria-label={
               searchOpen
                 ? text('Fechar busca', 'Close search')
@@ -193,112 +201,92 @@ export function BookmarksContent({
             onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
           >
             {searchOpen ? (
-              <X size={20} aria-hidden="true" />
+              <X size={21} aria-hidden="true" />
             ) : (
-              <Search size={20} aria-hidden="true" />
+              <Search size={21} aria-hidden="true" />
             )}
-          </button>
-        </div>
-        <nav className={styles.tabs} aria-label={text('Filtrar itens salvos', 'Filter bookmarks')}>
-          {filters.map(({ value, label, icon: Icon }) => (
-            <button
-              key={value}
-              ref={value === 'all' ? allFilterButton : undefined}
-              type="button"
-              className={styles.tab}
-              aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
-            >
-              <Icon size={18} aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      <p className={styles.intro}>
-        {text(
-          'Suas publicações favoritas, sempre por perto.',
-          'Your favorite posts, always close at hand.'
-        )}
-      </p>
-      {searchOpen && (
-        <div id="bookmarks-search" className={styles.search}>
-          <Search size={18} aria-hidden="true" />
-          <input
-            ref={searchInput}
-            type="search"
-            aria-label={text('Buscar nos itens salvos', 'Search saved posts')}
-            placeholder={text(
-              'Buscar por conteúdo, pessoa ou música…',
-              'Search content, people or music…'
-            )}
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.preventDefault();
-                closeSearch();
-              }
-            }}
+          </PlatformButton>
+        }
+      >
+        <nav
+          className={styles.filters}
+          aria-label={text('Filtrar itens salvos', 'Filter bookmarks')}
+        >
+          <Pills<Filter>
+            label={text('Filtrar itens salvos', 'Filter bookmarks')}
+            value={filter}
+            onChange={setFilter}
+            options={filters.map(({ value, label, icon: Icon }) => ({
+              id: value,
+              ref: value === 'all' ? allFilterButton : undefined,
+              label: (
+                <span className={styles.option}>
+                  <Icon size={17} aria-hidden="true" />
+                  {label}
+                </span>
+              ),
+            }))}
           />
-          {searchQuery && (
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={text('Limpar busca', 'Clear search')}
-              onClick={() => {
-                setSearchQuery('');
-                searchInput.current?.focus();
+        </nav>
+        {searchOpen && (
+          <div id="bookmarks-search" className={styles.search}>
+            <Search size={18} aria-hidden="true" />
+            <input
+              ref={searchInput}
+              type="search"
+              aria-label={text('Buscar nos itens salvos', 'Search saved posts')}
+              placeholder={text('Conteúdo, pessoa ou música', 'Content, person or music')}
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  closeSearch();
+                }
               }}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      )}
-
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={text('Limpar busca', 'Clear search')}
+                onClick={() => {
+                  setSearchQuery('');
+                  searchInput.current?.focus();
+                }}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
+      </PlatformPageHeader>
       {items.length === 0 ? (
-        <div className={styles.empty} role="status">
-          {filtered ? (
-            <Search size={32} aria-hidden="true" />
-          ) : (
-            <Bookmark size={32} aria-hidden="true" />
-          )}
-          <h2>
-            {filtered
-              ? text('Nenhum item encontrado', 'No bookmarks found')
-              : text('Guarde boas descobertas', 'Keep your discoveries')}
-          </h2>
-          <p>
-            {filtered
-              ? text(
-                  'Tente outra busca ou veja todos os seus itens salvos.',
-                  'Try another search or view all your bookmarks.'
-                )
-              : text(
-                  'Salve uma publicação pelo marcador para encontrá-la aqui depois.',
-                  'Save a post with its bookmark button to find it here whenever you need it.'
-                )}
-          </p>
-          {filtered ? (
-            <button type="button" onClick={resetFilters}>
-              {text('Ver todos os itens', 'View all bookmarks')}
-            </button>
-          ) : (
-            <Link href="/feed">{text('Explorar o feed', 'Explore the feed')}</Link>
-          )}
-        </div>
+        <EmptyState
+          type={filtered ? 'bookmark-search' : 'bookmarks'}
+          action={
+            filtered ? (
+              <PlatformButton onClick={resetFilters}>
+                {text('Ver todos os itens', 'View all bookmarks')}
+              </PlatformButton>
+            ) : (
+              <Link className={platformButtonClass()} href="/feed">
+                {text('Explorar o feed', 'Explore the feed')}
+              </Link>
+            )
+          }
+        />
       ) : (
         <ul className={styles.list} aria-label={text('Publicações salvas', 'Saved posts')}>
-          <AnimatePresence initial={false}>
+          <AnimatePresence initial={false} mode="popLayout">
             {items.map(({ kind, item }) => (
               <motion.li
                 key={`${kind}:${item.id}`}
                 className={styles.item}
                 initial={false}
-                exit={{ opacity: 0 }}
-                transition={{ duration: reduced ? 0 : 0.16 }}
+                layout={reduced ? false : 'position'}
+                exit={{ opacity: 0, pointerEvents: 'none' }}
+                transition={{ duration: reduced ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
               >
                 {kind === 'reply' ? (
                   <ProfileReplyThread reply={item} currentUser={user} />

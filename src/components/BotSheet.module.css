@@ -1,21 +1,10 @@
-.dialog {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  overflow-y: auto;
-  place-items: center;
-  padding: 20px;
-}
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgb(0 0 0 / 0.72);
-}
-.sheet {
-  position: relative;
-  width: 100%;
-  max-width: 420px;
+.sheet.sheet,
+:global(.dark) .sheet.sheet {
+  --dialog-width: 420px;
+  background: transparent;
+  border-radius: 0;
+  max-height: none;
+  overflow: visible;
   text-align: center;
 }
 .bot {
@@ -88,7 +77,9 @@
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .card button {
+  .card button,
+  .card button:active:not(:disabled) {
+    transform: none;
     transition: none;
   }
 }

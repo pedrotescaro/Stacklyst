@@ -32,9 +32,6 @@
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    color 150ms ease,
-    background-color 150ms ease;
 }
 
 .action:hover {
@@ -50,13 +47,13 @@
   flex: 0 0 18px;
 }
 .action:focus-visible {
-  outline: 2px solid #0083fe;
+  outline: 2px solid var(--color-dd-accent);
   outline-offset: -2px;
 }
 .count {
   display: inline-flex;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -79,9 +76,7 @@
   .action {
     gap: 2px;
   }
-  .count {
-    font-size: 11px;
-  }
+
   .full {
     display: none;
   }
@@ -89,10 +84,17 @@
     display: inline;
   }
 }
-@media (max-width: 360px) {
+@media (prefers-reduced-motion: no-preference) {
+  .action {
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .action:enabled:active {
+    transform: scale(0.97);
+  }
   .action > svg {
-    width: 16px;
-    height: 16px;
-    flex-basis: 16px;
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .action:enabled:active > svg {
+    transform: translateY(1px);
   }
 }

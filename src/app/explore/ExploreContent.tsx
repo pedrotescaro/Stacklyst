@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Hash, Search } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { PlatformPageShell } from '@/components/PlatformPageShell';
 import { ExploreSearchField } from '@/components/ExploreSearchField';
 import { PostCard } from '@/components/PostCard';
@@ -13,7 +13,9 @@ import { ProfileFlag } from '@/components/profile/ProfileIdentity';
 import { WhoToFollow } from '@/components/WhoToFollow';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import type { FollowProfileIdentity } from '@/lib/follow-recommendations';
-import { cn } from '@/lib/cn';
+import { Pills } from '@/components/Pills';
+import { PlatformButton } from '@/components/PlatformButton';
+import { StateMessage, ErrorState } from '@/components/motion/EmptyState';
 import { exploreSearchUrl, type ExploreTab } from '@/lib/explore-search';
 import styles from './ExploreContent.module.css';
 
@@ -103,6 +105,7 @@ export function ExploreContent({
       className={styles.surface}
       railProps={{ hideSearch: true, hideWhoToFollow: true }}
     >
+      <h1 className={styles.heading}>{text('Explorar', 'Explore')}</h1>
       <div className={styles.top}>
         <form
           role="search"
@@ -131,36 +134,36 @@ export function ExploreContent({
         </form>
 
         {searching && (
-          <div role="tablist" aria-label={text('Resultados', 'Results')} className={styles.tabs}>
-            {(
-              [
-                ['posts', text('Postagens', 'Posts')],
-                ['people', text('Pessoas', 'People')],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`explore-tab-${id}`}
-                aria-selected={tab === id}
-                aria-controls="explore-results"
-                className={cn(styles.tab, tab === id && styles.tabActive)}
-                onClick={() => setTab(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Pills<ExploreTab>
+            tabs
+            label={text('Resultados', 'Results')}
+            value={tab}
+            onChange={setTab}
+            options={[
+              {
+                id: 'posts',
+                label: text('Postagens', 'Posts'),
+                panelId: 'explore-results',
+                buttonProps: { id: 'explore-tab-posts' },
+              },
+              {
+                id: 'people',
+                label: text('Pessoas', 'People'),
+                panelId: 'explore-results',
+                buttonProps: { id: 'explore-tab-people' },
+              },
+            ]}
+            className={styles.tabs}
+          />
         )}
       </div>
 
       {searching ? (
         <div id="explore-results" role="tabpanel" aria-labelledby={`explore-tab-${tab}`}>
           {resultQuery.length < MIN_QUERY_LENGTH ? (
-            <EmptyMessage
+            <StateMessage
               title={text('Continue digitando', 'Keep typing')}
-              body={text(
+              description={text(
                 `Use pelo menos ${MIN_QUERY_LENGTH} caracteres para pesquisar.`,
                 `Use at least ${MIN_QUERY_LENGTH} characters to search.`
               )}
@@ -178,16 +181,6 @@ export function ExploreContent({
         </div>
       )}
     </PlatformPageShell>
-  );
-}
-
-function EmptyMessage({ title, body }: { title: string; body: string }) {
-  return (
-    <div className={styles.empty} role="status">
-      <Search size={28} aria-hidden="true" />
-      <h2>{title}</h2>
-      <p>{body}</p>
-    </div>
   );
 }
 
@@ -255,9 +248,9 @@ function PostResults({ query, viewerUsername }: { query: string; viewerUsername:
 
   if (!loading && !error && items.length === 0) {
     return (
-      <EmptyMessage
+      <StateMessage
         title={text(`Nada encontrado para “${query}”`, `No results for “${query}”`)}
-        body={text(
+        description={text(
           'Tente outra palavra, uma hashtag ou procure em Pessoas.',
           'Try another word, a hashtag, or look in People.'
         )}
@@ -293,7 +286,7 @@ function PostResults({ query, viewerUsername }: { query: string; viewerUsername:
           label={text('Carregando postagens', 'Loading posts')}
         />
       )}
-      {error && <RetryRow onRetry={retry} />}
+      {error && <RetryRow onRetry={retry} initial={!items.length} />}
       <div ref={sentinel} aria-hidden="true" />
     </>
   );
@@ -324,9 +317,12 @@ function PeopleResults({ query, viewerId }: { query: string; viewerId: string })
 
   if (!loading && !error && items.length === 0) {
     return (
-      <EmptyMessage
+      <StateMessage
         title={text('Ninguém encontrado', 'No one found')}
-        body={text(`Nenhum perfil corresponde a “${query}”.`, `No profiles match “${query}”.`)}
+        description={text(
+          `Nenhum perfil corresponde a “${query}”.`,
+          `No profiles match “${query}”.`
+        )}
       />
     );
   }
@@ -365,6 +361,8 @@ function PeopleResults({ query, viewerId }: { query: string; viewerId: string })
               </Link>
               {person.id !== viewerId && (
                 <FollowButton
+                  appearance="explore"
+                  className={styles.follow}
                   isFollowing={Boolean(person.is_following)}
                   onToggle={() => toggleFollow(person)}
                 />
@@ -383,26 +381,39 @@ function PeopleResults({ query, viewerId }: { query: string; viewerId: string })
             </li>
           ))}
       </ul>
-      {error && <RetryRow onRetry={retry} />}
+      {error && <RetryRow onRetry={retry} initial={!items.length} />}
       <div ref={sentinel} aria-hidden="true" />
     </>
   );
 }
 
-function RetryRow({ onRetry }: { onRetry: () => void }) {
+function RetryRow({ onRetry, initial }: { onRetry: () => void; initial: boolean }) {
   const { text } = useLocalizedText();
+  const title = text('Não foi possível carregar os resultados.', 'Could not load the results.');
+  if (initial) {
+    return (
+      <ErrorState
+        title={title}
+        description={text(
+          'Tente a mesma busca em instantes.',
+          'Try this search again in a moment.'
+        )}
+        onRetry={onRetry}
+      />
+    );
+  }
   return (
     <div className={styles.retryRow} role="alert">
-      <p>{text('Não foi possível carregar os resultados.', 'Could not load the results.')}</p>
-      <button type="button" onClick={onRetry}>
+      <p>{title}</p>
+      <PlatformButton variant="neutral" onClick={onRetry}>
         {text('Tentar novamente', 'Try again')}
-      </button>
+      </PlatformButton>
     </div>
   );
 }
 
 function PopularHashtags({ onSelect }: { onSelect: (tag: string) => void }) {
-  const { text } = useLocalizedText();
+  const { text, locale } = useLocalizedText();
   const [tags, setTags] = useState<PopularHashtag[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -424,17 +435,11 @@ function PopularHashtags({ onSelect }: { onSelect: (tag: string) => void }) {
 
   return (
     <section className={styles.section} aria-labelledby="explore-hashtags-title">
-      <header className={styles.sectionHeader}>
-        <h2 id="explore-hashtags-title">
-          <Hash size={22} aria-hidden="true" />
-          {text('Hashtags populares', 'Popular hashtags')}
-        </h2>
-        <p>{text('Descubra as hashtags em alta', 'Discover trending hashtags')}</p>
-      </header>
+      <h2 id="explore-hashtags-title">{text('Hashtags populares', 'Popular hashtags')}</h2>
       {tags ? (
         <ul className={styles.chips}>
-          {tags.map(({ tag, count }) => (
-            <li key={tag}>
+          {tags.map(({ tag, count }, index) => (
+            <li key={tag} className={index < 4 ? styles.leader : styles.topic}>
               <button
                 type="button"
                 className={styles.chip}
@@ -444,15 +449,24 @@ function PopularHashtags({ onSelect }: { onSelect: (tag: string) => void }) {
                   `#${tag}, ${count} ${count === 1 ? 'post' : 'posts'}`
                 )}
               >
+                {index < 4 && (
+                  <span className={styles.rank} aria-hidden="true">
+                    {index + 1}
+                  </span>
+                )}
                 <span className={styles.chipTag}>#{tag}</span>
-                <span className={styles.chipCount}>{count}</span>
+                <span className={styles.chipCount}>
+                  {count.toLocaleString(locale)}
+                  {index < 4 &&
+                    (count === 1 ? text(' postagem', ' post') : text(' postagens', ' posts'))}
+                </span>
               </button>
             </li>
           ))}
         </ul>
       ) : (
         <div className={styles.chips} aria-hidden="true">
-          {[96, 72, 110, 64, 88, 78].map((width, index) => (
+          {['100%', '100%', '100%', '100%', 96, 72, 110, 88].map((width, index) => (
             <span key={index} className={styles.chipSkeleton} style={{ width }} />
           ))}
         </div>

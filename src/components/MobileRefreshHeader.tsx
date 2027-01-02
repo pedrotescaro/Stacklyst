@@ -20,7 +20,7 @@ export function MobileRefreshHeader({ children }: { children: ReactNode }) {
   return (
     <>
       <header
-        className={`${styles.header} fixed top-0 left-0 right-0 z-[100] grid w-full grid-cols-3 items-center border-b border-dd-border bg-dd-bg/95 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-md`}
+        className={`${styles.header} fixed top-0 left-0 right-0 z-[100] grid w-full grid-cols-3 items-center border-b border-dd-border bg-dd-bg px-3 pt-[max(0.5rem,env(safe-area-inset-top))]`}
         data-pulling={state.progress > 0 && !state.refreshing}
         data-refreshing={state.refreshing}
         style={{ '--header-pull': `${distance}px` } as CSSProperties}

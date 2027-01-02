@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { PlatformDialog } from '@/components/PlatformDialog';
 import { ArrowLeft, Check, ChevronRight, X } from 'lucide-react';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import { chatAudience, type ChatPrivacy, type ChatPrivacyChange } from '@/lib/chat-privacy';
@@ -9,7 +10,6 @@ type AudienceSetting = 'messages' | 'groups';
 
 export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
   const { text } = useLocalizedText();
-  const dialog = useRef<HTMLDialogElement>(null);
   const selectedOption = useRef<HTMLButtonElement>(null);
   const audienceButtons = useRef<Partial<Record<AudienceSetting, HTMLButtonElement | null>>>({});
   const [settings, setSettings] = useState<ChatPrivacy | null>(null);
@@ -27,11 +27,6 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
     mutual: text('Seguidores mútuos', 'Mutual followers'),
     nobody: text('Ninguém', 'Nobody'),
   };
-  useEffect(() => {
-    const panel = dialog.current!;
-    panel.showModal();
-    return () => panel.close();
-  }, []);
   useEffect(() => {
     const controller = new AbortController();
     setError('');
@@ -79,19 +74,21 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="chat-privacy-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        back();
-      }}
-      onClick={(event) => {
-        if (event.target === dialog.current && !saving) onClose();
-      }}
-      className={`fixed inset-x-0 bottom-0 m-0 w-full max-w-none overflow-y-auto border-dd-border p-0 text-dd-text backdrop:bg-black/65 sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[90dvh] sm:max-w-md sm:rounded-2xl sm:border sm:bg-dd-surface ${editing ? 'top-auto max-h-[90dvh] rounded-t-2xl border bg-dd-surface' : 'top-0 h-dvh max-h-none bg-dd-bg'}`}
+    <PlatformDialog
+      titleId="chat-privacy-title"
+      busy={saving}
+      onClose={onClose}
+      longForm={!editing}
     >
-      <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5">
+      <div
+        className="p-5 [&_button]:cursor-pointer motion-safe:[&_button]:transition-transform motion-safe:[&_button]:duration-[140ms] motion-safe:[&_button]:ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:[&_button:active]:scale-[0.97]"
+        onKeyDown={(event) => {
+          if (editing && event.key === 'Escape') {
+            event.preventDefault();
+            back();
+          }
+        }}
+      >
         <header className="mb-4 flex items-center gap-2">
           {editing && (
             <button
@@ -99,12 +96,12 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
               onClick={back}
               disabled={saving}
               aria-label={text('Voltar', 'Back')}
-              className="rounded-full p-2 hover:bg-dd-bg"
+              className="size-11 grid place-items-center shrink-0 rounded-full hover:bg-dd-surface"
             >
               <ArrowLeft size={18} />
             </button>
           )}
-          <h2 id="chat-privacy-title" className="flex-1 text-lg font-bold">
+          <h2 id="chat-privacy-title" className="flex-1 text-[22px] leading-tight">
             {editing ? titles[editing] : text('Conversas', 'Conversations')}
           </h2>
           <button
@@ -112,7 +109,8 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             disabled={saving}
             aria-label={text('Fechar', 'Close')}
-            className="rounded-full p-2 text-dd-muted hover:bg-dd-bg"
+            data-dialog-initial-focus
+            className="size-11 grid place-items-center shrink-0 rounded-full text-dd-muted hover:bg-dd-surface"
           >
             <X size={18} />
           </button>
@@ -134,7 +132,7 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
                     aria-pressed={selected}
                     disabled={saving}
                     onClick={() => (selected ? back() : void save({ setting: editing, value }))}
-                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-sm font-semibold hover:bg-dd-bg"
+                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl px-3 text-left text-[16px] font-semibold hover:bg-dd-surface dark:hover:bg-dd-bg"
                   >
                     {labels[value]}
                     {selected && <Check size={20} className="text-dd-accent" />}
@@ -152,15 +150,15 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
                 aria-describedby="chat-online-description"
                 disabled={saving}
                 onClick={() => void save({ setting: 'showOnline', value: !settings.showOnline })}
-                className="flex w-full items-center justify-between gap-4 rounded-xl border border-dd-border bg-dd-bg p-4 text-left"
+                className="flex w-full items-center justify-between gap-4 rounded-2xl py-4 px-2 text-left hover:bg-dd-surface dark:hover:bg-dd-bg"
               >
                 <span>
-                  <strong id="chat-online-title" className="block text-sm">
+                  <strong id="chat-online-title" className="block text-[16px]">
                     {text('Exibir quando estou online', 'Show when I’m online')}
                   </strong>
                   <span
                     id="chat-online-description"
-                    className="mt-1 block text-xs leading-relaxed text-dd-muted"
+                    className="mt-1 block text-[15px] leading-relaxed text-dd-muted"
                   >
                     {text(
                       'Mostre seu status de conexão nas conversas privadas.',
@@ -170,9 +168,11 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 ${settings.showOnline ? 'justify-end bg-blue-500' : 'justify-start bg-dd-muted'}`}
+                  className={`flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 ${settings.showOnline ? 'bg-dd-accent' : 'justify-start bg-dd-muted'}`}
                 >
-                  <span className="size-5 rounded-full bg-white" />
+                  <span
+                    className={`size-5 rounded-full bg-white motion-safe:transition-transform motion-safe:duration-[180ms] motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] ${settings.showOnline ? 'translate-x-5' : ''}`}
+                  />
                 </span>
               </button>
               {(['messages', 'groups'] as const).map((setting) => (
@@ -187,19 +187,19 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
                     setError('');
                     setEditing(setting);
                   }}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-dd-border bg-dd-bg p-4 text-left hover:border-dd-muted"
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl py-4 px-2 text-left hover:bg-dd-surface dark:hover:bg-dd-bg"
                 >
                   <span>
-                    <strong className="block text-sm">{titles[setting]}</strong>
+                    <strong className="block text-[16px]">{titles[setting]}</strong>
                     {setting === 'messages' && (
-                      <span className="mt-1 block text-xs leading-relaxed text-dd-muted">
+                      <span className="mt-1 block text-[15px] leading-relaxed text-dd-muted">
                         {text(
                           'Controle quem pode iniciar uma conversa com você.',
                           'Choose who can start a conversation with you.'
                         )}
                       </span>
                     )}
-                    <span className="mt-1 block text-xs text-dd-muted">
+                    <span className="mt-1 block text-[15px] text-dd-muted">
                       {labels[settings[setting]]}
                     </span>
                   </span>
@@ -209,21 +209,25 @@ export function ChatPrivacyDialog({ onClose }: { onClose: () => void }) {
             </div>
           ))}
         {!settings && !error && (
-          <p role="status" className="text-sm text-dd-muted">
+          <p role="status" className="text-[16px] text-dd-muted">
             {text('Carregando opções…', 'Loading settings…')}
           </p>
         )}
         {error && (
-          <p role="alert" className="mt-3 text-sm text-dd-text">
+          <p role="alert" className="mt-3 text-[16px] text-dd-text">
             {error}{' '}
             {!settings && (
-              <button type="button" onClick={() => setRetry((n) => n + 1)} className="underline">
+              <button
+                type="button"
+                onClick={() => setRetry((n) => n + 1)}
+                className="min-h-11 underline"
+              >
                 {text('Tentar novamente', 'Try again')}
               </button>
             )}
           </p>
         )}
       </div>
-    </dialog>
+    </PlatformDialog>
   );
 }

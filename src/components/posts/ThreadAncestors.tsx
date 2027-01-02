@@ -1,10 +1,12 @@
 'use client';
 
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AuthorAvatar } from '@/components/AuthorAvatar';
 import { LevelBadge } from '@/components/LevelBadge';
+import { createSnippetMarkdown } from '@/components/posts/snippet';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { PostLocation, SensitiveContentGate } from '@/components/PostPresentation';
 import { PostAttachments } from '@/components/posts/PostAttachments';
@@ -14,20 +16,12 @@ import { ReplyEditForm } from '@/components/replies/ReplyEditForm';
 import { ProfileFlag, ProfileName, ProfileTitle } from '@/components/profile/ProfileIdentity';
 import type { AnswerNode } from '@/components/answer-types';
 import { useHydrationSafeRelativeTime } from '@/hooks/useHydrationSafeRelativeTime';
-import { prismaLanguageToEditor } from '@/lib/editor/languages';
 import { parsePostExtras } from '@/lib/post-composer';
 import { getAuthorDisplayName, readProfileIdentity } from '@/lib/profile-style';
 import { parseReplyMedia } from '@/lib/reply-media';
 
 const INTERACTIVE_SELECTOR =
   'button, a, select, input, textarea, pre, audio, video, form, [role="dialog"], [role="menu"], [data-code-block], .notion-editor';
-
-function createSnippetMarkdown(code: string, language?: string | null) {
-  const fenceLength = Math.max(3, ...[...code.matchAll(/`+/g)].map((match) => match[0].length + 1));
-  const fence = '`'.repeat(fenceLength);
-  const snippetLanguage = language ? prismaLanguageToEditor(language) : 'text-static';
-  return `${fence}${snippetLanguage}\n${code.replace(/\n?$/, '\n')}${fence}`;
-}
 
 function AncestorItem({
   id,
@@ -86,7 +80,7 @@ function AncestorItem({
         if (target.closest(INTERACTIVE_SELECTOR) || window.getSelection()?.toString()) return;
         router.push(href);
       }}
-      className="flex cursor-pointer gap-2.5 px-4 pt-4 transition-colors hover:bg-dd-surface/20 sm:gap-3 sm:px-6"
+      className="social-copy flex cursor-pointer gap-2.5 px-4 pt-4 transition-colors hover:bg-dd-surface/20 sm:gap-3 sm:px-6"
     >
       <div className="flex w-9 shrink-0 flex-col items-center">
         <Link
@@ -115,9 +109,9 @@ function AncestorItem({
               <Link
                 href={`/profile/${author.username}`}
                 onClick={(event) => event.stopPropagation()}
-                className="group/author min-w-0 truncate hover:underline"
+                className="group/author min-w-0 [overflow-wrap:anywhere] hover:underline"
               >
-                <span className="min-w-0 truncate text-xs font-bold text-dd-text group-hover/author:underline sm:text-sm">
+                <span className="min-w-0 [overflow-wrap:anywhere] text-base font-bold text-dd-text group-hover/author:underline">
                   <ProfileName config={author.avatar_config}>
                     {getAuthorDisplayName(author)}
                   </ProfileName>
@@ -134,11 +128,11 @@ function AncestorItem({
               {author.total_xp !== undefined && <LevelBadge totalXp={author.total_xp} />}
             </div>
 
-            <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] font-medium text-dd-muted">
+            <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] font-medium text-dd-muted">
               <Link
                 href={`/profile/${author.username}`}
                 onClick={(event) => event.stopPropagation()}
-                className="truncate hover:underline"
+                className="[overflow-wrap:anywhere] hover:underline"
               >
                 @{author.username.toLowerCase()}
               </Link>
@@ -146,7 +140,7 @@ function AncestorItem({
               <Link
                 href={href}
                 onClick={(event) => event.stopPropagation()}
-                className="text-[10px] hover:underline"
+                className="text-[13px] hover:underline"
               >
                 {relativeTime}
               </Link>
@@ -178,9 +172,7 @@ function AncestorItem({
             )}
             {snippetMarkdown && <MarkdownRenderer content={snippetMarkdown} compact />}
             {kind === 'reply' && codeSnippet && !rawBody.includes('```') && (
-              <div className="mt-3 overflow-x-auto rounded-lg bg-dd-bg p-3">
-                <pre className="whitespace-pre font-mono text-xs text-dd-text">{codeSnippet}</pre>
-              </div>
+              <MarkdownRenderer content={createSnippetMarkdown(codeSnippet)} compact />
             )}
             <PostLocation location={location || extras.location} className="mt-2" />
           </SensitiveContentGate>
@@ -207,9 +199,10 @@ export function ThreadAncestors({
   onReplyUpdated?: (answerId: string, body: string) => void;
   onReplyDeleted?: (answerId: string) => void;
 }) {
+  const { text } = useLocalizedText();
   const [editingId, setEditingId] = useState<string | null>(null);
   return (
-    <div aria-label="Contexto da thread">
+    <div aria-label={text('Contexto da thread', 'Thread context')}>
       <AncestorItem
         id={post.id}
         href={`/post/${post.id}`}

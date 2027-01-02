@@ -1,11 +1,35 @@
 'use client';
 
-import type { HTMLAttributes } from 'react';
+import { useEffect, useRef, type HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 import { useLanguage } from '@/contexts/LanguageContext';
 import styles from './PostActionsBar.module.css';
 
 export const postActionClassName = styles.action;
+
+/** Acknowledge state changes without animating previously saved or liked posts on mount. */
+export function usePostActionFeedback(active: boolean) {
+  const button = useRef<HTMLButtonElement>(null);
+  const previous = useRef(active);
+  useEffect(() => {
+    if (previous.current === active) return;
+    previous.current = active;
+    const icon = button.current?.querySelector('svg');
+    if (!icon?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animation = icon.animate(
+      active
+        ? [
+            { transform: 'scale(.94)' },
+            { transform: 'scale(1.16)', offset: 0.36 },
+            { transform: 'scale(1)' },
+          ]
+        : [{ transform: 'scale(.9)' }, { transform: 'scale(1)' }],
+      { duration: active ? 200 : 140, easing: 'cubic-bezier(.16,1,.3,1)' }
+    );
+    return () => animation.cancel();
+  }, [active]);
+  return button;
+}
 
 /** Direct children are evenly spaced action slots; fewer actions need no placeholders. */
 export function PostActionsBar({

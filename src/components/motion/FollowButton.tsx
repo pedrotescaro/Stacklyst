@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
+import { platformButtonClass } from '@/components/PlatformButton';
 import { cn } from '@/lib/cn';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
@@ -12,7 +13,7 @@ interface FollowButtonProps {
   onToggle: () => Promise<void> | void;
   size?: 'sm' | 'md';
   className?: string;
-  appearance?: 'default' | 'profile';
+  appearance?: 'default' | 'profile' | 'explore';
 }
 
 export function FollowButton({
@@ -59,19 +60,20 @@ export function FollowButton({
       disabled={loading}
       data-following={following}
       className={cn(
-        'dd-focus-ring dd-touch font-black rounded-full transition-all cursor-pointer',
-        size === 'sm' ? 'text-[10px] px-3 py-1' : 'text-xs px-4 py-1.5',
-        appearance === 'profile'
-          ? 'border border-dd-border bg-dd-bg text-dd-text hover:bg-dd-surface'
-          : following
-            ? hovered
-              ? 'bg-red-500/10 border-red-500/30 text-red-400'
-              : 'bg-dd-surface border border-dd-border text-dd-text'
-            : 'bg-dd-accent text-white hover:bg-blue-600',
+        appearance === 'explore'
+          ? platformButtonClass(following ? 'neutral' : 'primary')
+          : cn(
+              'dd-focus-ring dd-touch font-bold rounded-full cursor-pointer',
+              size === 'sm' ? 'text-[13px] px-3 py-1' : 'text-sm px-4 py-1.5',
+              appearance === 'profile' || following
+                ? 'border border-dd-border bg-dd-bg text-dd-text hover:bg-dd-surface'
+                : 'bg-dd-text text-dd-bg'
+            ),
         loading && 'opacity-70 cursor-wait',
         className
       )}
-      whileTap={reduced ? undefined : { scale: 0.95 }}
+      whileTap={reduced || appearance === 'explore' ? undefined : { scale: 0.97 }}
+      transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
     >
       <span className="inline-flex items-center gap-1">
         {following && !hovered && appearance !== 'profile' && (

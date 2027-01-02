@@ -15,6 +15,7 @@ import { AuthorAvatar } from '@/components/AuthorAvatar';
 import { ProfileName, ProfileFlag, ProfileTitle } from '@/components/profile/ProfileIdentity';
 import { LevelBadge } from '@/components/LevelBadge';
 import { readProfileIdentity, getAuthorDisplayName } from '@/lib/profile-style';
+import { createSnippetMarkdown } from '@/components/posts/snippet';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { PostLocation, SensitiveContentGate } from './PostPresentation';
 import { cn } from '@/lib/cn';
@@ -30,7 +31,6 @@ import {
   type PostBookmarkChange,
 } from '@/lib/client/post-bookmarks';
 import { POST_PIN_CHANGED, writePostPin, type PostPinChange } from '@/lib/client/post-pins';
-import { prismaLanguageToEditor } from '@/lib/editor/languages';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 import styles from './PostCard.module.css';
 
@@ -77,13 +77,6 @@ interface PostCardProps {
   flat?: boolean;
   showPinnedBadge?: boolean;
   onBookmarkToggle?: (postId: string, bookmarked: boolean) => void;
-}
-
-function createSnippetMarkdown(code: string, language?: string | null) {
-  const fenceLength = Math.max(3, ...[...code.matchAll(/`+/g)].map((match) => match[0].length + 1));
-  const fence = '`'.repeat(fenceLength);
-  const snippetLanguage = language ? prismaLanguageToEditor(language) : 'text-static';
-  return `${fence}${snippetLanguage}\n${code.replace(/\n?$/, '\n')}${fence}`;
 }
 
 export function PostCard({
@@ -266,7 +259,9 @@ export function PostCard({
     } catch (error) {
       setBookmarked(!newBookmarked);
       onBookmarkToggle?.(post.id, !newBookmarked);
-      setBookmarkError(error instanceof Error ? error.message : 'Não foi possível salvar.');
+      setBookmarkError(
+        error instanceof Error ? error.message : text('Não foi possível salvar.', 'Could not save.')
+      );
     } finally {
       bookmarkRequestPending.current = false;
       setBookmarkPending(false);
@@ -316,18 +311,18 @@ export function PostCard({
     <div
       hidden={authorBlocked}
       onClick={handleCardClick}
-      className={authorBlocked ? 'hidden' : 'block min-w-0 group cursor-pointer'}
+      className={authorBlocked ? 'hidden' : 'social-copy block min-w-0 group cursor-pointer'}
     >
       <article
         className={cn(
           'relative min-w-0 transition-colors',
           flat
             ? 'rounded-none border-b border-dd-border/50 bg-transparent p-3 sm:p-4 lg:p-5 hover:bg-dd-surface/20'
-            : 'bg-dd-card border border-dd-border rounded-xl p-3 sm:p-5 hover:border-blue-500/30'
+            : 'bg-dd-surface rounded-[28px] p-3 sm:p-5'
         )}
       >
         {showPinnedBadge && pinned && (
-          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-dd-accent">
+          <div className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-dd-accent">
             <Pin className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{text('Fixado no perfil', 'Pinned to profile')}</span>
           </div>
@@ -352,9 +347,9 @@ export function PostCard({
               <Link
                 href={`/profile/${post.author.username}`}
                 onClick={(e) => e.stopPropagation()}
-                className="hover:underline truncate group/author min-w-0"
+                className="hover:underline [overflow-wrap:anywhere] group/author min-w-0"
               >
-                <span className="text-dd-text text-xs font-bold truncate min-w-0 group-hover/author:underline">
+                <span className="text-dd-text text-base font-bold [overflow-wrap:anywhere] min-w-0 group-hover/author:underline">
                   <ProfileName config={post.author.avatar_config}>{authorDisplayName}</ProfileName>
                 </span>
               </Link>
@@ -370,16 +365,16 @@ export function PostCard({
             </div>
 
             {/* Row 2: @username · Postado há pouco / Postado ... */}
-            <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-dd-muted font-medium flex-wrap min-w-0">
+            <div className="flex items-center gap-1.5 mt-0.5 text-[13px] text-dd-muted font-medium flex-wrap min-w-0">
               <Link
                 href={`/profile/${post.author.username}`}
                 onClick={(e) => e.stopPropagation()}
-                className="hover:underline truncate"
+                className="hover:underline [overflow-wrap:anywhere]"
               >
                 @{post.author.username.toLowerCase()}
               </Link>
               <span>·</span>
-              <span className="text-[10px]">
+              <span className="text-[13px]">
                 {isRelative && (relativeTime === 'agora' || relativeTime === 'just now')
                   ? text('Postado há pouco', 'Posted just now')
                   : `${text('Postado', 'Posted')} ${relativeTime}`}
@@ -422,11 +417,7 @@ export function PostCard({
 
         {/* Footer: Action bar (Twitter style) */}
         <PostActionsBar
-          className={cn(
-            'pt-2.5 mt-2',
-            styles.actions,
-            flat ? styles.actionsFlat : styles.actionsCard
-          )}
+          className={cn('pt-2.5 mt-2', styles.actions)}
           onClick={(e) => {
             e.stopPropagation();
           }}
@@ -471,7 +462,7 @@ export function PostCard({
             disabled={bookmarkPending}
           />
           {bookmarkError && (
-            <span role="alert" className="text-xs text-red-400">
+            <span role="alert" className="text-[13px] text-red-400">
               {bookmarkError}
             </span>
           )}
@@ -517,8 +508,8 @@ export function PostCard({
               )}
             </button>
             {shareCopied && (
-              <div className="absolute bottom-full right-0 mb-2 whitespace-nowrap bg-dd-surface border border-dd-border text-dd-text text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-xl animate-slide-up z-50">
-                Link copiado!
+              <div className="absolute bottom-full right-0 mb-2 whitespace-nowrap bg-dd-surface border border-dd-border text-dd-text text-[13px] font-bold px-2.5 py-1 rounded-lg z-50">
+                {text('Link copiado!', 'Link copied!')}
               </div>
             )}
           </div>

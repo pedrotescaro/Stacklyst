@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { modalContentVariants, fadeVariants, bottomSheetVariants } from '@/lib/motion';
+import { platformButtonClass } from '../PlatformButton';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
@@ -51,6 +51,8 @@ export function ComposeModal({
 }: ComposeModalProps) {
   const { text } = useLocalizedText();
   const reduced = useReducedMotion();
+  const transition = { duration: reduced ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] as const };
+  const enter = { opacity: 0, y: reduced ? 0 : 12, scale: reduced ? 1 : 0.985 };
   const [discardWarning, setDiscardWarning] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -101,14 +103,16 @@ export function ComposeModal({
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
     const trapFocus = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab' || !dialogRef.current) return;
+      if (event.defaultPrevented || event.key !== 'Tab' || !dialogRef.current) return;
       const elements = Array.from(
         dialogRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]):not([type="file"]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
         )
       ).filter(
         (element) =>
-          element.getAttribute('aria-hidden') !== 'true' && element.getClientRects().length > 0
+          !element.closest('[inert]') &&
+          element.getAttribute('aria-hidden') !== 'true' &&
+          element.getClientRects().length > 0
       );
       if (!elements.length) return;
       if (event.shiftKey && document.activeElement === elements[0]) {
@@ -150,6 +154,16 @@ export function ComposeModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, discardWarning, handleClose]);
 
+  useEffect(() => {
+    if (!discardWarning) return;
+    const closeButton = closeRef.current;
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.querySelector<HTMLButtonElement>('[role=alertdialog] button')?.focus();
+    return () => {
+      if (previous && previous !== document.body && previous.isConnected) previous.focus();
+      else closeButton?.focus();
+    };
+  }, [discardWarning]);
   const handleDiscard = () => {
     setDiscardWarning(false);
     onDiscard?.();
@@ -171,29 +185,30 @@ export function ComposeModal({
           )}
         >
           <motion.div
-            variants={fadeVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="fixed inset-0 bg-black/50 backdrop-blur-[8px]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={transition}
+            className="fixed inset-0 bg-black/65"
             onClick={handleClose}
           />
           <motion.div
+            inert={discardWarning}
             role="dialog"
             aria-modal="true"
             aria-label={label ?? text('Criar nova publicação', 'Create new post')}
-            variants={reduced ? fadeVariants : modalContentVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
+            initial={reduced ? false : enter}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={enter}
+            transition={transition}
             className={cn(
               'relative z-10 w-full min-w-0 font-sans',
               composerLayout
                 ? cn(
-                    'post-composer-dialog flex h-full max-h-full flex-col overflow-hidden bg-dd-bg md:max-w-2xl md:rounded-2xl md:border md:border-dd-border md:shadow-2xl',
+                    'post-composer-dialog flex h-full max-h-full flex-col overflow-hidden bg-dd-bg md:max-w-2xl md:rounded-[28px]',
                     fitContent ? 'md:h-auto md:max-h-[min(680px,90dvh)]' : 'md:h-[min(680px,90dvh)]'
                   )
-                : 'max-h-[calc(100%-1rem)] max-w-xl space-y-4 overflow-y-auto overscroll-contain rounded-t-2xl border border-dd-border bg-dd-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-4'
+                : 'max-h-[calc(100%-1rem)] max-w-xl space-y-4 overflow-y-auto overscroll-contain rounded-t-2xl border border-dd-border bg-dd-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-2xl sm:pb-4'
             )}
             onClick={(e) => e.stopPropagation()}
             onPasteCapture={discardWarning ? undefined : onPasteCapture}
@@ -212,15 +227,15 @@ export function ComposeModal({
                 type="button"
                 aria-label={text('Fechar rascunho', 'Close draft')}
                 disabled={busy}
-                className="dd-focus-ring dd-touch flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dd-text transition-all hover:bg-dd-surface/80 cursor-pointer"
+                className="dd-focus-ring dd-touch flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dd-text hover:bg-dd-surface/80 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
               {mobileTitle && (
                 <h2
                   className={cn(
-                    'flex-1 text-base font-semibold text-dd-text',
-                    composerLayout ? 'hidden md:block' : 'text-center md:sr-only'
+                    'flex-1 text-lg font-extrabold tracking-[-.03em] text-dd-text',
+                    composerLayout ? 'text-center md:text-left' : 'text-center md:sr-only'
                   )}
                 >
                   {mobileTitle}
@@ -238,11 +253,14 @@ export function ComposeModal({
           <AnimatePresence>
             {discardWarning && (
               <motion.div
-                variants={reduced ? fadeVariants : bottomSheetVariants}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-2xl rounded-t-3xl border border-dd-border bg-dd-surface px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 shadow-2xl"
+                role="alertdialog"
+                aria-modal="true"
+                aria-label={text('Descartar rascunho?', 'Discard draft?')}
+                initial={reduced ? false : enter}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={enter}
+                transition={transition}
+                className="absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-2xl rounded-t-3xl border border-dd-border bg-dd-surface px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4"
               >
                 <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-dd-border" />
                 <div className="space-y-4">
@@ -250,7 +268,7 @@ export function ComposeModal({
                     <p className="text-sm font-bold text-dd-text">
                       {text('Descartar rascunho?', 'Discard draft?')}
                     </p>
-                    <p className="text-xs text-dd-muted">
+                    <p className="text-[15px] text-dd-muted">
                       {onSaveDraft
                         ? text(
                             'Salve neste navegador para continuar depois ou descarte o texto.',
@@ -275,7 +293,7 @@ export function ComposeModal({
                           setDiscardWarning(false);
                           onClose();
                         }}
-                        className="dd-touch rounded-full border border-dd-border px-4 py-2 text-xs font-bold text-dd-text cursor-pointer"
+                        className={platformButtonClass()}
                       >
                         {text('Salvar rascunho', 'Save draft')}
                       </button>
@@ -283,20 +301,20 @@ export function ComposeModal({
                     <button
                       type="button"
                       onClick={() => setDiscardWarning(false)}
-                      className="dd-touch rounded-full border border-dd-border px-4 py-2 text-xs font-bold text-dd-text transition-colors hover:bg-dd-bg cursor-pointer"
+                      className={platformButtonClass('neutral')}
                     >
                       {text('Continuar', 'Continue')}
                     </button>
                     <button
                       type="button"
                       onClick={handleDiscard}
-                      className="dd-touch rounded-full bg-red-500/12 px-4 py-2 text-xs font-bold text-red-400 transition-colors hover:bg-red-500/18 cursor-pointer"
+                      className={platformButtonClass('danger')}
                     >
                       {text('Descartar', 'Discard')}
                     </button>
                   </div>
                   {saveError && (
-                    <p role="alert" className="text-xs text-red-400">
+                    <p role="alert" className="text-[15px] text-red-400">
                       {text(
                         'Não foi possível salvar neste navegador. Continue editando ou descarte o texto.',
                         'Could not save in this browser. Keep editing or discard the text.'

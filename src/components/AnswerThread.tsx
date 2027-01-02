@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import { MessageCircle } from 'lucide-react';
 import { AnswerCard } from '@/components/AnswerCard';
 import type { AnswerNode } from '@/components/answer-types';
@@ -52,18 +53,24 @@ export function AnswerThread({
   onAccept,
   onAnswerDeleted,
 }: AnswerThreadProps) {
+  const { text } = useLocalizedText();
   const totalAnswers = countAnswers(answers);
 
   return (
     <div className="flex flex-col bg-transparent">
       <div className="flex items-center gap-2 p-4 sm:p-5 border-b border-dd-border/50">
-        <MessageCircle className="w-4.5 h-4.5 text-blue-500/85" />
-        <h2 className="text-sm font-extrabold text-dd-text">Respostas ({totalAnswers})</h2>
+        <MessageCircle className="w-4.5 h-4.5 text-dd-accent" />
+        <h2 className="text-base font-extrabold text-dd-text">
+          {text('Respostas', 'Replies')} ({totalAnswers})
+        </h2>
       </div>
 
       {answers.length === 0 ? (
-        <div className="p-8 text-center text-dd-muted text-xs border-b border-dd-border/50">
-          Nenhuma resposta publicada ainda. Seja o primeiro a ajudar o autor!
+        <div className="p-8 text-center text-dd-muted text-[15px] border-b border-dd-border/50">
+          {text(
+            'Nenhuma resposta publicada ainda. Seja o primeiro a ajudar o autor!',
+            'No replies yet. Be the first to help the author!'
+          )}
         </div>
       ) : (
         <div className="flex flex-col">

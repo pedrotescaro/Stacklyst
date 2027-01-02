@@ -129,9 +129,13 @@ function flagsOf(preferences: ProfilePreferences) {
 }
 
 function useUnsavedProfile(dirty: boolean) {
+  const { text } = useLocalizedText();
   useEffect(() => {
     if (!dirty) return;
-    const warning = 'Você tem alterações não salvas. Sair e descartar essas alterações?';
+    const warning = text(
+      'Você tem alterações não salvas. Sair e descartar essas alterações?',
+      'You have unsaved changes. Leave and discard them?'
+    );
     const before = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = '';
@@ -169,16 +173,16 @@ function useUnsavedProfile(dirty: boolean) {
       document.removeEventListener('click', click, true);
       window.removeEventListener('popstate', back);
     };
-  }, [dirty]);
+  }, [dirty, text]);
 }
 
-async function uploadImage(file: File) {
+async function uploadImage(file: File, errorMessage: string) {
   const form = new FormData();
   form.append('file', file);
   const response = await fetch('/api/upload', { method: 'POST', body: form });
   const result = await response.json();
   if (!response.ok || typeof result.url !== 'string')
-    throw new Error(result.message || result.error || 'Não foi possível enviar a imagem.');
+    throw new Error(result.message || result.error || errorMessage);
   return result.url as string;
 }
 
@@ -203,7 +207,7 @@ export function SocialProfileOverview({
   followingCount: number;
   followedBy?: FollowedByUser[];
   onFollowToggle: () => Promise<void>;
-  onChallenge?: () => void;
+  onChallenge?: (trigger: HTMLButtonElement | null) => void;
   onShowFollowers: () => void;
   onShowFollowing: () => void;
   onSaved: (profile: SocialProfile) => void;
@@ -299,9 +303,13 @@ export function SocialProfileOverview({
     });
     const result = await response.json();
     if (!response.ok)
-      throw new Error(result.message || result.error || 'Não foi possível carregar o editor.');
+      throw new Error(
+        result.message ||
+          result.error ||
+          text('Não foi possível carregar o editor.', 'Could not load the editor.')
+      );
     return result as ProfileCustomizationState;
-  }, []);
+  }, [text]);
   const startEditing = async () => {
     if (!isOwner || loading || editing) return;
     setLoading(true);
@@ -331,7 +339,10 @@ export function SocialProfileOverview({
       setError(
         failure instanceof Error
           ? failure.message
-          : 'Não foi possível abrir a edição. Tente novamente.'
+          : text(
+              'Não foi possível abrir a edição. Tente novamente.',
+              'Could not open the editor. Try again.'
+            )
       );
     } finally {
       setLoading(false);
@@ -345,7 +356,7 @@ export function SocialProfileOverview({
     setBannerPreview(null);
     setClearBanner(false);
     setError('');
-    setFeedback('Alterações descartadas.');
+    setFeedback(text('Alterações descartadas.', 'Changes discarded.'));
     setSocialMode(
       profile.github_username && profile.discord_username
         ? 'both'
@@ -362,11 +373,14 @@ export function SocialProfileOverview({
     setFeedback('');
     const parsed = profilePreferencesSchema.safeParse(preferences);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message || 'Confira as opções de personalização.');
+      setError(
+        parsed.error.issues[0]?.message ||
+          text('Confira as opções de personalização.', 'Check your customization options.')
+      );
       return;
     }
     if (!basics.displayName.trim()) {
-      setError('Informe um nome de exibição.');
+      setError(text('Informe um nome de exibição.', 'Enter a display name.'));
       return;
     }
     savePending.current = true;
@@ -375,12 +389,18 @@ export function SocialProfileOverview({
       let nextAvatar = avatarUrl;
       let nextPreferences = parsed.data;
       if (avatarFile) {
-        nextAvatar = await uploadImage(avatarFile);
+        nextAvatar = await uploadImage(
+          avatarFile,
+          text('Não foi possível enviar a imagem.', 'Could not upload the image.')
+        );
         setAvatarUrl(nextAvatar);
         setAvatarFile(null);
       }
       if (bannerFile) {
-        const imageUrl = await uploadImage(bannerFile);
+        const imageUrl = await uploadImage(
+          bannerFile,
+          text('Não foi possível enviar a imagem.', 'Could not upload the image.')
+        );
         nextPreferences = {
           ...nextPreferences,
           banner: { ...nextPreferences.banner, mode: 'image', imageUrl },
@@ -406,8 +426,13 @@ export function SocialProfileOverview({
       if (!response.ok)
         throw new Error(
           response.status === 409
-            ? 'Seu perfil foi alterado em outra sessão. Suas escolhas continuam aqui. Recarregue a página para comparar antes de salvar.'
-            : result.message || result.error || 'Não foi possível salvar as alterações.'
+            ? text(
+                'Seu perfil foi alterado em outra sessão. Suas escolhas continuam aqui. Recarregue a página para comparar antes de salvar.',
+                'Your profile changed in another session. Your choices are still here. Reload to compare before saving.'
+              )
+            : result.message ||
+                result.error ||
+                text('Não foi possível salvar as alterações.', 'Could not save your changes.')
         );
       const saved = result as ProfileCustomizationState;
       setState(saved);
@@ -473,12 +498,15 @@ export function SocialProfileOverview({
       onSaved(updated);
       invalidateCurrentUser();
       window.dispatchEvent(new Event('stacklyst:profile-customization'));
-      setFeedback('Perfil atualizado.');
+      setFeedback(text('Perfil atualizado.', 'Profile updated.'));
     } catch (failure) {
       setError(
         failure instanceof Error
           ? failure.message
-          : 'Sem conexão. Suas alterações continuam aqui; tente salvar novamente.'
+          : text(
+              'Sem conexão. Suas alterações continuam aqui; tente salvar novamente.',
+              'No connection. Your changes are still here. Try saving again.'
+            )
       );
     } finally {
       savePending.current = false;
@@ -508,11 +536,16 @@ export function SocialProfileOverview({
   const addTag = (input = tagInput) => {
     const tag = input.trim().replace(/^#/, '').toLowerCase();
     if (!/^[\p{L}\p{N}_+-]{2,24}$/u.test(tag)) {
-      setError('Use de 2 a 24 letras, números, +, - ou _ na tag.');
+      setError(
+        text(
+          'Use de 2 a 24 letras, números, +, - ou _ na tag.',
+          'Use 2 to 24 letters, numbers, +, - or _ in the tag.'
+        )
+      );
       return;
     }
     if (preferences.tags.length >= 10) {
-      setError('Você pode escolher até dez tags.');
+      setError(text('Você pode escolher até dez tags.', 'You can choose up to ten tags.'));
       return;
     }
     if (!preferences.tags.includes(tag)) updateTags([...preferences.tags, tag]);
@@ -527,7 +560,12 @@ export function SocialProfileOverview({
       !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) ||
       file.size > 5 * 1024 * 1024
     ) {
-      setError('Escolha uma imagem JPEG, PNG, WebP ou GIF de até 5 MB.');
+      setError(
+        text(
+          'Escolha uma imagem JPEG, PNG, WebP ou GIF de até 5 MB.',
+          'Choose a JPEG, PNG, WebP or GIF image up to 5 MB.'
+        )
+      );
       return;
     }
     const url = URL.createObjectURL(file);
@@ -541,7 +579,12 @@ export function SocialProfileOverview({
         image.naturalHeight < 32 ||
         image.naturalWidth * image.naturalHeight > 40_000_000
       )
-        throw new Error('Use uma imagem de pelo menos 32 × 32 pixels e até 40 megapixels.');
+        throw new Error(
+          text(
+            'Use uma imagem de pelo menos 32 × 32 pixels e até 40 megapixels.',
+            'Use an image at least 32 × 32 pixels and up to 40 megapixels.'
+          )
+        );
       setBannerFile(file);
       setBannerPreview(url);
       setClearBanner(false);
@@ -551,7 +594,11 @@ export function SocialProfileOverview({
       }));
       setError('');
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Não foi possível abrir a imagem.');
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : text('Não foi possível abrir a imagem.', 'Could not open the image.')
+      );
     }
   };
 
@@ -626,11 +673,14 @@ export function SocialProfileOverview({
     setClearBanner(false);
     updatePreference('banner', { ...banner, mode: colorMode, ...change });
   };
-  const coverHelp = 'Clique em Salvar alterações no perfil para publicar.';
+  const coverHelp = text(
+    'Clique em Salvar alterações no perfil para publicar.',
+    'Select Save changes on your profile to publish.'
+  );
   const coverPosition = (
     <>
       <label className={styles.field}>
-        Posição horizontal
+        {text('Posição horizontal', 'Horizontal position')}
         <input
           className={styles.range}
           type="range"
@@ -643,7 +693,7 @@ export function SocialProfileOverview({
         />
       </label>
       <label className={styles.field}>
-        Posição vertical
+        {text('Posição vertical', 'Vertical position')}
         <input
           className={styles.range}
           type="range"
@@ -686,9 +736,13 @@ export function SocialProfileOverview({
           />
         )}
         {editing && (
-          <div className={styles.coverEdit} role="group" aria-label="Editar capa">
+          <div
+            className={styles.coverEdit}
+            role="group"
+            aria-label={text('Editar capa', 'Edit cover')}
+          >
             <ContextPopover
-              label="Foto da capa"
+              label={text('Foto da capa', 'Cover photo')}
               triggerIcon={<ImagePlus size={19} aria-hidden="true" />}
               className={coverButton(
                 bannerKind === 'image' || (banner.mode === 'default' && Boolean(bannerImage))
@@ -697,7 +751,7 @@ export function SocialProfileOverview({
             >
               <div className={styles.popoverBody}>
                 <label className={styles.field}>
-                  Enviar imagem
+                  {text('Enviar imagem', 'Upload image')}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif"
@@ -714,33 +768,43 @@ export function SocialProfileOverview({
                       updatePreference('banner', { ...banner, mode: 'image' });
                     }}
                   >
-                    Usar a imagem enviada
+                    {text('Usar a imagem enviada', 'Use uploaded image')}
                   </button>
                 )}
                 {bannerKind === 'image' && coverPosition}
                 {(bannerKind === 'image' || (banner.mode === 'default' && bannerImage)) && (
                   <button className={styles.button} type="button" onClick={resetCover}>
-                    Remover imagem
+                    {text('Remover imagem', 'Remove image')}
                   </button>
                 )}
-                <p className={styles.help}>JPEG, PNG, WebP ou GIF de até 5 MB. {coverHelp}</p>
+                <p className={styles.help}>
+                  {text(
+                    'JPEG, PNG, WebP ou GIF de até 5 MB.',
+                    'JPEG, PNG, WebP or GIF up to 5 MB.'
+                  )}{' '}
+                  {coverHelp}
+                </p>
               </div>
             </ContextPopover>
             <ContextPopover
-              label="Cor da capa"
+              label={text('Cor da capa', 'Cover color')}
               triggerIcon={<Palette size={19} aria-hidden="true" />}
               className={coverButton(banner.mode === 'color' || banner.mode === 'gradient')}
               disabled={busy}
             >
               <div className={styles.popoverBody}>
-                <div className={styles.bannerColorStops} role="group" aria-label="Estilo da cor">
+                <div
+                  className={styles.bannerColorStops}
+                  role="group"
+                  aria-label={text('Estilo da cor', 'Color style')}
+                >
                   <button
                     type="button"
                     aria-pressed={banner.mode === 'color'}
                     disabled={busy}
                     onClick={() => applyColorCover({ mode: 'color' })}
                   >
-                    Cor sólida
+                    {text('Cor sólida', 'Solid color')}
                   </button>
                   <button
                     type="button"
@@ -748,7 +812,7 @@ export function SocialProfileOverview({
                     disabled={busy}
                     onClick={() => applyColorCover({ mode: 'gradient' })}
                   >
-                    Degradê
+                    {text('Degradê', 'Gradient')}
                   </button>
                 </div>
                 <BannerColorPicker
@@ -758,14 +822,14 @@ export function SocialProfileOverview({
                 />
                 {(banner.mode === 'color' || banner.mode === 'gradient') && (
                   <button className={styles.button} type="button" onClick={resetCover}>
-                    Remover cor
+                    {text('Remover cor', 'Remove color')}
                   </button>
                 )}
                 <p className={styles.help}>{coverHelp}</p>
               </div>
             </ContextPopover>
             <ContextPopover
-              label="GIF da capa"
+              label={text('GIF da capa', 'Cover GIF')}
               triggerIcon={<GifIcon width={20} height={20} />}
               className={coverButton(bannerKind === 'gif')}
               disabled={busy}
@@ -785,7 +849,7 @@ export function SocialProfileOverview({
                 {bannerKind === 'gif' && coverPosition}
                 {bannerKind === 'gif' && (
                   <button className={styles.button} type="button" onClick={resetCover}>
-                    Remover GIF
+                    {text('Remover GIF', 'Remove GIF')}
                   </button>
                 )}
                 <p className={styles.help}>{coverHelp}</p>
@@ -807,9 +871,13 @@ export function SocialProfileOverview({
             )}
           </AvatarFrame>
           {editing && (
-            <div className={styles.avatarAction} role="group" aria-label="Editar foto do perfil">
+            <div
+              className={styles.avatarAction}
+              role="group"
+              aria-label={text('Editar foto do perfil', 'Edit profile photo')}
+            >
               <ContextPopover
-                label="Editar foto"
+                label={text('Editar foto', 'Edit photo')}
                 triggerIcon={<Camera size={15} />}
                 className={styles.photoEditButton}
                 disabled={busy}
@@ -831,7 +899,7 @@ export function SocialProfileOverview({
                 </div>
               </ContextPopover>
               <ContextPopover
-                label="GIF da foto"
+                label={text('GIF da foto', 'Profile GIF')}
                 triggerIcon={<GifIcon width={16} height={16} />}
                 className={`${styles.photoEditButton} ${isKlipyMediaUrl(avatarUrl) ? styles.coverActive : ''}`}
                 disabled={busy}
@@ -850,7 +918,7 @@ export function SocialProfileOverview({
                   />
                   {isKlipyMediaUrl(avatarUrl) && (
                     <button className={styles.button} type="button" onClick={removeAvatar}>
-                      Remover GIF
+                      {text('Remover GIF', 'Remove GIF')}
                     </button>
                   )}
                   <p className={styles.help}>{coverHelp}</p>
@@ -868,7 +936,7 @@ export function SocialProfileOverview({
                     onClick={cancel}
                     disabled={saving}
                   >
-                    Cancelar
+                    {text('Cancelar', 'Cancel')}
                   </button>
                   <button
                     type="button"
@@ -877,7 +945,9 @@ export function SocialProfileOverview({
                     disabled={busy || !dirty}
                   >
                     <Check size={14} aria-hidden="true" />
-                    {saving ? 'Salvando…' : 'Salvar alterações'}
+                    {saving
+                      ? text('Salvando…', 'Saving…')
+                      : text('Salvar alterações', 'Save changes')}
                   </button>
                 </>
               ) : (
@@ -927,7 +997,7 @@ export function SocialProfileOverview({
                 {editing ? (
                   <input
                     className={styles.nameInput}
-                    aria-label="Nome de exibição"
+                    aria-label={text('Nome de exibição', 'Display name')}
                     value={basics.displayName}
                     maxLength={50}
                     onChange={(event) =>
@@ -943,22 +1013,25 @@ export function SocialProfileOverview({
             <div className={styles.nameTools}>
               {editing && (
                 <ContextPopover
-                  label="Escolher título"
+                  label={text('Escolher título', 'Choose a title')}
                   triggerIcon={<Award size={17} aria-hidden="true" />}
                   className={styles.identityControl}
                   disabled={busy}
                 >
                   <div className={styles.popoverBody}>
-                    <h3 className={styles.popoverHeading}>Seus títulos</h3>
+                    <h3 className={styles.popoverHeading}>{text('Seus títulos', 'Your titles')}</h3>
                     <p className={styles.help}>
-                      Equipe um título conquistado. Os demais mostram a condição de desbloqueio.
+                      {text(
+                        'Equipe um título conquistado. Os demais mostram a condição de desbloqueio.',
+                        'Choose a title you earned. Other titles show their unlock conditions.'
+                      )}
                     </p>
                     <button
                       type="button"
                       className={styles.button}
                       onClick={() => updatePreference('equippedTitleId', null)}
                     >
-                      Sem título
+                      {text('Sem título', 'No title')}
                     </button>
                     <div className={styles.collection}>
                       {collections.map((item) => (
@@ -982,14 +1055,14 @@ export function SocialProfileOverview({
                           >
                             {item.unlocked ? (
                               preferences.equippedTitleId === item.id ? (
-                                'Equipado'
+                                text('Equipado', 'Equipped')
                               ) : (
-                                'Usar'
+                                text('Usar', 'Use')
                               )
                             ) : (
                               <>
                                 <Lock size={12} />
-                                Bloqueado
+                                {text('Bloqueado', 'Locked')}
                               </>
                             )}
                           </button>
@@ -1001,28 +1074,28 @@ export function SocialProfileOverview({
               )}
               {editing && (
                 <ContextPopover
-                  label="Escolher moldura"
+                  label={text('Escolher moldura', 'Choose a frame')}
                   triggerIcon={<CircleUserRound size={17} aria-hidden="true" />}
                   className={styles.identityControl}
                   disabled={busy}
                 >
                   <div className={styles.popoverBody}>
-                    <h3 className={styles.popoverHeading}>Molduras</h3>
+                    <h3 className={styles.popoverHeading}>{text('Molduras', 'Frames')}</h3>
                     <label className={styles.field}>
-                      Mostrar molduras
+                      {text('Mostrar molduras', 'Show frames')}
                       <select
                         className={styles.select}
                         value={frameFilter}
                         onChange={(event) => setFrameFilter(event.target.value)}
                       >
-                        <option value="all">Todas</option>
-                        <option value="free">Gratuitas</option>
+                        <option value="all">{text('Todas', 'All')}</option>
+                        <option value="free">{text('Gratuitas', 'Free')}</option>
                         <option value="pride">LGBTQIA+</option>
-                        <option value="country">Países</option>
-                        <option value="decorative">Decorativas</option>
-                        <option value="earned">Desbloqueadas</option>
-                        <option value="locked">Indisponíveis</option>
-                        <option value="seasonal">Sazonais</option>
+                        <option value="country">{text('Países', 'Countries')}</option>
+                        <option value="decorative">{text('Decorativas', 'Decorative')}</option>
+                        <option value="earned">{text('Desbloqueadas', 'Unlocked')}</option>
+                        <option value="locked">{text('Indisponíveis', 'Unavailable')}</option>
+                        <option value="seasonal">{text('Sazonais', 'Seasonal')}</option>
                       </select>
                     </label>
                     <div className={styles.frameGrid}>
@@ -1074,13 +1147,15 @@ export function SocialProfileOverview({
               )}
               {editing && (
                 <ContextPopover
-                  label="Cor e estilo do nome"
+                  label={text('Cor e estilo do nome', 'Name color and style')}
                   triggerIcon={<Type size={17} aria-hidden="true" />}
                   className={styles.identityControl}
                   disabled={busy}
                 >
                   <div className={styles.popoverBody}>
-                    <h3 className={styles.popoverHeading}>Estilo do nome</h3>
+                    <h3 className={styles.popoverHeading}>
+                      {text('Estilo do nome', 'Name style')}
+                    </h3>
                     <NameColorPicker
                       value={preferences.nameStyle.color || '#0083fe'}
                       disabled={busy}
@@ -1094,9 +1169,9 @@ export function SocialProfileOverview({
                     <div className={styles.rowWrap}>
                       {(
                         [
-                          ['bold', 'Negrito'],
-                          ['italic', 'Itálico'],
-                          ['underline', 'Sublinhado'],
+                          ['bold', text('Negrito', 'Bold')],
+                          ['italic', text('Itálico', 'Italic')],
+                          ['underline', text('Sublinhado', 'Underline')],
                         ] as const
                       ).map(([key, label]) => (
                         <label className={styles.row} key={key}>
@@ -1128,7 +1203,7 @@ export function SocialProfileOverview({
                         })
                       }
                     >
-                      Restaurar padrão
+                      {text('Restaurar padrão', 'Restore default')}
                     </button>
                   </div>
                 </ContextPopover>
@@ -1143,7 +1218,7 @@ export function SocialProfileOverview({
           {title && <ProfileTitle title={title} />}
           {editing && (
             <ContextPopover
-              label="Escolher bandeiras"
+              label={text('Escolher bandeiras', 'Choose flags')}
               triggerIcon={<Plus size={14} />}
               disabled={busy}
             >
@@ -1161,7 +1236,7 @@ export function SocialProfileOverview({
           <div>
             <label className={styles.field}>
               <span className={styles.editAnchor}>
-                Biografia <Pencil size={12} aria-hidden="true" />
+                {text('Biografia', 'Bio')} <Pencil size={12} aria-hidden="true" />
               </span>
               <MentionTextarea
                 className={styles.textarea}
@@ -1177,9 +1252,11 @@ export function SocialProfileOverview({
             <div
               className={styles.socialModeSelector}
               role="group"
-              aria-label="Redes sociais na descrição"
+              aria-label={text('Redes sociais na descrição', 'Social accounts in bio')}
             >
-              <span className={styles.socialSelectorTitle}>Redes sociais na descrição:</span>
+              <span className={styles.socialSelectorTitle}>
+                {text('Redes sociais na descrição:', 'Social accounts in bio')}
+              </span>
               <div className={styles.socialPills}>
                 <button
                   type="button"
@@ -1194,7 +1271,7 @@ export function SocialProfileOverview({
                   }}
                   disabled={saving}
                 >
-                  Nenhuma
+                  {text('Nenhuma', 'None')}
                 </button>
                 <button
                   type="button"
@@ -1232,7 +1309,7 @@ export function SocialProfileOverview({
                     <GitHubIcon className={styles.pillIcon} />
                     <DiscordIcon className={styles.pillIcon} />
                   </span>
-                  Ambos
+                  {text('Ambos', 'Both')}
                 </button>
               </div>
               {(socialMode === 'github' || socialMode === 'both') && (
@@ -1240,11 +1317,11 @@ export function SocialProfileOverview({
                   <label className={styles.field}>
                     <span className={styles.socialInputLabel}>
                       <GitHubIcon className={styles.socialFieldIcon} />
-                      <span>Usuário do GitHub</span>
+                      <span>{text('Usuário do GitHub', 'GitHub username')}</span>
                     </span>
                     <input
                       className={styles.input}
-                      placeholder="ex: killua"
+                      placeholder={text('ex: killua', 'e.g. killua')}
                       maxLength={39}
                       value={basics.github_username || ''}
                       onChange={(event) =>
@@ -1260,11 +1337,14 @@ export function SocialProfileOverview({
                     <label className={styles.field}>
                       <span className={styles.socialInputLabel}>
                         <DiscordIcon className={styles.socialFieldIcon} />
-                        <span>Usuário do Discord</span>
+                        <span>{text('Usuário do Discord', 'Discord username')}</span>
                       </span>
                       <input
                         className={styles.input}
-                        placeholder="ex: killua ou killua#0001"
+                        placeholder={text(
+                          'ex: killua ou killua#0001',
+                          'e.g. killua or killua#0001'
+                        )}
                         maxLength={100}
                         value={basics.discord_username || ''}
                         onChange={(event) =>
@@ -1284,11 +1364,11 @@ export function SocialProfileOverview({
                   <label className={styles.field}>
                     <span className={styles.socialInputLabel}>
                       <DiscordIcon className={styles.socialFieldIcon} />
-                      <span>Usuário do Discord</span>
+                      <span>{text('Usuário do Discord', 'Discord username')}</span>
                     </span>
                     <input
                       className={styles.input}
-                      placeholder="ex: killua ou killua#0001"
+                      placeholder={text('ex: killua ou killua#0001', 'e.g. killua or killua#0001')}
                       maxLength={100}
                       value={basics.discord_username || ''}
                       onChange={(event) =>
@@ -1322,7 +1402,10 @@ export function SocialProfileOverview({
               rel="noopener noreferrer"
               className={styles.socialMetaLink}
               title={`GitHub: @${activeBasics.github_username}`}
-              aria-label={`GitHub de ${activeBasics.github_username}`}
+              aria-label={text(
+                `GitHub de ${activeBasics.github_username}`,
+                `GitHub account for ${activeBasics.github_username}`
+              )}
             >
               <GitHubIcon className={styles.socialMetaIcon} />
               <span>@{activeBasics.github_username}</span>
@@ -1351,18 +1434,24 @@ export function SocialProfileOverview({
           ))}
           {editing && (
             <ContextPopover
-              label="Editar informações e links"
+              label={text('Editar informações e links', 'Edit info and links')}
               triggerIcon={<Pencil size={13} />}
               disabled={busy}
             >
               <div className={styles.popoverBody}>
-                <h3 className={styles.popoverHeading}>Informações e links</h3>
+                <h3 className={styles.popoverHeading}>
+                  {text('Informações e links', 'Info and links')}
+                </h3>
                 {(
                   [
-                    ['institution', 'Instituição ou localização', 100],
-                    ['pronouns', 'Pronomes', 40],
-                    ['github_username', 'Usuário do GitHub', 100],
-                    ['discord_username', 'Usuário do Discord', 100],
+                    [
+                      'institution',
+                      text('Instituição ou localização', 'Institution or location'),
+                      100,
+                    ],
+                    ['pronouns', text('Pronomes', 'Pronouns'), 40],
+                    ['github_username', text('Usuário do GitHub', 'GitHub username'), 100],
+                    ['discord_username', text('Usuário do Discord', 'Discord username'), 100],
                   ] as const
                 ).map(([key, label, max]) => (
                   <label className={styles.field} key={key}>
@@ -1397,7 +1486,7 @@ export function SocialProfileOverview({
                   </label>
                 ))}
                 <label className={styles.field}>
-                  Data de nascimento
+                  {text('Data de nascimento', 'Date of birth')}
                   <input
                     className={styles.input}
                     type="date"
@@ -1406,12 +1495,17 @@ export function SocialProfileOverview({
                       setBasics((current) => ({ ...current, birthday: event.target.value || null }))
                     }
                   />
-                  <small>A data continua privada, de acordo com as permissões do perfil.</small>
+                  <small>
+                    {text(
+                      'A data continua privada, de acordo com as permissões do perfil.',
+                      'Your birth date stays private according to your profile permissions.'
+                    )}
+                  </small>
                 </label>
                 {(preferences.socialLinks || []).map((link, index) => (
                   <div className={styles.studyEdit} key={index}>
                     <label className={styles.field}>
-                      Nome do link {index + 1}
+                      {text('Nome do link', 'Link name')} {index + 1}
                       <input
                         className={styles.input}
                         value={link.label}
@@ -1427,7 +1521,7 @@ export function SocialProfileOverview({
                       />
                     </label>
                     <label className={styles.field}>
-                      Endereço HTTPS
+                      {text('Endereço HTTPS', 'HTTPS address')}
                       <input
                         className={styles.input}
                         type="url"
@@ -1453,7 +1547,7 @@ export function SocialProfileOverview({
                       }
                     >
                       <Trash2 size={13} />
-                      Remover link
+                      {text('Remover link', 'Remove link')}
                     </button>
                   </div>
                 ))}
@@ -1469,7 +1563,7 @@ export function SocialProfileOverview({
                     }
                   >
                     <Plus size={13} />
-                    Adicionar link
+                    {text('Adicionar link', 'Add link')}
                   </button>
                 )}
               </div>
@@ -1477,21 +1571,28 @@ export function SocialProfileOverview({
           )}
           {editing && (
             <ContextPopover
-              label="Cores do perfil"
+              label={text('Cores do perfil', 'Profile colors')}
               triggerIcon={<Palette size={13} />}
               disabled={busy}
             >
               <div className={styles.popoverBody}>
-                <h3 className={styles.popoverHeading}>Cores do perfil</h3>
-                <p className={styles.help}>A aparência é aplicada somente ao seu perfil.</p>
+                <h3 className={styles.popoverHeading}>
+                  {text('Cores do perfil', 'Profile colors')}
+                </h3>
+                <p className={styles.help}>
+                  {text(
+                    'A aparência é aplicada somente ao seu perfil.',
+                    'These colors apply only to your profile.'
+                  )}
+                </p>
                 {(
                   [
-                    ['backgroundColor', 'Fundo'],
-                    ['cardColor', 'Cartões'],
-                    ['borderColor', 'Bordas'],
-                    ['accentColor', 'Destaque'],
-                    ['secondaryColor', 'Texto secundário'],
-                    ['buttonColor', 'Botões'],
+                    ['backgroundColor', text('Fundo', 'Background')],
+                    ['cardColor', text('Cartões', 'Cards')],
+                    ['borderColor', text('Bordas', 'Borders')],
+                    ['accentColor', text('Destaque', 'Accent')],
+                    ['secondaryColor', text('Texto secundário', 'Secondary text')],
+                    ['buttonColor', text('Botões', 'Buttons')],
                   ] as const
                 ).map(([key, label]) => (
                   <div className={styles.appearanceColor} key={key}>
@@ -1499,7 +1600,7 @@ export function SocialProfileOverview({
                       {label}
                     </label>
                     <ColorPalette
-                      aria-label={`Selecionar cor: ${label}`}
+                      aria-label={text(`Selecionar cor: ${label}`, `Choose color: ${label}`)}
                       value={
                         /^#[\da-f]{6}$/i.test(preferences.appearance[key] || '')
                           ? preferences.appearance[key]!
@@ -1528,7 +1629,7 @@ export function SocialProfileOverview({
                     })
                   }
                 >
-                  Restaurar aparência padrão
+                  {text('Restaurar aparência padrão', 'Restore default appearance')}
                 </button>
               </div>
             </ContextPopover>
@@ -1593,17 +1694,19 @@ export function SocialProfileOverview({
               <h2>{text('Tags e hobbies', 'Tags and hobbies')}</h2>
               {editing && (
                 <ContextPopover
-                  label="Adicionar ou editar tags"
-                  triggerText="+ Adicionar tag"
+                  label={text('Adicionar ou editar tags', 'Add or edit tags')}
+                  triggerText={text('+ Adicionar tag', '+ Add tag')}
                   disabled={busy}
                 >
                   <div className={styles.popoverBody}>
-                    <h3 className={styles.popoverHeading}>Tags e hobbies</h3>
+                    <h3 className={styles.popoverHeading}>
+                      {text('Tags e hobbies', 'Tags and hobbies')}
+                    </h3>
                     <div className={styles.row}>
                       <input
                         className={styles.input}
-                        aria-label="Pesquisar ou criar tag"
-                        placeholder="Pesquisar ou criar tag"
+                        aria-label={text('Pesquisar ou criar tag', 'Search or create a tag')}
+                        placeholder={text('Pesquisar ou criar tag', 'Search or create a tag')}
                         value={tagInput}
                         maxLength={24}
                         onChange={(event) => setTagInput(event.target.value)}
@@ -1620,7 +1723,7 @@ export function SocialProfileOverview({
                         onClick={() => addTag()}
                         disabled={preferences.tags.length >= 10}
                       >
-                        Adicionar
+                        {text('Adicionar', 'Add')}
                       </button>
                     </div>
                     {tagSuggestions
@@ -1636,7 +1739,10 @@ export function SocialProfileOverview({
                         </button>
                       ))}
                     <p className={styles.help}>
-                      Até dez tags, com 2 a 24 caracteres. Arrume a ordem com as setas.
+                      {text(
+                        'Até dez tags, com 2 a 24 caracteres. Arrume a ordem com as setas.',
+                        'Add up to ten tags of 2 to 24 characters. Use the arrows to reorder them.'
+                      )}
                     </p>
                     {preferences.tags.map((tag, index) => (
                       <TagEditor
@@ -1651,7 +1757,12 @@ export function SocialProfileOverview({
                             !/^[\p{L}\p{N}_+-]{2,24}$/u.test(normalized) ||
                             preferences.tags.some((item, i) => i !== index && item === normalized)
                           ) {
-                            setError('A tag deve ser única e ter de 2 a 24 caracteres válidos.');
+                            setError(
+                              text(
+                                'A tag deve ser única e ter de 2 a 24 caracteres válidos.',
+                                'Use a unique tag of 2 to 24 valid characters.'
+                              )
+                            );
                             return;
                           }
                           const tags = preferences.tags.map((item, i) =>
@@ -1705,7 +1816,9 @@ export function SocialProfileOverview({
               })}
             </div>
             {editing && activePreferences.tags.length === 0 && (
-              <p className={styles.help}>Mostre seus interesses com uma tag.</p>
+              <p className={styles.help}>
+                {text('Mostre seus interesses com uma tag.', 'Share an interest with a tag.')}
+              </p>
             )}
           </section>
         )}
@@ -1720,16 +1833,18 @@ export function SocialProfileOverview({
               <h2>{text('Estudando atualmente', 'Currently studying')}</h2>
               {editing && (
                 <ContextPopover
-                  label="Editar estudos"
+                  label={text('Editar estudos', 'Edit studies')}
                   triggerIcon={<Pencil size={13} />}
                   disabled={busy}
                 >
                   <div className={styles.popoverBody}>
-                    <h3 className={styles.popoverHeading}>Estudando atualmente</h3>
+                    <h3 className={styles.popoverHeading}>
+                      {text('Estudando atualmente', 'Currently studying')}
+                    </h3>
                     {studiesOf(preferences).map((study, index) => (
                       <div className={styles.studyEdit} key={index}>
                         <label className={styles.field}>
-                          Assunto {index + 1}
+                          {text('Assunto', 'Subject')} {index + 1}
                           <input
                             className={styles.input}
                             value={study.subject}
@@ -1740,7 +1855,7 @@ export function SocialProfileOverview({
                           />
                         </label>
                         <label className={styles.field}>
-                          Descrição curta
+                          {text('Descrição curta', 'Short description')}
                           <input
                             className={styles.input}
                             value={study.description || ''}
@@ -1762,20 +1877,20 @@ export function SocialProfileOverview({
                                 })
                               }
                             >
-                              <option value="studying">Estudando</option>
-                              <option value="paused">Pausado</option>
-                              <option value="completed">Concluído</option>
+                              <option value="studying">{text('Estudando', 'Studying')}</option>
+                              <option value="paused">{text('Pausado', 'Paused')}</option>
+                              <option value="completed">{text('Concluído', 'Completed')}</option>
                             </select>
                           </label>
                           <label className={styles.field} style={{ width: 100 }}>
-                            Progresso (%)
+                            {text('Progresso (%)', 'Progress (%)')}
                             <input
                               className={styles.input}
                               type="number"
                               min="0"
                               max="100"
                               value={study.progress ?? ''}
-                              placeholder="Opcional"
+                              placeholder={text('Opcional', 'Optional')}
                               onChange={(event) =>
                                 updateStudy(index, {
                                   progress:
@@ -1798,7 +1913,7 @@ export function SocialProfileOverview({
                           }}
                         >
                           <Trash2 size={13} />
-                          Remover estudo
+                          {text('Remover estudo', 'Remove study')}
                         </button>
                       </div>
                     ))}
@@ -1824,11 +1939,14 @@ export function SocialProfileOverview({
                         }}
                       >
                         <Plus size={13} />
-                        Adicionar assunto
+                        {text('Adicionar assunto', 'Add subject')}
                       </button>
                     )}
                     <p className={styles.help}>
-                      O progresso é opcional e informado por você; não concede XP.
+                      {text(
+                        'O progresso é opcional e informado por você; não concede XP.',
+                        'Progress is optional. You report it yourself and it earns no XP.'
+                      )}
                     </p>
                   </div>
                 </ContextPopover>
@@ -1837,13 +1955,16 @@ export function SocialProfileOverview({
             {activeStudies.map((study, index) => (
               <div className={styles.study} key={index}>
                 <div className={styles.studyContent}>
-                  <strong>{study.subject || 'Novo assunto'}</strong>
+                  <strong>{study.subject || text('Novo assunto', 'New subject')}</strong>
                   {study.description && <p>{study.description}</p>}
                   {study.progress !== null && (
                     <div
                       className={styles.progress}
                       role="progressbar"
-                      aria-label={`Progresso em ${study.subject}`}
+                      aria-label={text(
+                        `Progresso em ${study.subject}`,
+                        `Progress in ${study.subject}`
+                      )}
                       aria-valuenow={study.progress}
                       aria-valuemin={0}
                       aria-valuemax={100}
@@ -1854,16 +1975,18 @@ export function SocialProfileOverview({
                 </div>
                 <span className={styles.studyStatus}>
                   {study.status === 'paused'
-                    ? 'Pausado'
+                    ? text('Pausado', 'Paused')
                     : study.status === 'completed'
-                      ? 'Concluído'
-                      : 'Estudando'}
+                      ? text('Concluído', 'Completed')
+                      : text('Estudando', 'Studying')}
                   {study.progress !== null ? ` · ${study.progress}%` : ''}
                 </span>
               </div>
             ))}
             {editing && activeStudies.length === 0 && (
-              <p className={styles.help}>Conte o que está aprendendo.</p>
+              <p className={styles.help}>
+                {text('Conte o que está aprendendo.', 'Share what you are learning.')}
+              </p>
             )}
           </section>
         )}
@@ -1878,7 +2001,7 @@ export function SocialProfileOverview({
               <h2>{text('Música do perfil', 'Profile music')}</h2>
               {editing && (
                 <ContextPopover
-                  label="Editar música do perfil"
+                  label={text('Editar música do perfil', 'Edit profile music')}
                   triggerIcon={<Pencil size={13} />}
                   disabled={busy}
                 >
@@ -1892,13 +2015,21 @@ export function SocialProfileOverview({
             {activePreferences.music ? (
               <SpotifyTrackCard music={activePreferences.music} />
             ) : (
-              <p className={styles.help}>Escolha uma música ou artista no Spotify.</p>
+              <p className={styles.help}>
+                {text(
+                  'Escolha uma música ou artista no Spotify.',
+                  'Choose a song or artist on Spotify.'
+                )}
+              </p>
             )}
           </section>
         )}
         {editing && (
           <p className={styles.help} style={{ marginTop: 14 }}>
-            Suas alterações ficam apenas na prévia até você salvar.
+            {text(
+              'Suas alterações ficam apenas na prévia até você salvar.',
+              'Only you can see your changes until you save.'
+            )}
           </p>
         )}
       </div>
@@ -1925,13 +2056,14 @@ function TagEditor({
   onMove: (direction: number) => void;
   onRemove: () => void;
 }) {
+  const { text } = useLocalizedText();
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
   return (
     <div className={styles.tagRow}>
       <input
         className={styles.input}
-        aria-label={`Editar tag ${value}`}
+        aria-label={text(`Editar tag ${value}`, `Edit tag ${value}`)}
         value={draft}
         maxLength={24}
         onChange={(event) => setDraft(event.target.value)}
@@ -1946,7 +2078,7 @@ function TagEditor({
         }}
       />
       <ColorPalette
-        aria-label={`Cor da tag ${value}`}
+        aria-label={text(`Cor da tag ${value}`, `Tag color for ${value}`)}
         value={color}
         onChange={(event) => onColor(event.target.value)}
       />
@@ -1954,7 +2086,7 @@ function TagEditor({
         <button
           type="button"
           className={styles.iconButton}
-          aria-label={`Mover ${value} para cima`}
+          aria-label={text(`Mover ${value} para cima`, `Move ${value} up`)}
           disabled={index === 0}
           onClick={() => onMove(-1)}
         >
@@ -1963,7 +2095,7 @@ function TagEditor({
         <button
           type="button"
           className={styles.iconButton}
-          aria-label={`Mover ${value} para baixo`}
+          aria-label={text(`Mover ${value} para baixo`, `Move ${value} down`)}
           disabled={index === count - 1}
           onClick={() => onMove(1)}
         >
@@ -1972,7 +2104,7 @@ function TagEditor({
         <button
           type="button"
           className={styles.iconButton}
-          aria-label={`Remover tag ${value}`}
+          aria-label={text(`Remover tag ${value}`, `Remove tag ${value}`)}
           onClick={onRemove}
         >
           <X size={12} />

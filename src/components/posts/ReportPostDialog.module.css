@@ -27,8 +27,7 @@
   cursor: pointer;
 }
 
-.close:hover:not(:disabled),
-.cancel:hover:not(:disabled) {
+.close:hover:not(:disabled) {
   background: var(--color-dd-surface);
 }
 
@@ -45,11 +44,15 @@
 }
 
 .form {
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
+.body {
+  flex: 1;
+}
 .body,
 .confirmation {
   overflow-y: auto;
@@ -136,57 +139,17 @@
 }
 
 .footer {
+  gap: 8px;
   display: flex;
   flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
   padding: 14px 24px;
   border-top: 1px solid var(--color-dd-border);
 }
 
-.primary,
-.cancel {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.25;
-  cursor: pointer;
-}
-
-.primary {
-  background: color-mix(in srgb, var(--color-dd-accent) 78%, black);
-  color: white;
-}
-
-.primary:hover:not(:disabled, [aria-disabled='true']) {
-  background: color-mix(in srgb, var(--color-dd-accent) 70%, black);
-}
-
-.primary:disabled {
-  background: var(--color-dd-surface);
-  color: color-mix(in srgb, var(--color-dd-muted) 70%, var(--color-dd-text));
-}
-
-.primary[aria-disabled='true'] {
-  cursor: progress;
-}
-
-.cancel {
-  border-color: var(--color-dd-border);
-  color: var(--color-dd-text);
-}
-
-.close:disabled,
-.cancel:disabled {
+.close:disabled {
   opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.primary:disabled {
   cursor: not-allowed;
 }
 

@@ -1,132 +1,65 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link from 'next/link';
+import { RecoveryScreen } from '@/components/RecoveryScreen';
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 
 interface ErrorProps {
-  error: Error & { digest?: string };
+  error: unknown;
   reset: () => void;
+  retry?: () => void;
 }
 
-function isConnectionError(error: Error): boolean {
-  const msg = error.message?.toLowerCase() || '';
-  const name = error.name?.toLowerCase() || '';
+function isConnectionError({ name, message }: Error) {
   return (
-    msg.includes('network') ||
-    msg.includes('fetch') ||
-    msg.includes('connection') ||
-    msg.includes('failed to fetch') ||
-    msg.includes('loadchunk') ||
-    msg.includes('chunkloaderror') ||
-    msg.includes('loading chunk') ||
-    msg.includes('failed to load') ||
-    name === 'networkerror' ||
-    name === 'typeerror'
+    /^(NetworkError|ChunkLoadError)$/i.test(name) ||
+    /^(failed to fetch(?: dynamically imported module\b.*)?|load failed|network request failed|networkerror when attempting to fetch resource\.?|network error|fetch failed)$/i.test(
+      message.trim()
+    ) ||
+    /\b(?:loading (?:css )?chunk \S+ failed|failed to load chunk|ERR_(?:INTERNET_DISCONNECTED|CONNECTION_RESET|NETWORK_CHANGED|NAME_NOT_RESOLVED))\b/i.test(
+      message
+    )
   );
 }
 
-function isSessionError(error: Error): boolean {
-  const msg = error.message?.toLowerCase() || '';
-  return (
-    msg.includes('session') ||
-    msg.includes('unauthorized') ||
-    msg.includes('auth') ||
-    msg.includes('401') ||
-    msg.includes('invalid_refresh_token') ||
-    msg.includes('jwt') ||
-    msg.includes('token')
-  );
-}
-
-export default function Error({ error, reset }: ErrorProps) {
+export default function RouteError({ error, reset, retry }: ErrorProps) {
+  const { text } = useLocalizedText();
   useEffect(() => {
     console.error('Route error:', error);
   }, [error]);
-
-  const connectionErr = isConnectionError(error);
-  const sessionErr = isSessionError(error);
-
-  if (connectionErr) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-dd-bg px-4">
-        <div className="max-w-md text-center">
-          <div className="mb-6 text-6xl">📡</div>
-          <h1 className="font-heading text-2xl font-bold text-dd-text">Problema de conexão</h1>
-          <p className="mt-3 text-dd-muted">
-            Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente
-            novamente.
-          </p>
-          <div className="mt-8 flex gap-3 justify-center">
-            <button
-              onClick={reset}
-              className="rounded-lg bg-dd-accent px-6 py-3 font-heading font-semibold text-white transition-colors hover:bg-blue-600"
-            >
-              Tentar novamente
-            </button>
-            <Link
-              href="/"
-              className="rounded-lg border border-dd-border px-6 py-3 font-heading font-semibold text-dd-text transition-colors hover:bg-dd-surface"
-            >
-              Voltar ao início
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
+  if (error instanceof Error) {
+    if (isConnectionError(error))
+      return (
+        <RecoveryScreen
+          title={text('Problema de conexão', 'Connection problem')}
+          description={text(
+            'Verifique sua conexão e tente novamente.',
+            'Check your connection and try again.'
+          )}
+          primary={retry ?? reset}
+        />
+      );
+    if (
+      /\b(?:session|unauthorized|auth|authentication|401|invalid_refresh_token|jwt|token expired|invalid token)\b/i.test(
+        error.message
+      )
+    )
+      return (
+        <RecoveryScreen
+          title={text('Sessão expirada', 'Session expired')}
+          description={text('Faça login novamente para continuar.', 'Sign in again to continue.')}
+          primary={{ href: '/login', label: text('Fazer login', 'Sign in') }}
+        />
+      );
   }
-
-  if (sessionErr) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-dd-bg px-4">
-        <div className="max-w-md text-center">
-          <div className="mb-6 text-6xl">🔐</div>
-          <h1 className="font-heading text-2xl font-bold text-dd-text">Sessão expirada</h1>
-          <p className="mt-3 text-dd-muted">
-            Sua sessão encerrou ou sua autenticação é inválida. Faça login novamente para continuar.
-          </p>
-          <div className="mt-8 flex gap-3 justify-center">
-            <Link
-              href="/login"
-              className="rounded-lg bg-dd-accent px-6 py-3 font-heading font-semibold text-white transition-colors hover:bg-blue-600"
-            >
-              Fazer login
-            </Link>
-            <Link
-              href="/"
-              className="rounded-lg border border-dd-border px-6 py-3 font-heading font-semibold text-dd-text transition-colors hover:bg-dd-surface"
-            >
-              Voltar ao início
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-dd-bg px-4">
-      <div className="max-w-md text-center">
-        <div className="mb-6 text-6xl">💥</div>
-        <h1 className="font-heading text-2xl font-bold text-dd-text">Algo deu errado</h1>
-        <p className="mt-3 text-dd-muted">Ocorreu um erro inesperado. Tente recarregar a página.</p>
-        {error.digest && (
-          <p className="mt-2 font-mono text-xs text-dd-muted">Error ID: {error.digest}</p>
-        )}
-        <div className="mt-8 flex gap-3 justify-center">
-          <button
-            onClick={reset}
-            className="rounded-lg bg-dd-accent px-6 py-3 font-heading font-semibold text-white transition-colors hover:bg-blue-600"
-          >
-            Tentar novamente
-          </button>
-          <Link
-            href="/"
-            className="rounded-lg border border-dd-border px-6 py-3 font-heading font-semibold text-dd-text transition-colors hover:bg-dd-surface"
-          >
-            Voltar ao início
-          </Link>
-        </div>
-      </div>
-    </div>
+    <RecoveryScreen
+      title={text('Algo deu errado', 'Something went wrong')}
+      description={text(
+        'Não foi possível abrir esta página agora.',
+        'We couldn’t open this page right now.'
+      )}
+      primary={retry ?? reset}
+    />
   );
 }
