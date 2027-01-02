@@ -495,28 +495,6 @@ html.lp-landing-page::-webkit-scrollbar-thumb:hover {
   background: var(--lp-accent-bright);
 }
 
-/* === Hero Distortion Background & Overlays === */
-#hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--lp-bg);
-  isolation: isolate;
-}
-
-.lp-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(8, 9, 12, 0.12) 0%, rgba(8, 9, 12, 0.06) 42%, rgba(8, 9, 12, 0.34) 76%, rgba(8, 9, 12, 0.96) 100%),
-    radial-gradient(ellipse at 50% 47%, rgba(7, 12, 22, 0.5) 0%, rgba(7, 12, 22, 0.34) 36%, rgba(7, 12, 22, 0.08) 72%, rgba(7, 12, 22, 0.24) 100%);
-  z-index: 2;
-  pointer-events: none;
-}
-
-.lp-hero-content > p {
-  text-shadow: 0 3px 26px rgba(2, 6, 14, 0.92);
-}
-
 html.lp-landing-page {
   scroll-behavior: smooth;
 }

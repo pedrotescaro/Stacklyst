@@ -1,49 +1,21 @@
 .brand {
   --brand-color: #0083fe;
-  /* --brand-size is the height of the S; the full logo's "y" descender extends below it. */
   --brand-size: min(
     var(--brand-requested-size, 28px),
     var(--brand-cap, clamp(22px, 3vw, 32px)),
     calc((100vw - 48px) / var(--brand-width-ratio))
   );
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  flex-shrink: 0;
   vertical-align: middle;
+  width: calc(var(--brand-size) * var(--brand-width-ratio));
   max-width: 100%;
-  color: var(--brand-color);
   line-height: 1;
-}
-
-/* The S on its own (collapsed sidebar, icons). */
-.logo {
-  display: block;
-  height: var(--brand-size);
-  width: calc(var(--brand-size) * 868 / 801);
-  flex-shrink: 0;
-  overflow: visible;
   color: var(--brand-color);
 }
-
-/* Full logo: the artwork is used as a mask, so it takes the current text colour. */
-.wordmark {
+.brand svg {
+  width: 100%;
+  height: auto;
   display: block;
-  flex-shrink: 0;
-  height: calc(var(--brand-size) * var(--brand-wordmark-height));
-  width: calc(var(--brand-size) * var(--brand-wordmark-width));
-  background-color: currentColor;
-  -webkit-mask: var(--brand-artwork) left top / 100% 100% no-repeat;
-  mask: var(--brand-artwork) left top / 100% 100% no-repeat;
-}
-
-/* Typeset fallback with the logo typeface when the artwork cannot load. */
-.wordmarkText {
-  display: block;
-  font-family: var(--font-brand), var(--font-sans, system-ui), sans-serif;
-  font-size: calc(var(--brand-size) * var(--brand-text-scale));
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-  white-space: nowrap;
-  color: currentColor;
 }

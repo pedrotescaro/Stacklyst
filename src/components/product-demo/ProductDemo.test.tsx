@@ -61,6 +61,20 @@ describe('product demo playback', () => {
     expect(container.querySelector('section')).toHaveAttribute('data-playing', 'false');
   });
 
+  it('honors an explicit play command while the pointer stays over the controls', () => {
+    const { container } = render(<ProductDemo />);
+    const section = container.querySelector('section')!;
+    fireEvent.click(screen.getByRole('button', { name: 'Pausar demonstração' }));
+    const play = screen.getByRole('button', { name: 'Reproduzir demonstração' });
+    act(() => play.focus());
+    fireEvent.click(play);
+    fireEvent.pointerEnter(section, { pointerType: 'mouse' });
+    expect(section).toHaveAttribute('data-playing', 'true');
+    fireEvent.pointerLeave(section, { pointerType: 'mouse' });
+    fireEvent.pointerEnter(section, { pointerType: 'mouse' });
+    expect(section).toHaveAttribute('data-playing', 'false');
+  });
+
   it('pauses on hover and keyboard focus, and resumes afterwards', () => {
     const { container } = render(<ProductDemo />);
     const section = container.querySelector('section')!;

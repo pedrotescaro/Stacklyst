@@ -20,7 +20,7 @@ const cascadeContainer: Variants = {
   show: { transition: { staggerChildren: CASCADE_STAGGER, delayChildren: 0.05 } },
 };
 const cascadeItem: Variants = {
-  hidden: { opacity: 0, y: 10 },
+  hidden: { opacity: 0, y: -10 },
   show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE_OUT } },
 };
 const staticItem: Variants = {

@@ -1,16 +1,10 @@
 # Identidade Stacklyst
 
-O símbolo é o S azul enviado pelo proprietário, vetorizado a partir do contorno original. Ele substitui a primeira letra do nome: **S + tacklyst**. O nome acessível continua "Stacklyst".
+A marca web combina um S geométrico em forma de fita dobrada com a palavra Stacklyst em Sora Bold. O símbolo azul usa a geometria de `src/lib/brand-geometry.ts`. A assinatura, a abertura animada e o logotipo dos certificados usam os mesmos contornos. A licença da fonte está em `public/brand/OFL-Sora.txt`. Na landing escura, o nome é branco e o símbolo usa azul claro. O aplicativo nativo mantém seus ativos próprios.
 
-A tipografia da assinatura é **Sora SemiBold, peso 600**, com espaçamento de **-0,02em**. Na web, `BrandLogo` usa a fonte hospedada por `next/font`; no aplicativo, os contornos da mesma fonte preservam a identidade sem depender de fontes do aparelho. A licença está em `public/brand/OFL-Sora.txt`.
+## Landing pública
 
-O símbolo e o texto usam o mesmo Electric Blue #0083FE nas duas aparências, conforme a preferência do proprietário. A cor é compartilhada por `--brand-color`, com preenchimento do símbolo em `currentColor`; a entrada usa máscaras, sem fades individuais que alterem a cor percebida. A referência aprovada deixa o S maior que o texto: o tamanho da fonte é 0,76 da altura do símbolo, preservando Sora 600 e -0,02em. O monograma sozinho serve aos ícones e à navegação recolhida. A assinatura completa aparece nos cabeçalhos, rodapés e autenticação.
-
-O tamanho solicitado é um teto, não uma dimensão fixa: `BrandLogo` limita a altura do símbolo à largura da tela e ao contexto. Navegação: 18–24px; assinaturas comuns: até 22px em telas pequenas e 32px no desktop; abertura: 28–44px. O texto acompanha proporcionalmente o símbolo. A abertura não deve ocupar a largura inteira da tela.
-
-A abertura mantém símbolo e texto nas suas posições finais desde o início. O S é revelado gradualmente de baixo para cima em 620ms; após uma pausa de 40ms, "tacklyst" aparece da esquerda para a direita em 380ms. A marca completa permanece por 160ms antes da dissolução de 360ms para a página. O S nunca passa sobre o texto, e o conjunto não se move nem muda de escala. A sequência nominal termina em 1,56 segundo; a preferência de redução de movimento mantém somente uma transição de opacidade de 80ms. Não representar progresso com porcentagens sem dados reais.
-
-Essa revisão altera a marca e a abertura. Os tokens de produto, a estrutura de navegação e o mascote seguem a implementação existente. As novas telas de recuperação e onboarding usam os mesmos controles e cores operacionais.
+A rota `/landing` apresenta o Mundinho com um cenário em pixel art. A fonte Jersey 10 é local e restrita a esta página. A licença está em `public/brand/OFL-Jersey10.txt`. O robô desce até a ilha e as três moedas caem em sequência. A rolagem revela o desafio, a demonstração e as dúvidas de cima para baixo. Com movimento reduzido, a página já abre no estado final. A coleta e o desafio são locais e não creditam moedas na conta.
 
 ## Distribuição das páginas no desktop
 

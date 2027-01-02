@@ -39,14 +39,16 @@ export default function ProductDemo() {
   const inView = useInView(ref, { amount: 0.1 });
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // An explicit playback command takes priority over incidental hover/focus.
+  const [playback, setPlayback] = useState<'auto' | 'play' | 'pause'>('auto');
+  const paused = playback === 'pause';
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(true);
   const [mobile, setMobile] = useState(false);
   const { t } = useLanguage();
   const scene = SCENES[index];
   const clock = clocks[index];
-  const playing = inView && visible && !paused && !hovered && !reduced;
+  const playing = inView && visible && !paused && (!hovered || playback === 'play') && !reduced;
   // Warm-up only makes sense before the walkthrough has ever been on screen.
   const [started, setStarted] = useState(false);
   if (inView && !started) setStarted(true);
@@ -98,6 +100,7 @@ export default function ProductDemo() {
     (next: number) => {
       const target = ((next % SCENES.length) + SCENES.length) % SCENES.length;
       clocks[target].set(reduced ? SCENES[target].duration : 0);
+      setPlayback((mode) => (mode === 'pause' ? mode : 'play'));
       setIndex(target);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- clocks are stable motion values
@@ -124,7 +127,6 @@ export default function ProductDemo() {
   return (
     <section
       ref={ref}
-      id="platform"
       className="product-demo"
       aria-label={t.demo.sectionLabel}
       data-playing={playing}
@@ -133,7 +135,10 @@ export default function ProductDemo() {
         if (event.pointerType === 'mouse') setHovered(true);
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType === 'mouse') setHovered(false);
+        if (event.pointerType === 'mouse') {
+          setHovered(false);
+          setPlayback((mode) => (mode === 'play' ? 'auto' : mode));
+        }
       }}
       onFocusCapture={() => setHovered(true)}
       onBlurCapture={(event) => {
@@ -187,7 +192,9 @@ export default function ProductDemo() {
             className="dd-focus-ring"
             aria-label={paused ? t.demo.play : t.demo.pause}
             aria-pressed={paused}
-            onClick={() => setPaused((value) => !value)}
+            onClick={() => {
+              setPlayback(paused ? 'play' : 'pause');
+            }}
             disabled={!!reduced}
           >
             {paused ? <Play size={15} /> : <Pause size={15} />}

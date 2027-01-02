@@ -1,76 +1,79 @@
 'use client';
-
-import { BrandLogo } from '@/components/BrandLogo';
-
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { Globe, Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BrandLogo } from '../BrandLogo';
 import { useLanguage } from '@/contexts/LanguageContext';
-import LanguageToggle from '@/components/LanguageToggle';
-import styles from './LandingNav.module.css';
+import s from './Landing.module.css';
 
-interface LandingNavProps {
-  initialUser: any;
-}
-
-export default function LandingNav({ initialUser }: LandingNavProps) {
-  const { t } = useLanguage();
-  const [isScrolled, setIsScrolled] = useState(false);
-
+export default function LandingNav({ signedIn }: { signedIn: boolean }) {
+  const { isEnglish: en, t, toggleLanguage } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   useEffect(() => {
-    let animationFrame = 0;
-
-    const syncScrollState = () => {
-      cancelAnimationFrame(animationFrame);
-      animationFrame = requestAnimationFrame(() => {
-        setIsScrolled((previous) => window.scrollY > (previous ? 40 : 72));
-      });
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
     };
-
-    syncScrollState();
-    window.addEventListener('scroll', syncScrollState, { passive: true });
-
-    return () => {
-      cancelAnimationFrame(animationFrame);
-      window.removeEventListener('scroll', syncScrollState);
-    };
-  }, []);
-
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
   return (
-    <motion.nav
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      data-force-motion="true"
-      className={`${styles.nav} ${isScrolled ? styles.scrolled : ''}`}
-      data-scrolled={isScrolled}
+    <header
+      className={s.header}
+      ref={header}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          setOpen(false);
+          menu.current?.focus();
+        }
+      }}
     >
-      <div className={styles.inner}>
-        {/* ── Logo ── */}
-        <Link href="/landing" className="flex items-center gap-2 sm:gap-3 group shrink-0">
-          <BrandLogo size={27} className={styles.brand} />
+      <a href="#top" onClick={() => setOpen(false)}>
+        <BrandLogo size={29} className={s.brand} />
+      </a>
+      <div className={s.actions}>
+        <button
+          type="button"
+          data-language-toggle
+          className={s.lang}
+          aria-label={en ? 'EN — Mudar para português' : 'PT — Switch to English'}
+          onClick={toggleLanguage}
+        >
+          <Globe size={17} />
+          {en ? 'EN' : 'PT'}
+        </button>
+        {!signedIn && <Link href="/login">{t.nav.login}</Link>}
+        <Link className={s.signup} href={signedIn ? '/feed' : '/register'}>
+          {signedIn ? t.nav.goToFeed : t.nav.signUp}
         </Link>
-
-        {/* ── Right side (Language Toggle & Auth) ── */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <LanguageToggle />
-
-          {initialUser ? (
-            <Link href="/feed" className={styles.signUpButton} data-force-motion="true">
-              {t.nav.goToFeed}
-            </Link>
-          ) : (
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Link href="/login" className={styles.loginLink} data-force-motion="true">
-                {t.nav.login}
-              </Link>
-              <Link href="/register" className={styles.signUpButton} data-force-motion="true">
-                {t.nav.signUp}
-              </Link>
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          ref={menu}
+          aria-expanded={open}
+          aria-controls="landing-links"
+          aria-label="Menu"
+          className={s.menu}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
       </div>
-    </motion.nav>
+      <nav id="landing-links" data-open={open} aria-label={en ? 'Main' : 'Principal'}>
+        <a href="#challenge" onClick={() => setOpen(false)}>
+          {en ? 'Try a challenge' : 'Desafio'}
+        </a>
+        <a href="#platform" onClick={() => setOpen(false)}>
+          {en ? 'Platform' : 'Plataforma'}
+        </a>
+        <a href="#faq" onClick={() => setOpen(false)}>
+          {en ? 'FAQ' : 'Dúvidas'}
+        </a>
+      </nav>
+    </header>
   );
 }

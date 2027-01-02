@@ -5,9 +5,9 @@
 .wordmark {
   --brand-color: #0083fe;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --stagger: 70ms;
+  --stagger: 62ms;
   display: block;
-  aspect-ratio: 4234 / 804;
+  aspect-ratio: 4605 / 851;
   height: auto;
   overflow: visible;
   color: var(--brand-color);

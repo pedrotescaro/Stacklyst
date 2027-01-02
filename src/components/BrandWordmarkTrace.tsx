@@ -1,3 +1,4 @@
+import { brandGeometry } from '@/lib/brand-geometry';
 import type { CSSProperties } from 'react';
 import { brandWordmarkPaths } from '@/lib/brand-wordmark-paths';
 import styles from './BrandWordmarkTrace.module.css';
@@ -16,7 +17,7 @@ export function BrandWordmarkTrace({ className = '' }: { className?: string }) {
       aria-hidden="true"
       data-testid="brand-wordmark-trace"
     >
-      {brandWordmarkPaths.letters.map((letter, index) => (
+      {[{ d: brandGeometry.path }, ...brandWordmarkPaths.letters].map((letter, index) => (
         <g key={index} style={{ '--letter': index } as CSSProperties}>
           <path className={styles.fill} d={letter.d} fill="currentColor" />
           <path className={styles.trace} d={letter.d} pathLength={1} stroke="currentColor" />
