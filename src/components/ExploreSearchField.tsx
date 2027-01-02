@@ -41,7 +41,11 @@ export function ExploreSearchField({
         maxLength={EXPLORE_QUERY_MAX_LENGTH}
         enterKeyHint="search"
         autoComplete="off"
-        placeholder={text('Pesquisar', 'Search')}
+        placeholder={
+          compact
+            ? text('Pesquisar', 'Search')
+            : text('Posts, hashtags e pessoas', 'Posts, hashtags and people')
+        }
         aria-label={text('Pesquisar posts e pessoas', 'Search posts and people')}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties, type PointerEvent } from 'react';
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import styles from './NameColorPicker.module.css';
 
 type HSV = { hue: number; saturation: number; brightness: number };
@@ -61,6 +62,7 @@ export function NameColorPicker({
   onChange: (color: string) => void;
   disabled?: boolean;
 }) {
+  const { text } = useLocalizedText();
   const [selection, setSelection] = useState(() => ({ hex: value, ...fromHex(value) }));
   const [hexInput, setHexInput] = useState(value.slice(1));
   // Preserve hue when selecting gray/black, but follow an external reset of the color.
@@ -95,7 +97,12 @@ export function NameColorPicker({
   } as CSSProperties;
 
   return (
-    <div className={styles.picker} role="group" aria-label="Cor do nome" data-disabled={disabled}>
+    <div
+      className={styles.picker}
+      role="group"
+      aria-label={text('Cor do nome', 'Name color')}
+      data-disabled={disabled}
+    >
       <div
         className={styles.wheel}
         style={wheelStyle}
@@ -120,11 +127,17 @@ export function NameColorPicker({
       <div className={styles.sliders}>
         {(
           [
-            ['hue', 'Matiz', 359, styles.hue, undefined],
-            ['saturation', 'Saturação', 100, '', `linear-gradient(to right, #ffffff, ${hueColor})`],
+            ['hue', text('Matiz', 'Hue'), 359, styles.hue, undefined],
+            [
+              'saturation',
+              text('Saturação', 'Saturation'),
+              100,
+              '',
+              `linear-gradient(to right, #ffffff, ${hueColor})`,
+            ],
             [
               'brightness',
-              'Brilho',
+              text('Brilho', 'Brightness'),
               100,
               '',
               `linear-gradient(to right, #000000, ${toHex({ ...selection, brightness: 100 })})`,
@@ -138,7 +151,10 @@ export function NameColorPicker({
               min={0}
               max={max}
               value={Math.round(selection[key])}
-              aria-label={`Cor do nome: ${label.toLowerCase()}`}
+              aria-label={text(
+                `Cor do nome: ${label.toLowerCase()}`,
+                `Name color: ${label.toLowerCase()}`
+              )}
               disabled={disabled}
               className={`${styles.range} ${className}`}
               style={{ background }}
@@ -158,7 +174,7 @@ export function NameColorPicker({
           <span aria-hidden="true">#</span>
           <input
             type="text"
-            aria-label="Cor do nome em hexadecimal"
+            aria-label={text('Cor do nome em hexadecimal', 'Name color in hexadecimal')}
             value={hexInput}
             maxLength={7}
             spellCheck={false}

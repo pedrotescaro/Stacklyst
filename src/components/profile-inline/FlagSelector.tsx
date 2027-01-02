@@ -4,15 +4,9 @@ import { useId, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Search, X } from 'lucide-react';
 import { getProfileFlagCatalog } from '@/lib/profile-flags';
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import styles from './ContextSelectors.module.css';
 
-const categories = [
-  ['all', 'Todas'],
-  ['countries', 'Países'],
-  ['brazil', 'Estados do Brasil'],
-  ['pride', 'LGBTQIA+'],
-  ['community', 'Comunidade'],
-] as const;
 const normalize = (value: string) =>
   value
     .normalize('NFD')
@@ -27,11 +21,19 @@ export function FlagSelector({
   onChange: (value: string[]) => void;
   disabled?: boolean;
 }) {
+  const { text, locale } = useLocalizedText();
+  const categories = [
+    ['all', text('Todas', 'All')],
+    ['countries', text('Países', 'Countries')],
+    ['brazil', text('Estados do Brasil', 'Brazilian states')],
+    ['pride', 'LGBTQIA+'],
+    ['community', text('Comunidade', 'Community')],
+  ] as const;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [described, setDescribed] = useState<string | null>(null);
   const descriptionId = useId();
-  const catalog = useMemo(() => getProfileFlagCatalog('pt-BR'), []);
+  const catalog = useMemo(() => getProfileFlagCatalog(locale), [locale]);
   const filtered = catalog.filter(
     (flag) =>
       (category === 'all' || flag.category === category) &&
@@ -46,9 +48,15 @@ export function FlagSelector({
   return (
     <div className={styles.selector}>
       <p className={styles.help}>
-        Escolha até três bandeiras. A seleção é livre e não define sua identidade no Stacklyst.
+        {text(
+          'Escolha até três bandeiras. A seleção é livre e não define sua identidade no Stacklyst.',
+          'Choose up to three flags. Your choices do not define your identity on Stacklyst.'
+        )}
       </p>
-      <div className={styles.selectedFlags} aria-label="Bandeiras selecionadas">
+      <div
+        className={styles.selectedFlags}
+        aria-label={text('Bandeiras selecionadas', 'Selected flags')}
+      >
         {value.map((id) => {
           const flag = catalog.find((flag) => flag.id === id);
           return flag ? (
@@ -57,7 +65,7 @@ export function FlagSelector({
               type="button"
               disabled={disabled}
               onClick={() => choose(id)}
-              aria-label={`Remover bandeira ${flag.label}`}
+              aria-label={text(`Remover bandeira ${flag.label}`, `Remove flag ${flag.label}`)}
             >
               <Image src={flag.imageUrl} alt="" width={25} height={18} unoptimized />
               <span>{flag.label}</span>
@@ -73,13 +81,16 @@ export function FlagSelector({
         <Search size={16} aria-hidden="true" />
         <input
           type="search"
-          aria-label="Pesquisar bandeira"
-          placeholder="Pesquisar bandeira"
+          aria-label={text('Pesquisar bandeira', 'Search flags')}
+          placeholder={text('Pesquisar bandeira', 'Search flags')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
-      <div className={styles.categories} aria-label="Categorias de bandeiras">
+      <div
+        className={styles.categories}
+        aria-label={text('Categorias de bandeiras', 'Flag categories')}
+      >
         {categories.map(([id, label]) => (
           <button
             key={id}
@@ -110,11 +121,17 @@ export function FlagSelector({
       </div>
       <p id={descriptionId} className={styles.help} style={{ marginTop: 10, minHeight: '1.6em' }}>
         {catalog.find((flag) => flag.id === described)?.description ||
-          'Selecione ou foque uma bandeira para ver sua descrição.'}
+          text(
+            'Selecione ou foque uma bandeira para ver sua descrição.',
+            'Select or focus a flag to read its description.'
+          )}
       </p>
       {!filtered.length && (
         <p className={styles.help} role="status">
-          Nenhuma bandeira encontrada. Tente outro nome.
+          {text(
+            'Nenhuma bandeira encontrada. Tente outro nome.',
+            'No flags found. Try another name.'
+          )}
         </p>
       )}
     </div>
