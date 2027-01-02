@@ -34,6 +34,18 @@ From 768 px, the navigation and the content form a single centered group with eq
 
 The classes `dd-platform-shell`, `dd-platform-sidebar`, `dd-platform-body` and `dd-platform-main` share their dimensions in `globals.css`. The navigation keeps 76, 250 and 265 px at its existing breakpoints. Standard content is up to 720 px wide before the right column appears; from 1280 px, content and right column share 1100 px. Conversations, settings, avatar and the duel arena use the `dd-platform-shell--workspace` variant to preserve usable space between panels at intermediate widths. The rules of this group do not change the layout below 768 px.
 
+## Shared controls for signed-in pages
+
+Bookmarks is the first complete example. Keep Inter, the `dd-*` theme tokens and a flat background. `PlatformPageShell` owns the columns and page inset. `PlatformPageHeader` pairs a weight 800 title at -0.03em with an optional count and aligned actions. Use at most one supporting sentence. Allow actions to wrap and release the sticky header on short screens.
+
+- Use one `PlatformButton` per primary task. Its fill is `--color-dd-text` and its label uses `--color-dd-bg`. Choose `neutral` for supporting actions and `danger` only for deletion. Navigation keeps a real link with `platformButtonClass()`.
+- Use `Pills` for two to four choices. Filters remain pressed buttons. Pass `tabs` when showing one panel at a time. Use `UnderlineTabs` for a longer strip. Both tab lists have one tab stop, automatic selection with Left, Right, Home and End, and a sliding indicator. Set each option's `panelId` and label its panel with the corresponding `{panelId}-tab`.
+- `EmptyState` pairs one expressive Bot with a heading, a sentence and an optional action. Use `ErrorState` with a localized explanation and a retry callback. Keep the mascot out of lists and use the plain brand for short waits.
+- `PlatformDialog` presents one surface over a dark scrim. Use `data-dialog-initial-focus` for the first focus target. Tab stays inside, Escape dismisses an idle dialog and focus returns to the trigger. Pass `returnFocusRef` for a trigger behind a menu and `longForm` for a full-screen mobile form. `BotSheet` keeps its question layout on this foundation.
+- `LevelBadge` uses neutral colors and 13px figures at every level. The person's name takes precedence. Use at least 15px for reading, 13px for secondary information and 44px touch targets.
+
+Press feedback scales to 0.97 over 140ms. Selection moves in 200ms and dialog panels settle in 240ms. Use interruptible transform and opacity transitions with a strong ease-out. Skip spatial motion with reduced motion. Keep list entries visible immediately, moving remaining items together when a gap closes.
+
 ## Mundinho: sprite and scale refinement
 
 The RPG uses animated PNG atlases exported by LibreSprite, with independent layers for appearance. Map sprites share a scale: player and guide at 40 px, creatures at 28 px. Encounter names stay hidden until hover, which reduces noise. The HUD uses dark 40 px controls; on touch, a proportional analog stick replaces the arrow pad. The arena places the opponent at the top right and the player at the bottom left, with narration and skills below the scene. Health and rewards stay authoritative on the server. Reduced motion turns off animations and transitions. Fonts and main navigation follow the existing identity.

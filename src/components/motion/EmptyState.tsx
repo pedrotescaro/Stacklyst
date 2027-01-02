@@ -1,16 +1,9 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import {
-  BellOff,
-  MessageSquare,
-  Search,
-  MessageCircle,
-  Bookmark,
-  FileText,
-  Inbox,
-  type LucideIcon,
-} from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Bot } from '@/components/home/Bot';
+import { PlatformButton } from '@/components/PlatformButton';
+import styles from './EmptyState.module.css';
 import { cn } from '@/lib/cn';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 
@@ -20,6 +13,7 @@ type EmptyStateType =
   | 'notifications'
   | 'dm'
   | 'bookmarks'
+  | 'bookmark-search'
   | 'profile-posts'
   | 'generic';
 
@@ -27,19 +21,15 @@ interface EmptyStateProps {
   type: EmptyStateType;
   searchTerm?: string;
   className?: string;
+  action?: ReactNode;
 }
 
-const STATES: Record<
-  EmptyStateType,
-  { icon: LucideIcon; title: [string, string]; desc: [string, string] }
-> = {
+const STATES: Record<EmptyStateType, { title: [string, string]; desc: [string, string] }> = {
   feed: {
-    icon: MessageSquare,
     title: ['Nenhum post ainda.', 'No posts yet.'],
     desc: ['Seja o primeiro a quebrar o silêncio.', 'Be the first to break the silence.'],
   },
   search: {
-    icon: Search,
     title: ["Nenhum resultado para '{term}'.", "No results for '{term}'."],
     desc: [
       'Você pode ser o primeiro a falar sobre isso.',
@@ -47,7 +37,6 @@ const STATES: Record<
     ],
   },
   notifications: {
-    icon: BellOff,
     title: ['Tudo lido.', 'All caught up.'],
     desc: [
       'Hora de fazer algo que valha uma notificação.',
@@ -55,53 +44,100 @@ const STATES: Record<
     ],
   },
   dm: {
-    icon: MessageCircle,
     title: ['Nenhuma mensagem ainda.', 'No messages yet.'],
     desc: ["Manda um 'Hello, World!'", "Send a 'Hello, World!'"],
   },
   bookmarks: {
-    icon: Bookmark,
-    title: ['Nenhum bookmark ainda.', 'No bookmarks yet.'],
+    title: ['Guarde boas descobertas', 'Keep your discoveries'],
     desc: [
-      'Salve posts técnicos para revisitar sem perder o fio.',
-      'Save technical posts to revisit them later.',
+      'Use o marcador em um post ou resposta para encontrar o conteúdo aqui depois.',
+      'Bookmark a post or reply to find it here later.',
+    ],
+  },
+  'bookmark-search': {
+    title: ['Nenhum item encontrado', 'No bookmarks found'],
+    desc: [
+      'Tente outra busca ou veja todos os seus itens salvos.',
+      'Try another search or view all your bookmarks.',
     ],
   },
   'profile-posts': {
-    icon: FileText,
     title: ['Nenhuma postagem ainda.', 'No posts yet.'],
     desc: ['Quando postar algo, vai aparecer aqui.', 'Your posts will appear here.'],
   },
   generic: {
-    icon: Inbox,
     title: ['Nada por aqui.', 'Nothing here yet.'],
     desc: ['Volte mais tarde.', 'Check back later.'],
   },
 };
 
-export function EmptyState({ type, searchTerm, className }: EmptyStateProps) {
-  const { isEnglish } = useLocalizedText();
-  const state = STATES[type] ?? STATES.generic;
-  const Icon = state.icon;
-  const languageIndex = isEnglish ? 1 : 0;
-  const title = state.title[languageIndex].replace('{term}', searchTerm || '');
-  const desc = state.desc[languageIndex];
-
+function StateMessage({
+  title,
+  description,
+  action,
+  className,
+  error = false,
+}: {
+  title: string;
+  description: string;
+  action?: ReactNode;
+  className?: string;
+  error?: boolean;
+}) {
+  const [engaged, setEngaged] = useState(false);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className={cn(
-        'flex flex-col items-center justify-center py-16 px-6 text-center space-y-3',
-        className
-      )}
-    >
-      <div className="w-12 h-12 rounded-2xl bg-dd-surface border border-dd-border flex items-center justify-center text-blue-400 shadow-sm">
-        <Icon className="w-6 h-6 stroke-[1.8]" />
+    <div className={cn(styles.state, className)} role={error ? 'alert' : 'status'}>
+      <div className={styles.mascot}>
+        <Bot mood={engaged ? 'happy' : error ? 'oops' : 'prompt'} />
       </div>
-      <p className="text-sm font-bold text-dd-text">{title}</p>
-      <p className="text-xs text-dd-muted max-w-xs leading-relaxed">{desc}</p>
-    </motion.div>
+      <h2>{title}</h2>
+      <p>{description}</p>
+      {action && (
+        <div
+          className={styles.action}
+          onPointerEnter={() => setEngaged(true)}
+          onPointerLeave={() => setEngaged(false)}
+          onFocus={() => setEngaged(true)}
+          onBlur={() => setEngaged(false)}
+        >
+          {action}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function EmptyState({ type, searchTerm, className, action }: EmptyStateProps) {
+  const { text } = useLocalizedText();
+  const state = STATES[type] ?? STATES.generic;
+  return (
+    <StateMessage
+      title={text(...state.title).replace('{term}', () => searchTerm ?? '')}
+      description={text(...state.desc)}
+      action={action}
+      className={className}
+    />
+  );
+}
+
+export function ErrorState({
+  title,
+  description,
+  onRetry,
+}: {
+  title: string;
+  description: string;
+  onRetry: () => void;
+}) {
+  const { text } = useLocalizedText();
+  return (
+    <StateMessage
+      error
+      title={title}
+      description={description}
+      action={
+        <PlatformButton onClick={onRetry}>{text('Tentar novamente', 'Try again')}</PlatformButton>
+      }
+    />
   );
 }

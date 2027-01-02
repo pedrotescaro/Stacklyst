@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { Check, X } from 'lucide-react';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
+import { PlatformButton } from '@/components/PlatformButton';
 import { PostActionDialog } from './PostActionDialog';
 import styles from './ReportPostDialog.module.css';
 
@@ -91,9 +92,9 @@ export function ReportPostDialog({
             </p>
           </div>
           <div className={styles.footer}>
-            <button type="button" className={styles.primary} ref={doneButton} onClick={onClose}>
+            <PlatformButton type="button" ref={doneButton} onClick={onClose}>
               {text('Concluir', 'Done')}
-            </button>
+            </PlatformButton>
           </div>
         </>
       ) : (
@@ -133,17 +134,12 @@ export function ReportPostDialog({
             </p>
           )}
           <div className={styles.footer}>
-            <button type="button" className={styles.cancel} disabled={sending} onClick={onClose}>
+            <PlatformButton type="button" variant="neutral" disabled={sending} onClick={onClose}>
               {text('Cancelar', 'Cancel')}
-            </button>
-            <button
-              type="submit"
-              className={styles.primary}
-              disabled={!reason}
-              aria-disabled={sending || undefined}
-            >
+            </PlatformButton>
+            <PlatformButton type="submit" disabled={!reason} aria-disabled={sending || undefined}>
               {sending ? text('Enviando…', 'Sending…') : text('Enviar denúncia', 'Send report')}
-            </button>
+            </PlatformButton>
           </div>
         </form>
       )}

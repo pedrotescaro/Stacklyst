@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { postActionClassName } from '@/components/PostActionsBar';
+import { PlatformButton } from '@/components/PlatformButton';
 import { PostActionDialog } from '@/components/posts/PostActionDialog';
 import {
   POST_MENU_ICON,
@@ -166,23 +167,23 @@ export function ReplyOwnerMenu({
             </p>
           )}
           <div className="mt-6 flex flex-col gap-3">
-            <button
-              type="button"
+            <PlatformButton
+              variant="danger"
               onClick={remove}
               disabled={deleting}
-              className="dd-touch min-h-11 w-full cursor-pointer rounded-full bg-[#f4212e] px-6 text-[15px] font-bold text-white transition-colors hover:bg-[#dc1e29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4212e] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full"
             >
               {deleting ? text('Excluindo...', 'Deleting...') : text('Excluir', 'Delete')}
-            </button>
-            <button
-              type="button"
+            </PlatformButton>
+            <PlatformButton
+              variant="neutral"
               data-dialog-initial-focus
               disabled={deleting}
               onClick={() => setConfirming(false)}
-              className="dd-touch min-h-11 w-full cursor-pointer rounded-full border border-dd-border px-6 text-[15px] font-bold text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-accent disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full"
             >
               {text('Cancelar', 'Cancel')}
-            </button>
+            </PlatformButton>
           </div>
         </PostActionDialog>
       )}

@@ -1,0 +1,57 @@
+.button {
+  display: inline-flex;
+  min-height: 48px;
+  min-width: 44px;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.primary {
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
+}
+.neutral,
+.danger {
+  background: color-mix(in srgb, var(--color-dd-text) 9%, var(--color-dd-surface));
+  color: var(--color-dd-text);
+}
+.danger {
+  color: #a81532;
+}
+:global(.dark) .danger {
+  color: #ff9aa8;
+}
+.button:focus-visible {
+  outline: 3px solid var(--color-dd-accent);
+  outline-offset: 3px;
+}
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .button:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--color-dd-text) 15%, var(--color-dd-surface));
+  }
+  .primary:hover:not(:disabled, [aria-disabled='true']) {
+    background: color-mix(in srgb, var(--color-dd-text) 86%, var(--color-dd-accent));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .button:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.97);
+  }
+}
