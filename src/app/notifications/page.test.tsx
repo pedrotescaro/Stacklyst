@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LanguageProvider } from '@/contexts/LanguageContext';
 import NotificationsPage from './page';
 
 const router = vi.hoisted(() => ({
@@ -165,6 +166,7 @@ describe('notifications navigation', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Excluir todas' }));
     await waitFor(() => expect(screen.queryByText('Ana Dev')).not.toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith('/api/notifications', { method: 'DELETE' });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Seguidores' })).toHaveFocus());
     fireEvent.click(screen.getByRole('button', { name: 'Todas' }));
     expect(screen.queryByText('bruno')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Excluir todas as notificações' })).toBeDisabled();
@@ -181,6 +183,85 @@ describe('notifications navigation', () => {
     expect(
       screen.getByRole('button', { name: 'Excluir notificação: Novo seguidor de @ana' })
     ).toBeEnabled();
+  });
+
+  it('distinguishes unread notifications and keeps keyboard filters as pressed buttons', async () => {
+    loadNotices();
+    const unread = await screen.findByText('Não lida');
+    expect(unread.closest('li')).toHaveAttribute('data-unread', 'true');
+    expect(screen.getByText('bruno').closest('li')).not.toHaveAttribute('data-unread');
+    expect(screen.getByRole('navigation', { name: 'Filtrar notificações' })).toBeInTheDocument();
+    const all = screen.getByRole('button', { name: 'Todas', pressed: true });
+    fireEvent.keyDown(all, { key: 'ArrowRight' });
+    const likes = screen.getByRole('button', { name: 'Curtidas', pressed: true });
+    expect(likes).toHaveFocus();
+    expect(screen.queryByText('Não lida')).not.toBeInTheDocument();
+    fireEvent.keyDown(likes, { key: 'End' });
+    const priority = screen.getByRole('button', { name: 'Prioridade', pressed: true });
+    expect(priority).toHaveFocus();
+    fireEvent.keyDown(priority, { key: 'Home' });
+    expect(all).toHaveFocus();
+    expect(screen.getByText('Não lida')).toBeInTheDocument();
+  });
+
+  it('starts on cancel, returns focus after Escape and leaves the inbox intact', async () => {
+    const fetchMock = loadNotices();
+    await screen.findByText('Ana Dev');
+    const trigger = screen.getByRole('button', { name: 'Excluir todas as notificações' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const cancel = await screen.findByRole('button', { name: 'Cancelar' });
+    expect(cancel).toHaveFocus();
+    fireEvent.keyDown(cancel, { key: 'Escape' });
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false);
+    expect(screen.getByText('Ana Dev')).toBeInTheDocument();
+  });
+
+  it('keeps the actor and translates system messages in English', async () => {
+    localStorage.setItem('site-language', 'en');
+    try {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => ({
+          ok: true,
+          json: async () => [
+            ...notices,
+            {
+              ...notices[0],
+              id: 'quiz',
+              type: 'QUIZ_CORRECT',
+              source_type: 'QUIZ_CORRECT',
+              actor: null,
+              is_read: true,
+            },
+            {
+              ...notices[0],
+              id: 'job',
+              type: 'JOB_APPLICATION_UPDATE',
+              source_type: 'JOB_APPLICATION_UPDATE',
+              actor: null,
+              is_read: true,
+              title: 'Candidatura: Frontend',
+              content:
+                'Frontend · Estúdio. Em análise · React. Veja sua etapa e o feedback da empresa.',
+            },
+          ],
+        }))
+      );
+      render(
+        <LanguageProvider>
+          <NotificationsPage />
+        </LanguageProvider>
+      );
+      expect(await screen.findByText('Unread')).toBeInTheDocument();
+      expect(screen.getByText(/followed you/)).toHaveTextContent('Ana Dev');
+      expect(screen.getByText('Correct answer')).toBeInTheDocument();
+      expect(screen.getByText('Application: Frontend')).toBeInTheDocument();
+      expect(screen.getByText(/Frontend · Estúdio. Under review · React./)).toBeInTheDocument();
+    } finally {
+      localStorage.removeItem('site-language');
+    }
   });
 
   it('reports a loading error and reloads when requested', async () => {

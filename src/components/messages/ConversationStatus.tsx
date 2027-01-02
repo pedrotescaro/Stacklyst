@@ -46,7 +46,7 @@ export function useConversationStatus(partnerId?: string) {
 export function ConversationOnlineIndicator() {
   const { text } = useLocalizedText();
   return (
-    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-dd-muted">
+    <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-dd-muted">
       <span className="size-1.5 rounded-full bg-green-500" aria-hidden="true" />
       {text('Online agora', 'Online now')}
     </p>

@@ -1,22 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  BadgeCheck,
-  ChartNoAxesCombined,
-  Check,
-  ChevronDown,
-  Heart,
-  ImageIcon,
-  MessageCircle,
-  Newspaper,
-  Search,
-  Video,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ImageIcon, Search, Video, X } from 'lucide-react';
+import { UnderlineTabs } from '@/components/Pills';
+import { PlatformDialog } from '@/components/PlatformDialog';
 import { Sidebar } from '@/components/Sidebar';
 import { ProfileRightRail, type ProfileRailUser } from '@/components/profile/ProfileRightRail';
 import { PostCard } from '@/components/PostCard';
@@ -170,7 +159,6 @@ export function ProfileContent({
   const desktopMediaTabRef = useRef<HTMLButtonElement>(null);
   const mediaMenuRef = useRef<HTMLDivElement>(null);
   const [mediaMenuOrigin, setMediaMenuOrigin] = useState<'desktop' | 'mobile'>('mobile');
-  const mobileTabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (activeTab === 'photos') {
@@ -180,8 +168,28 @@ export function ProfileContent({
     }
   }, [activeTab]);
 
+  useLayoutEffect(() => {
+    if (!mediaMenuOpen) return;
+    const button = (mediaMenuOrigin === 'desktop' ? desktopMediaTabRef : mediaTabRef).current;
+    const menu = mediaMenuRef.current;
+    const strip = button?.parentElement;
+    const wrapper = tabsRef.current;
+    if (!button || !menu || !strip || !wrapper) return;
+
+    // The menu sits outside the scrolling strip so its contents are never clipped.
+    const alignMenu = () => {
+      const anchor = button.getBoundingClientRect();
+      const bounds = wrapper.getBoundingClientRect();
+      const center = anchor.left - bounds.left + (anchor.width - menu.offsetWidth) / 2;
+      menu.style.left = Math.max(8, Math.min(center, bounds.width - menu.offsetWidth - 8)) + 'px';
+    };
+    alignMenu();
+    strip.addEventListener('scroll', alignMenu);
+    return () => strip.removeEventListener('scroll', alignMenu);
+  }, [mediaMenuOpen, mediaMenuOrigin]);
+
   useEffect(() => {
-    if (mediaMenuOpen && mediaMenuOrigin === 'desktop') {
+    if (mediaMenuOpen) {
       mediaMenuRef.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
     }
   }, [mediaMenuOpen, mediaMenuOrigin]);
@@ -221,6 +229,7 @@ export function ProfileContent({
   const [followers, setFollowers] = useState(followersCount);
   const [followersModal, setFollowersModal] = useState<'followers' | 'following' | null>(null);
   const [weeklyActivity, setWeeklyActivity] = useState<Map<number, number>>(new Map());
+  const challengeTrigger = useRef<HTMLButtonElement>(null);
   const [challengeOpen, setChallengeOpen] = useState(false);
   const [challengeLanguage, setChallengeLanguage] = useState<'TS' | 'JS' | 'PYTHON'>('TS');
   const [publishOnExpiry, setPublishOnExpiry] = useState(false);
@@ -301,13 +310,16 @@ export function ProfileContent({
         });
       } catch (failure) {
         if (activeRef.current !== target || controller.signal.aborted || cached) return;
-        const error = failure instanceof Error ? failure.message : 'Sem conexão. Tente novamente.';
+        const error =
+          failure instanceof Error
+            ? failure.message
+            : text('Sem conexão. Tente novamente.', 'No connection. Try again.');
         setList((previous) =>
           previous?.key === key ? { ...previous, phase: 'error', error } : previous
         );
       }
     },
-    [listUrl]
+    [listUrl, text]
   );
   useEffect(() => {
     void fetchContent(activeTab, null);
@@ -379,7 +391,11 @@ export function ProfileContent({
     try {
       const response = await fetch(`/api/users/${profileUser.id}/follow`, { method: 'POST' });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Não foi possível seguir este perfil.');
+      if (!response.ok)
+        throw new Error(
+          result.message ||
+            text('Não foi possível seguir este perfil.', 'Could not follow this profile.')
+        );
       setFollowing(Boolean(result.following));
       if (result.following !== !before)
         setFollowers((previous) => Math.max(0, previous + (result.following ? 1 : -1)));
@@ -405,48 +421,103 @@ export function ProfileContent({
       });
       const result = await response.json();
       if (!response.ok)
-        throw new Error(result.message || result.error || 'Não foi possível enviar o desafio.');
-      setChallengeFeedback(result.message || 'Convite enviado.');
+        throw new Error(
+          result.message ||
+            result.error ||
+            text('Não foi possível enviar o desafio.', 'Could not send the challenge.')
+        );
+      setChallengeFeedback(result.message || text('Convite enviado.', 'Invitation sent.'));
       setChallengeSent(true);
     } catch (failure) {
       setChallengeFeedback(
-        failure instanceof Error ? failure.message : 'Sem conexão ao enviar o convite.'
+        failure instanceof Error
+          ? failure.message
+          : text(
+              'Sem conexão ao enviar o convite.',
+              'Lost connection while sending the invitation.'
+            )
       );
     } finally {
       setChallengeBusy(false);
     }
   };
   const preferences = previewPreferences || localProfile.customization?.preferences;
-  const tabDefinitions = [
-    { id: 'posts' as const, label: text('Postagens', 'Posts'), icon: Newspaper },
-    { id: 'photos' as const, label: text('Fotos', 'Photos'), icon: ImageIcon },
-    { id: 'videos' as const, label: text('Vídeos', 'Videos'), icon: Video },
-    { id: 'likes' as const, label: text('Curtidas', 'Likes'), icon: Heart },
-    { id: 'replies' as const, label: text('Respostas', 'Replies'), icon: MessageCircle },
-    { id: 'stats' as const, label: text('Estatísticas', 'Statistics'), icon: ChartNoAxesCombined },
-    { id: 'certificates' as const, label: text('Certificados', 'Certificates'), icon: BadgeCheck },
-  ];
-  const tabById = (id: (typeof tabDefinitions)[number]['id']) =>
-    tabDefinitions.find((tab) => tab.id === id)!;
-  const desktopTabDefinitions = [
-    tabById('posts'),
-    tabById('replies'),
-    tabById('likes'),
-    {
-      id: 'media' as const,
-      label: text('Mídias', 'Media'),
-      icon: selectedMedia === 'photos' ? ImageIcon : Video,
-    },
-    tabById('stats'),
-    tabById('certificates'),
-  ];
+  const tabs = [
+    { id: 'posts', label: text('Postagens', 'Posts') },
+    { id: 'replies', label: text('Respostas', 'Replies') },
+    { id: 'likes', label: text('Curtidas', 'Likes') },
+    { id: 'media', label: text('Mídias', 'Media') },
+    { id: 'stats', label: text('Estatísticas', 'Statistics') },
+    { id: 'certificates', label: text('Certificados', 'Certificates') },
+  ] as const;
+  const mediaLabel =
+    selectedMedia === 'videos' ? text('Vídeos', 'Videos') : text('Fotos', 'Photos');
   const isMediaActive = activeTab === 'photos' || activeTab === 'videos';
+  const activeLabel = isMediaActive ? mediaLabel : tabs.find((tab) => tab.id === activeTab)?.label;
+
+  const renderTabs = (origin: 'desktop' | 'mobile') => {
+    const desktop = origin === 'desktop';
+    const menuOpen = mediaMenuOpen && mediaMenuOrigin === origin;
+    const openMedia = (open: boolean) => {
+      setMediaMenuOrigin(origin);
+      setActiveTab(selectedMedia);
+      setMediaMenuOpen(open);
+    };
+    return (
+      <UnderlineTabs<(typeof tabs)[number]['id']>
+        className={desktop ? headerStyles.desktopTabs : headerStyles.mobileTabs}
+        testId={`profile-${origin}-tabs`}
+        label={
+          desktop
+            ? text('Conteúdo do perfil', 'Profile content')
+            : text('Navegação móvel de publicações', 'Mobile post navigation')
+        }
+        value={activeTab === 'photos' || activeTab === 'videos' ? 'media' : activeTab}
+        onChange={(target) => {
+          setActiveTab(target === 'media' ? selectedMedia : target);
+          setMediaMenuOpen(false);
+        }}
+        options={tabs.map(({ id, label }) => {
+          const media = id === 'media';
+          const name = !desktop && media ? mediaLabel : label;
+          return {
+            id,
+            label: media ? (
+              <span className={headerStyles.mediaLabel}>
+                {name}
+                <ChevronDown size={15} aria-hidden="true" />
+              </span>
+            ) : (
+              name
+            ),
+            ref: media ? (desktop ? desktopMediaTabRef : mediaTabRef) : undefined,
+            panelId: `profile-panel-${media ? selectedMedia : id}`,
+            buttonProps: {
+              id: `profile-${desktop ? '' : 'mobile-'}tab-${id}`,
+              'aria-label': name,
+              'aria-haspopup': media ? ('menu' as const) : undefined,
+              'aria-expanded': media ? menuOpen : undefined,
+              onClick: media ? () => openMedia(!menuOpen) : undefined,
+              onKeyDown: media
+                ? (event) => {
+                    if (event.key === 'ArrowDown') {
+                      event.preventDefault();
+                      openMedia(true);
+                    }
+                  }
+                : undefined,
+            },
+          };
+        })}
+      />
+    );
+  };
   const renderMediaMenu = (desktop: boolean) => (
     <div
       ref={mediaMenuRef}
       role="menu"
       aria-label={text('Opções de mídia', 'Media options')}
-      className={`${headerStyles.mediaDropdown} ${desktop ? headerStyles.desktopMediaDropdown : ''}`}
+      className={headerStyles.mediaDropdown}
       onKeyDown={(event) => {
         if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
@@ -575,8 +646,8 @@ export function ProfileContent({
                           'Select a content tab to search.'
                         )
                       : text(
-                          `Buscando em ${tabDefinitions.find((tab) => tab.id === activeTab)?.label}. Troque de aba para ver outros resultados.`,
-                          `Searching ${tabDefinitions.find((tab) => tab.id === activeTab)?.label}. Switch tabs to see other results.`
+                          `Buscando em ${activeLabel}. Troque de aba para ver outros resultados.`,
+                          `Searching ${activeLabel}. Switch tabs to see other results.`
                         )}
                   </p>
                 </div>
@@ -590,7 +661,8 @@ export function ProfileContent({
               followingCount={followingCount}
               followedBy={followedBy}
               onFollowToggle={follow}
-              onChallenge={() => {
+              onChallenge={(trigger) => {
+                challengeTrigger.current = trigger;
                 setChallengeOpen(true);
                 setChallengeFeedback('');
                 setChallengeSent(false);
@@ -600,357 +672,11 @@ export function ProfileContent({
               onSaved={(next) => setLocalProfile((previous) => ({ ...previous, ...next }))}
               onPreview={setPreviewPreferences}
             />
-            <div className={headerStyles.desktopNavigation}>
-              <div
-                ref={tabsRef}
-                className={`${styles.tabs} ${headerStyles.tabs} ${headerStyles.desktopTabs}`}
-                role="tablist"
-                aria-label={text('Conteúdo do perfil', 'Profile content')}
-                data-testid="profile-desktop-tabs"
-              >
-                {desktopTabDefinitions.map(({ id, label, icon: Icon }, index) => {
-                  const selected = id === 'media' ? isMediaActive : activeTab === id;
-                  return (
-                    <button
-                      key={id}
-                      ref={id === 'media' ? desktopMediaTabRef : undefined}
-                      type="button"
-                      role="tab"
-                      id={`profile-tab-${id}`}
-                      aria-controls={`profile-panel-${id === 'media' ? selectedMedia : id}`}
-                      aria-selected={selected}
-                      tabIndex={selected ? 0 : -1}
-                      className={styles.tab}
-                      aria-haspopup={id === 'media' ? 'menu' : undefined}
-                      aria-expanded={
-                        id === 'media' ? mediaMenuOpen && mediaMenuOrigin === 'desktop' : undefined
-                      }
-                      onClick={() => {
-                        if (id === 'media') {
-                          setMediaMenuOrigin('desktop');
-                          setActiveTab(selectedMedia);
-                          setMediaMenuOpen(mediaMenuOrigin === 'desktop' ? !mediaMenuOpen : true);
-                        } else {
-                          setActiveTab(id);
-                          setMediaMenuOpen(false);
-                        }
-                      }}
-                      onKeyDown={(event) => {
-                        if (id === 'media' && event.key === 'ArrowDown') {
-                          event.preventDefault();
-                          setMediaMenuOrigin('desktop');
-                          setActiveTab(selectedMedia);
-                          setMediaMenuOpen(true);
-                          return;
-                        }
-                        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-                        event.preventDefault();
-                        const next =
-                          event.key === 'Home'
-                            ? 0
-                            : event.key === 'End'
-                              ? desktopTabDefinitions.length - 1
-                              : (index +
-                                  (event.key === 'ArrowRight' ? 1 : -1) +
-                                  desktopTabDefinitions.length) %
-                                desktopTabDefinitions.length;
-                        const target = desktopTabDefinitions[next].id;
-                        setActiveTab(target === 'media' ? selectedMedia : target);
-                        setMediaMenuOpen(false);
-                        document.getElementById(`profile-tab-${target}`)?.focus();
-                      }}
-                    >
-                      <Icon size={15} aria-hidden="true" />
-                      {label}
-                      {id === 'media' && <ChevronDown size={14} aria-hidden="true" />}
-                    </button>
-                  );
-                })}
-              </div>
-              {mediaMenuOpen && mediaMenuOrigin === 'desktop' && renderMediaMenu(true)}
+            <div ref={tabsRef} className={headerStyles.navigation}>
+              {renderTabs('desktop')}
+              {renderTabs('mobile')}
+              {mediaMenuOpen && renderMediaMenu(mediaMenuOrigin === 'desktop')}
             </div>
-            {/* Mobile Navigation (< 768px): Twitter/X responsive compact navigation */}
-            {(() => {
-              const mobileTabKeys = [
-                'posts',
-                'replies',
-                'likes',
-                'media',
-                'stats',
-                'certificates',
-              ] as const;
-              const isMediaActive = activeTab === 'videos' || activeTab === 'photos';
-
-              const handleMobileTabKeyDown = (event: React.KeyboardEvent, index: number) => {
-                if (
-                  event.key !== 'ArrowLeft' &&
-                  event.key !== 'ArrowRight' &&
-                  event.key !== 'Home' &&
-                  event.key !== 'End'
-                )
-                  return;
-                event.preventDefault();
-                const nextIndex =
-                  event.key === 'Home'
-                    ? 0
-                    : event.key === 'End'
-                      ? mobileTabKeys.length - 1
-                      : (index + (event.key === 'ArrowRight' ? 1 : -1) + mobileTabKeys.length) %
-                        mobileTabKeys.length;
-                const targetKey = mobileTabKeys[nextIndex];
-                if (targetKey === 'media') {
-                  setActiveTab(selectedMedia);
-                } else {
-                  setActiveTab(targetKey);
-                }
-                setMediaMenuOpen(false);
-                document.getElementById(`profile-mobile-tab-${targetKey}`)?.focus();
-              };
-
-              return (
-                <div
-                  ref={mobileTabsRef}
-                  className={`flex md:hidden ${headerStyles.mobileTabsBar}`}
-                  role="tablist"
-                  aria-label={text('Navegação móvel de publicações', 'Mobile post navigation')}
-                  data-testid="profile-mobile-tabs"
-                >
-                  {/* 1. Postagens */}
-                  <button
-                    type="button"
-                    role="tab"
-                    id="profile-mobile-tab-posts"
-                    aria-controls="profile-panel-posts"
-                    aria-selected={activeTab === 'posts'}
-                    aria-label={text('Postagens', 'Posts')}
-                    tabIndex={activeTab === 'posts' ? 0 : -1}
-                    className={`${headerStyles.mobileTab} ${activeTab === 'posts' ? headerStyles.mobileTabActive : ''}`}
-                    onClick={() => {
-                      setActiveTab('posts');
-                      setMediaMenuOpen(false);
-                    }}
-                    onKeyDown={(event) => handleMobileTabKeyDown(event, 0)}
-                  >
-                    <span className={headerStyles.mobileTabInner}>
-                      <Newspaper
-                        size={activeTab === 'posts' ? 17 : 19}
-                        aria-hidden="true"
-                        className="shrink-0"
-                      />
-                      {activeTab === 'posts' ? (
-                        <span className={headerStyles.mobileTabLabel}>
-                          {text('Postagens', 'Posts')}
-                        </span>
-                      ) : (
-                        <span className="sr-only">{text('Postagens', 'Posts')}</span>
-                      )}
-                    </span>
-                    {activeTab === 'posts' && (
-                      <span className={headerStyles.mobileIndicator} aria-hidden="true" />
-                    )}
-                  </button>
-
-                  {/* 2. Respostas */}
-                  <button
-                    type="button"
-                    role="tab"
-                    id="profile-mobile-tab-replies"
-                    aria-controls="profile-panel-replies"
-                    aria-selected={activeTab === 'replies'}
-                    aria-label={text('Respostas', 'Replies')}
-                    tabIndex={activeTab === 'replies' ? 0 : -1}
-                    className={`${headerStyles.mobileTab} ${activeTab === 'replies' ? headerStyles.mobileTabActive : ''}`}
-                    onClick={() => {
-                      setActiveTab('replies');
-                      setMediaMenuOpen(false);
-                    }}
-                    onKeyDown={(event) => handleMobileTabKeyDown(event, 1)}
-                  >
-                    <span className={headerStyles.mobileTabInner}>
-                      <MessageCircle
-                        size={activeTab === 'replies' ? 17 : 19}
-                        aria-hidden="true"
-                        className="shrink-0"
-                      />
-                      {activeTab === 'replies' ? (
-                        <span className={headerStyles.mobileTabLabel}>
-                          {text('Respostas', 'Replies')}
-                        </span>
-                      ) : (
-                        <span className="sr-only">{text('Respostas', 'Replies')}</span>
-                      )}
-                    </span>
-                    {activeTab === 'replies' && (
-                      <span className={headerStyles.mobileIndicator} aria-hidden="true" />
-                    )}
-                  </button>
-
-                  {/* 3. Curtidas */}
-                  <button
-                    type="button"
-                    role="tab"
-                    id="profile-mobile-tab-likes"
-                    aria-controls="profile-panel-likes"
-                    aria-selected={activeTab === 'likes'}
-                    aria-label={text('Curtidas', 'Likes')}
-                    tabIndex={activeTab === 'likes' ? 0 : -1}
-                    className={`${headerStyles.mobileTab} ${activeTab === 'likes' ? headerStyles.mobileTabActive : ''}`}
-                    onClick={() => {
-                      setActiveTab('likes');
-                      setMediaMenuOpen(false);
-                    }}
-                    onKeyDown={(event) => handleMobileTabKeyDown(event, 2)}
-                  >
-                    <span className={headerStyles.mobileTabInner}>
-                      <Heart
-                        size={activeTab === 'likes' ? 17 : 19}
-                        aria-hidden="true"
-                        className="shrink-0"
-                      />
-                      {activeTab === 'likes' ? (
-                        <span className={headerStyles.mobileTabLabel}>
-                          {text('Curtidas', 'Likes')}
-                        </span>
-                      ) : (
-                        <span className="sr-only">{text('Curtidas', 'Likes')}</span>
-                      )}
-                    </span>
-                    {activeTab === 'likes' && (
-                      <span className={headerStyles.mobileIndicator} aria-hidden="true" />
-                    )}
-                  </button>
-
-                  {/* 4. Mídia (Vídeos e Fotos agrupados) */}
-                  {(() => {
-                    const MediaIcon = selectedMedia === 'videos' ? Video : ImageIcon;
-                    const mediaLabel =
-                      selectedMedia === 'videos'
-                        ? text('Vídeos', 'Videos')
-                        : text('Fotos', 'Photos');
-                    return (
-                      <button
-                        ref={mediaTabRef}
-                        type="button"
-                        role="tab"
-                        id="profile-mobile-tab-media"
-                        aria-controls={`profile-panel-${selectedMedia}`}
-                        aria-selected={isMediaActive}
-                        aria-label={mediaLabel}
-                        aria-haspopup="menu"
-                        aria-expanded={mediaMenuOpen && mediaMenuOrigin === 'mobile'}
-                        tabIndex={isMediaActive ? 0 : -1}
-                        className={`${headerStyles.mobileTab} ${isMediaActive ? headerStyles.mobileTabActive : ''}`}
-                        onClick={() => {
-                          setMediaMenuOrigin('mobile');
-                          if (!isMediaActive) {
-                            setActiveTab(selectedMedia);
-                            setMediaMenuOpen(true);
-                          } else {
-                            setMediaMenuOpen((open) => !open);
-                          }
-                        }}
-                        onKeyDown={(event) => handleMobileTabKeyDown(event, 3)}
-                      >
-                        <span className={headerStyles.mobileTabInner}>
-                          <MediaIcon
-                            size={isMediaActive ? 17 : 19}
-                            aria-hidden="true"
-                            className="shrink-0"
-                          />
-                          {isMediaActive ? (
-                            <>
-                              <span className={headerStyles.mobileTabLabel}>{mediaLabel}</span>
-                              <ChevronDown
-                                size={14}
-                                aria-hidden="true"
-                                className={`shrink-0 transition-transform duration-200 ${mediaMenuOpen ? 'rotate-180' : ''}`}
-                              />
-                            </>
-                          ) : (
-                            <span className="sr-only">{mediaLabel}</span>
-                          )}
-                        </span>
-                        {isMediaActive && (
-                          <span className={headerStyles.mobileIndicator} aria-hidden="true" />
-                        )}
-                      </button>
-                    );
-                  })()}
-
-                  {/* 5. Estatísticas */}
-                  <button
-                    type="button"
-                    role="tab"
-                    id="profile-mobile-tab-stats"
-                    aria-controls="profile-panel-stats"
-                    aria-selected={activeTab === 'stats'}
-                    aria-label={text('Estatísticas', 'Statistics')}
-                    tabIndex={activeTab === 'stats' ? 0 : -1}
-                    className={`${headerStyles.mobileTab} ${activeTab === 'stats' ? headerStyles.mobileTabActive : ''}`}
-                    onClick={() => {
-                      setActiveTab('stats');
-                      setMediaMenuOpen(false);
-                    }}
-                    onKeyDown={(event) => handleMobileTabKeyDown(event, 4)}
-                  >
-                    <span className={headerStyles.mobileTabInner}>
-                      <ChartNoAxesCombined
-                        size={activeTab === 'stats' ? 17 : 19}
-                        aria-hidden="true"
-                        className="shrink-0"
-                      />
-                      {activeTab === 'stats' ? (
-                        <span className={headerStyles.mobileTabLabel}>
-                          {text('Estatísticas', 'Statistics')}
-                        </span>
-                      ) : (
-                        <span className="sr-only">{text('Estatísticas', 'Statistics')}</span>
-                      )}
-                    </span>
-                    {activeTab === 'stats' && (
-                      <span className={headerStyles.mobileIndicator} aria-hidden="true" />
-                    )}
-                  </button>
-
-                  {/* 6. Certificados */}
-                  <button
-                    type="button"
-                    role="tab"
-                    id="profile-mobile-tab-certificates"
-                    aria-controls="profile-panel-certificates"
-                    aria-selected={activeTab === 'certificates'}
-                    aria-label={text('Certificados', 'Certificates')}
-                    tabIndex={activeTab === 'certificates' ? 0 : -1}
-                    className={`${headerStyles.mobileTab} ${activeTab === 'certificates' ? headerStyles.mobileTabActive : ''}`}
-                    onClick={() => {
-                      setActiveTab('certificates');
-                      setMediaMenuOpen(false);
-                    }}
-                    onKeyDown={(event) => handleMobileTabKeyDown(event, 5)}
-                  >
-                    <span className={headerStyles.mobileTabInner}>
-                      <BadgeCheck
-                        size={activeTab === 'certificates' ? 17 : 19}
-                        aria-hidden="true"
-                        className="shrink-0"
-                      />
-                      {activeTab === 'certificates' ? (
-                        <span className={headerStyles.mobileTabLabel}>
-                          {text('Certificados', 'Certificates')}
-                        </span>
-                      ) : (
-                        <span className="sr-only">{text('Certificados', 'Certificates')}</span>
-                      )}
-                    </span>
-                    {activeTab === 'certificates' && (
-                      <span className={headerStyles.mobileIndicator} aria-hidden="true" />
-                    )}
-                  </button>
-
-                  {mediaMenuOpen && mediaMenuOrigin === 'mobile' && renderMediaMenu(false)}
-                </div>
-              );
-            })()}
             <div
               role="tabpanel"
               id={`profile-panel-${activeTab}`}
@@ -978,7 +704,10 @@ export function ProfileContent({
                   trails={trails}
                 />
               ) : activeTab === 'certificates' ? (
-                <section aria-label={text('Certificados do perfil', 'Profile certificates')}>
+                <section
+                  className={headerStyles.certificates}
+                  aria-label={text('Certificados do perfil', 'Profile certificates')}
+                >
                   <h2 className={headerStyles.certificatesHeading}>
                     {text('Badges e certificados', 'Badges and certificates')}
                   </h2>
@@ -1117,22 +846,26 @@ export function ProfileContent({
         }
       />
       {challengeOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="challenge-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
+        <PlatformDialog
+          titleId="challenge-title"
+          descriptionId="challenge-details"
+          returnFocusRef={challengeTrigger}
+          onClose={() => setChallengeOpen(false)}
         >
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-dd-border bg-dd-bg p-6">
-            <h2 id="challenge-title" className="text-lg font-semibold">
-              Desafiar @{profileUser.username}
+          <div className="space-y-4 p-6">
+            <h2 id="challenge-title" className="text-xl">
+              {text(`Desafiar @${profileUser.username}`, `Challenge @${profileUser.username}`)}
             </h2>
-            <p className="text-xs text-dd-muted">
-              O convite fica disponível por 72 horas. Ignorar ou recusar não remove XP.
+            <p id="challenge-details" className="text-[15px] text-dd-muted">
+              {text(
+                'O convite fica disponível por 72 horas. Ignorar ou recusar não remove XP.',
+                'The invitation is available for 72 hours. Ignoring or declining it costs no XP.'
+              )}
             </p>
             <label className="grid gap-2 text-sm">
-              Linguagem
+              {text('Linguagem', 'Language')}
               <select
+                data-dialog-initial-focus
                 className={styles.select}
                 value={challengeLanguage}
                 onChange={(event) =>
@@ -1144,26 +877,29 @@ export function ProfileContent({
                 <option value="PYTHON">Python</option>
               </select>
             </label>
-            <label className="flex items-start gap-2 text-xs text-dd-muted">
+            <label className="flex min-h-11 items-center gap-2 text-[15px] text-dd-muted">
               <input
                 type="checkbox"
                 checked={publishOnExpiry}
                 onChange={(event) => setPublishOnExpiry(event.target.checked)}
               />
-              Publicar na arena por mais 24 horas se o convite expirar.
+              {text(
+                'Publicar na arena por mais 24 horas se o convite expirar.',
+                'Publish in the arena for another 24 hours if the invitation expires.'
+              )}
             </label>
             {challengeFeedback && (
               <p className={styles.message} role="status">
                 {challengeFeedback}
               </p>
             )}
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <button
                 className={styles.button}
                 type="button"
                 onClick={() => setChallengeOpen(false)}
               >
-                Fechar
+                {text('Fechar', 'Close')}
               </button>
               <button
                 className={styles.primary}
@@ -1171,11 +907,13 @@ export function ProfileContent({
                 onClick={() => void challenge()}
                 disabled={challengeBusy || challengeSent}
               >
-                {challengeBusy ? 'Enviando…' : 'Enviar desafio'}
+                {challengeBusy
+                  ? text('Enviando…', 'Sending…')
+                  : text('Enviar desafio', 'Send challenge')}
               </button>
             </div>
           </div>
-        </div>
+        </PlatformDialog>
       )}
     </div>
   );

@@ -430,7 +430,7 @@ describe('Compact social profile content', () => {
     expect(mobile.getByRole('tab', { name: 'Vídeos' })).toHaveFocus();
   });
 
-  describe('Twitter/X style mobile profile navigation', () => {
+  describe('Mobile profile navigation', () => {
     it('includes certificates among the six mobile tabs', async () => {
       render(<ProfileContent {...props} />);
       await screen.findByText('Publicação real');
@@ -447,21 +447,19 @@ describe('Compact social profile content', () => {
       ]);
     });
 
-    it('shows icon and visible text only on active tab, and only icon (hidden text) on inactive tabs', async () => {
+    it('keeps every mobile tab label visible when selection changes', async () => {
       render(<ProfileContent {...props} />);
       await screen.findByText('Publicação real');
       const mobile = within(screen.getByTestId('profile-mobile-tabs'));
-
-      // Initially 'posts' is active
       const postsTab = mobile.getByRole('tab', { name: 'Postagens' });
-      expect(postsTab).toHaveAttribute('aria-selected', 'true');
-      expect(postsTab.querySelector('span:not(.sr-only)')).toHaveTextContent('Postagens');
-
-      // Inactive tabs only have sr-only labels
       const likesTab = mobile.getByRole('tab', { name: 'Curtidas' });
+      for (const tab of mobile.getAllByRole('tab')) {
+        const label = within(tab).getByText(tab.getAttribute('aria-label')!);
+        expect(label).toBeVisible();
+        expect(label.closest('.sr-only')).toBeNull();
+      }
+      expect(postsTab).toHaveAttribute('aria-selected', 'true');
       expect(likesTab).toHaveAttribute('aria-selected', 'false');
-      const likesVisibleSpan = likesTab.querySelector('span:not(.sr-only)');
-      expect(likesVisibleSpan?.querySelector('._mobileTabLabel_029fb0')).toBeNull();
 
       // Switch to Curtidas
       fireEvent.click(likesTab);
@@ -469,7 +467,8 @@ describe('Compact social profile content', () => {
         expect(likesTab).toHaveAttribute('aria-selected', 'true');
         expect(postsTab).toHaveAttribute('aria-selected', 'false');
       });
-      expect(likesTab.textContent).toContain('Curtidas');
+      expect(within(likesTab).getByText('Curtidas')).toBeVisible();
+      expect(within(postsTab).getByText('Postagens')).toBeVisible();
     });
 
     it('groups Vídeos and Fotos into a single Mídia tab with dropdown menu', async () => {

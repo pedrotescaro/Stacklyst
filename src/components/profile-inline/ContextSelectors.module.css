@@ -3,12 +3,12 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 6px;
   color: var(--color-dd-muted);
-  border: 1px solid var(--color-dd-border);
-  border-radius: 8px;
+  background: var(--color-dd-surface);
+  border-radius: 999px;
   cursor: pointer;
   vertical-align: middle;
 }
@@ -34,7 +34,7 @@
   border: 1px solid var(--color-dd-border);
   background: var(--color-dd-bg);
   color: var(--color-dd-text);
-  border-radius: 14px;
+  border-radius: 22px;
   box-shadow: 0 12px 32px #0003;
 }
 .popoverHeader {
@@ -46,13 +46,15 @@
   border-bottom: 1px solid var(--color-dd-border);
 }
 .popoverHeader strong {
-  font-size: 14px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 .popoverHeader button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   cursor: pointer;
 }
@@ -86,7 +88,7 @@
   padding: 0 14px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-dd-text) 9%, transparent);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -125,7 +127,7 @@
   white-space: nowrap;
   border-radius: 999px;
   padding: 0 14px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -150,7 +152,7 @@
   min-height: 48px;
   border-radius: 14px;
   background: color-mix(in srgb, var(--color-dd-text) 9%, transparent);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.25;
   cursor: pointer;
 }
@@ -171,7 +173,7 @@
   margin-top: 14px;
 }
 .field > span {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .field input {
@@ -205,7 +207,7 @@
   padding: 8px 11px;
   border: 1px solid var(--color-dd-border);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -258,7 +260,7 @@
   min-height: 32px;
   padding-inline: 5px;
   color: var(--color-dd-accent);
-  font-size: 12px;
+  font-size: 13px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -278,20 +280,20 @@
   flex: 1;
 }
 .trackInfo strong {
-  font-size: 14px;
+  font-size: 15px;
   display: block;
   overflow-wrap: anywhere;
 }
 .trackInfo > span {
   display: block;
   margin-top: 3px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-dd-muted);
   overflow-wrap: anywhere;
 }
 .error {
   color: var(--color-dd-text);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   margin: 10px 0;
   padding: 9px 10px;
@@ -308,7 +310,7 @@
 .selectedMusic a {
   display: inline-block;
   color: var(--color-dd-accent);
-  font-size: 12px;
+  font-size: 13px;
   margin: 7px 0;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -324,5 +326,40 @@
   .trigger {
     min-width: 44px;
     min-height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .popover {
+    inset: 0 !important;
+    width: 100%;
+    max-height: 100dvh !important;
+    border: 0;
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+  .popoverHeader {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-dd-bg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trigger,
+  .popover button {
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .trigger:active,
+  .popover button:active {
+    transform: scale(0.97);
+  }
+  .popover {
+    animation: openPopover 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes openPopover {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }

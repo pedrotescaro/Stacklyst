@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ClipboardEvent, type ReactNode } from 'react';
+import { Tool, useComposerPanel } from './ComposerTool';
+import { useEffect, useId, useRef, useState, type ClipboardEvent } from 'react';
 import dynamic from 'next/dynamic';
 import {
   AlignLeft,
@@ -90,34 +91,6 @@ const emptyDraft = (): Draft => ({
 
 export function openPostComposer(quote?: ComposerQuote) {
   window.dispatchEvent(new CustomEvent('stacklyst:open-composer', { detail: { quote } }));
-}
-
-function Tool({
-  label,
-  active,
-  onClick,
-  children,
-  className,
-}: {
-  label: string;
-  active?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      aria-pressed={active}
-      onPointerDown={(event) => event.preventDefault()}
-      onClick={onClick}
-      className={cn('composer-tool', active && 'is-active', className)}
-    >
-      {children}
-    </button>
-  );
 }
 
 export function PostComposerDialog({
@@ -307,6 +280,7 @@ export function PostComposerDialog({
   const toggle = (value: Panel) => {
     if (!busy) setPanel((current) => (current === value ? null : value));
   };
+  const tools = useComposerPanel(panel, () => setPanel(null));
   const pickerPanel =
     panel === 'gif' || panel === 'music' || panel === 'audio' || panel === 'image' ? panel : null;
 
@@ -353,11 +327,12 @@ export function PostComposerDialog({
                 ? text('Publicando…', 'Posting…')
                 : text('Publicado', 'Posted')
           }
-          className="min-h-10 px-5"
+          className="min-h-11 px-5"
         />
       }
     >
       <form
+        onKeyDown={tools.onKeyDown}
         id={formId}
         onSubmit={submit}
         className="post-composer-form"
@@ -398,7 +373,7 @@ export function PostComposerDialog({
           </div>
           <div className="composer-attachments-area">
             {draft.quote && (
-              <div className="relative mb-3 rounded-xl border border-dd-border p-4 pr-12 text-sm">
+              <div className="relative mb-3 rounded-xl border border-dd-border p-4 pr-12 text-[15px]">
                 <span className="text-dd-muted">
                   {text('Citando', 'Quoting')} @{draft.quote.author.username}
                 </span>
@@ -430,19 +405,21 @@ export function PostComposerDialog({
         {error && (
           <p
             role="alert"
-            className="mx-4 mb-2 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400"
+            className="mx-4 mb-2 rounded-lg bg-red-500/10 px-3 py-2 text-[15px] text-red-600 dark:text-red-400"
           >
             {error}
           </p>
         )}
         {busy && (
-          <p role="status" className="px-4 pb-2 text-xs text-dd-muted">
+          <p role="status" className="px-4 pb-2 text-[13px] text-dd-muted">
             {text('Preparando anexo…', 'Preparing attachment…')}
           </p>
         )}
-        <div className="composer-footer">
+        <div className="composer-footer" ref={tools.toolbar}>
           {panel && !pickerPanel && (
             <div
+              key={panel}
+              ref={tools.popover}
               className="composer-popover"
               role="region"
               aria-label={
@@ -456,7 +433,7 @@ export function PostComposerDialog({
               }
             >
               <div className="flex items-center justify-between gap-3 mb-2">
-                <p className="text-sm font-semibold">
+                <p className="text-[15px] font-semibold">
                   {panel === 'audience'
                     ? text('Quem pode ver?', 'Who can see this?')
                     : panel === 'color'
@@ -468,8 +445,8 @@ export function PostComposerDialog({
                 <button
                   type="button"
                   aria-label={text('Fechar opções', 'Close options')}
-                  className="composer-tool !h-8 !w-8"
-                  onClick={() => setPanel(null)}
+                  className="composer-tool"
+                  onClick={tools.dismiss}
                 >
                   <X />
                 </button>
@@ -509,8 +486,8 @@ export function PostComposerDialog({
                     >
                       <item.icon className="h-5 w-5 shrink-0 text-dd-accent" />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{item.label}</span>
-                        <span className="block text-xs text-dd-muted">{item.description}</span>
+                        <span className="block text-[15px] font-medium">{item.label}</span>
+                        <span className="block text-[13px] text-dd-muted">{item.description}</span>
                       </span>
                       {draft.audience === item.value && (
                         <Check className="h-4 w-4 text-dd-accent" />
@@ -543,7 +520,7 @@ export function PostComposerDialog({
                   </div>
                   <button
                     type="button"
-                    className="mt-3 flex min-h-10 items-center gap-2 text-sm text-dd-muted hover:text-dd-text"
+                    className="mt-3 flex min-h-10 items-center gap-2 text-[15px] text-dd-muted hover:text-dd-text"
                     onPointerDown={(event) => event.preventDefault()}
                     onClick={() => {
                       editorRef.current?.setTextColor(null);
@@ -566,7 +543,7 @@ export function PostComposerDialog({
                     <button
                       type="button"
                       key={item.label}
-                      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-dd-surface"
+                      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[15px] hover:bg-dd-surface"
                       onPointerDown={(event) => event.preventDefault()}
                       onClick={() => {
                         editorRef.current?.insertBlock(item.value);
@@ -581,27 +558,83 @@ export function PostComposerDialog({
               )}
               {panel === 'more' && (
                 <>
-                  <div className="composer-secondary-menu grid-cols-2 gap-1">
-                    <button
-                      type="button"
-                      className="flex min-h-11 items-center gap-2 px-2 text-sm"
-                      onClick={() => setPanel('text')}
+                  <div
+                    className="composer-secondary-menu"
+                    role="toolbar"
+                    aria-label={text('Formatação do texto', 'Text formatting')}
+                  >
+                    <Tool
+                      label={text('Negrito', 'Bold')}
+                      active={format.bold}
+                      onClick={() => editorRef.current?.toggleBold()}
                     >
-                      <AlignLeft className="h-4 w-4 text-dd-accent" />
-                      {text('Texto e blocos', 'Text & blocks')}
-                    </button>
-                    <button
-                      type="button"
-                      className="flex min-h-11 items-center gap-2 px-2 text-sm"
-                      onClick={() => setPanel('gif')}
+                      <Bold />
+                    </Tool>
+                    <Tool
+                      label={text('Itálico', 'Italic')}
+                      active={format.italic}
+                      onClick={() => editorRef.current?.toggleItalic()}
                     >
-                      <GifIcon className="h-4 w-4 text-dd-accent" />
-                      {text('Adicionar GIF', 'Add GIF')}
-                    </button>
+                      <Italic />
+                    </Tool>
+                    <Tool
+                      label={text('Sublinhado', 'Underline')}
+                      active={format.underline}
+                      onClick={() => editorRef.current?.toggleUnderline()}
+                    >
+                      <Underline />
+                    </Tool>
+                    <Tool
+                      label={text('Cor do texto', 'Text color')}
+                      active={Boolean(format.color)}
+                      onClick={() => toggle('color')}
+                    >
+                      <Baseline />
+                      <span
+                        className="composer-color-indicator"
+                        style={{
+                          backgroundColor:
+                            POST_TEXT_COLORS.find((color) => color.value === format.color)?.light ??
+                            'currentColor',
+                        }}
+                      />
+                    </Tool>
+                  </div>
+                  <div className="composer-secondary-menu">
+                    <Tool
+                      label={text('Texto e blocos', 'Text & blocks')}
+                      onClick={() => toggle('text')}
+                    >
+                      <AlignLeft />
+                    </Tool>
+                    <Tool
+                      label={text('Adicionar música', 'Add music')}
+                      active={Boolean(draft.music)}
+                      onClick={() => toggle('music')}
+                    >
+                      <Music2 />
+                    </Tool>
+                    <Tool
+                      label={text('Gravar áudio', 'Record audio')}
+                      onClick={() => toggle('audio')}
+                    >
+                      <Mic />
+                    </Tool>
+                    <Tool
+                      label={text('Criar enquete', 'Create poll')}
+                      active={Boolean(draft.poll)}
+                      onClick={() => {
+                        if (!draft.poll)
+                          update('poll', { question: '', options: ['', ''], durationHours: 24 });
+                        setPanel(null);
+                      }}
+                    >
+                      <ChartNoAxesColumnIncreasing />
+                    </Tool>
                   </div>
                   <button
                     type="button"
-                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-sm hover:bg-dd-surface"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-[15px] hover:bg-dd-surface"
                     onPointerDown={(event) => event.preventDefault()}
                     onClick={() => {
                       editorRef.current?.clearFormatting();
@@ -618,9 +651,9 @@ export function PostComposerDialog({
             </div>
           )}
           <div
-            className="composer-formatting"
+            className="composer-content-tools"
             role="toolbar"
-            aria-label={text('Formatação do texto', 'Text formatting')}
+            aria-label={text('Adicionar conteúdo', 'Add content')}
           >
             <button
               type="button"
@@ -637,59 +670,9 @@ export function PostComposerDialog({
               </span>
               <ChevronDown className="!h-3 !w-3" />
             </button>
-            <Tool
-              label={text('Negrito', 'Bold')}
-              active={format.bold}
-              onClick={() => editorRef.current?.toggleBold()}
-            >
-              <Bold />
-            </Tool>
-            <Tool
-              label={text('Itálico', 'Italic')}
-              active={format.italic}
-              onClick={() => editorRef.current?.toggleItalic()}
-            >
-              <Italic />
-            </Tool>
-            <Tool
-              label={text('Sublinhado', 'Underline')}
-              active={format.underline}
-              onClick={() => editorRef.current?.toggleUnderline()}
-            >
-              <Underline />
-            </Tool>
-            <Tool
-              label={text('Cor do texto', 'Text color')}
-              active={panel === 'color' || Boolean(format.color)}
-              onClick={() => toggle('color')}
-            >
-              <Baseline />
-              <span
-                className="composer-color-indicator"
-                style={{
-                  backgroundColor:
-                    POST_TEXT_COLORS.find((color) => color.value === format.color)?.light ??
-                    'currentColor',
-                }}
-              />
-            </Tool>
-          </div>
-          <div
-            className="composer-content-tools"
-            role="toolbar"
-            aria-label={text('Adicionar conteúdo', 'Add content')}
-          >
-            <Tool
-              label={text('Texto e blocos', 'Text & blocks')}
-              className="composer-secondary-tool"
-              active={panel === 'text'}
-              onClick={() => toggle('text')}
-            >
-              <AlignLeft />
-            </Tool>
+
             <Tool
               label={text('Adicionar GIF', 'Add GIF')}
-              className="composer-secondary-tool"
               active={panel === 'gif'}
               onClick={() => toggle('gif')}
             >
@@ -703,31 +686,7 @@ export function PostComposerDialog({
             >
               <ImageIcon />
             </Tool>
-            <Tool
-              label={text('Adicionar música', 'Add music')}
-              active={panel === 'music' || Boolean(draft.music)}
-              onClick={() => toggle('music')}
-            >
-              <Music2 />
-            </Tool>
-            <Tool
-              label={text('Gravar áudio', 'Record audio')}
-              active={panel === 'audio'}
-              onClick={() => toggle('audio')}
-            >
-              <Mic />
-            </Tool>
-            <Tool
-              label={text('Criar enquete', 'Create poll')}
-              active={Boolean(draft.poll)}
-              onClick={() => {
-                if (!draft.poll)
-                  update('poll', { question: '', options: ['', ''], durationHours: 24 });
-                setPanel(null);
-              }}
-            >
-              <ChartNoAxesColumnIncreasing />
-            </Tool>
+
             <Tool
               label={text('Inserir código executável', 'Insert executable code')}
               onClick={() => {
@@ -739,6 +698,7 @@ export function PostComposerDialog({
               <Code2 />
             </Tool>
             <Tool
+              className="composer-more"
               label={text('Mais opções', 'More options')}
               active={panel === 'more'}
               onClick={() => toggle('more')}

@@ -56,7 +56,7 @@
   width: 100%;
   min-width: 0;
   padding: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-dd-text);
   background: var(--color-dd-surface);
 }
@@ -100,7 +100,7 @@
 .musicPreview span,
 .musicPreview small {
   color: var(--color-dd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .iconButton {
   display: inline-grid;
@@ -134,7 +134,7 @@
 .field {
   display: grid;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .field > span {
   color: var(--color-dd-muted);
@@ -172,19 +172,19 @@
   min-height: 40px;
   padding: 8px;
   color: var(--color-dd-accent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 .duration {
   display: grid;
   gap: 4px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-dd-muted);
 }
 .duration select {
   padding: 7px 9px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .sheetBackdrop {
   position: absolute;
@@ -194,7 +194,7 @@
   align-items: end;
   justify-content: center;
   padding: 12px;
-  background: #0005;
+  background: rgb(0 0 0 / 65%);
 }
 .sheetBackdropFixed {
   position: fixed;
@@ -210,8 +210,7 @@
   flex-direction: column;
   background: var(--color-dd-bg);
   color: var(--color-dd-text);
-  border-radius: 16px;
-  box-shadow: 0 16px 40px #0004;
+  border-radius: 28px;
   overflow: hidden;
 }
 .sheetHeader {
@@ -233,12 +232,12 @@
   overscroll-behavior: contain;
 }
 .help {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--color-dd-muted);
 }
 .error {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: #e5484d;
   margin-top: 10px;
@@ -306,9 +305,9 @@
   min-height: 44px;
   width: 100%;
   padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--color-dd-accent);
-  color: #fff;
+  border-radius: 999px;
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -335,7 +334,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-dd-muted);
   padding: 10px 0;
 }
@@ -357,5 +356,17 @@
   }
   .imagePreview > img {
     height: 110px;
+  }
+}
+
+@keyframes appear {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: appear 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }

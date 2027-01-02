@@ -1,9 +1,10 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { levelUpOverlayVariants, levelUpBadgeVariants } from '@/lib/motion';
+import { useEffect } from 'react';
+import { Bot } from '@/components/home/Bot';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { fadeVariants } from '@/lib/motion';
+
 import { useLocalizedText } from '@/i18n/useLocalizedText';
 
 interface LevelUpOverlayProps {
@@ -13,65 +14,63 @@ interface LevelUpOverlayProps {
   onDone?: () => void;
 }
 
-const LEVEL_TITLES: Record<number, string> = {
-  1: 'Iniciante',
-  2: 'Aprendiz',
-  3: 'Praticante',
-  5: 'Desenvolvedor',
-  8: 'Veterano',
-  10: 'Especialista',
-  15: 'Mestre',
-  20: 'Lenda',
-  25: 'Arquiteto',
-  30: 'Visionario',
-};
-
-function getTitleForLevel(level: number): string {
-  const keys = Object.keys(LEVEL_TITLES)
-    .map(Number)
-    .sort((a, b) => b - a);
-  for (const key of keys) {
-    if (level >= key) return LEVEL_TITLES[key];
-  }
-  return 'Iniciante';
-}
+const titles = [
+  [30, 'Visionário', 'Visionary'],
+  [25, 'Arquiteto', 'Architect'],
+  [20, 'Lenda', 'Legend'],
+  [15, 'Mestre', 'Master'],
+  [10, 'Especialista', 'Expert'],
+  [8, 'Veterano', 'Veteran'],
+  [5, 'Desenvolvedor', 'Developer'],
+  [3, 'Praticante', 'Practitioner'],
+  [2, 'Aprendiz', 'Apprentice'],
+  [1, 'Iniciante', 'Beginner'],
+] as const;
 
 export function LevelUpOverlay({ visible, level, title, onDone }: LevelUpOverlayProps) {
   const { text } = useLocalizedText();
   const reduced = useReducedMotion();
-  const displayTitle = title || getTitleForLevel(level);
-
+  const [, pt, en] = titles.find(([minimum]) => level >= minimum) ?? titles[titles.length - 1];
+  useEffect(() => {
+    if (!visible || !onDone) return;
+    const timer = window.setTimeout(onDone, 3400);
+    return () => window.clearTimeout(timer);
+  }, [level, visible, onDone]);
   return (
-    <AnimatePresence onExitComplete={onDone}>
+    <AnimatePresence>
       {visible && (
         <motion.div
-          className="fixed inset-0 z-[200] flex items-center justify-center pointer-events-none"
-          variants={reduced ? fadeVariants : levelUpOverlayVariants}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
+          key={level}
+          role="status"
+          className="fixed inset-x-0 top-[calc(5rem+env(safe-area-inset-top))] z-[200] pointer-events-none flex justify-center px-4"
+          initial={reduced ? false : { y: -14, opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: reduced ? 0 : -8 }}
+          transition={{ duration: reduced ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
         >
-          {!reduced && <div className="dd-level-flash" aria-hidden />}
-
-          <motion.div
-            className="flex flex-col items-center gap-3 pointer-events-auto"
-            variants={reduced ? fadeVariants : levelUpBadgeVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-400 flex items-center justify-center shadow-2xl shadow-blue-500/30 dd-badge-entrance">
-              <span className="text-3xl font-black text-white">{level}</span>
-            </div>
-            <div className="text-center space-y-1">
-              <p className="text-lg font-black text-dd-text">
-                {text(`Level ${level} desbloqueado!`, `Level ${level} unlocked!`)}
+          <div className="flex items-center gap-4 rounded-[28px] border border-dd-border bg-dd-surface px-6 py-4 text-dd-text">
+            <motion.div
+              aria-hidden
+              className="w-20 shrink-0"
+              initial={false}
+              animate={reduced ? {} : { y: [0, -10, 1, 0], rotate: [0, -8, 3, 0] }}
+              transition={{ duration: 0.58, ease: 'easeOut' }}
+            >
+              <Bot mood="happy" />
+            </motion.div>
+            <div>
+              <p className="text-xl font-extrabold tracking-tight">
+                {text('Nível ' + level + ' desbloqueado!', 'Level ' + level + ' unlocked!')}
               </p>
-              <p className="text-sm text-dd-muted font-medium">
-                {text('Voce agora e um', 'You are now a')}{' '}
-                <span className="text-blue-400 font-bold">{displayTitle}</span>
+              <p className="text-[15px]">
+                {text(
+                  'Você agora é um ',
+                  /^[aeiou]/i.test(title || en) ? 'You’re now an ' : 'You’re now a '
+                )}
+                <strong>{title || text(pt, en)}</strong>
               </p>
             </div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

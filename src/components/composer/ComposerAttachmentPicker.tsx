@@ -91,13 +91,12 @@ function AttachmentPanel({
   const fileInput = useRef<HTMLInputElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!portal) return;
     const previousFocus = document.activeElement as HTMLElement | null;
     if (panel !== 'gif') closeButton.current?.focus();
     return () => {
       previousFocus?.focus();
     };
-  }, [portal, panel]);
+  }, [panel]);
   useEffect(() => {
     busyCallback.current?.(busy || recording || requestingMicrophone);
   }, [busy, recording, requestingMicrophone]);
@@ -321,6 +320,26 @@ function AttachmentPanel({
   }, [preparing, recording, requestingMicrophone, onClose]);
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        const sheet = closeButton.current?.closest('section');
+        if (!sheet) return;
+        const controls = Array.from(
+          sheet.querySelectorAll<HTMLElement>(
+            'button:enabled,input:enabled,select:enabled,a[href],[tabindex="0"]'
+          )
+        ).filter((el) => el.getClientRects().length);
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (
+          !controls.length ||
+          !sheet.contains(document.activeElement) ||
+          document.activeElement === (event.shiftKey ? first : last)
+        ) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+        return;
+      }
       if (event.key === 'Escape') {
         event.stopPropagation();
         event.preventDefault();
@@ -497,7 +516,7 @@ function AttachmentPanel({
           )}
           {preparing && (
             <p role="status" className={styles.status}>
-              <LoaderCircle size={16} className="animate-spin" />
+              <LoaderCircle size={16} className="motion-safe:animate-spin" />
               {text('Enviando e preparando o anexo…', 'Uploading and preparing the attachment…')}
             </p>
           )}

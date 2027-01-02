@@ -20,7 +20,6 @@
 .dialog::backdrop {
   background: rgb(0 0 0 / 65%);
 }
-.dialog button,
 .dialog input,
 .dialog select {
   font: inherit;
@@ -49,7 +48,8 @@
   min-width: 0;
   margin: 0;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 .header h2:focus {
@@ -106,25 +106,6 @@
   background: var(--color-dd-surface);
   font-variant-numeric: tabular-nums;
 }
-.primary,
-.secondary {
-  min-height: 44px;
-  padding: 10px 22px;
-  border-radius: 999px;
-  font-weight: 700 !important;
-  border: 0;
-}
-.primary {
-  color: white;
-  background: color-mix(in srgb, var(--color-dd-accent) 88%, black);
-}
-.primary:hover {
-  background: color-mix(in srgb, var(--color-dd-accent) 85%, black);
-}
-.secondary {
-  color: var(--color-dd-text);
-  background: var(--color-dd-surface);
-}
 .feedList {
   display: flex;
   flex-direction: column;
@@ -138,10 +119,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  min-height: 88px;
+  min-height: 68px;
   padding: 14px 12px 14px 18px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 12px;
+  border: 1px solid transparent;
+  border-radius: 20px;
   background: var(--color-dd-surface);
 }
 .selectedRow {
@@ -182,7 +163,7 @@
   border-radius: 8px;
   background: var(--color-dd-bg);
   color: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 .defaultFeed {
   display: block;
@@ -231,12 +212,11 @@
   gap: 16px;
   min-height: 100px;
   padding: 18px 16px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 16px;
+  border-bottom: 1px solid var(--color-dd-border);
   cursor: pointer;
 }
 .optionIcon {
-  color: var(--color-dd-blue);
+  color: var(--color-dd-accent);
 }
 .optionTitle,
 .optionDescription {
@@ -262,7 +242,6 @@
   border-radius: 999px;
   background: var(--color-dd-surface);
   cursor: pointer;
-  transition: background 150ms ease-out;
 }
 .switch::before {
   content: '';
@@ -409,7 +388,7 @@
     height: min(800px, calc(100dvh - 64px));
     margin: auto;
     border: 1px solid var(--color-dd-border);
-    border-radius: 16px;
+    border-radius: 28px;
   }
   .desktopClose {
     display: inline-flex;
@@ -418,7 +397,7 @@
     padding: 16px 20px;
   }
   .header h2 {
-    font-size: 21px;
+    font-size: 24px;
   }
   .manager {
     max-width: 640px;
@@ -459,5 +438,23 @@
   .switch,
   .switch::before {
     transition: none;
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: open 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dialog .iconButton {
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dialog .iconButton:active {
+    transform: scale(0.97);
   }
 }

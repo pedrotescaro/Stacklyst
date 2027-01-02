@@ -180,13 +180,11 @@ export function PostPollWidget({ postId, initialPoll }: { postId: string; initia
                   : `${text('Votar em', 'Vote for')} ${option}`
               }
             >
-              {results && (
-                <span
-                  className={styles.pollBar}
-                  style={{ width: `${percentage}%` }}
-                  aria-hidden="true"
-                />
-              )}
+              <span
+                className={styles.pollBar}
+                style={{ transform: 'scaleX(' + (results ? percentage / 100 : 0) + ')' }}
+                aria-hidden="true"
+              />
               <span className={styles.pollOptionText}>
                 {option}
                 {selected && <Check size={14} aria-label={text('Seu voto', 'Your vote')} />}
@@ -200,8 +198,8 @@ export function PostPollWidget({ postId, initialPoll }: { postId: string; initia
         {busy
           ? text('Registrando voto…', 'Recording vote…')
           : isEnglish
-            ? `${poll.totalVotes} ${poll.totalVotes === 1 ? 'vote' : 'votes'} · ${closed ? 'Closed' : hours >= 24 ? `${Math.ceil(hours / 24)} day(s) left` : hours > 1 ? `${hours} hours left` : 'Less than 1 hour'}`
-            : `${poll.totalVotes} ${poll.totalVotes === 1 ? 'voto' : 'votos'} · ${closed ? 'Encerrada' : hours >= 24 ? `${Math.ceil(hours / 24)} dia(s) restante(s)` : hours > 1 ? `${hours} horas restantes` : 'Menos de 1 hora'}`}
+            ? `${poll.totalVotes} ${poll.totalVotes === 1 ? 'vote' : 'votes'} · ${closed ? 'Closed' : hours === 24 ? '1 day left' : hours > 24 ? `${Math.ceil(hours / 24)} days left` : hours > 1 ? `${hours} hours left` : 'Less than 1 hour'}`
+            : `${poll.totalVotes} ${poll.totalVotes === 1 ? 'voto' : 'votos'} · ${closed ? 'Encerrada' : hours === 24 ? '1 dia restante' : hours > 24 ? `${Math.ceil(hours / 24)} dias restantes` : hours > 1 ? `${hours} horas restantes` : 'Menos de 1 hora'}`}
         {hasVoted ? text(' · Você votou', ' · You voted') : ''}
       </p>
       {error && (

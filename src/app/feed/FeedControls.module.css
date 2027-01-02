@@ -1,0 +1,88 @@
+.bar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-dd-border);
+  background: var(--color-dd-bg);
+  position: relative;
+  z-index: 30;
+  container-type: inline-size;
+}
+@media (min-width: 768px) {
+  .bar {
+    position: sticky;
+    top: 0;
+  }
+}
+.bar nav {
+  gap: 0;
+}
+.bar nav a {
+  background: transparent;
+}
+.bar nav a[aria-current] {
+  color: var(--color-dd-text);
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  padding: 0 4px;
+}
+.bar nav a[aria-current] svg {
+  display: none;
+}
+.bar nav a span {
+  animation: none;
+}
+.bar nav a:hover {
+  color: var(--color-dd-accent);
+}
+.tabs {
+  margin-right: auto;
+}
+@media (max-width: 600px) {
+  .bar {
+    gap: 0;
+    padding: 8px;
+  }
+}
+@container (max-width:540px) {
+  .bar .tabs button {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .bar nav {
+    margin-right: 4px;
+  }
+}
+@container (max-width:360px) {
+  .bar .tabs button {
+    font-size: 13px;
+    padding: 0 5px;
+  }
+  .bar nav a[aria-current] {
+    font-size: 1rem;
+    padding: 0;
+  }
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar [role='menu'] {
+    animation: open 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: top right;
+  }
+  .bar > button,
+  .bar nav a {
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .bar > button:active,
+  .bar nav a:active {
+    transform: scale(0.97);
+  }
+}

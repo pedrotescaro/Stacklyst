@@ -1,12 +1,13 @@
 'use client';
 
+import styles from './SocialNavigation.module.css';
 import { HeaderRefreshLogo } from '@/components/HeaderRefreshLogo';
 import { MobileRefreshHeader } from '@/components/MobileRefreshHeader';
 import { BrandLogo } from '@/components/BrandLogo';
 import { MobileNavigationDrawer } from '@/components/MobileNavigationDrawer';
 import { ProfileName } from '@/components/profile/ProfileIdentity';
 
-import { useState, useEffect, useCallback, type ComponentType } from 'react';
+import { useRef, useState, useEffect, useCallback, type ComponentType } from 'react';
 import {
   GamepadFilledIcon,
   CompassFilledIcon,
@@ -15,6 +16,7 @@ import {
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Crown,
   Plus,
   Check,
   Trash2,
@@ -273,13 +275,41 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
   // Custom sidebar item states
   const [toast, setToast] = useState<{ message: string; visible: boolean } | null>(null);
   const [premiumModalOpen, setPremiumModalOpen] = useState(false);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const accountRef = useRef<HTMLButtonElement>(null);
+  const activeMenu = useRef<HTMLDivElement>(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   // Space above the "Mais" button, so the menu never runs off the top of a short window.
   const [moreMenuMaxHeight, setMoreMenuMaxHeight] = useState<number | undefined>();
 
   useEffect(() => {
+    if (!moreMenuOpen && !dropdownOpen) return;
+    const trigger = moreMenuOpen ? moreRef.current : accountRef.current;
+    const items = () =>
+      Array.from(
+        activeMenu.current?.querySelectorAll<HTMLElement>(
+          'a[role=menuitem],button[role=menuitem]'
+        ) ?? []
+      ).filter((el) => el.getClientRects().length && !el.hasAttribute('disabled'));
+    items()[0]?.focus({ preventScroll: true });
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        const links = items();
+        if (!links.length) return;
+        event.preventDefault();
+        const index = links.indexOf(document.activeElement as HTMLElement);
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        links[
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? links.length - 1
+              : (index + delta + links.length) % links.length
+        ]?.focus();
+      }
+      if (event.key === 'Escape' || event.key === 'Tab') {
+        trigger?.focus();
+
         setMoreMenuOpen(false);
         setDropdownOpen(false);
       }
@@ -287,7 +317,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setDropdownOpen, setMoreMenuOpen]);
+  }, [dropdownOpen, moreMenuOpen]);
 
   useEffect(() => {
     if (toast?.visible) {
@@ -486,12 +516,12 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
           className={`w-5.5 h-5.5 text-dd-text dark:text-white ${item.active && !item.activeIcon ? 'fill-current' : ''}`}
         />
         {item.badge === 'dot' && (
-          <span className="absolute -top-0.5 -right-0.5 block h-1.5 w-1.5 rounded-full bg-[#1d9bf0]" />
+          <span className="absolute -top-0.5 -right-0.5 block h-1.5 w-1.5 rounded-full bg-dd-accent" />
         )}
       </div>
     );
 
-    const classes = `flex flex-col items-center justify-center p-1.5 transition-colors duration-150 ${
+    const classes = `${styles.nav} h-11 w-11 rounded-full flex flex-col items-center justify-center p-1.5 transition-colors duration-150 ${
       item.active
         ? 'text-dd-text dark:text-white font-black'
         : 'text-dd-text/80 dark:text-white/80 hover:text-dd-text dark:hover:text-white'
@@ -539,11 +569,11 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
             {navItems.map((item) => {
               const Icon = item.active && item.activeIcon ? item.activeIcon : item.icon;
 
-              const linkClasses = `group flex w-full cursor-pointer items-center justify-center rounded-full px-2 py-3 text-left text-[20px] leading-6 xl:justify-start xl:gap-5 xl:px-4 xl:py-3 [@media(max-height:820px)]:py-2 xl:[@media(max-height:820px)]:py-2 ${
+              const linkClasses = `${styles.nav} group flex w-full cursor-pointer items-center justify-center rounded-full px-2 py-3 text-left text-[18px] leading-6 xl:justify-start xl:gap-5 xl:px-4 xl:py-3 [@media(max-height:820px)]:py-2 xl:[@media(max-height:820px)]:py-2 ${
                 item.active
-                  ? 'font-black text-dd-text dark:text-white'
-                  : 'font-bold text-dd-text dark:text-white'
-              } max-h-16 shrink-0 overflow-hidden transition-[background-color,max-height,opacity,padding,visibility] duration-300 ease-out hover:bg-black/[0.06] motion-reduce:transition-none dark:hover:bg-white/10 ${
+                  ? 'font-extrabold bg-dd-surface text-dd-text'
+                  : 'font-semibold text-dd-text'
+              } max-h-16 shrink-0 overflow-hidden  hover:bg-black/[0.06] motion-reduce:transition-none dark:hover:bg-white/10 ${
                 item.fold ? FOLD_HIDE[item.fold] : ''
               }`;
 
@@ -553,11 +583,11 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                     <NotificationBellIcon unreadCount={unreadCount} active={item.active} />
                   ) : (
                     <Icon
-                      className={`w-[26px] h-[26px] text-dd-text dark:text-white stroke-[2.2] transition-transform group-hover:scale-105 duration-150 ${item.active && !item.activeIcon ? 'fill-current' : ''}`}
+                      className={`w-[26px] h-[26px] text-dd-text dark:text-white stroke-[2.2] transition-transform duration-150 ${item.active && !item.activeIcon ? 'fill-current' : ''}`}
                     />
                   )}
                   {item.badge === 'dot' && (
-                    <span className="absolute -top-0.5 -right-0.5 block h-2 w-2 rounded-full bg-[#1d9bf0]" />
+                    <span className="absolute -top-0.5 -right-0.5 block h-2 w-2 rounded-full bg-dd-accent" />
                   )}
                 </div>
               );
@@ -565,7 +595,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
               const contentEl = (
                 <>
                   {iconEl}
-                  <span className="hidden truncate text-dd-text dark:text-white xl:inline">
+                  <span className="hidden [overflow-wrap:anywhere] text-dd-text dark:text-white xl:inline">
                     {item.label}
                   </span>
                 </>
@@ -596,17 +626,18 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                 );
                 setMoreMenuOpen((open) => !open);
               }}
+              ref={moreRef}
               aria-expanded={moreMenuOpen}
               aria-haspopup="menu"
-              className={`flex w-full cursor-pointer items-center justify-center rounded-full px-2 py-3 text-left text-[20px] leading-6 xl:justify-start xl:gap-5 xl:px-4 xl:py-3 [@media(max-height:820px)]:py-2 xl:[@media(max-height:820px)]:py-2 ${
+              className={`flex w-full cursor-pointer items-center justify-center rounded-full px-2 py-3 text-left text-[18px] leading-6 xl:justify-start xl:gap-5 xl:px-4 xl:py-3 [@media(max-height:820px)]:py-2 xl:[@media(max-height:820px)]:py-2 ${
                 moreMenuIsActive
-                  ? 'font-black text-dd-text dark:text-white'
-                  : 'font-bold text-dd-text dark:text-white'
+                  ? 'font-extrabold bg-dd-surface text-dd-text'
+                  : 'font-semibold text-dd-text'
               } transition-colors duration-150 hover:bg-black/[0.06] dark:hover:bg-white/10 group`}
               aria-label={t.nav.more}
             >
               <div className="flex h-[26px] w-[26px] shrink-0 items-center justify-center">
-                <MoreHorizontal className="h-[26px] w-[26px] text-dd-text dark:text-white stroke-[2.2] transition-transform duration-150 group-hover:scale-105" />
+                <MoreHorizontal className="h-[26px] w-[26px] text-dd-text dark:text-white stroke-[2.2] transition-transform duration-150" />
               </div>
               <span className="hidden text-dd-text dark:text-white xl:inline">{t.nav.more}</span>
             </button>
@@ -618,8 +649,9 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                   onClick={() => setMoreMenuOpen(false)}
                 />
                 <div
+                  ref={activeMenu}
                   role="menu"
-                  className="absolute bottom-full left-0 z-[120] mb-2 w-[290px] max-w-[calc(100vw-2rem)] origin-bottom-left overflow-y-auto max-h-[75vh] rounded-2xl border border-dd-border/70 bg-dd-surface p-2 font-sans shadow-[0_12px_40px_rgba(0,0,0,0.5)] animate-slide-up"
+                  className={styles.menu}
                   style={{ maxHeight: moreMenuMaxHeight }}
                 >
                   {/* Links folded out of the sidebar on short windows land here first. */}
@@ -633,7 +665,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                           href={item.href}
                           role="menuitem"
                           aria-current={item.active ? 'page' : undefined}
-                          className={`${FOLD_SHOW_IN_MORE[item.fold!]} items-center gap-4 rounded-xl px-4 py-3 text-[17px] font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none`}
+                          className={`${FOLD_SHOW_IN_MORE[item.fold!]} items-center gap-4 rounded-xl px-4 py-3 text-base font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none`}
                           onClick={() => setMoreMenuOpen(false)}
                         >
                           <Icon className="h-5.5 w-5.5 shrink-0 text-dd-text" />
@@ -648,7 +680,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                   <Link
                     href="/jobs"
                     role="menuitem"
-                    className="flex items-center gap-4 rounded-xl px-4 py-3 text-[17px] font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
+                    className="flex items-center gap-4 rounded-xl px-4 py-3 text-base font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
                     onClick={() => setMoreMenuOpen(false)}
                   >
                     <Briefcase className="h-5.5 w-5.5 shrink-0 text-dd-text" />
@@ -657,7 +689,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                   <Link
                     href="/events"
                     role="menuitem"
-                    className="flex items-center gap-4 rounded-xl px-4 py-3 text-[17px] font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
+                    className="flex items-center gap-4 rounded-xl px-4 py-3 text-base font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
                     onClick={() => setMoreMenuOpen(false)}
                   >
                     <Calendar className="h-5.5 w-5.5 shrink-0 text-dd-text" />
@@ -666,7 +698,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                   <Link
                     href="/evaluations"
                     role="menuitem"
-                    className="flex items-center gap-4 rounded-xl px-4 py-3 text-[17px] font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
+                    className="flex items-center gap-4 rounded-xl px-4 py-3 text-base font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
                     onClick={() => setMoreMenuOpen(false)}
                   >
                     <Code2 className="h-5.5 w-5.5 shrink-0 text-dd-text" />
@@ -676,7 +708,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                     <Link
                       href="/admin"
                       role="menuitem"
-                      className="flex items-center gap-4 rounded-xl px-4 py-3 text-[17px] font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
+                      className="flex items-center gap-4 rounded-xl px-4 py-3 text-base font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
                       onClick={() => setMoreMenuOpen(false)}
                     >
                       <ShieldAlert className="h-5.5 w-5.5 shrink-0 text-dd-text" />
@@ -686,7 +718,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                   <Link
                     href="/settings"
                     role="menuitem"
-                    className="flex items-center gap-4 rounded-xl px-4 py-3 text-[17px] font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
+                    className="flex items-center gap-4 rounded-xl px-4 py-3 text-base font-extrabold leading-none text-dd-text transition-colors hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 focus-visible:outline-none"
                     onClick={() => setMoreMenuOpen(false)}
                   >
                     <SettingsIcon className="h-5.5 w-5.5 shrink-0 text-dd-text" />
@@ -701,7 +733,10 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
           {activeUser && (
             <button
               onClick={() => setModalOpen(true)}
-              className="mt-3 flex h-12 w-12 self-center cursor-pointer items-center justify-center rounded-full bg-blue-600 p-0 text-center text-[17px] font-bold text-white shadow-md shadow-blue-500/20 transition-all duration-150 hover:bg-blue-700 active:scale-[0.98] xl:h-[52px] xl:w-full xl:px-5"
+              className={[
+                styles.post,
+                'dd-focus-ring mt-3 flex h-12 w-12 self-center cursor-pointer items-center justify-center rounded-full text-base font-bold xl:h-[52px] xl:w-full xl:px-5',
+              ].join(' ')}
               aria-label={t.nav.post}
             >
               <SquarePen className="h-6 w-6 xl:hidden" />
@@ -719,6 +754,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                 setMoreMenuOpen(false);
                 setDropdownOpen((open) => !open);
               }}
+              ref={accountRef}
               aria-expanded={dropdownOpen}
               aria-haspopup="menu"
               className="group mx-auto flex w-fit min-w-0 cursor-pointer items-center justify-center rounded-full p-1.5 text-left transition-colors duration-150 hover:bg-black/[0.06] focus-visible:bg-black/[0.06] focus-visible:outline-none dark:hover:bg-white/10 dark:focus-visible:bg-white/10 xl:w-full xl:justify-start xl:gap-3 xl:p-2.5"
@@ -733,12 +769,12 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
               />
               <div className="hidden min-w-0 flex-1 font-sans xl:block">
                 <div className="flex min-w-0 items-center justify-between gap-1.5">
-                  <p className="min-w-0 truncate text-[15px] font-bold leading-tight text-dd-text dark:text-white">
+                  <p className="min-w-0 [overflow-wrap:anywhere] text-[15px] font-bold leading-tight text-dd-text dark:text-white">
                     <ProfileName config={activeUser.avatar_config}>{activeUserName}</ProfileName>
                   </p>
                 </div>
                 <div className="mt-0.5 min-w-0">
-                  <p className="truncate text-[14px] font-normal leading-tight text-dd-muted dark:text-neutral-400">
+                  <p className="[overflow-wrap:anywhere] text-[14px] font-normal leading-tight text-dd-muted dark:text-neutral-400">
                     @{activeUser.username.toLowerCase()}
                   </p>
                 </div>
@@ -754,14 +790,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                   className="fixed inset-0 z-[110] cursor-default"
                   onClick={() => setDropdownOpen(false)}
                 />
-                <div
-                  role="menu"
-                  className="absolute bottom-full left-0 z-[120] mb-3 w-[300px] max-w-[calc(100vw-2rem)] origin-bottom-left rounded-2xl border border-dd-border/70 bg-dd-surface p-2 font-sans shadow-[0_12px_40px_rgba(0,0,0,0.6)] animate-slide-up"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="absolute -bottom-1.5 left-10 h-3 w-3 rotate-45 border-b border-r border-dd-border/70 bg-dd-surface"
-                  />
+                <div ref={activeMenu} role="menu" className={styles.menu}>
                   {/* Active Account */}
                   <div
                     role="menuitem"
@@ -775,14 +804,14 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                       className="!h-10 !w-10 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-bold leading-snug text-dd-text dark:text-white">
+                      <p className="[overflow-wrap:anywhere] text-[15px] font-bold leading-snug text-dd-text dark:text-white">
                         <ProfileName config={activeUser.avatar_config}>
                           {activeUser.name ||
                             (activeUser.avatar_config as any)?.name ||
                             activeUser.username}
                         </ProfileName>
                       </p>
-                      <p className="truncate text-xs font-normal text-dd-muted dark:text-neutral-400">
+                      <p className="[overflow-wrap:anywhere] text-[13px] font-normal text-dd-muted dark:text-neutral-400">
                         @{activeUser.username}
                       </p>
                     </div>
@@ -814,18 +843,18 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                         className="!h-10 !w-10 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] font-bold leading-snug text-dd-text dark:text-white">
+                        <p className="[overflow-wrap:anywhere] text-[15px] font-bold leading-snug text-dd-text dark:text-white">
                           <ProfileName config={savedAccount.avatar_config}>
                             {savedAccount.name || savedAccount.username}
                           </ProfileName>
                         </p>
-                        <p className="truncate text-xs font-normal text-dd-muted dark:text-neutral-400">
+                        <p className="[overflow-wrap:anywhere] text-[13px] font-normal text-dd-muted dark:text-neutral-400">
                           @{savedAccount.username}
                         </p>
                       </div>
                       {typeof savedAccount.unreadCount === 'number' &&
                         savedAccount.unreadCount > 0 && (
-                          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-500 px-1.5 text-[11px] font-black text-white">
+                          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-dd-accent px-1.5 text-[13px] font-bold text-[#07142E]">
                             {savedAccount.unreadCount > 99 ? '99+' : savedAccount.unreadCount}
                           </span>
                         )}
@@ -915,21 +944,21 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
               aria-expanded={mobileMenuOpen}
               aria-haspopup="dialog"
               onClick={() => setMobileMenuOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-dd-text hover:bg-dd-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-dd-text hover:bg-dd-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-accent"
             >
               <Menu className="h-6 w-6" aria-hidden="true" />
             </button>
             <Link
               href="/feed"
               aria-label="Stacklyst"
-              className="justify-self-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              className="justify-self-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-accent"
             >
               <HeaderRefreshLogo />
             </Link>
             <Link
               href="/notifications"
               aria-label={t.nav.notifications}
-              className="flex h-11 w-11 items-center justify-center justify-self-end rounded-full hover:bg-dd-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              className="flex h-11 w-11 items-center justify-center justify-self-end rounded-full hover:bg-dd-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-accent"
             >
               <NotificationBellIcon unreadCount={unreadCount} active={false} />
             </Link>
@@ -947,14 +976,17 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
           />
         )}
 
-        <nav className="fixed bottom-0 left-0 right-0 z-[100] flex items-center justify-around border-t border-dd-border bg-dd-bg/90 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md sm:px-6">
+        <nav className="fixed bottom-0 left-0 right-0 z-[100] flex items-center justify-around border-t border-dd-border bg-dd-bg px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-6">
           {mobileNavItems.map(renderMobileNavItem)}
 
           {activeUser && pathname === '/feed' && (
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="absolute -top-[4.5rem] right-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-500 text-white shadow-lg transition-colors hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              className={[
+                styles.post,
+                'dd-focus-ring absolute -top-[4.5rem] right-4 flex h-14 w-14 items-center justify-center rounded-full',
+              ].join(' ')}
               aria-label={isEnglish ? 'New post' : 'Nova postagem'}
             >
               <SquarePen className="h-6 w-6" aria-hidden="true" />
@@ -988,36 +1020,33 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
       {/* ========================================== */}
       {premiumModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-dd-bg/75 backdrop-blur-sm"
-            onClick={() => setPremiumModalOpen(false)}
-          />
+          <div className="fixed inset-0 bg-black/65" onClick={() => setPremiumModalOpen(false)} />
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="premium-modal-title"
-            className="relative w-full max-w-md bg-dd-surface border border-dd-border rounded-2xl shadow-2xl p-6 overflow-hidden z-10 animate-scale-up font-sans text-center space-y-6"
+            className="relative w-full max-w-md bg-dd-surface border border-dd-border rounded-2xl p-6 overflow-hidden z-10 font-sans text-center space-y-6"
           >
             <button
               onClick={() => setPremiumModalOpen(false)}
               aria-label={text('Fechar modal', 'Close modal')}
-              className="absolute top-4 right-4 p-1 rounded-md text-dd-muted hover:text-dd-text hover:bg-dd-surface transition-all cursor-pointer"
+              className="absolute top-4 right-4 p-1 rounded-md text-dd-muted hover:text-dd-text hover:bg-dd-surface cursor-pointer"
             >
               <X className="w-4.5 h-4.5 animate-pulse" />
             </button>
 
-            <div className="mx-auto w-16 h-16 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(0, 131, 254,0.15)] animate-pulse">
-              👑
+            <div className="mx-auto w-16 h-16 rounded-full bg-dd-accent/10 text-dd-accent flex items-center justify-center text-3xl ">
+              <Crown size={32} aria-hidden />
             </div>
 
             <div className="space-y-2">
               <h3 id="premium-modal-title" className="text-xl font-extrabold text-dd-text">
                 {text('Upgrade para o Premium', 'Upgrade to Premium')}
               </h3>
-              <p className="text-xs text-blue-500 font-bold uppercase tracking-wider bg-blue-500/10 py-1 px-3 rounded-full w-fit mx-auto animate-bounce">
+              <p className="text-[13px] text-dd-accent font-bold bg-dd-accent/10 py-1 px-3 rounded-full w-fit mx-auto">
                 {text('40% de Desconto Ativo', '40% Discount Active')}
               </p>
-              <p className="text-xs text-dd-muted leading-relaxed px-4">
+              <p className="text-[13px] text-dd-muted leading-relaxed px-4">
                 {text(
                   'Participe da rede global mais incr├¡vel de conversas que estão moldando o futuro.',
                   'Join the most incredible global network of conversations shaping the future.'
@@ -1025,9 +1054,9 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
               </p>
             </div>
 
-            <div className="border-t border-b border-dd-border py-4 text-left space-y-3.5 text-xs font-semibold text-dd-text">
+            <div className="border-t border-b border-dd-border py-4 text-left space-y-3.5 text-[13px] font-semibold text-dd-text">
               <div className="flex items-center gap-3">
-                <span className="text-blue-500 text-lg">✓</span>
+                <span className="text-dd-accent text-lg">✓</span>
                 <span>
                   {text(
                     'Selo verificado premium no perfil',
@@ -1036,7 +1065,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-blue-500 text-lg">✓</span>
+                <span className="text-dd-accent text-lg">✓</span>
                 <span>
                   {text(
                     'Recursos avançados para evoluir seu perfil técnico',
@@ -1045,7 +1074,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-blue-500 text-lg">✓</span>
+                <span className="text-dd-accent text-lg">✓</span>
                 <span>
                   {text(
                     'Ganho de XP em dobro (+100% XP em respostas)',
@@ -1054,7 +1083,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-blue-500 text-lg">✓</span>
+                <span className="text-dd-accent text-lg">✓</span>
                 <span>
                   {text(
                     'Participação em Duelos e Quizzes exclusivos',
@@ -1074,7 +1103,7 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
                 );
                 setPremiumModalOpen(false);
               }}
-              className="w-full bg-blue-500 hover:bg-blue-600 text-white font-extrabold py-3 px-4 rounded-xl text-sm transition-all duration-200 active:scale-[0.98] shadow-lg shadow-blue-500/10 cursor-pointer"
+              className="w-full bg-dd-text text-dd-bg font-bold py-3 px-4 rounded-full text-base cursor-pointer"
             >
               {text('Atualizar Agora', 'Upgrade Now')}
             </button>
@@ -1086,12 +1115,12 @@ export function Sidebar({ user, showDivider = true, hideMobileHeader = false }: 
       {/* FLOATING TOAST NOTIFICATION */}
       {/* ========================================== */}
       {toast && toast.visible && (
-        <div className="fixed bottom-6 right-6 z-50 animate-slide-in-right rounded-xl border border-dd-border bg-dd-surface/90 backdrop-blur-xl p-4 shadow-2xl flex items-center gap-3 max-w-sm">
-          <div className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-sm ring-1 ring-blue-500/20">
+        <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-dd-border bg-dd-surface p-4 flex items-center gap-3 max-w-sm">
+          <div className="w-8 h-8 rounded-full bg-dd-accent/10 text-dd-accent flex items-center justify-center font-bold text-sm ring-1 ring-dd-accent/20">
             i
           </div>
           <div>
-            <p className="text-xs font-semibold text-dd-text">{toast.message}</p>
+            <p className="text-[13px] font-semibold text-dd-text">{toast.message}</p>
           </div>
         </div>
       )}
