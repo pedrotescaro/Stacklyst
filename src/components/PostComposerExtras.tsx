@@ -107,13 +107,13 @@ export function PostComposerExtras({
         {(location || scheduledAt || isSensitive) && (
           <div className="flex flex-wrap gap-2">
             {location && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2.5 py-1 text-[10px] font-bold text-blue-400">
+              <span className="inline-flex items-center gap-1 rounded-full bg-dd-accent/10 px-2.5 py-1 text-[13px] font-bold text-dd-text">
                 <MapPin className="w-3 h-3" />
                 {location}
                 <button
                   type="button"
                   onClick={() => setLocation('')}
-                  className="hover:text-blue-300 cursor-pointer"
+                  className="hover:text-dd-text cursor-pointer"
                   aria-label={text('Remover localização', 'Remove location')}
                 >
                   <X className="w-3 h-3" />
@@ -121,7 +121,7 @@ export function PostComposerExtras({
               </span>
             )}
             {scheduledAt && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2.5 py-1 text-[10px] font-bold text-blue-400">
+              <span className="inline-flex items-center gap-1 rounded-full bg-dd-accent/10 px-2.5 py-1 text-[13px] font-bold text-dd-text">
                 <Calendar className="w-3 h-3" />
                 {new Date(scheduledAt).toLocaleString(locale, {
                   dateStyle: 'short',
@@ -130,7 +130,7 @@ export function PostComposerExtras({
                 <button
                   type="button"
                   onClick={() => setScheduledAt(null)}
-                  className="hover:text-blue-300 cursor-pointer"
+                  className="hover:text-dd-text cursor-pointer"
                   aria-label={text('Remover agendamento', 'Remove schedule')}
                 >
                   <X className="w-3 h-3" />
@@ -138,7 +138,7 @@ export function PostComposerExtras({
               </span>
             )}
             {isSensitive && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2.5 py-1 text-[10px] font-bold text-red-400">
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2.5 py-1 text-[13px] font-bold text-red-400">
                 <Flag className="w-3 h-3" />
                 {text('Conteúdo sensível', 'Sensitive content')}
                 <button
@@ -162,7 +162,7 @@ export function PostComposerExtras({
             <button
               type="button"
               onClick={() => togglePanel('reply')}
-              className="flex items-center gap-2 text-blue-500 hover:text-blue-400 font-extrabold text-xs cursor-pointer w-fit py-1.5 px-3 hover:bg-blue-500/10 rounded-full transition-colors"
+              className="flex items-center gap-2 text-dd-text hover:text-dd-text min-h-11 font-bold text-[15px] cursor-pointer w-fit py-1.5 px-3 hover:bg-dd-accent/10 rounded-full transition-colors"
             >
               {replyAudience === 'everyone' && <Globe className="w-4 h-4 shrink-0" />}
               {replyAudience === 'followers' && <Users className="w-4 h-4 shrink-0" />}
@@ -171,7 +171,7 @@ export function PostComposerExtras({
             </button>
 
             {openPanel === 'reply' && (
-              <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[100] max-h-[min(60dvh,22rem)] overflow-y-auto rounded-2xl border border-dd-border/80 bg-dd-surface/95 p-2 shadow-2xl backdrop-blur-md animate-slide-up sm:absolute sm:inset-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-72 sm:max-h-none">
+              <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[100] max-h-[min(60dvh,22rem)] overflow-y-auto rounded-2xl border border-dd-border/80 bg-dd-surface p-2 sm:absolute sm:inset-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-72 sm:max-h-none">
                 {REPLY_AUDIENCE_OPTIONS.map((option) => (
                   <button
                     key={option.value}
@@ -182,8 +182,8 @@ export function PostComposerExtras({
                     }}
                     className={`flex w-full items-start gap-3 rounded-xl px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                       replyAudience === option.value
-                        ? 'bg-blue-500/10 text-blue-400 font-bold'
-                        : 'text-dd-text hover:bg-blue-500/5 hover:text-blue-400'
+                        ? 'bg-dd-accent/10 text-dd-text font-bold'
+                        : 'text-dd-text hover:bg-dd-accent/5 hover:text-dd-text'
                     }`}
                   >
                     {option.value === 'everyone' && (
@@ -196,10 +196,10 @@ export function PostComposerExtras({
                       <AtSign className="w-4.5 h-4.5 mt-0.5 shrink-0" />
                     )}
                     <span>
-                      <span className="block text-xs font-bold">
+                      <span className="block text-[13px] font-bold">
                         {text(option.label, option.labelEn)}
                       </span>
-                      <span className="block text-[10px] text-dd-muted font-medium">
+                      <span className="block text-[13px] text-dd-muted font-medium">
                         {text(option.description, option.descriptionEn)}
                       </span>
                     </span>
@@ -214,16 +214,16 @@ export function PostComposerExtras({
   }
 
   return (
-    <div ref={panelRef} className="flex items-center gap-2">
+    <div ref={panelRef} className="flex flex-wrap items-center gap-2">
       <div className="relative">
         <button
           ref={emojiButtonRef}
           type="button"
           onClick={() => togglePanel('emoji')}
-          className={`p-2.5 rounded-full transition-colors cursor-pointer ${
+          className={`p-3 rounded-full transition-colors cursor-pointer ${
             openPanel === 'emoji'
-              ? 'bg-blue-500/20 text-blue-400'
-              : 'text-blue-500 hover:bg-blue-500/10'
+              ? 'bg-dd-accent/20 text-dd-text'
+              : 'text-dd-text hover:bg-dd-surface'
           }`}
           title="Emojis"
           aria-label="Emojis"
@@ -249,10 +249,10 @@ export function PostComposerExtras({
             ref={scheduleButtonRef}
             type="button"
             onClick={() => togglePanel('schedule')}
-            className={`p-2.5 rounded-full transition-colors cursor-pointer ${
+            className={`p-3 rounded-full transition-colors cursor-pointer ${
               openPanel === 'schedule' || scheduledAt
-                ? 'bg-blue-500/20 text-blue-400'
-                : 'text-blue-500 hover:bg-blue-500/10'
+                ? 'bg-dd-accent/20 text-dd-text'
+                : 'text-dd-text hover:bg-dd-surface'
             }`}
             title={text('Agendar publicação', 'Schedule post')}
             aria-label={text('Agendar publicação', 'Schedule post')}
@@ -288,14 +288,14 @@ export function PostComposerExtras({
                       setScheduledAt(null);
                       setOpenPanel(null);
                     }}
-                    className="h-9 flex-1 rounded-full border border-dd-border text-sm font-bold text-dd-text transition-colors hover:bg-dd-surface cursor-pointer"
+                    className="min-h-11 flex-1 rounded-full border border-dd-border text-sm font-bold text-dd-text transition-colors hover:bg-dd-surface cursor-pointer"
                   >
                     {text('Limpar', 'Clear')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setOpenPanel(null)}
-                    className="h-9 flex-1 rounded-full bg-dd-accent text-sm font-bold text-white transition-opacity hover:opacity-90 cursor-pointer"
+                    className="min-h-11 flex-1 rounded-full bg-dd-text text-[15px] font-bold text-dd-bg transition-opacity hover:opacity-90 cursor-pointer"
                   >
                     {text('Confirmar', 'Confirm')}
                   </button>
@@ -311,10 +311,10 @@ export function PostComposerExtras({
           ref={locationButtonRef}
           type="button"
           onClick={() => togglePanel('location')}
-          className={`p-2.5 rounded-full transition-colors cursor-pointer ${
+          className={`p-3 rounded-full transition-colors cursor-pointer ${
             openPanel === 'location' || location
-              ? 'bg-blue-500/20 text-blue-400'
-              : 'text-blue-500 hover:bg-blue-500/10'
+              ? 'bg-dd-accent/20 text-dd-text'
+              : 'text-dd-text hover:bg-dd-surface'
           }`}
           title={text('Adicionar localização', 'Add location')}
           aria-label={text('Adicionar localização', 'Add location')}
@@ -361,7 +361,7 @@ export function PostComposerExtras({
                     key={item}
                     type="button"
                     onClick={() => setLocationDraft(item)}
-                    className={`rounded-full border px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                    className={`rounded-full border px-3 py-1 text-[13px] font-bold transition-colors cursor-pointer ${
                       locationDraft === item
                         ? 'border-dd-accent bg-dd-accent/10 text-dd-accent'
                         : 'border-dd-border text-dd-text hover:bg-dd-surface'
@@ -378,7 +378,7 @@ export function PostComposerExtras({
                   setLocation(locationDraft.trim());
                   setOpenPanel(null);
                 }}
-                className="h-9 w-full rounded-full bg-dd-accent text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-50 cursor-pointer"
+                className="min-h-11 w-full rounded-full bg-dd-text text-[15px] font-bold text-dd-bg transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-50 cursor-pointer"
               >
                 {text('Adicionar localização', 'Add location')}
               </button>
@@ -390,8 +390,8 @@ export function PostComposerExtras({
       <button
         type="button"
         onClick={() => setIsSensitive(!isSensitive)}
-        className={`p-2.5 rounded-full transition-colors cursor-pointer ${
-          isSensitive ? 'bg-red-500/20 text-red-400' : 'text-blue-500 hover:bg-blue-500/10'
+        className={`p-3 rounded-full transition-colors cursor-pointer ${
+          isSensitive ? 'bg-red-500/20 text-red-400' : 'text-dd-text hover:bg-dd-surface'
         }`}
         title={text('Marcar como conteúdo sensível', 'Mark as sensitive content')}
       >

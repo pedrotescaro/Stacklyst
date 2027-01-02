@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
-import { postActionClassName } from '@/components/PostActionsBar';
+import { usePostActionFeedback, postActionClassName } from '@/components/PostActionsBar';
 
 interface BookmarkButtonProps {
   isSaved: boolean;
@@ -28,6 +28,7 @@ export function BookmarkButton({
 }: BookmarkButtonProps) {
   const { text } = useLocalizedText();
   const reduced = useReducedMotion();
+  const actionRef = usePostActionFeedback(appearance === 'post' && isSaved);
   const [showToast, setShowToast] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -63,6 +64,7 @@ export function BookmarkButton({
   return (
     <div className="relative">
       <motion.button
+        ref={actionRef}
         type="button"
         onClick={handleClick}
         disabled={disabled}
@@ -72,14 +74,14 @@ export function BookmarkButton({
             ? postActionClassName
             : 'dd-touch dd-focus-ring w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0',
           isSaved
-            ? 'text-blue-500 hover:bg-blue-500/10'
-            : 'text-dd-muted hover:text-blue-400 hover:bg-blue-500/10',
+            ? 'text-dd-accent hover:bg-dd-accent/10'
+            : 'text-dd-muted hover:text-dd-accent hover:bg-dd-accent/10',
           className
         )}
         whileTap={
-          reduced ? undefined : appearance === 'post' ? { scale: 0.96 } : { scale: [1, 1.2, 1] }
+          reduced ? undefined : appearance === 'post' ? { scale: 0.97 } : { scale: [1, 1.2, 1] }
         }
-        transition={{ duration: 0.3 }}
+        transition={{ duration: reduced ? 0 : 0.14, ease: [0.16, 1, 0.3, 1] }}
         title={
           isSaved ? text('Remover dos salvos', 'Remove from bookmarks') : text('Salvar', 'Save')
         }
@@ -91,20 +93,21 @@ export function BookmarkButton({
         {showToast && isSaved && !disabled && (
           <motion.div
             key="bookmark-toast"
-            initial={{ opacity: 0, y: 4 }}
+            transition={{ duration: reduced ? 0 : 0.16 }}
+            initial={reduced ? false : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="absolute bottom-full right-0 mb-2 whitespace-nowrap bg-dd-surface border border-dd-border rounded-lg px-3 py-1.5 shadow-lg z-50"
+            className="absolute bottom-full right-0 mb-2 whitespace-nowrap bg-dd-surface border border-dd-border rounded-lg px-3 py-1.5 z-50"
           >
-            <p className="text-[10px] font-bold text-dd-text">
-              Salvo nos seus bookmarks
+            <p className="text-[13px] font-bold text-dd-text">
+              {text('Post salvo', 'Post saved')}
               {onViewAll && (
                 <button
                   type="button"
                   onClick={onViewAll}
                   className="ml-2 text-dd-accent hover:underline"
                 >
-                  Ver todos
+                  {text('Ver todos', 'View all')}
                 </button>
               )}
             </p>

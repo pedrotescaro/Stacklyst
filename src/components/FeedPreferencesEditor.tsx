@@ -1,5 +1,6 @@
 'use client';
 
+import { platformButtonClass } from './PlatformButton';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -136,7 +137,11 @@ export function FeedPreferencesEditor() {
       setSettings(getFeedSettings(loaded));
     } catch (cause) {
       if (!controller.signal.aborted)
-        setError(cause instanceof Error ? cause.message : 'Não foi possível carregar seus feeds.');
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : text('Não foi possível carregar seus feeds.', 'Could not load your feeds.')
+        );
     }
   }
 
@@ -255,7 +260,11 @@ export function FeedPreferencesEditor() {
       dialog.current?.close();
       setOpen(false);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível salvar seus feeds.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : text('Não foi possível salvar seus feeds.', 'Could not save your feeds.')
+      );
     } finally {
       setBusy(false);
     }
@@ -269,7 +278,7 @@ export function FeedPreferencesEditor() {
         onClick={show}
         aria-label={text('Personalizar feed', 'Customize feed')}
         title={text('Gerenciar feeds', 'Manage feeds')}
-        className="dd-focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dd-border text-dd-text hover:bg-dd-surface"
+        className="dd-focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-dd-text hover:bg-dd-surface"
       >
         <Pencil size={16} />
       </button>
@@ -300,7 +309,7 @@ export function FeedPreferencesEditor() {
               </button>
               <h2 ref={heading} tabIndex={-1} id="feed-settings-title">
                 {editing
-                  ? `${text('Editar', 'Edit')} ${editing.name || text('feed', 'feed')}`
+                  ? `${text('Editar', 'Edit')} ${feedDisplayName(editing, text) || text('feed', 'feed')}`
                   : text('Gerenciar feeds', 'Manage feeds')}
               </h2>
               <button
@@ -332,10 +341,14 @@ export function FeedPreferencesEditor() {
                       </span>
                       <button
                         type="button"
-                        className={styles.primary}
+                        className={platformButtonClass('neutral')}
                         disabled={settings.feeds.length >= 12 || busy}
                         onClick={() => {
-                          const feed = createFeed(crypto.randomUUID(), 'Novo feed', []);
+                          const feed = createFeed(
+                            crypto.randomUUID(),
+                            text('Novo feed', 'New feed'),
+                            []
+                          );
                           setSettings({ ...settings, feeds: [...settings.feeds, feed] });
                           edit(feed.id);
                         }}
@@ -647,14 +660,14 @@ export function FeedPreferencesEditor() {
                 </p>
               )}
               {!settings && error ? (
-                <button type="button" className={styles.primary} onClick={show}>
+                <button type="button" className={platformButtonClass()} onClick={show}>
                   {text('Tentar novamente', 'Try again')}
                 </button>
               ) : (
                 <div className={styles.footerActions}>
                   <button
                     type="button"
-                    className={styles.secondary}
+                    className={platformButtonClass('neutral')}
                     onClick={close}
                     disabled={busy}
                   >
@@ -662,7 +675,7 @@ export function FeedPreferencesEditor() {
                   </button>
                   <button
                     type="button"
-                    className={styles.primary}
+                    className={platformButtonClass()}
                     onClick={save}
                     disabled={busy || !settings}
                   >

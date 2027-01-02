@@ -1,5 +1,6 @@
 'use client';
 
+import { Tool, useComposerPanel } from './ComposerTool';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -68,32 +69,6 @@ export function openReplyComposer(target: ReplyTarget) {
   return !window.dispatchEvent(event);
 }
 
-function Tool({
-  label,
-  active,
-  onClick,
-  children,
-}: {
-  label: string;
-  active?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      aria-pressed={active}
-      onPointerDown={(event) => event.preventDefault()}
-      onClick={onClick}
-      className={cn('composer-tool', active && 'is-active')}
-    >
-      {children}
-    </button>
-  );
-}
-
 function OriginalPost({ target }: { target: ReplyTarget }) {
   const { text } = useLocalizedText();
   const { text: time } = useHydrationSafeRelativeTime(target.created_at);
@@ -115,18 +90,18 @@ function OriginalPost({ target }: { target: ReplyTarget }) {
       </div>
       <div className="min-w-0 flex-1 pb-4">
         <p className="flex min-w-0 items-center gap-1.5 text-[15px]">
-          <span className="truncate font-bold text-dd-text">
+          <span className="[overflow-wrap:anywhere] font-bold text-dd-text">
             <ProfileName config={target.author.avatar_config}>
               {getAuthorDisplayName(target.author)}
             </ProfileName>
           </span>
-          <span className="truncate text-dd-muted">
+          <span className="[overflow-wrap:anywhere] text-dd-muted">
             @{target.author.username.toLowerCase()}
             {time ? ` · ${time}` : ''}
           </span>
         </p>
         {presented.isSensitive ? (
-          <p className="mt-1 text-sm text-dd-muted">
+          <p className="mt-1 text-[15px] text-dd-muted">
             {text('Conteúdo sensível', 'Sensitive content')}
           </p>
         ) : (
@@ -326,6 +301,7 @@ export function ReplyComposerForm({
     setIsSensitive: (value: boolean) =>
       setExtras((current) => ({ ...current, isSensitive: value })),
   };
+  const tools = useComposerPanel(panel, () => setPanel(null));
   const pickerPanel = panel === 'more' ? null : panel;
   const isInline = Boolean(onCancel);
   const isNestedInline = surfaceVariant
@@ -334,6 +310,7 @@ export function ReplyComposerForm({
 
   return (
     <form
+      onKeyDown={tools.onKeyDown}
       onSubmit={submit}
       className={cn(
         'post-composer-form relative',
@@ -368,7 +345,7 @@ export function ReplyComposerForm({
                 {text('Respondendo a', 'Replying to')}{' '}
                 <Link
                   href={`/profile/${parentAnswer.username}`}
-                  className="font-semibold text-blue-700 hover:underline dark:text-blue-400"
+                  className="font-semibold text-dd-text underline underline-offset-2"
                 >
                   @{parentAnswer.username}
                 </Link>
@@ -413,33 +390,47 @@ export function ReplyComposerForm({
       {error && (
         <p
           role="alert"
-          className="mx-4 mb-2 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400"
+          className="mx-4 mb-2 rounded-lg bg-red-500/10 px-3 py-2 text-[15px] text-red-600 dark:text-red-400"
         >
           {error}
         </p>
       )}
       {busy && (
-        <p role="status" className="px-4 pb-2 text-xs text-dd-muted">
+        <p role="status" className="px-4 pb-2 text-[13px] text-dd-muted">
           {text('Preparando anexo…', 'Preparing attachment…')}
         </p>
       )}
-      <div className="composer-footer">
+      <div className="composer-footer" ref={tools.toolbar}>
         {panel === 'more' && (
           <div
+            key={panel}
+            ref={tools.popover}
             className="composer-popover"
             role="region"
             aria-label={text('Mais opções', 'More options')}
           >
             <div className="mb-2 flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold">{text('Mais opções', 'More options')}</p>
+              <p className="text-[15px] font-semibold">{text('Mais opções', 'More options')}</p>
               <button
                 type="button"
                 aria-label={text('Fechar opções', 'Close options')}
-                className="composer-tool !h-8 !w-8"
-                onClick={() => setPanel(null)}
+                className="composer-tool"
+                onClick={tools.dismiss}
               >
                 <X />
               </button>
+            </div>
+            <div className="composer-secondary-menu">
+              <Tool
+                label={text('Adicionar música', 'Add music')}
+                active={Boolean(music)}
+                onClick={() => toggle('music')}
+              >
+                <Music2 />
+              </Tool>
+              <Tool label={text('Gravar áudio', 'Record audio')} onClick={() => toggle('audio')}>
+                <Mic />
+              </Tool>
             </div>
             <PostComposerExtras {...extrasProps} section="tools" />
           </div>
@@ -464,20 +455,7 @@ export function ReplyComposerForm({
             >
               <GifIcon />
             </Tool>
-            <Tool
-              label={text('Adicionar música', 'Add music')}
-              active={panel === 'music' || Boolean(music)}
-              onClick={() => toggle('music')}
-            >
-              <Music2 />
-            </Tool>
-            <Tool
-              label={text('Gravar áudio', 'Record audio')}
-              active={panel === 'audio'}
-              onClick={() => toggle('audio')}
-            >
-              <Mic />
-            </Tool>
+
             <Tool
               label={text('Inserir código executável', 'Insert executable code')}
               onClick={() => {
@@ -488,6 +466,7 @@ export function ReplyComposerForm({
               <Code2 />
             </Tool>
             <Tool
+              className="composer-more"
               label={text('Mais opções', 'More options')}
               active={panel === 'more'}
               onClick={() => toggle('more')}

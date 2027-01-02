@@ -12,6 +12,7 @@ interface PillsProps<T extends string> {
   onChange: (id: T) => void;
   /** Tabs show one panel at a time; the default is a plain choice. */
   tabs?: boolean;
+  testId?: string;
   className?: string;
 }
 
@@ -30,6 +31,7 @@ function Choices<T extends string>({
   onChange,
   tabs = false,
   className,
+  testId,
   underline,
 }: PillsProps<T> & { underline?: boolean }) {
   const id = useId();
@@ -52,6 +54,7 @@ function Choices<T extends string>({
   return (
     <motion.div
       ref={track}
+      data-testid={testId}
       layoutScroll
       className={cn(underline ? styles.underline : styles.pills, className)}
       role={tabs ? 'tablist' : 'group'}

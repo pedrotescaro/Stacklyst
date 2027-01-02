@@ -4,8 +4,12 @@ import { useState, useRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Pencil } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { popoverMenuVariants } from '@/lib/motion';
-import { InteractionCount, postActionClassName } from '@/components/PostActionsBar';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import {
+  usePostActionFeedback,
+  InteractionCount,
+  postActionClassName,
+} from '@/components/PostActionsBar';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export function RetweetIcon({ className = 'w-[18px] h-[18px]' }: { className?: string }) {
@@ -35,6 +39,8 @@ export function RepostMenu({
   className,
   appearance = 'default',
 }: RepostMenuProps) {
+  const reduced = useReducedMotion();
+  const actionRef = usePostActionFeedback(appearance === 'post' && isReposted);
   const [open, setOpen] = useState(false);
   const { isEnglish } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
@@ -54,8 +60,18 @@ export function RepostMenu({
     <div
       className={cn('relative flex items-center', appearance !== 'post' && 'gap-0.5', className)}
       ref={ref}
+      onKeyDown={(e) => {
+        if (open && e.key === 'Escape') {
+          setOpen(false);
+          ref.current?.querySelector('button')?.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
     >
       <button
+        ref={actionRef}
         type="button"
         onClick={() => setOpen(!open)}
         className={cn(
@@ -66,8 +82,9 @@ export function RepostMenu({
             ? 'text-emerald-400 hover:bg-emerald-500/10'
             : 'text-dd-muted hover:text-emerald-400 hover:bg-emerald-500/10'
         )}
-        title="Repostar"
+        title={isEnglish ? 'Repost' : 'Repostar'}
         aria-expanded={open}
+        aria-pressed={isReposted}
         aria-label={
           appearance === 'post'
             ? `${isEnglish ? 'Repost' : 'Repostar'}: ${new Intl.NumberFormat(isEnglish ? 'en-US' : 'pt-BR').format(count)}`
@@ -91,33 +108,35 @@ export function RepostMenu({
       <AnimatePresence>
         {open && (
           <motion.div
-            className="absolute bottom-full left-0 mb-2 z-50 bg-dd-surface border border-dd-border rounded-xl shadow-xl overflow-hidden min-w-[180px]"
-            variants={popoverMenuVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
+            className="absolute bottom-full left-0 mb-2 z-50 bg-dd-surface border border-dd-border rounded-2xl overflow-hidden min-w-[180px]"
+            initial={reduced ? false : { opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduced ? 0 : 5 }}
+            transition={{ duration: reduced ? 0 : 0.16, ease: [0.16, 1, 0.3, 1] }}
           >
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
+                actionRef.current?.focus();
                 onRepost();
               }}
-              className="flex items-center gap-2.5 w-full px-4 py-3 text-xs font-bold text-dd-text hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors cursor-pointer"
+              className="flex items-center gap-2.5 w-full px-4 py-3 min-h-11 text-[15px] font-semibold text-dd-text hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors cursor-pointer"
             >
               <RetweetIcon className="w-4 h-4" />
-              Repostar
+              {isEnglish ? 'Repost' : 'Repostar'}
             </button>
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
+                actionRef.current?.focus();
                 onQuote();
               }}
-              className="flex items-center gap-2.5 w-full px-4 py-3 text-xs font-bold text-dd-text hover:bg-blue-500/10 hover:text-blue-400 transition-colors cursor-pointer"
+              className="flex items-center gap-2.5 w-full px-4 py-3 min-h-11 text-[15px] font-semibold text-dd-text hover:bg-dd-accent/10 hover:text-dd-accent transition-colors cursor-pointer"
             >
               <Pencil className="w-4 h-4" />
-              Comentar
+              {isEnglish ? 'Quote' : 'Comentar'}
             </button>
           </motion.div>
         )}

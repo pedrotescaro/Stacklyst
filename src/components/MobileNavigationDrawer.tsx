@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import styles from './SocialNavigation.module.css';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
   Award,
@@ -41,6 +43,7 @@ export function MobileNavigationDrawer({
   onOpenDraft,
 }: MobileNavigationDrawerProps) {
   const { t, isEnglish } = useLanguage();
+  const pathname = usePathname();
   const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -90,7 +93,7 @@ export function MobileNavigationDrawer({
       : []),
   ];
   const linkClass =
-    'flex min-h-14 w-full items-center gap-4 rounded-2xl border border-dd-border px-4 text-sm font-bold text-dd-text transition-colors hover:bg-dd-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500';
+    'flex min-h-14 w-full items-center gap-4 rounded-2xl px-4 text-base font-semibold text-dd-text transition-colors hover:bg-dd-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-accent';
 
   return (
     <div className="fixed inset-0 z-[150] md:hidden">
@@ -99,14 +102,17 @@ export function MobileNavigationDrawer({
         tabIndex={-1}
         aria-label={isEnglish ? 'Close menu' : 'Fechar menu'}
         onClick={onClose}
-        className="absolute inset-0 bg-black/65"
+        className={[styles.veil, 'absolute inset-0 bg-black/65'].join(' ')}
       />
       <aside
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={isEnglish ? 'Navigation menu' : 'Menu de navegação'}
-        className="absolute inset-y-0 left-0 flex w-[min(85vw,380px)] flex-col bg-dd-bg shadow-2xl"
+        className={[
+          styles.drawer,
+          'absolute inset-y-0 left-0 flex w-[min(85vw,380px)] flex-col bg-dd-bg',
+        ].join(' ')}
       >
         <div className="flex min-h-20 items-center justify-between gap-3 border-b border-dd-border px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
           {user ? (
@@ -119,25 +125,32 @@ export function MobileNavigationDrawer({
             type="button"
             aria-label={isEnglish ? 'Close menu' : 'Fechar menu'}
             onClick={onClose}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dd-border text-dd-text hover:bg-dd-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dd-border text-dd-text hover:bg-dd-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dd-accent"
           >
             <X size={21} />
           </button>
         </div>
         <nav
           aria-label={isEnglish ? 'More navigation' : 'Mais navegação'}
-          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-5"
+          className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-5"
         >
           {items.map(({ href, label, icon: Icon }) => (
             <div key={href} className="contents">
-              <Link href={href} onClick={onClose} className={linkClass}>
-                <Icon className="h-5 w-5 shrink-0 text-blue-500" aria-hidden="true" />
+              <Link
+                aria-current={
+                  pathname === href || pathname?.startsWith(href + '/') ? 'page' : undefined
+                }
+                href={href}
+                onClick={onClose}
+                className={linkClass}
+              >
+                <Icon className="h-5 w-5 shrink-0 text-dd-muted" aria-hidden="true" />
                 <span className="flex-1">{label}</span>
                 <ChevronRight className="h-5 w-5 text-dd-muted" aria-hidden="true" />
               </Link>
               {href === '/bookmarks' && user && (
                 <button type="button" onClick={onOpenDraft} className={linkClass}>
-                  <SquarePen className="h-5 w-5 shrink-0 text-blue-500" aria-hidden="true" />
+                  <SquarePen className="h-5 w-5 shrink-0 text-dd-muted" aria-hidden="true" />
                   <span className="flex-1 text-left">{isEnglish ? 'Drafts' : 'Rascunhos'}</span>
                   <ChevronRight className="h-5 w-5 text-dd-muted" aria-hidden="true" />
                 </button>
@@ -145,8 +158,13 @@ export function MobileNavigationDrawer({
             </div>
           ))}
           <div className="mt-auto space-y-3 pt-3">
-            <Link href="/settings" onClick={onClose} className={linkClass}>
-              <Settings className="h-5 w-5 shrink-0 text-blue-500" aria-hidden="true" />
+            <Link
+              aria-current={pathname?.startsWith('/settings') ? 'page' : undefined}
+              href="/settings"
+              onClick={onClose}
+              className={linkClass}
+            >
+              <Settings className="h-5 w-5 shrink-0 text-dd-muted" aria-hidden="true" />
               <span className="flex-1">{t.nav.settings}</span>
               <ChevronRight className="h-5 w-5 text-dd-muted" aria-hidden="true" />
             </Link>
@@ -157,7 +175,7 @@ export function MobileNavigationDrawer({
                   onClose();
                   onSignOut();
                 }}
-                className={`${linkClass} text-red-500`}
+                className={`${linkClass}`}
               >
                 <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
                 {t.nav.signOut}
