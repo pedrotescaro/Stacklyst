@@ -178,6 +178,21 @@ describe('TitlesShowcaseView', () => {
     expect(screen.getByText(/hashtag exata #Halloween/)).toBeInTheDocument();
   });
 
+  it('states each goal in one line and opens the complete rule on request', () => {
+    render(<TitlesShowcaseView initialData={mockInitialData} user={mockUser} />);
+    const card = within(screen.getByRole('article', { name: 'Título Voz Ativa' }));
+    const rule = card.getByText(/Publique 10 postagens no feed\./);
+
+    expect(card.getByText('Publique 10 postagens')).toBeVisible();
+    expect(rule).not.toBeVisible();
+    fireEvent.click(card.getByRole('button', { name: 'Como obter' }));
+    expect(rule).toBeVisible();
+    expect(card.getByRole('button', { name: 'Como obter' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+  });
+
   it('displays correct ownership status rows', () => {
     render(<TitlesShowcaseView initialData={mockInitialData} user={mockUser} />);
 
@@ -298,7 +313,7 @@ describe('TitlesShowcaseView', () => {
     expect(screen.getByRole('button', { name: 'You do not own' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Event titles' })).toBeInTheDocument();
     expect(
-      screen.getAllByRole('heading', { level: 2, name: 'How to obtain' }).length
+      screen.getAllByRole('heading', { level: 3, name: 'How to obtain' }).length
     ).toBeGreaterThan(0);
     expect(screen.getByRole('article', { name: 'Title Beginner' })).toBeInTheDocument();
     expect(screen.getByRole('article', { name: 'Title Active Voice' })).toBeInTheDocument();

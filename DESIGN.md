@@ -36,6 +36,12 @@ Anything that can be picked is a key with a darker side that sinks when pressed:
 
 Starting an exam covers the screen in blue (`EnadeOpening`) and uncovers it on the first question (`EnadeCurtain`). Questions enter from the side the person is moving to. While the exam runs, the robot only watches: it does not hint at the answer. It sleeps during a pause, and shows up again in the correction and in the result. With reduced motion, every scene appears still, at its result.
 
+## Titles
+
+The titles page opens with `EnadeStage` on blue. The robot holds a flat ink sign with the title shown on the profile, in its own color; the sign turns over when the title changes. The robot is glad when a title is saved and worried when saving fails.
+
+Titles are grouped by what they ask for. Each card puts the original badge on a plate: ink for the ones the person has, neutral for the rest, always with an icon and text. One line states the goal (`getTitleGoal`) and "How to obtain" opens the complete rule. Keep the limits and dates in that rule, never only in the short line.
+
 ## Page layout on desktop
 
 From 768 px, the navigation and the content form a single centered group with equal outer margins. The sidebar touches the main column and shares a single divider with it; the right column keeps the inner spacing of its panels. The width of the group is limited on large screens and when zoomed out, which keeps posts readable instead of spreading the columns across the viewport.

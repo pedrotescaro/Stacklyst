@@ -71,11 +71,14 @@ export function EnadeStage({
   tone = 'blue',
   mood = 'idle',
   letters = false,
+  sign,
   children,
 }: {
   tone?: StageTone;
   mood?: BotMood;
   letters?: boolean;
+  /** What the robot holds up in front of it. */
+  sign?: ReactNode;
   children: ReactNode;
 }) {
   const reduced = useReducedMotion();
@@ -110,6 +113,7 @@ export function EnadeStage({
         className={styles.stage}
         data-tone={tone}
         data-letters={letters}
+        data-sign={sign ? true : undefined}
         onPointerMove={follow}
         onPointerLeave={rest}
         onFocus={(event) => setNear(event.target.matches('a, button'))}
@@ -128,6 +132,7 @@ export function EnadeStage({
               }}
             >
               <Bot mood={near || poked ? 'happy' : mood} lookX={lookX} lookY={lookY} />
+              {sign && <div className={styles.sign}>{sign}</div>}
             </motion.div>
           </div>
         </div>
