@@ -109,7 +109,7 @@ export function QuestionExplanation({
             </section>
           ) : null}
           {insight.mnemonic ? (
-            <section className={styles.mnemonic}>
+            <section>
               <h4>
                 <Lightbulb size={15} aria-hidden="true" /> Macete
               </h4>

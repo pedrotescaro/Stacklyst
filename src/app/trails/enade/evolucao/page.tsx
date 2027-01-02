@@ -90,6 +90,8 @@ export default async function EvolutionPage({
   return (
     <EnadeShell
       title="Minha evolução"
+      tone="ink"
+      mood="happy"
       description="Acompanhe suas respostas, o aproveitamento nos simulados e a frequência de estudo."
     >
       <div className={styles.layout}>

@@ -10,10 +10,11 @@
   gap: 10px;
 }
 .label {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
-/* Two separate pills; the chosen one is solid blue, the other a gray outline. */
+/* Two flat pills, the chosen one filled. */
 .tabs {
   display: inline-flex;
   gap: 8px;
@@ -23,27 +24,24 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--color-dd-border);
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: 999px;
+  background: color-mix(in srgb, var(--color-dd-text) 9%, var(--color-dd-surface));
   color: var(--color-dd-muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 700;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
-    border-color 0.15s ease,
     color 0.15s ease;
 }
 .tabs button:hover {
-  background: color-mix(in srgb, var(--color-dd-text) 6%, var(--color-dd-bg));
   color: var(--color-dd-text);
 }
 .tabs button[aria-selected='true'] {
-  border-color: var(--color-dd-accent);
-  background: var(--color-dd-accent);
-  color: #fff;
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
 }
 .dot {
   width: 6px;
@@ -54,5 +52,5 @@
 .error {
   margin-top: 8px;
   color: var(--enade-danger);
-  font-size: 13px;
+  font-size: 0.9375rem;
 }

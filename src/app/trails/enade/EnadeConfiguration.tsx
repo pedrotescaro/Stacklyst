@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BookOpenText, ChevronDown, Code2, Layers, Settings2 } from 'lucide-react';
+import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
+import { BookOpenText, ChevronDown, Code2, Layers, Settings2 } from 'lucide-react';
 import {
   availableQuestions,
   configErrors,
@@ -12,8 +13,10 @@ import {
   type EnadeConfig,
   type EnadeSectionFilter,
 } from '@/lib/enade/simulator';
+import { Bot, type BotMood } from '@/components/home/Bot';
 import { startAttempt } from './_components/StartAttemptButton';
-import styles from './EnadeCourse.module.css';
+import ui from './_components/ui.module.css';
+import styles from './EnadeConfiguration.module.css';
 
 const SECTION_CHOICES: {
   value: EnadeSectionFilter;
@@ -24,19 +27,19 @@ const SECTION_CHOICES: {
   {
     value: 'all',
     title: 'Prova completa',
-    description: 'Formação geral e componente específico, como no dia da prova.',
+    description: 'Formação geral e específicas, como no dia.',
     icon: Layers,
   },
   {
     value: 'general',
     title: 'Só formação geral',
-    description: 'Interpretação de texto, atualidades, ética e cidadania.',
+    description: 'Texto, atualidades, ética e cidadania.',
     icon: BookOpenText,
   },
   {
     value: 'specific',
     title: 'Só específicas',
-    description: 'Questões de ADS: programação, banco de dados, engenharia de software e redes.',
+    description: 'Programação, banco de dados, engenharia de software e redes.',
     icon: Code2,
   },
 ];
@@ -58,6 +61,25 @@ function durationSummary(minutes: number | null) {
   const hours = Math.floor(minutes / 60);
   const rest = Math.round(minutes % 60);
   return rest ? `${hours}h${String(rest).padStart(2, '0')}` : `${hours}h`;
+}
+
+/** The robot sits on the start panel and hops whenever the exam changes. */
+function StartBot({ mood, summary }: { mood: BotMood; summary: string }) {
+  const reduced = useReducedMotion();
+  const y = useMotionValue(0);
+  const shown = useRef(summary);
+  useEffect(() => {
+    if (shown.current === summary) return;
+    shown.current = summary;
+    if (reduced) return;
+    const hop = animate(y, [0, -16, 0], { duration: 0.36, ease: ['easeOut', 'easeIn'] });
+    return () => hop.stop();
+  }, [summary, reduced, y]);
+  return (
+    <motion.div className={styles.startBot} style={{ y }} aria-hidden="true">
+      <Bot mood={mood} />
+    </motion.div>
+  );
 }
 
 export function EnadeConfiguration({ initialConfig }: { initialConfig?: EnadeConfig | null }) {
@@ -98,17 +120,13 @@ export function EnadeConfiguration({ initialConfig }: { initialConfig?: EnadeCon
     SECTION_LABELS[section].toLowerCase(),
     yearsSummary(config.years),
     durationSummary(config.durationMinutes),
-    config.mode === 'training' ? 'treino' : 'prova',
+    config.mode === 'training' ? 'modo treino' : 'modo prova',
   ].join(' · ');
   return (
     <section className={styles.configuration} aria-labelledby="custom-title">
-      <div className={styles.configurationHeading}>
-        <div>
-          <h2 id="custom-title">Simulado personalizado</h2>
-          <p className={styles.muted}>
-            Escolha o conteúdo e comece. Ajuste edições, quantidade e tempo em mais opções.
-          </p>
-        </div>
+      <div className={ui.sectionHead}>
+        <h2 id="custom-title">Monte o seu simulado</h2>
+        <p>Escolha o que cai na prova e comece. O resto já vem pronto.</p>
       </div>
       <form
         className={styles.configForm}
@@ -131,7 +149,7 @@ export function EnadeConfiguration({ initialConfig }: { initialConfig?: EnadeCon
                   onChange={() => filter({ ...config, section: value })}
                 />
                 <span className={styles.sectionIcon} aria-hidden="true">
-                  <Icon size={18} />
+                  <Icon size={22} />
                 </span>
                 <span className={styles.sectionText}>
                   <strong>{title}</strong>
@@ -387,23 +405,33 @@ export function EnadeConfiguration({ initialConfig }: { initialConfig?: EnadeCon
           </div>
         )}
 
-        <div className={styles.startBar}>
-          <p className={styles.startSummary} aria-live="polite">
-            <span>Seu simulado</span>
-            {summary}
-          </p>
-          {errors.length > 0 && (
-            <p className={styles.formError} role="status">
-              {errors.join(' ')}
+        <div className={styles.start}>
+          <StartBot
+            summary={summary}
+            mood={
+              pending
+                ? 'effort'
+                : errors.length
+                  ? 'oops'
+                  : config.mode === 'training'
+                    ? 'prompt'
+                    : 'idle'
+            }
+          />
+          <div className={styles.startBar}>
+            <p className={styles.startSummary} aria-live="polite">
+              <span>Seu simulado</span>
+              {summary}
             </p>
-          )}
-          <button
-            className={styles.startButton}
-            type="submit"
-            disabled={pending || !!errors.length}
-          >
-            {pending ? 'Preparando...' : 'Iniciar simulado'} <ArrowRight size={17} />
-          </button>
+            {errors.length > 0 && (
+              <p className={styles.formError} role="status">
+                {errors.join(' ')}
+              </p>
+            )}
+            <button className={ui.primary} type="submit" disabled={pending || !!errors.length}>
+              {pending ? 'Preparando...' : 'Iniciar simulado'}
+            </button>
+          </div>
         </div>
         {saveStatus && (
           <p role="status" className={styles.saveStatus}>

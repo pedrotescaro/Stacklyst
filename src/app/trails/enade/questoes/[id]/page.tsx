@@ -31,6 +31,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
   const aids = studyAids([id])[id];
   return (
     <EnadeShell
+      plain
       title={questionLabel(question)}
       description={
         <>

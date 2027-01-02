@@ -5,21 +5,21 @@
   --enade-success: #087044;
   --enade-danger: #be2144;
   --enade-warning: #a34c00;
-  --enade-soft: color-mix(in srgb, var(--color-dd-text) 4%, var(--color-dd-bg));
+  --enade-soft: var(--color-dd-surface);
   --enade-softer: color-mix(in srgb, var(--color-dd-text) 2.5%, var(--color-dd-bg));
   --enade-brand-soft: color-mix(in srgb, var(--color-dd-accent) 11%, var(--color-dd-bg));
   --enade-line: color-mix(in srgb, var(--color-dd-text) 9%, var(--color-dd-bg));
   --enade-border: var(--color-dd-border);
-  --color-dd-muted: color-mix(in srgb, var(--color-dd-text) 64%, var(--color-dd-bg));
+  --color-dd-muted: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-bg));
   /* Height of the sticky header (title row + tabs), used by sticky children. */
-  --enade-topbar: 109px;
+  --enade-topbar: 113px;
 }
 :global(:root.dark) .root {
   --enade-link: #5cb0ff;
   --enade-success: #34d399;
   --enade-danger: #fb7185;
   --enade-warning: #ffb45b;
-  --enade-soft: color-mix(in srgb, var(--color-dd-text) 6.5%, var(--color-dd-bg));
+  --enade-soft: var(--color-dd-surface);
   --enade-softer: color-mix(in srgb, var(--color-dd-text) 4%, var(--color-dd-bg));
   --enade-brand-soft: color-mix(in srgb, var(--color-dd-accent) 18%, var(--color-dd-bg));
   --enade-line: color-mix(in srgb, var(--color-dd-text) 12%, var(--color-dd-bg));
@@ -99,9 +99,9 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-left: -4px;
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
   border-radius: 999px;
   color: var(--color-dd-text);
   transition: background-color 0.15s ease;
@@ -146,8 +146,8 @@
 .tab {
   display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 11px;
+  height: 44px;
+  padding: 0 13px;
   border-radius: 999px;
   background: var(--enade-soft);
   color: var(--color-dd-muted);
@@ -160,7 +160,10 @@
     padding var(--tab-time) var(--tab-ease),
     background-color var(--tab-time) var(--tab-ease),
     color var(--tab-time) var(--tab-ease),
-    box-shadow var(--tab-time) var(--tab-ease);
+    transform 140ms ease-out;
+}
+.tab:active {
+  transform: scale(0.97);
 }
 .tab:hover {
   background: color-mix(in srgb, var(--color-dd-text) 12%, var(--color-dd-bg));
@@ -168,12 +171,11 @@
 }
 .tab[data-selected='true'] {
   padding: 0 18px 0 14px;
-  background: var(--color-dd-accent);
-  color: #fff;
-  box-shadow: 0 6px 18px rgb(0 131 254 / 0.3);
+  background: var(--color-dd-text);
+  color: var(--color-dd-bg);
 }
 .tab[data-selected='true']:hover {
-  background: color-mix(in srgb, var(--color-dd-accent) 90%, #000);
+  background: color-mix(in srgb, var(--color-dd-text) 86%, #0083fe);
 }
 .tabIcon {
   flex: none;
@@ -249,33 +251,35 @@
   display: none;
 }
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 24px;
-  padding: 24px 24px 4px;
+  padding: 16px 16px 0;
+}
+.header[data-plain='true'] {
+  padding: 32px 24px 0;
 }
 .header h1 {
-  font-size: clamp(24px, 2.6vw, 30px);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 .description {
-  max-width: 62ch;
-  margin-top: 8px;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--color-dd-muted);
+  max-width: 38ch;
+  margin-top: 14px;
+  color: var(--stage-soft, var(--color-dd-muted));
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 22px;
 }
 .content {
-  padding: 24px 24px 0;
+  padding: 32px 24px 0;
 }
 
 @media (max-width: 640px) {
@@ -286,10 +290,10 @@
     padding: 0 12px;
   }
   .header {
-    padding: 20px 16px 4px;
+    padding: 12px 12px 0;
   }
   .content {
-    padding: 18px 16px 0;
+    padding: 28px 16px 0;
   }
   .notices {
     padding: 0 16px;
@@ -303,6 +307,9 @@
   .railSlot > *,
   .back {
     transition: none;
+  }
+  .tab:active {
+    transform: none;
   }
   .page,
   .personalTab {

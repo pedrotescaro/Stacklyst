@@ -90,7 +90,9 @@ export default async function QuestionBankPage({
   return (
     <EnadeShell
       title="Banco de questões"
-      description="As 200 questões oficiais de ADS (Inep, 2008–2021), classificadas por assunto. Resolva uma a uma com correção comentada imediata."
+      tone="sky"
+      mood="prompt"
+      description="As 200 questões oficiais de ADS, de 2008 a 2021, separadas por assunto e com correção comentada."
     >
       <form className={ui.filters} method="get" aria-label="Filtrar questões">
         <FilterSelect

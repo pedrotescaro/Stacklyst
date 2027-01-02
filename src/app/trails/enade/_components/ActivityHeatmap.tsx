@@ -182,7 +182,8 @@ export function ActivityHeatmap({ days }: { days: StudyCalendarDay[] }) {
         </div>
       </div>
       <div className={styles.footer}>
-        <span>{rangeDate.formatRange(cells[0].date, today.date)}</span>
+        {/* Node and the browser put different spaces around the dash. */}
+        <span>{rangeDate.formatRange(cells[0].date, today.date).replace(/\s/g, ' ')}</span>
         <div
           className={styles.legend}
           role="img"

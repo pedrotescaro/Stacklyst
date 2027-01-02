@@ -1,16 +1,6 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import {
-  ArrowRight,
-  BookOpen,
-  BrainCircuit,
-  ClipboardCheck,
-  Clock3,
-  Flame,
-  Info,
-  ListChecks,
-  Target,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, BrainCircuit, Clock3, Info } from 'lucide-react';
 import {
   libraryOutline,
   loadHistory,
@@ -118,7 +108,7 @@ export default async function EnadeOverviewPage() {
   return (
     <EnadeShell
       title="Central de estudos ENADE"
-      description="Estude a teoria na biblioteca, pratique com as provas oficiais do Inep, revise seus erros e acompanhe sua evolução com dados reais."
+      description="Leia a teoria, resolva as provas oficiais do Inep e volte nos erros até acertar."
     >
       <CoursePreference startedLanguages={preferences.startedLanguages} />
       <div className={styles.layout}>
@@ -128,9 +118,7 @@ export default async function EnadeOverviewPage() {
           </h2>
           <dl className={styles.metrics}>
             <div className={styles.metric}>
-              <dt>
-                <ListChecks size={15} aria-hidden="true" /> Questões únicas
-              </dt>
+              <dt>Questões únicas</dt>
               <dd>
                 {stats.totals.uniqueQuestions}
                 <small>
@@ -139,18 +127,14 @@ export default async function EnadeOverviewPage() {
               </dd>
             </div>
             <div className={styles.metric}>
-              <dt>
-                <Target size={15} aria-hidden="true" /> Aproveitamento
-              </dt>
+              <dt>Aproveitamento</dt>
               <dd>
                 {percent(stats.totals.latestAccuracy)}
                 <small>atual, pela última resposta de cada questão</small>
               </dd>
             </div>
             <div className={styles.metric}>
-              <dt>
-                <ClipboardCheck size={15} aria-hidden="true" /> Simulados
-              </dt>
+              <dt>Simulados</dt>
               <dd>
                 {stats.attempts.finished}
                 <small>
@@ -161,9 +145,7 @@ export default async function EnadeOverviewPage() {
               </dd>
             </div>
             <div className={styles.metric}>
-              <dt>
-                <Flame size={15} aria-hidden="true" /> Sequência
-              </dt>
+              <dt>Sequência</dt>
               <dd>
                 {plural(stats.streak.current, 'dia', 'dias')}
                 <small>seguidos · {studyTime(stats.studyMs.total)} estudados</small>

@@ -39,7 +39,7 @@ export function MenuSelect({
       key={option.value}
       value={option.value}
       label={option.label}
-      className="rounded-xl px-3.5 py-2.5 text-[14px] font-semibold hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 data-[highlighted]:bg-dd-bg/60 data-[selected]:bg-dd-bg/60"
+      className="rounded-xl px-3.5 py-2.5 text-[15px] font-semibold hover:bg-dd-bg/60 focus-visible:bg-dd-bg/60 data-[highlighted]:bg-dd-bg/60 data-[selected]:bg-dd-bg/60"
     >
       <span className="min-w-0 flex-1 break-words">{option.label}</span>
       {option.detail !== undefined && (
@@ -50,8 +50,8 @@ export function MenuSelect({
     </SelectItem>
   );
   return (
-    <div className={`grid min-w-0 gap-1 ${className}`}>
-      <span className="text-xs text-dd-muted">{label}</span>
+    <div className={`grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 ${className}`}>
+      <span className="text-sm font-semibold text-dd-muted">{label}</span>
       <Select
         value={value}
         onValueChange={(next) => {
@@ -60,7 +60,7 @@ export function MenuSelect({
       >
         <SelectTrigger
           aria-label={label}
-          className="min-h-10 rounded-full border-dd-border bg-dd-bg px-4 text-[13px] hover:border-dd-border hover:bg-dd-surface focus-visible:ring-0"
+          className="min-h-12 rounded-full border-transparent bg-dd-bg px-5 text-base font-semibold hover:border-transparent hover:bg-dd-bg focus-visible:ring-0"
         >
           <SelectValue>
             <span className="min-w-0 truncate">{current?.label ?? ''}</span>

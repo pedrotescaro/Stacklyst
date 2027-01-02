@@ -1,0 +1,281 @@
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.results .title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.score {
+  margin-top: 6px;
+  font-size: clamp(4.5rem, 17cqi, 8.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.065em;
+  line-height: 0.95;
+}
+.verdict {
+  max-width: 24ch;
+  margin-top: 12px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.count {
+  margin-top: 8px;
+  color: var(--stage-soft);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.notice {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--color-dd-surface);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 32px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.metrics > div,
+.sections li {
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: var(--color-dd-surface);
+}
+.metrics dt {
+  color: var(--color-dd-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.metrics dd {
+  margin-top: 6px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  list-style: none;
+}
+.sections li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.sections strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sectionMeter {
+  flex-basis: 100%;
+}
+.results .heading {
+  margin: 56px 0 20px;
+  font-size: clamp(1.5rem, 3.4vw, 1.875rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+/* ── Every question as a block, in the colour of its result ── */
+.mosaic button,
+.number {
+  --face: color-mix(in srgb, var(--color-dd-text) 10%, var(--color-dd-bg));
+  --side: color-mix(in srgb, var(--color-dd-text) 24%, var(--color-dd-bg));
+  --ink: var(--color-dd-text);
+  background: var(--face);
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+:is(.mosaic button, .number)[data-outcome='correct'] {
+  --face: #22d48a;
+  --side: #0b7a4c;
+  --ink: #00261a;
+}
+:is(.mosaic button, .number)[data-outcome='incorrect'] {
+  --face: #ff8a97;
+  --side: #b32638;
+  --ink: #3d0009;
+}
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  gap: 14px 8px;
+  list-style: none;
+}
+.mosaic button {
+  display: grid;
+  width: 100%;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 var(--side);
+  cursor: pointer;
+  font-size: 1.0625rem;
+  animation: land 420ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(400ms + var(--i) * 22ms) backwards;
+  transition:
+    translate 110ms ease-out,
+    box-shadow 110ms ease-out;
+}
+.mosaic button:active {
+  box-shadow: 0 1px 0 var(--side);
+  translate: 0 4px;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-8deg);
+  }
+}
+.list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.list > li {
+  border-radius: 24px;
+  background: var(--color-dd-surface);
+}
+.list summary {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px 14px 14px;
+  border-radius: 24px;
+  cursor: pointer;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  list-style: none;
+}
+.list summary::-webkit-details-marker {
+  display: none;
+}
+.list summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--color-dd-muted);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: rotate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.list details[open] > summary::after {
+  rotate: 45deg;
+}
+.number {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  border-radius: 14px;
+}
+.list small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-dd-muted);
+  font-size: 0.9375rem;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.detail {
+  max-width: 75ch;
+  padding: 4px 24px 24px;
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.list details[open] .detail {
+  animation: open 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.detail p + p {
+  margin-top: 12px;
+}
+.discursive {
+  white-space: pre-wrap;
+}
+.diagram {
+  width: fit-content;
+  margin-block: 20px;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 24px;
+}
+.detailActions a {
+  color: var(--enade-link);
+  font-weight: 700;
+}
+.detailActions a:hover {
+  text-decoration: underline;
+}
+.footnote {
+  margin-top: 32px;
+  color: var(--color-dd-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+@media (max-width: 720px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .actions > button {
+    flex: 1 1 100%;
+  }
+  .detail {
+    padding-inline: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosaic button,
+  .list details[open] .detail {
+    animation: none;
+  }
+  .mosaic button,
+  .list summary::after {
+    transition: none;
+  }
+}

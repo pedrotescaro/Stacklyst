@@ -56,7 +56,8 @@ export default async function HistoryPage({
   return (
     <EnadeShell
       title="Meu histórico"
-      description="Todas as suas tentativas, inclusive as repetidas. Abra qualquer uma para revisar respostas e explicações, refazer ou praticar só as erradas."
+      tone="sky"
+      description="Todas as suas tentativas ficam aqui. Abra uma para rever as respostas ou refazer."
     >
       <nav className={ui.filters} aria-label="Filtrar histórico">
         <Link className={ui.chip} aria-current={!kind && !status} href="/trails/enade/historico">

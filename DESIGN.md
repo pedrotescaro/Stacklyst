@@ -28,6 +28,14 @@ Log in, sign up and the email and password screens use `AuthShell`: form on blac
 
 Small text on blue #0083FE uses ink #07142E; white on that blue only at large sizes.
 
+## ENADE
+
+The ENADE hub follows the landing page inside the app. Each section opens with `EnadeStage`: one flat color (blue, light blue or ink), a short title that rises from behind a line (`RiseTitle`) and one robot, which follows the pointer and reacts to the buttons. On the mock exams page, blocks with the letters A to E fall beside it. The rest of the page stays plain: soft cards, no borders, no labels above titles.
+
+Anything that can be picked is a key with a darker side that sinks when pressed: editions, options, exam setup. Right is green #22D48A, wrong is pink #FF8A97 and always comes with an icon, never with color alone. Inside the app, selected items use #0062C4 with white text.
+
+Starting an exam covers the screen in blue (`EnadeOpening`) and uncovers it on the first question (`EnadeCurtain`). Questions enter from the side the person is moving to. While the exam runs, the robot only watches: it does not hint at the answer. It sleeps during a pause, and shows up again in the correction and in the result. With reduced motion, every scene appears still, at its result.
+
 ## Page layout on desktop
 
 From 768 px, the navigation and the content form a single centered group with equal outer margins. The sidebar touches the main column and shares a single divider with it; the right column keeps the inner spacing of its panels. The width of the group is limited on large screens and when zoomed out, which keeps posts readable instead of spreading the columns across the viewport.

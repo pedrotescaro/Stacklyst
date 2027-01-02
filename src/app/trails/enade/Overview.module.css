@@ -1,20 +1,16 @@
-/* Central de estudos: same structure as "Minha evolução" (evolucao/Evolution.module.css). */
+/* Central de estudos */
 .layout {
   container: enade-overview / inline-size;
   display: grid;
-  gap: 28px;
+  gap: 56px;
   min-width: 0;
 }
 
-/* One joined block of figures, split by hairlines. */
+/* Flat tiles whose figures line up across the row. */
 .metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--enade-line);
-  border-radius: 14px;
-  background: var(--enade-line);
+  gap: 10px;
 }
 
 .metric {
@@ -23,11 +19,12 @@
   grid-row: span 2;
   gap: 4px;
   min-width: 0;
-  padding: 12px 14px 14px;
-  background: var(--enade-softer);
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--enade-soft);
 }
 
-/* Titles stay on one line, so the icons and figures line up across the row. */
+/* Titles stay on one line, so the figures line up across the row. */
 .metric dt {
   display: flex;
   align-items: center;
@@ -35,47 +32,35 @@
   gap: 6px;
   min-width: 0;
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 0.9375rem;
+  font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--color-dd-muted);
 }
 
-.metric dt svg {
-  flex: none;
-  color: var(--enade-link);
-}
-
 .metric dd {
   margin: 0;
-  font-size: 27px;
-  font-weight: 750;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .metric small {
   display: block;
-  margin-top: 5px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 0.875rem;
   font-weight: 450;
   line-height: 1.45;
   letter-spacing: 0;
   color: var(--color-dd-muted);
 }
 
-/* Sections are separated by a hairline instead of large gaps. */
 .section {
   min-width: 0;
-}
-
-.section,
-.pair {
-  padding-block-start: 20px;
-  border-block-start: 1px solid var(--enade-line);
 }
 
 .sectionHead {
@@ -84,25 +69,25 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 16px;
-  margin-block-end: 12px;
+  margin-block-end: 20px;
 }
 
 .sectionHead > div {
   display: grid;
-  gap: 4px;
+  gap: 8px;
 }
 
 .sectionHead h2 {
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.5rem, 3.4vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .sectionHead p {
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.5;
   color: var(--color-dd-muted);
 }
 
@@ -113,17 +98,7 @@
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-
-.pair .section {
-  padding: 0;
-  border: 0;
-}
-
-.pair .section + .section {
-  padding-block-start: 20px;
-  border-block-start: 1px solid var(--enade-line);
+  gap: 56px 20px;
 }
 
 .layout .footnote {
@@ -143,13 +118,5 @@
 @container enade-overview (min-width: 720px) {
   .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-  }
-
-  .pair .section + .section {
-    padding-block-start: 0;
-    padding-inline-start: 24px;
-    border-block-start: 0;
-    border-inline-start: 1px solid var(--enade-line);
   }
 }

@@ -1,0 +1,276 @@
+/* One flat colour per page, the same ones of the landing page. */
+.frame {
+  container: enade-stage / inline-size;
+}
+.stage {
+  position: relative;
+  display: grid;
+  min-height: 216px;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  align-items: stretch;
+  gap: 16px;
+  overflow: clip;
+  border-radius: 32px;
+  background: var(--stage-bg);
+  color: var(--stage-fg);
+}
+.stage[data-tone='blue'] {
+  --stage-bg: #0083fe;
+  --stage-fg: #fff;
+  --stage-soft: #07142e;
+  --bot-phones: #07142e;
+  --enade-cta: #07142e;
+  --enade-cta-hover: #000;
+  --enade-cta-fg: #fff;
+  --enade-second: #fff;
+  --enade-second-hover: #dbe8f7;
+  --enade-second-fg: #07142e;
+  --enade-focus: #07142e;
+}
+.stage[data-tone='sky'] {
+  --stage-bg: #8fd3ff;
+  --stage-fg: #07142e;
+  --stage-soft: #1c3a63;
+  --enade-cta: #07142e;
+  --enade-cta-hover: #000;
+  --enade-cta-fg: #fff;
+  --enade-second: #fff;
+  --enade-second-hover: #e9f5ff;
+  --enade-second-fg: #07142e;
+  --enade-focus: #07142e;
+}
+.stage[data-tone='ink'] {
+  --stage-bg: #07142e;
+  --stage-fg: #fff;
+  --stage-soft: #c4d6ee;
+  --enade-cta: #fff;
+  --enade-cta-hover: #dbe8f7;
+  --enade-cta-fg: #07142e;
+  --enade-second: #1b2a4a;
+  --enade-second-hover: #27395f;
+  --enade-second-fg: #fff;
+  --enade-focus: #8fd3ff;
+}
+.copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 0 32px 32px;
+}
+.copy .title {
+  max-width: 14ch;
+  font-size: clamp(2rem, 7.2cqi, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* The padding keeps descenders and the first letter outside the cut. */
+.mask {
+  display: inline-block;
+  overflow: clip;
+  margin: -0.12em -0.08em -0.22em;
+  padding: 0.12em 0.08em 0.22em;
+  vertical-align: top;
+}
+.word {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: word 520ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 45ms) backwards;
+}
+@keyframes word {
+  from {
+    transform: translateY(112%) rotate(9deg);
+  }
+}
+
+/* ── The robot leans on the bottom edge ── */
+.scene {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: center;
+}
+.bot {
+  position: relative;
+  z-index: 1;
+  width: 172px;
+  flex: none;
+  margin-bottom: -26px;
+  animation: peek 640ms 80ms cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+}
+@keyframes peek {
+  from {
+    transform: translateY(85%);
+  }
+}
+
+/* ── A to E fall around it ── */
+.stage[data-letters='true'] {
+  min-height: 300px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 330px);
+}
+.stage[data-letters='true'] .bot {
+  width: 190px;
+}
+.falling {
+  position: absolute;
+  bottom: 12px;
+  animation: fall 620ms calc(260ms + var(--i) * 75ms) cubic-bezier(0.5, 0, 0.75, 0.4) backwards;
+}
+.falling[data-letter='A'] {
+  left: 8px;
+  rotate: -2deg;
+}
+.falling[data-letter='B'] {
+  right: 20px;
+  rotate: 2deg;
+}
+.falling[data-letter='C'] {
+  bottom: 79px;
+  left: 0;
+  rotate: 3deg;
+}
+.falling[data-letter='D'] {
+  right: 26px;
+  bottom: 79px;
+  rotate: -3deg;
+}
+.falling[data-letter='E'] {
+  bottom: 146px;
+  left: 11px;
+  rotate: -5deg;
+}
+@keyframes fall {
+  from {
+    transform: translateY(-340px) rotate(-60deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  72% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  86% {
+    transform: translateY(-12px) rotate(3deg);
+    animation-timing-function: ease-in;
+  }
+}
+.letter {
+  --face: #fff;
+  --side: #b9cde8;
+  --ink: #07142e;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 17px;
+  background: var(--face);
+  box-shadow: 0 7px 0 var(--side);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.625rem;
+  font-weight: 800;
+  user-select: none;
+}
+.falling:is([data-letter='B'], [data-letter='E']) .letter {
+  --face: #8fd3ff;
+  --side: #4aa6e6;
+}
+.falling[data-letter='C'] .letter {
+  --face: #1b2a4a;
+  --side: #0d1730;
+  --ink: #fff;
+}
+.falling[data-letter='D'] .letter {
+  --face: #0a63c4;
+  --side: #05428a;
+  --ink: #fff;
+}
+
+@container enade-stage (max-width: 640px) {
+  .stage,
+  .stage[data-letters='true'] {
+    grid-template-columns: minmax(0, 1fr) 128px;
+    gap: 8px;
+  }
+  .copy {
+    padding: 28px 0 28px 24px;
+  }
+  .bot,
+  .stage[data-letters='true'] .bot {
+    width: 128px;
+    margin-right: 12px;
+  }
+  /* Beside the text there is only room for the robot and two blocks above it. */
+  .falling:not([data-letter='A'], [data-letter='B']) {
+    display: none;
+  }
+  .letter {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    box-shadow: 0 5px 0 var(--side);
+    font-size: 1.25rem;
+  }
+  .falling[data-letter='A'] {
+    bottom: 126px;
+    left: 12px;
+    rotate: -7deg;
+  }
+  .falling[data-letter='B'] {
+    right: 22px;
+    bottom: 128px;
+    rotate: 6deg;
+  }
+}
+@container enade-stage (max-width: 440px) {
+  .stage,
+  .stage[data-letters='true'] {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .copy {
+    padding: 28px 24px 4px;
+  }
+  .scene {
+    height: 104px;
+    justify-content: flex-end;
+  }
+  .stage[data-letters='true'] .scene {
+    height: 124px;
+  }
+  .bot,
+  .stage[data-letters='true'] .bot {
+    width: 124px;
+    margin-right: 20px;
+  }
+  .falling:is([data-letter='A'], [data-letter='B'], [data-letter='C']) {
+    right: auto;
+    bottom: 12px;
+    display: block;
+  }
+  .falling[data-letter='A'] {
+    left: 24px;
+  }
+  .falling[data-letter='B'] {
+    left: 76px;
+  }
+  .falling[data-letter='C'] {
+    bottom: 62px;
+    left: 48px;
+    rotate: -4deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .bot,
+  .falling {
+    animation: none;
+  }
+}

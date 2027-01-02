@@ -1,9 +1,9 @@
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, CheckCircle2, Clock3, Flame, Library } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { loadLibrary } from '@/lib/enade/library/load';
 import { loadStudyState, requireEnadeUserId } from '@/lib/enade/hub.server';
 import { topicFrequency } from '@/lib/enade/topics';
+import { EnadeStage, RiseTitle } from '../_components/EnadeStage';
 import { IconTile, hueStyle } from './_components/IconTile';
 import { splitTitle } from '@/lib/enade/library/title';
 import styles from './_components/gallery.module.css';
@@ -32,31 +32,14 @@ export default async function LibraryHome() {
 
   return (
     <div>
-      <header className={styles.hero}>
-        <div className={styles.heroHead}>
-          <span
-            className={styles.iconTile}
-            style={{ '--tile-hue': 211, '--tile-size': '48px' } as CSSProperties}
-          >
-            <Library size={24} strokeWidth={2.1} aria-hidden="true" />
-          </span>
-          <h1 className={styles.heroTitle}>Biblioteca de estudos</h1>
-        </div>
-        <p className={styles.heroLead}>
-          Toda a teoria do ENADE de ADS em páginas curtas: o que é, para que serve, como funciona,
-          como cai na prova e um miniquestionário no fim.
-        </p>
-        <div className={styles.statRow}>
-          <span className={styles.stat}>
-            <BookOpen size={14} aria-hidden="true" /> <strong>{articles.length}</strong> páginas
-          </span>
-          <span className={styles.stat}>
-            <strong>{categories.length}</strong> assuntos
-          </span>
-          <span className={styles.stat}>
-            <Clock3 size={14} aria-hidden="true" /> ≈ <strong>{hours} h</strong> de leitura
-          </span>
-        </div>
+      <header>
+        <EnadeStage mood="prompt">
+          <RiseTitle>Biblioteca de estudos</RiseTitle>
+          <p className={styles.heroNote}>
+            {articles.length} páginas curtas sobre {categories.length} assuntos. Dá umas {hours}{' '}
+            horas de leitura, com um miniquestionário no fim de cada uma.
+          </p>
+        </EnadeStage>
       </header>
 
       <div className={styles.progressCard}>
@@ -71,7 +54,7 @@ export default async function LibraryHome() {
         </div>
         {resume ? (
           <Link className={styles.continueCard} href={`/trails/enade/biblioteca/${resume.slug}`}>
-            <IconTile icon={categoryOf.get(resume.category)?.icon} size={36} />
+            <IconTile icon={categoryOf.get(resume.category)?.icon} size={44} />
             <div>
               <small>Continuar de onde parou</small>
               <b>{splitTitle(resume.title).main}</b>
@@ -84,7 +67,7 @@ export default async function LibraryHome() {
               className={styles.continueCard}
               href={`/trails/enade/biblioteca/${mostAsked[0].slug}`}
             >
-              <IconTile icon={categoryOf.get(mostAsked[0].category)?.icon} size={36} />
+              <IconTile icon={categoryOf.get(mostAsked[0].category)?.icon} size={44} />
               <div>
                 <small>Comece pelo mais cobrado</small>
                 <b>{splitTitle(mostAsked[0].title).main}</b>
@@ -138,11 +121,8 @@ export default async function LibraryHome() {
       {mostAsked.length > 0 && (
         <section aria-labelledby="most-asked">
           <div className={styles.blockTitle}>
-            <h2 id="most-asked">
-              <Flame size={18} aria-hidden="true" style={{ display: 'inline', color: '#ff7a1a' }} />{' '}
-              Mais cobrados no ENADE
-            </h2>
-            <p>Questões oficiais por assunto, edições 2008 a 2021.</p>
+            <h2 id="most-asked">O que mais cai</h2>
+            <p>Número de questões oficiais de 2008 a 2021.</p>
           </div>
           <ol className={styles.trending}>
             {mostAsked.map((article, index) => (

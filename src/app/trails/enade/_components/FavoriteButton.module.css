@@ -2,23 +2,20 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--color-dd-border);
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-dd-text) 9%, var(--color-dd-surface));
   color: var(--color-dd-muted);
-  font-size: 13px;
-  font-weight: 600;
-  transition:
-    color 0.15s ease,
-    border-color 0.15s ease;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: color 0.15s ease;
 }
 .button[data-compact='true'] {
   position: relative;
   justify-content: center;
-  width: 36px;
+  width: 44px;
   padding: 0;
-  border-color: transparent;
 }
 /* Small dark tooltip under the star, shown after a short hover. */
 .button[data-tooltip]::after {

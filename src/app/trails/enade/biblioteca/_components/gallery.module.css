@@ -18,27 +18,29 @@
 .hero {
   margin-bottom: 8px;
 }
-/* Icon and title on one line (library home). */
-.heroHead {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.heroHead .heroTitle {
-  margin-top: 0;
+/* Text inside the coloured opening of the library home. */
+.heroNote {
+  max-width: 36ch;
+  margin-top: 14px;
+  color: var(--stage-soft);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 .heroTitle {
   margin-top: 14px;
-  font-size: clamp(26px, 2.6vw, 32px);
+  font-size: clamp(2rem, 4.4vw, 2.75rem);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 .heroLead {
   max-width: 62ch;
   margin-top: 10px;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: 1.5;
   color: var(--color-dd-muted);
 }
 .breadcrumbs {
@@ -48,7 +50,7 @@
   gap: 6px;
   margin: 16px 0 0;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--color-dd-muted);
 }
 .breadcrumbs a:hover {
@@ -64,11 +66,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 0 14px;
   border-radius: 999px;
   background: var(--enade-soft);
-  font-size: 13px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-dd-muted);
 }
@@ -82,36 +84,46 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 14px 20px;
-  margin-top: 22px;
-  padding: 16px 18px;
-  border: 1px solid var(--enade-border);
-  border-radius: 18px;
+  margin-top: 12px;
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--enade-soft);
 }
 .progressCard > div {
   flex: 1 1 240px;
 }
 .progressCard strong {
   display: block;
-  margin-bottom: 10px;
-  font-size: 15px;
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 .progressCard small {
   display: block;
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 0.9375rem;
   color: var(--color-dd-muted);
 }
 .bigMeter {
-  height: 10px;
+  height: 14px;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--enade-soft);
+  background: color-mix(in srgb, var(--color-dd-text) 14%, var(--enade-soft));
 }
 .bigMeter > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--color-dd-accent);
+  background: #0083fe;
+  transform-origin: 0 50%;
+  animation: fill 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
 }
 .continueCard {
   display: flex;
@@ -119,22 +131,24 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  padding: 12px 16px 12px 12px;
-  border-radius: 16px;
-  background: var(--color-dd-accent);
+  margin-bottom: 6px;
+  padding: 14px 18px 14px 14px;
+  border-radius: 20px;
+  background: #0062c4;
+  box-shadow: 0 6px 0 #00438a;
   color: #fff;
-  box-shadow: 0 8px 22px rgb(0 131 254 / 0.28);
   transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
+    translate 110ms ease-out,
+    box-shadow 110ms ease-out;
 }
-.continueCard:hover {
-  background: color-mix(in srgb, var(--color-dd-accent) 90%, #000);
+.continueCard:active {
+  box-shadow: 0 1px 0 #00438a;
+  translate: 0 5px;
 }
 .continueCard .iconTile,
 :global(:root.dark) .continueCard .iconTile {
   /* A deeper blue than the card, so the tile reads as its own shape. */
-  background: color-mix(in srgb, var(--color-dd-accent) 58%, #001a40);
+  background: #00438a;
   color: #fff;
 }
 .continueCard > div {
@@ -142,35 +156,35 @@
   min-width: 0;
 }
 .continueCard small {
-  font-size: 12px;
-  font-weight: 650;
-  color: rgb(255 255 255 / 0.8);
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
 }
 .continueCard b {
   display: block;
   overflow: hidden;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 1.0625rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* Section titles */
 .blockTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin: 40px 0 14px;
+  display: grid;
+  gap: 8px;
+  margin: 56px 0 20px;
 }
 .blockTitle h2 {
-  font-size: 20px;
+  font-size: clamp(1.5rem, 3.4vw, 1.875rem);
   font-weight: 800;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
 }
 .blockTitle p {
-  font-size: 13px;
+  font-size: 1rem;
   color: var(--color-dd-muted);
 }
 
@@ -178,42 +192,53 @@
 .gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 .galleryCard {
   display: flex;
   flex-direction: column;
   gap: 10px;
   height: 100%;
-  padding: 16px;
-  border: 1px solid var(--enade-border);
-  border-radius: 18px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--enade-soft);
   transition:
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    background-color 0.18s ease;
+    transform 140ms ease-out,
+    background-color 160ms ease-out;
 }
-.galleryCard:hover {
-  border-color: hsl(var(--tile-hue, 211) 80% 55% / 0.6);
-  background: var(--enade-softer);
+.galleryCard:active {
+  transform: scale(0.98);
+}
+.galleryCard .iconTile {
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) {
+  .galleryCard:hover,
+  .pageCard:hover {
+    background: color-mix(in srgb, var(--color-dd-text) 5%, var(--enade-soft));
+  }
+  .galleryCard:hover .iconTile {
+    transform: translateY(-3px) rotate(-6deg);
+  }
 }
 .galleryCard:focus-visible,
 .pageCard:focus-visible,
 .trending a:focus-visible,
 .continueCard:focus-visible {
-  outline: 2px solid var(--color-dd-accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-dd-accent);
+  outline-offset: 3px;
 }
 .galleryCard h3 {
-  font-size: 16px;
-  font-weight: 750;
-  line-height: 1.3;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 .galleryCard p {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: var(--color-dd-muted);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -222,8 +247,8 @@
   display: grid;
   gap: 6px;
   margin-top: auto;
-  padding-top: 4px;
-  font-size: 12px;
+  padding-top: 8px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-dd-muted);
 }
@@ -232,10 +257,10 @@
   justify-content: space-between;
 }
 .thinMeter {
-  height: 6px;
+  height: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--enade-soft);
+  background: color-mix(in srgb, var(--color-dd-text) 14%, var(--enade-soft));
 }
 .thinMeter > span {
   display: block;
@@ -244,67 +269,55 @@
   background: hsl(var(--tile-hue, 211) 85% 55%);
 }
 
-/* "Mais cobrados": a trending list */
+/* "O que mais cai": a ranking, one flat surface per subject */
 .trending {
-  isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  overflow: hidden;
-  border: 1px solid var(--enade-border);
-  border-radius: 18px;
-}
-.trending li {
-  position: relative;
-  /* Rows overlap by 1px so the last row's divider hides under the frame. */
-  margin: 0 0 -1px;
-  /* The hover is inset in the cell, away from the dividing lines. */
-  padding: 6px;
-}
-/* Dividers sit on their own layer above every cell, so no hover can cover them. */
-.trending li::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1;
-  height: 1px;
-  background: var(--enade-border);
-  pointer-events: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 8px;
 }
 .trending a {
   display: flex;
-  gap: 14px;
   height: 100%;
-  padding: 8px 10px;
-  border-radius: 12px;
-  transition: background-color 0.15s ease;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px 14px 14px;
+  border-radius: 24px;
+  background: var(--enade-soft);
+  transition: background-color 160ms ease-out;
 }
 .trending a:hover {
-  background: var(--enade-soft);
+  background: color-mix(in srgb, var(--color-dd-text) 5%, var(--enade-soft));
 }
 .rank {
+  display: grid;
+  width: 48px;
+  height: 48px;
   flex: none;
-  width: 24px;
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: color-mix(in srgb, var(--color-dd-text) 30%, transparent);
+  place-items: center;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--color-dd-text) 10%, var(--enade-soft));
+  font-size: 1.375rem;
   font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.trending li:first-child .rank {
+  background: #0062c4;
+  color: #fff;
 }
 .trending strong {
   display: block;
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.35;
+  font-size: 1.0625rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
 }
 .trending small {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 4px;
-  font-size: 12.5px;
+  gap: 2px 10px;
+  margin-top: 3px;
   color: var(--color-dd-muted);
+  font-size: 0.875rem;
 }
 
 /* Category page: a database-style list of pages */
@@ -332,48 +345,42 @@
 .pageCard {
   display: flex;
   gap: 14px;
-  padding: 16px;
-  border: 1px solid var(--enade-border);
-  border-radius: 16px;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-.pageCard:hover {
-  border-color: hsl(var(--tile-hue, 211) 80% 55% / 0.6);
-  background: var(--enade-softer);
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--enade-soft);
+  transition: background-color 160ms ease-out;
 }
 .pageNumber {
   display: grid;
   flex: none;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: var(--enade-soft);
-  font-size: 13px;
-  font-weight: 750;
-  color: var(--color-dd-muted);
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--color-dd-text) 10%, var(--enade-soft));
+  font-size: 1.125rem;
+  font-weight: 800;
 }
 .pageNumber[data-done='true'] {
-  background: color-mix(in srgb, var(--enade-success) 14%, transparent);
-  color: var(--enade-success);
+  background: #22d48a;
+  color: #00261a;
 }
 .pageBody {
   flex: 1;
   min-width: 0;
 }
 .pageBody h3 {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.35;
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 .pageBody p {
   display: -webkit-box;
   margin-top: 6px;
   overflow: hidden;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   color: var(--color-dd-muted);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -381,7 +388,7 @@
 .pageBody p.pageDetail {
   display: block;
   margin-top: 2px;
-  font-size: 13.5px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: color-mix(in srgb, var(--color-dd-text) 72%, var(--color-dd-bg));
 }
@@ -395,10 +402,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: var(--enade-soft);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--color-dd-text) 9%, var(--enade-soft));
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-dd-muted);
 }
@@ -415,15 +422,18 @@
 }
 .footnote {
   margin-top: 40px;
-  font-size: 12.5px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--color-dd-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .galleryCard,
-  .galleryCard:hover {
-    transform: none;
+  .galleryCard .iconTile,
+  .continueCard {
     transition: none;
+  }
+  .bigMeter > span {
+    animation: none;
   }
 }
