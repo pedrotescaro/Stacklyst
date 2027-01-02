@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
+import { SquarePen } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { PostCard } from '@/components/PostCard';
 import { LanguageTag } from '@/components/LanguageTag';
@@ -21,14 +21,11 @@ import { FeedEngagementCard } from '@/app/feed/FeedEngagementCard';
 import { FeedControls } from '@/app/feed/FeedControls';
 import { FeedContinueStudying } from '@/app/feed/FeedContinueStudying';
 import { MobilePullToRefresh } from '@/components/MobilePullToRefresh';
-import { feedRankingSurfaceClassName } from '@/components/FeedRankingSwitcher';
 import { EmptyState } from '@/components/motion/EmptyState';
 import { LevelUpOverlay } from '@/components/motion/LevelUpOverlay';
 import { FeedRightSidebar } from '@/components/FeedRightSidebar';
 import { useFeedEntryReady } from '@/components/FeedEntryBoundary';
-import { crossfadeVariants, springGentle } from '@/lib/motion';
 import { openPostComposer } from '@/components/composer/PostComposerDialog';
-import { cn } from '@/lib/cn';
 import { getCurrentUser } from '@/lib/client/current-user';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
@@ -153,7 +150,7 @@ function RailSectionHeading({
       </div>
       <div
         aria-hidden="true"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-500/12 text-blue-400"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-dd-accent/12 text-dd-accent"
       >
         <Icon className="h-6 w-6" strokeWidth={2.6} />
       </div>
@@ -273,6 +270,7 @@ export function FeedContent({
     initialUser.last_active_at ?? null
   );
   const [levelUpVisible, setLevelUpVisible] = useState(false);
+  const finishLevelUp = useCallback(() => setLevelUpVisible(false), []);
   const [firstPostToastVisible, setFirstPostToastVisible] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
 
@@ -1114,13 +1112,9 @@ export function FeedContent({
   return (
     <div
       data-testid="app-shell"
-      className="dd-platform-shell dd-platform-shell--fullscreen selection:bg-blue-500/35 selection:text-white"
+      className="dd-platform-shell dd-platform-shell--fullscreen selection:bg-dd-accent/35 selection:text-dd-text"
     >
-      <LevelUpOverlay
-        visible={levelUpVisible}
-        level={currentLevel}
-        onDone={() => setLevelUpVisible(false)}
-      />
+      <LevelUpOverlay visible={levelUpVisible} level={currentLevel} onDone={finishLevelUp} />
       <NewPostsPill
         count={newPostsCount}
         onClick={handleLoadNewPosts}
@@ -1129,21 +1123,21 @@ export function FeedContent({
       />
       {/* XP Toast Notification */}
       {toastXp && (
-        <div className="fixed left-3 right-3 top-[calc(3.75rem+env(safe-area-inset-top))] z-50 flex animate-slide-in-right items-center gap-3 rounded-xl border border-emerald-500/30 bg-dd-surface/90 p-4 shadow-2xl backdrop-blur-xl sm:left-auto sm:right-6 sm:top-20 sm:w-auto">
+        <div className="fixed left-3 right-3 top-[calc(3.75rem+env(safe-area-inset-top))] z-50 flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-dd-surface p-4  sm:left-auto sm:right-6 sm:top-20 sm:w-auto">
           <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-extrabold text-base ring-1 ring-emerald-500/30">
             +{toastXp.amount}
           </div>
           <div>
             <p className="font-bold text-sm text-dd-text">{text('XP Concedido!', 'XP Awarded!')}</p>
-            <p className="text-xs text-dd-muted">
-              {text('Voce progrediu na trilha de', 'You progressed on the trail for')}{' '}
+            <p className="text-[13px] text-dd-muted">
+              {text('Você progrediu na trilha de', 'You progressed on the trail for')}{' '}
               {toastXp.language}
             </p>
           </div>
         </div>
       )}
       {firstPostToastVisible && (
-        <div className="fixed left-1/2 top-[calc(4.5rem+env(safe-area-inset-top))] z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-dd-accent px-4 py-2 text-center text-xs font-black text-white shadow-xl shadow-blue-500/25 dd-soft-bounce sm:top-24">
+        <div className="fixed left-1/2 top-[calc(4.5rem+env(safe-area-inset-top))] z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-dd-accent px-4 py-2 text-center text-[13px] font-black text-[#07142E] sm:top-24">
           {text(
             '+50 XP - Primeira postagem! Bem-vindo ao Stacklyst.',
             '+50 XP - First post! Welcome to Stacklyst.'
@@ -1159,10 +1153,7 @@ export function FeedContent({
         {/* ========================================================================= */}
         <main
           data-testid="primary-column"
-          className={cn(
-            'dd-platform-main flex min-h-screen w-full min-w-0 max-w-[720px] flex-grow flex-col border-dd-border/60 bg-dd-bg md:border-r pb-[calc(6rem+env(safe-area-inset-bottom))] md:border-l md:pb-8 xl:max-w-[820px] 2xl:max-w-[920px]',
-            feedRankingSurfaceClassName
-          )}
+          className="dd-platform-main flex min-h-screen w-full min-w-0 max-w-[720px] flex-grow flex-col border-dd-border/60 bg-dd-bg md:border-r pb-[calc(6rem+env(safe-area-inset-bottom))] md:border-l md:pb-8 xl:max-w-[820px] 2xl:max-w-[920px]"
         >
           <MobilePullToRefresh
             refreshing={refreshingPosts}
@@ -1191,12 +1182,12 @@ export function FeedContent({
                 <FeedContinueStudying trails={initialUser.trails} />
                 <div
                   data-testid="desktop-feed-composer"
-                  className="hidden border-b border-dd-border px-5 py-5 md:block"
+                  className="hidden border-b border-dd-border px-5 py-3 md:block"
                 >
                   <button
                     type="button"
                     onClick={() => openPostComposer()}
-                    className="flex w-full items-center gap-3 text-left"
+                    className="dd-focus-ring flex min-h-12 w-full items-center gap-3 rounded-full text-left motion-safe:transition-transform motion-safe:active:scale-[0.97]"
                   >
                     <AuthorAvatar
                       username={initialUser.username}
@@ -1204,23 +1195,16 @@ export function FeedContent({
                       avatar_config={initialUser.avatar_config}
                       size="md"
                     />
-                    <span className="flex-1 text-lg text-dd-muted">
+                    <span className="flex-1 text-base text-dd-muted">
                       {text('O que você está pensando?', "What's on your mind?")}
                     </span>
-                    <span className="rounded-full bg-dd-accent px-5 py-2 text-sm font-semibold text-white">
-                      {text('Criar postagem', 'Create post')}
-                    </span>
+                    <span className="sr-only">{text('Criar postagem', 'Create post')}</span>
+                    <SquarePen size={20} className="text-dd-muted" aria-hidden />
                   </button>
-                  <p className="mt-3 pl-13 text-xs text-dd-muted">
-                    {text(
-                      'Compartilhe uma ideia, um código ou uma descoberta.',
-                      'Share an idea, code snippet, or insight.'
-                    )}
-                  </p>
                 </div>
 
                 {feedError && (
-                  <div className="rounded-xl border border-red-500/20 bg-red-500/8 px-4 py-3 text-xs font-semibold text-red-300">
+                  <div className="rounded-xl border border-red-500/20 bg-red-500/8 px-4 py-3 text-[13px] font-semibold text-dd-text">
                     {feedError}
                   </div>
                 )}
@@ -1234,40 +1218,31 @@ export function FeedContent({
                       className="bg-transparent border-0 rounded-none py-12 px-6"
                     />
                   ) : (
-                    <AnimatePresence initial={false}>
-                      {posts.map((post) => {
-                        const postWithBookmarks = {
-                          ...post,
-                          bookmarks: bookmarkedPostIds[post.id] ? [{ id: 'temp-id' }] : [],
-                        };
-                        return (
-                          <motion.div
-                            key={post._clientKey ?? post.id}
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
-                            transition={springGentle}
-                          >
-                            <PostCard
-                              post={postWithBookmarks}
-                              isOwner={post.author.username === initialUser.username}
-                              flat={true}
-                              onBookmarkToggle={(postId, isBookmarked) => {
-                                handleBookmarkToggle(postId, isBookmarked);
-                              }}
-                              onDelete={(postId) => {
-                                setPosts((prev) => prev.filter((p) => p.id !== postId));
-                              }}
-                              onEdit={(postId, updatedPost) => {
-                                setPosts((prev) =>
-                                  prev.map((p) => (p.id === postId ? { ...p, ...updatedPost } : p))
-                                );
-                              }}
-                            />
-                          </motion.div>
-                        );
-                      })}
-                    </AnimatePresence>
+                    posts.map((post) => {
+                      const postWithBookmarks = {
+                        ...post,
+                        bookmarks: bookmarkedPostIds[post.id] ? [{ id: 'temp-id' }] : [],
+                      };
+                      return (
+                        <PostCard
+                          key={post._clientKey ?? post.id}
+                          post={postWithBookmarks}
+                          isOwner={post.author.username === initialUser.username}
+                          flat={true}
+                          onBookmarkToggle={(postId, isBookmarked) => {
+                            handleBookmarkToggle(postId, isBookmarked);
+                          }}
+                          onDelete={(postId) => {
+                            setPosts((prev) => prev.filter((p) => p.id !== postId));
+                          }}
+                          onEdit={(postId, updatedPost) => {
+                            setPosts((prev) =>
+                              prev.map((p) => (p.id === postId ? { ...p, ...updatedPost } : p))
+                            );
+                          }}
+                        />
+                      );
+                    })
                   )}
                   {loadingMore && (
                     <PostSkeletonList
@@ -1283,18 +1258,13 @@ export function FeedContent({
 
             {/* TAB DE QUIZZES */}
             {activeTab === 'quizzes' && (
-              <motion.div
-                initial="enter"
-                animate="center"
-                variants={crossfadeVariants}
-                className="space-y-6 dd-tab-crossfade"
-              >
-                <div className="rounded-xl border border-dd-border bg-dd-surface p-5 backdrop-blur-sm">
+              <div className="space-y-6">
+                <div className="rounded-xl border border-dd-border bg-dd-surface p-5">
                   <h2 className="font-bold text-lg text-dd-text flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-blue-500" />
-                    🧩 Stacklyst Quizzes
+                    <Sparkles className="w-5 h-5 text-dd-accent" />
+                    Stacklyst Quizzes
                   </h2>
-                  <p className="text-dd-muted text-xs mt-1">
+                  <p className="text-dd-muted text-[13px] mt-1">
                     {text(
                       'Responda ao quiz diário curado para ganhar bônus de +15 XP.',
                       'Complete the daily quiz to earn a +15 XP bonus.'
@@ -1302,20 +1272,20 @@ export function FeedContent({
                   </p>
                 </div>
 
-                {/* Quiz Diário do Dia */}
+                {/* Quiz diário */}
                 {dailyQuiz && (
-                  <div className="dd-glow-ring rounded-xl border border-blue-500/35 bg-dd-surface p-5 backdrop-blur-sm space-y-4">
+                  <div className="rounded-xl border border-dd-accent/35 bg-dd-surface p-5 space-y-4">
                     <div className="flex justify-between items-center border-b border-dd-border pb-3">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/25 rounded-md uppercase tracking-wider">
-                          Oficial
+                        <span className="px-2 py-0.5 text-[13px] font-bold bg-dd-accent/10 text-dd-accent border border-dd-accent/25 rounded-md">
+                          {text('Oficial', 'Official')}
                         </span>
-                        <span className="text-xs font-bold text-dd-text">
+                        <span className="text-[13px] font-bold text-dd-text">
                           {text('Quiz Diário do Dia (+15 XP)', 'Daily Quiz (+15 XP)')}
                         </span>
                       </div>
-                      <span className="text-[10px] text-dd-muted flex items-center gap-1 font-semibold">
-                        <Calendar className="w-3.5 h-3.5 text-blue-500" />{' '}
+                      <span className="text-[13px] text-dd-muted flex items-center gap-1 font-semibold">
+                        <Calendar className="w-3.5 h-3.5 text-dd-accent" />{' '}
                         {text('Rotativo Diário', 'Daily rotation')}
                       </span>
                     </div>
@@ -1342,19 +1312,19 @@ export function FeedContent({
                     />
                   </div>
                 )}
-              </motion.div>
+              </div>
             )}
 
             {/* TAB DE DUELOS */}
             {activeTab === 'duels' && (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 rounded-xl border border-dd-border bg-dd-surface p-5 backdrop-blur-sm shadow-sm">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 rounded-xl border border-dd-border bg-dd-surface p-5">
                   <div>
                     <h2 className="font-bold text-lg text-dd-text flex items-center gap-2">
-                      <Swords className="w-5 h-5 text-blue-500" />
-                      {text('⚔️ Arena de Duelos', '⚔️ Duel Arena')}
+                      <Swords className="w-5 h-5 text-dd-accent" />
+                      {text('Arena de Duelos', 'Duel Arena')}
                     </h2>
-                    <p className="text-dd-muted text-xs mt-1">
+                    <p className="text-dd-muted text-[13px] mt-1">
                       {text(
                         'Crie um duelo e aguarde matchmaking, ou entre em duelos abertos criados pela comunidade.',
                         'Create a duel and wait for matchmaking, or join open duels created by the community.'
@@ -1363,7 +1333,7 @@ export function FeedContent({
                   </div>
                   <button
                     onClick={() => setShowDuelForm(!showDuelForm)}
-                    className="bg-blue-500 text-white font-bold py-2.5 px-5 rounded-lg text-xs transition-colors hover:bg-blue-600 whitespace-nowrap cursor-pointer shadow-[0_0_15px_rgba(0, 131, 254,0.15)] flex items-center gap-1.5 self-start sm:self-auto"
+                    className="bg-dd-text text-dd-bg font-bold min-h-11 px-5 rounded-full inline-flex items-center gap-2 disabled:opacity-50"
                   >
                     <Plus className="w-4 h-4" />
                     {showDuelForm
@@ -1373,7 +1343,7 @@ export function FeedContent({
                 </div>
 
                 {showDuelForm && (
-                  <div className="rounded-xl border border-dd-border bg-dd-surface p-5 backdrop-blur-sm shadow-sm">
+                  <div className="rounded-xl border border-dd-border bg-dd-surface p-5">
                     <h3 className="font-bold text-sm text-dd-text mb-4">
                       {text('Lançar novo desafio', 'Launch a new challenge')}
                     </h3>
@@ -1389,14 +1359,14 @@ export function FeedContent({
                               'Título do problema (Ex: Inverter String sem Built-ins)...',
                               'Problem title (e.g. Reverse a string without built-ins)...'
                             )}
-                            className="w-full text-xs rounded-lg border border-dd-border bg-dd-bg/80 px-4 py-2.5 text-dd-text placeholder-slate-600 focus:border-blue-500/60 focus:outline-none"
+                            className="w-full text-[13px] rounded-lg border border-dd-border bg-dd-bg/80 px-4 py-2.5 text-dd-text placeholder-slate-600 focus:border-dd-accent/60 focus:outline-none"
                           />
                         </div>
                         <div>
                           <select
                             value={duelLanguage}
                             onChange={(e) => setDuelLanguage(e.target.value as Language)}
-                            className="w-full text-xs rounded-lg border border-dd-border bg-dd-bg/80 px-3 py-2.5 text-dd-text focus:border-blue-500/60 focus:outline-none cursor-pointer"
+                            className="w-full text-[13px] rounded-lg border border-dd-border bg-dd-bg/80 px-3 py-2.5 text-dd-text focus:border-dd-accent/60 focus:outline-none cursor-pointer"
                           >
                             <option value="TS">TypeScript</option>
                             <option value="JS">JavaScript</option>
@@ -1417,14 +1387,14 @@ export function FeedContent({
                             'Descreva o problema de algoritmo, formatos de entradas/saídas e exemplos...',
                             'Describe the algorithm problem, input/output formats, and examples...'
                           )}
-                          className="w-full text-xs rounded-lg border border-dd-border bg-dd-bg/80 px-4 py-2.5 text-dd-text placeholder-slate-600 focus:border-blue-500/60 focus:outline-none resize-none"
+                          className="w-full text-[13px] rounded-lg border border-dd-border bg-dd-bg/80 px-4 py-2.5 text-dd-text placeholder-slate-600 focus:border-dd-accent/60 focus:outline-none resize-none"
                         />
                       </div>
                       <div className="flex justify-end">
                         <button
                           type="submit"
                           disabled={creatingDuel}
-                          className="bg-blue-500 text-white text-xs font-bold px-6 py-2 rounded-lg transition-all hover:bg-blue-600 disabled:opacity-50 cursor-pointer"
+                          className="bg-dd-text text-dd-bg font-bold min-h-11 px-5 rounded-full inline-flex items-center gap-2 disabled:opacity-50"
                         >
                           {creatingDuel ? 'Enviando...' : 'Publicar Duelo'}
                         </button>
@@ -1456,13 +1426,13 @@ export function FeedContent({
             {/* TAB DE RANKINGS */}
             {activeTab === 'ranking' && (
               <div className="space-y-6">
-                <div className="rounded-xl border border-dd-border bg-dd-surface p-5 backdrop-blur-sm flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div className="rounded-xl border border-dd-border bg-dd-surface p-5 flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                   <div>
                     <h2 className="font-bold text-lg text-dd-text flex items-center gap-2">
-                      <Trophy className="w-5 h-5 text-blue-500" />
+                      <Trophy className="w-5 h-5 text-dd-accent" />
                       {text('Quadro de líderes', 'Leaderboard')}
                     </h2>
-                    <p className="text-dd-muted text-xs mt-1">
+                    <p className="text-dd-muted text-[13px] mt-1">
                       {text(
                         'Os desenvolvedores lendários com maior XP na comunidade Stacklyst.',
                         'The developers with the most XP in the Stacklyst community.'
@@ -1473,7 +1443,7 @@ export function FeedContent({
                     <select
                       value={leaderboardLanguage}
                       onChange={(e) => setLeaderboardLanguage(e.target.value)}
-                      className="text-xs rounded-lg border border-dd-border bg-dd-bg/80 px-3 py-2 text-dd-text focus:border-blue-500/60 focus:outline-none cursor-pointer font-medium"
+                      className="text-[13px] rounded-lg border border-dd-border bg-dd-bg/80 px-3 py-2 text-dd-text focus:border-dd-accent/60 focus:outline-none cursor-pointer font-medium"
                     >
                       <option value="GLOBAL">Leaderboard Global</option>
                       <option value="TS">TypeScript</option>
@@ -1489,14 +1459,14 @@ export function FeedContent({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-dd-border bg-dd-surface backdrop-blur-sm overflow-hidden shadow-sm">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="rounded-xl border border-dd-border bg-dd-surface overflow-hidden">
+                  <table className="w-full text-left border-collapse text-[13px]">
                     <thead>
-                      <tr className="border-b border-dd-border bg-dd-surface text-dd-muted font-bold uppercase tracking-wider">
+                      <tr className="border-b border-dd-border bg-dd-surface text-dd-muted font-bold">
                         <th className="py-4 px-6 text-center w-20">Rank</th>
-                        <th className="py-4 px-6">Desenvolvedor</th>
+                        <th className="py-4 px-6">{text('Desenvolvedor', 'Developer')}</th>
                         <th className="py-4 px-6 text-center">{text('Nível', 'Level')}</th>
-                        <th className="py-4 px-6 text-right">XP Acumulado</th>
+                        <th className="py-4 px-6 text-right">{text('XP acumulado', 'Total XP')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1512,35 +1482,29 @@ export function FeedContent({
                             key={row.username}
                             className={`border-b border-dd-border hover:bg-dd-surface transition-colors ${
                               row.rank === 1
-                                ? 'bg-blue-500/5 border-l-2 border-l-blue-400'
+                                ? 'bg-dd-accent/5 border-l-2 border-l-dd-accent'
                                 : row.rank === 2
                                   ? 'bg-slate-300/5 border-l-2 border-l-slate-400'
                                   : row.rank === 3
-                                    ? 'bg-blue-700/5 border-l-2 border-l-blue-700'
+                                    ? 'bg-dd-muted/5 border-l-2 border-l-dd-muted'
                                     : ''
                             }`}
                           >
                             <td className="py-4 px-6 text-center font-extrabold text-sm text-dd-text">
-                              {row.rank === 1
-                                ? '🥇'
-                                : row.rank === 2
-                                  ? '🥈'
-                                  : row.rank === 3
-                                    ? '🥉'
-                                    : `#${row.rank}`}
+                              {`#${row.rank}`}
                             </td>
                             <td className="py-4 px-6 font-bold text-dd-text">
                               <Link
                                 href={`/profile/${row.username}`}
-                                className="flex items-center gap-3 hover:text-blue-400 transition-colors w-fit"
+                                className="flex items-center gap-3 hover:text-dd-accent transition-colors w-fit"
                               >
-                                <div className="w-7 h-7 rounded-full bg-dd-surface text-dd-text flex items-center justify-center font-bold text-xs select-none">
+                                <div className="w-7 h-7 rounded-full bg-dd-surface text-dd-text flex items-center justify-center font-bold text-[13px] select-none">
                                   {row.username.slice(0, 2).toUpperCase()}
                                 </div>
                                 {row.username}
                               </Link>
                             </td>
-                            <td className="py-4 px-6 text-center text-blue-400 font-mono font-bold">
+                            <td className="py-4 px-6 text-center text-dd-accent font-mono font-bold">
                               {text('Nível', 'Level')} {row.level}
                             </td>
                             <td className="py-4 px-6 text-right font-mono font-bold text-dd-text">

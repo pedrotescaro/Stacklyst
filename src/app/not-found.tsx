@@ -1,23 +1,18 @@
-import Link from 'next/link';
+'use client';
+import { RecoveryScreen } from '@/components/RecoveryScreen';
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 
 export default function NotFound() {
+  const { text } = useLocalizedText();
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-dd-bg px-4">
-      <div className="text-center">
-        <h1 className="font-display text-8xl font-bold text-dd-accent">404</h1>
-        <h2 className="mt-4 font-heading text-2xl font-semibold text-dd-text">
-          Página não encontrada
-        </h2>
-        <p className="mt-2 text-dd-muted">
-          O código que você procura não existe neste repositório.
-        </p>
-        <Link
-          href="/"
-          className="mt-8 inline-block rounded-lg bg-dd-accent px-6 py-3 font-heading font-semibold text-white transition-colors hover:bg-blue-600"
-        >
-          Voltar ao início
-        </Link>
-      </div>
-    </div>
+    <RecoveryScreen
+      title={text('Página não encontrada', 'Page not found')}
+      description={text(
+        'O link pode ter mudado ou a página foi removida.',
+        'The link may have changed or the page may have been removed.'
+      )}
+      primary={{ href: '/', label: text('Voltar ao início', 'Back home') }}
+      secondary={{ href: '/feed', label: text('Ir para o feed', 'Go to feed') }}
+    />
   );
 }

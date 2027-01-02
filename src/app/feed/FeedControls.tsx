@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { FeedPreferencesEditor } from '@/components/FeedPreferencesEditor';
+import { Pills, UnderlineTabs } from '@/components/Pills';
+import styles from './FeedControls.module.css';
 import { Check, ChevronDown } from 'lucide-react';
 import { FeedRankingSwitcher } from '@/components/FeedRankingSwitcher';
 import { cn } from '@/lib/cn';
@@ -34,13 +36,19 @@ export function FeedControls({
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
 
+  function closeMenu() {
+    setSortOpen(false);
+    sortRef.current?.querySelector('button')?.focus();
+  }
+
   useEffect(() => {
     if (!sortOpen) return;
+    sortRef.current?.querySelector<HTMLButtonElement>('[aria-checked=true]')?.focus();
     const close = (event: PointerEvent) => {
       if (!sortRef.current?.contains(event.target as Node)) setSortOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSortOpen(false);
+      if (event.key === 'Escape') closeMenu();
     };
     document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', escape);
@@ -50,121 +58,89 @@ export function FeedControls({
     };
   }, [sortOpen]);
 
-  const selectFilter = (next: FeedFilter) => {
-    setSortOpen(false);
-    onFilterChange(next);
+  const options = feeds
+    ? feeds
+        .filter((feed) => feed.visible)
+        .map((feed) => ({ id: feed.id, label: feedDisplayName(feed, text) }))
+    : [
+        { id: 'following', label: text('Seguindo', 'Following') },
+        { id: 'for-you', label: text('Para você', 'For you') },
+      ];
+  const props = {
+    label: text('Filtros do feed', 'Feed filters'),
+    testId: 'feed-tabs',
+    value: feeds ? (activeFeedId ?? filter) : filter,
+    options,
+    className: styles.tabs,
+    onChange: (id: string) => {
+      setSortOpen(false);
+      if (feeds) onFeedSelect?.(id);
+      else if (id === 'following' || id === 'for-you') onFilterChange(id);
+    },
   };
-
   return (
-    <div className="relative z-30 min-w-0 border-b border-dd-border/60 bg-dd-bg px-3 py-3 md:sticky md:top-0">
-      <div className="mb-2 flex items-center gap-2 ">
-        <FeedRankingSwitcher active="feed" />
-      </div>
-      <div className="flex min-w-0 items-center gap-2 ">
+    <div className={styles.bar}>
+      <FeedRankingSwitcher active="feed" />
+      {options.length > 4 ? <UnderlineTabs {...props} /> : <Pills tabs {...props} />}
+      {filter === 'following' && (
         <div
-          role="tablist"
-          aria-label={text('Filtros do feed', 'Feed filters')}
-          data-testid="feed-tabs"
-          className="relative flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setSortOpen(false);
+          }}
+          ref={sortRef}
+          className="relative shrink-0"
         >
-          {feeds ? (
-            feeds
-              .filter((feed) => feed.visible)
-              .map((feed) => (
+          <button
+            type="button"
+            aria-label={text('Ordenar publicações seguidas', 'Sort followed posts')}
+            aria-expanded={sortOpen}
+            aria-haspopup="menu"
+            onClick={() => setSortOpen(!sortOpen)}
+            className="dd-focus-ring flex h-11 w-11 items-center justify-center rounded-full text-dd-muted hover:bg-dd-surface hover:text-dd-text"
+          >
+            <ChevronDown
+              className={cn('h-4 w-4 motion-safe:transition-transform', sortOpen && 'rotate-180')}
+            />
+          </button>
+          {sortOpen && (
+            <div
+              role="menu"
+              onKeyDown={(e) => {
+                if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+                e.preventDefault();
+                const items = Array.from(e.currentTarget.querySelectorAll('button'));
+                const index =
+                  e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? 1
+                      : 1 - items.indexOf(document.activeElement as HTMLButtonElement);
+                items[index]?.focus();
+              }}
+              aria-label={text('Ordenação', 'Sort order')}
+              className="absolute right-0 top-full z-50 mt-1 w-40 rounded-2xl border border-dd-border bg-dd-surface p-1"
+            >
+              {(['recent', 'popular'] as const).map((value) => (
                 <button
-                  key={feed.id}
+                  key={value}
                   type="button"
-                  role="tab"
-                  aria-selected={activeFeedId === feed.id}
+                  role="menuitemradio"
+                  aria-checked={sort === value}
                   onClick={() => {
-                    setSortOpen(false);
-                    onFeedSelect?.(feed.id);
+                    onSortChange(value);
+                    closeMenu();
                   }}
-                  className={cn(
-                    'dd-focus-ring min-h-11 shrink-0 rounded-full border px-4 text-xs font-bold transition-colors',
-                    activeFeedId === feed.id
-                      ? 'border-dd-accent bg-dd-accent text-white'
-                      : 'border-dd-border text-dd-muted hover:text-dd-text'
-                  )}
+                  className="dd-focus-ring flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[15px] text-dd-text hover:bg-dd-bg"
                 >
-                  {feedDisplayName(feed, text)}
+                  {value === 'recent' ? text('Recente', 'Recent') : text('Popular', 'Popular')}
+                  {sort === value && <Check className="h-4 w-4 text-dd-accent" />}
                 </button>
-              ))
-          ) : (
-            <>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === 'for-you'}
-                onClick={() => selectFilter('for-you')}
-                className={cn(
-                  'dd-focus-ring order-2 min-h-11 rounded-full border px-4 text-xs font-bold transition-colors',
-                  filter === 'for-you'
-                    ? 'border-dd-accent bg-dd-accent text-white'
-                    : 'border-dd-border text-dd-muted hover:text-dd-text'
-                )}
-              >
-                {text('Para você', 'For you')}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === 'following'}
-                onClick={() => selectFilter('following')}
-                className={cn(
-                  'dd-focus-ring order-1 min-h-11 rounded-full border px-4 text-xs font-bold transition-colors',
-                  filter === 'following'
-                    ? 'border-dd-accent bg-dd-accent text-white'
-                    : 'border-dd-border text-dd-muted hover:text-dd-text'
-                )}
-              >
-                {text('Seguindo', 'Following')}
-              </button>
-            </>
+              ))}
+            </div>
           )}
         </div>
-        {filter === 'following' && (
-          <div ref={sortRef} className="relative shrink-0">
-            <button
-              type="button"
-              aria-label={text('Ordenar publicações seguidas', 'Sort followed posts')}
-              aria-expanded={sortOpen}
-              aria-haspopup="menu"
-              onClick={() => setSortOpen(!sortOpen)}
-              className="dd-focus-ring flex h-11 w-9 items-center justify-center rounded-full text-dd-muted hover:bg-dd-surface hover:text-dd-text"
-            >
-              <ChevronDown
-                className={cn('h-4 w-4 transition-transform', sortOpen && 'rotate-180')}
-              />
-            </button>
-            {sortOpen && (
-              <div
-                role="menu"
-                aria-label={text('Ordenação', 'Sort order')}
-                className="absolute right-0 top-full z-50 mt-1 w-40 rounded-xl border border-dd-border bg-dd-surface p-1 shadow-lg"
-              >
-                {(['recent', 'popular'] as const).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={sort === value}
-                    onClick={() => {
-                      onSortChange(value);
-                      setSortOpen(false);
-                    }}
-                    className="dd-focus-ring flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-xs text-dd-text hover:bg-dd-bg"
-                  >
-                    {value === 'recent' ? text('Recente', 'Recent') : text('Popular', 'Popular')}
-                    {sort === value && <Check className="h-4 w-4 text-blue-500" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-        <FeedPreferencesEditor />
-      </div>
+      )}
+      <FeedPreferencesEditor />
     </div>
   );
 }

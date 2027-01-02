@@ -28,9 +28,10 @@ export function Metric({
   label: string;
   onClick?: () => void;
 }) {
+  const { locale } = useLocalizedText();
   const content = (
     <>
-      <strong>{typeof value === 'number' ? value.toLocaleString('pt-BR') : value}</strong>
+      <strong>{typeof value === 'number' ? value.toLocaleString(locale) : value}</strong>
       <span>{label}</span>
     </>
   );
@@ -55,10 +56,13 @@ export function ProfileStatistics({
   weeklyActivity,
   trails,
 }: ProfileStatisticsProps) {
-  const { text, isEnglish } = useLocalizedText();
+  const { text, isEnglish, locale } = useLocalizedText();
   return (
     <section className={styles.statistics}>
       <h2>{text('Estatísticas do perfil', 'Profile statistics')}</h2>
+      <p className={styles.total}>
+        <strong>{totalXp.toLocaleString(locale)}</strong> XP
+      </p>
       <div className={styles.metrics}>
         <Metric value={stats.posts_count ?? 0} label={text('Publicações', 'Posts')} />
         <Metric value={stats.answers_count} label={text('Comentários', 'Comments')} />
@@ -66,7 +70,6 @@ export function ProfileStatistics({
           value={stats.likes_received ?? 0}
           label={text('Curtidas recebidas', 'Likes received')}
         />
-        <Metric value={totalXp} label="XP" />
       </div>
       <section className={styles.statisticsSection}>
         <h3>{text('Aprendizagem e atividade', 'Learning and activity')}</h3>

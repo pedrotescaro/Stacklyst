@@ -1,30 +1,45 @@
+.main {
+  --page-inset: clamp(16px, 3vw, 24px);
+  --page-soft: color-mix(in srgb, var(--color-dd-text) 70%, var(--color-dd-bg));
+}
+.main > * {
+  min-width: 0;
+}
 .header {
   position: sticky;
   top: 0;
   z-index: 30;
+  border-bottom: 1px solid var(--color-dd-border);
+  color: var(--color-dd-text);
+  background: var(--color-dd-bg);
+}
+.toolbar,
+.title,
+.actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 72px;
-  padding: 12px 16px;
-  padding-top: max(12px, env(safe-area-inset-top));
-  border-bottom: 1px solid var(--color-dd-border);
-  background: var(--color-dd-bg);
-  color: var(--color-dd-text);
-}
-.header h1 {
+  flex-wrap: wrap;
+  gap: 10px;
   min-width: 0;
-  flex: 1;
-  font-size: 20px;
-  line-height: 1.3;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+}
+.toolbar {
+  padding: max(20px, env(safe-area-inset-top)) var(--page-inset, 16px) 18px;
+}
+.title {
+  flex: 1 1 9rem;
+}
+.title h1 {
+  min-width: 0;
+  font-size: clamp(1.65rem, 4vw, 2.125rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   flex-shrink: 0;
@@ -34,33 +49,29 @@
   background: var(--color-dd-surface);
 }
 .back:focus-visible {
-  outline: 2px solid var(--color-dd-accent);
+  outline: 3px solid var(--color-dd-accent);
   outline-offset: 2px;
 }
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  min-width: 0;
-  max-width: 48%;
+  margin-inline-start: auto;
+  max-width: 100%;
 }
 .description {
-  margin: 22px 24px 0;
-  color: color-mix(in srgb, var(--color-dd-text) 68%, var(--color-dd-bg));
-  font-size: 14px;
-  line-height: 1.6;
+  margin: 20px var(--page-inset, 16px) 0;
+  color: var(--page-soft, var(--color-dd-text));
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 479px) {
+  .toolbar {
+    gap: 6px;
+    padding-block: max(12px, env(safe-area-inset-top)) 12px;
+  }
+}
+@media (max-height: 480px), (max-width: 319px) {
   .header {
-    gap: 8px;
-    padding-inline: 10px;
-  }
-  .header h1 {
-    font-size: 18px;
-  }
-  .description {
-    margin: 18px 16px 0;
+    position: static;
   }
 }

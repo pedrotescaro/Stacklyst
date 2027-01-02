@@ -1,0 +1,42 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(32px, 9vh, 96px) 20px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--color-dd-text);
+}
+.mascot {
+  --bot-shell: #eaf3ff;
+  --bot-shade: #c3dbfb;
+  width: clamp(112px, 18vh, 152px);
+  max-width: 50%;
+  margin-bottom: 16px;
+}
+.mascot svg > g > g {
+  animation: none;
+}
+.state h2 {
+  font-size: clamp(1.5rem, 4vw, 1.875rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.state p {
+  max-width: 38ch;
+  margin-top: 10px;
+  color: color-mix(in srgb, var(--color-dd-text) 72%, var(--color-dd-bg));
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.action {
+  max-width: 100%;
+  margin-top: 24px;
+}
+/* A simultaneous empty recommendation rail keeps its message and action. */
+:global(.dd-platform-body):has(.state) > [data-testid='secondary-column'] [data-mood='sleep'] {
+  display: none;
+}

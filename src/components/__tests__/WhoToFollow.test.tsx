@@ -76,7 +76,7 @@ describe('Who to follow', () => {
     expect(screen.getByText('Pythonista').parentElement).toHaveStyle({
       backgroundColor: '#0083fe',
     });
-    expect(screen.getByLabelText('Nível 13')).toHaveTextContent('Lvl 13');
+    expect(screen.getByLabelText('Nível 13')).toHaveTextContent('Nv. 13');
     expect(screen.queryByLabelText('Nível 99')).not.toBeInTheDocument();
   });
   it('shows three real profiles with working profile links and recommendation reasons', async () => {

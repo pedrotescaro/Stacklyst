@@ -10,10 +10,15 @@ import {
   type ChatItem,
 } from '@/lib/chat-conversations';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { PlatformButton } from '@/components/PlatformButton';
+import { PlatformDialog } from '@/components/PlatformDialog';
+import { AnchoredPopover } from '@/components/composer/AnchoredPopover';
+import { EmojiGrid, ChatSkeleton } from './ChatControls';
+import styles from './Messages.module.css';
 import { createClient } from '@/lib/supabase/client';
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { EMOJI_CATEGORIES, insertAtCursor } from '@/lib/post-composer';
+import { insertAtCursor } from '@/lib/post-composer';
 import { Sidebar } from '@/components/Sidebar';
 import { AuthorAvatar } from '@/components/AuthorAvatar';
 import { DmName } from '@/components/messages/DmIdentity';
@@ -26,7 +31,7 @@ import { KlipyGifSearch } from '@/components/gif/KlipyGifSearch';
 import { GifIcon } from '@/components/icons/GifIcon';
 import { PostActionDialog } from '@/components/posts/PostActionDialog';
 import { isKlipyMediaUrl } from '@/lib/klipy';
-import { EmptyState } from '@/components/motion/EmptyState';
+import { StateMessage } from '@/components/motion/EmptyState';
 import { TypingIndicator } from '@/components/motion/TypingIndicator';
 import {
   Search,
@@ -49,24 +54,30 @@ import { cn } from '@/lib/cn';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { getCurrentUser } from '@/lib/client/current-user';
 import { useLocalizedText } from '@/i18n/useLocalizedText';
-
-function useClickOutside(
-  ref: React.RefObject<HTMLElement | null>,
+const ease = [0.16, 1, 0.3, 1] as const;
+function useDismissPopover(
+  panel: React.RefObject<HTMLElement | null>,
+  anchor: React.RefObject<HTMLElement | null>,
   onClose: () => void,
   active: boolean
 ) {
   useEffect(() => {
     if (!active) return;
-
-    const handleClick = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
+    function dismiss(event: Event) {
+      if (
+        event.target instanceof Node &&
+        !panel.current?.contains(event.target) &&
+        !anchor.current?.contains(event.target)
+      )
         onClose();
-      }
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
     };
-
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [active, onClose, ref]);
+  }, [active, onClose, panel, anchor]);
 }
 
 const QUICK_REACTION_EMOJIS = ['❤️', '👍', '😂', '🔥', '🎉', '💡', '🚀', '👀'];
@@ -118,7 +129,10 @@ export default function MessagesPage() {
 }
 
 function MessagesContent() {
-  const { text } = useLocalizedText();
+  const { text, locale } = useLocalizedText();
+  const reduced = useReducedMotion();
+  // Only the next keyed mount can enter. History, edits and repeated deliveries stay still.
+  const [arrivingId, setArrivingId] = useState<string | null>(null);
   const router = useRouter();
   const requestedUsername = useSearchParams().get('to')?.trim() || '';
   const [user, setUser] = useState<any>(null);
@@ -181,16 +195,25 @@ function MessagesContent() {
   const typingChannelRef = useRef<RealtimeChannel | null>(null);
   const typingIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const partnerTypingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useClickOutside(emojiPickerRef, () => setEmojiPanelOpen(false), emojiPanelOpen);
-  useClickOutside(messageMenuRef, () => setActiveMenuMessageId(null), activeMenuMessageId !== null);
-  useClickOutside(
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const reactionTrigger = useRef<HTMLButtonElement>(null);
+  const emojiTrigger = useRef<HTMLButtonElement>(null);
+  useDismissPopover(emojiPickerRef, emojiTrigger, () => setEmojiPanelOpen(false), emojiPanelOpen);
+  useDismissPopover(
+    messageMenuRef,
+    menuTrigger,
+    () => setActiveMenuMessageId(null),
+    activeMenuMessageId !== null
+  );
+  useDismissPopover(
     reactionBarRef,
+    reactionTrigger,
     () => setActiveReactionMessageId(null),
     activeReactionMessageId !== null
   );
-  useClickOutside(
+  useDismissPopover(
     reactionPickerRef,
+    reactionTrigger,
     () => setActiveReactionPickerMessageId(null),
     activeReactionPickerMessageId !== null
   );
@@ -291,6 +314,10 @@ function MessagesContent() {
     historyRequestRef.current?.abort();
     historyRequestRef.current = controller;
     setMessages([]);
+    setArrivingId(null);
+    setActiveMenuMessageId(null);
+    setActiveReactionMessageId(null);
+    setActiveReactionPickerMessageId(null);
     setHistoryCursor(null);
     setHistoryError(null);
     setLoadingOlder(false);
@@ -348,7 +375,9 @@ function MessagesContent() {
         if (!history.ok) return;
         const rows: Message[] = await history.json();
         if (controller.signal.aborted) return;
+
         const cursor = history.headers.get('X-Next-Cursor');
+        setArrivingId(current.lastMessageId);
         if (cursor && !rows.some((row) => row.id === latestId)) {
           // A full page arrived between checks. Keep the cursor for the missing interval.
           setHistoryCursor(cursor);
@@ -489,8 +518,10 @@ function MessagesContent() {
       prependingHistoryRef.current = false;
       return;
     }
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, loadingMessages]);
+    messagesEndRef.current?.scrollIntoView({
+      behavior: !reduced && arrivingId ? 'smooth' : 'instant',
+    });
+  }, [messages, loadingMessages, arrivingId, reduced]);
 
   // Setup Supabase Realtime for instant messaging, editing, and deletion
   useEffect(() => {
@@ -511,6 +542,7 @@ function MessagesContent() {
           const newMsg = payload.new as Message;
           // Only append if it's from the active chat partner
           if (activeChat && newMsg.sender_id === activeChat.partnerId) {
+            setArrivingId(newMsg.id);
             setMessages((prev) => {
               if (prev.some((m) => m.id === newMsg.id)) return prev;
               return [...prev, newMsg];
@@ -603,6 +635,7 @@ function MessagesContent() {
     if (!user) return;
 
     playSound('bookmark');
+    if (activeReactionMessageId || activeReactionPickerMessageId) reactionTrigger.current?.focus();
     setActiveReactionMessageId(null);
     setActiveReactionPickerMessageId(null);
 
@@ -845,6 +878,7 @@ function MessagesContent() {
             text('Falha ao enviar a mensagem.', 'Unable to send message.')
         );
       if (!signal?.aborted) {
+        setArrivingId(result.id);
         setMessages((prev) =>
           prev.some((msg) => msg.id === result.id) ? prev : [...prev, result]
         );
@@ -954,82 +988,101 @@ function MessagesContent() {
       c.partner.username.toLowerCase().includes(chatSearchQuery.toLowerCase()) ||
       c.lastMessage.toLowerCase().includes(chatSearchQuery.toLowerCase())
   );
-
+  const hasChats = chats.length > 0;
+  const emptyInbox = !loadingChats && !hasChats && !activeChat;
+  const newChatAction = (
+    <PlatformButton onClick={handleOpenNewChatModal} aria-haspopup="dialog">
+      {text('Iniciar nova conversa', 'Start a new conversation')}
+    </PlatformButton>
+  );
   return (
     <div className="dd-platform-shell dd-platform-shell--workspace h-dvh overflow-hidden">
       <Sidebar user={user} />
 
       <div
-        className="dd-platform-body flex min-h-0 min-w-0 flex-1 overflow-hidden bg-dd-bg w-full pb-[calc(2.875rem+max(0.625rem,env(safe-area-inset-bottom)))] md:pb-0"
+        className="dd-platform-body flex min-h-0 min-w-0 flex-1 overflow-hidden bg-dd-bg w-full pb-[calc(3.4375rem+max(0.625rem,env(safe-area-inset-bottom)))] md:pb-0"
         style={privateChatStyle(privateChat)}
+        data-chat-theme={privateChat.mode}
       >
-        <main className="dd-platform-main flex w-full min-w-0 h-full overflow-hidden md:border-r md:border-dd-border">
+        <main
+          className={cn(
+            styles.workspace,
+            'dd-platform-main flex w-full min-w-0 h-full overflow-hidden md:border-r md:border-dd-border'
+          )}
+        >
           {/* Left Panel: Conversation List Sidebar */}
           <div
             className={cn(
-              'w-full md:w-80 lg:w-96 border-r border-dd-border/60 flex flex-col shrink-0 h-full overflow-hidden bg-dd-bg',
+              'w-full flex flex-col shrink-0 h-full overflow-hidden bg-dd-bg',
+              !emptyInbox && styles.inbox,
               activeChat ? 'hidden md:flex' : 'flex'
             )}
           >
             {/* Header */}
-            <div className="p-4 pb-2 flex items-center justify-between shrink-0">
-              <h1 className="text-lg font-black tracking-tight text-dd-text">Bate-papo</h1>
-              <div className="flex items-center gap-2">
+            <div className="p-4 pb-3 flex items-center justify-between shrink-0">
+              <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-dd-text">
+                {text('Bate-papo', 'Chats')}
+              </h1>
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
                   aria-haspopup="dialog"
                   aria-label={text('Configurações do bate-papo', 'Chat settings')}
                   title={text('Configurações do bate-papo', 'Chat settings')}
-                  className="grid size-10 place-items-center rounded-full bg-blue-500 text-white transition-colors hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                  className={styles.tool}
                 >
-                  <Settings className="w-4.5 h-4.5" />
+                  <Settings size={21} aria-hidden />
                 </button>
-                <button
-                  onClick={handleOpenNewChatModal}
-                  className="p-2 hover:bg-dd-surface/60 rounded-full text-dd-text transition-colors"
-                  title="Novo Chat"
-                >
-                  <Plus className="w-4.5 h-4.5" />
-                </button>
+                {!emptyInbox && (
+                  <button
+                    type="button"
+                    onClick={handleOpenNewChatModal}
+                    aria-haspopup="dialog"
+                    className={cn(styles.tool, styles.primary)}
+                    title={text('Novo Chat', 'New chat')}
+                  >
+                    <Plus size={22} aria-hidden />
+                  </button>
+                )}
               </div>
             </div>
 
             {/* Local Search Input */}
-            <div className="p-4 pt-1 shrink-0">
-              <div className="relative">
-                <Search className="absolute left-4.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dd-muted" />
-                <input
-                  type="text"
-                  placeholder={text('Buscar conversas', 'Search conversations')}
-                  value={chatSearchQuery}
-                  onChange={(e) => setChatSearchQuery(e.target.value)}
-                  className="w-full rounded-full bg-dd-surface/80 border border-transparent focus:border-blue-500/50 focus:bg-dd-bg py-2 pl-11 pr-4 text-xs font-semibold text-dd-text placeholder-dd-muted/70 focus:outline-none transition-colors"
-                />
+            {!emptyInbox && (
+              <div className="px-4 pb-3 shrink-0">
+                <div className="relative">
+                  <Search className="absolute left-4.5 top-1/2 -translate-y-1/2 w-4 h-4 text-dd-muted" />
+                  <input
+                    type="text"
+                    placeholder={text('Buscar conversas', 'Search conversations')}
+                    value={chatSearchQuery}
+                    onChange={(e) => setChatSearchQuery(e.target.value)}
+                    aria-label={text('Buscar conversas', 'Search conversations')}
+                    className={styles.search}
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Conversation Partners Scroll */}
-            <div className="flex-grow overflow-y-auto divide-y divide-dd-border/40">
+            <div className="flex-1 overflow-y-auto flex flex-col">
               {loadingChats ? (
-                <div className="flex flex-col items-center py-10 gap-2">
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-                  <p className="text-[10px] text-dd-muted">
-                    {text('Buscando chats...', 'Searching chats...')}
-                  </p>
-                </div>
+                <ChatSkeleton label={text('Buscando chats...', 'Searching chats...')} />
+              ) : emptyInbox ? (
+                <StateMessage
+                  className="my-auto"
+                  title={text('Nenhuma mensagem ainda.', 'No messages yet.')}
+                  description={text(
+                    'Escolha alguém para começar uma conversa.',
+                    'Choose someone to start a conversation.'
+                  )}
+                  action={newChatAction}
+                />
               ) : filteredChats.length === 0 ? (
-                <div className="p-8 text-center space-y-2">
-                  <p className="text-xs text-dd-muted font-bold">
-                    {text('Nenhum bate-papo iniciado', 'No chats started')}
-                  </p>
-                  <button
-                    onClick={handleOpenNewChatModal}
-                    className="text-xs text-blue-400 font-extrabold hover:underline"
-                  >
-                    {text('Iniciar nova conversa', 'Start a new conversation')}
-                  </button>
-                </div>
+                <p className="px-5 py-8 text-center text-[15px] text-dd-muted" role="status">
+                  {text('Nenhuma conversa encontrada.', 'No conversations found.')}
+                </p>
               ) : (
                 filteredChats.map((chat) => {
                   const isActive = activeChat?.partnerId === chat.partnerId;
@@ -1038,9 +1091,8 @@ function MessagesContent() {
                     <button
                       key={chat.partnerId}
                       onClick={() => setActiveChat(chat)}
-                      className={`w-full p-4 flex gap-3 text-left transition-colors duration-150 relative ${
-                        isActive ? 'bg-dd-surface/60' : 'hover:bg-dd-surface/20'
-                      }`}
+                      aria-current={isActive ? 'true' : undefined}
+                      className={styles.chat}
                     >
                       {/* Avatar */}
                       <AuthorAvatar
@@ -1053,14 +1105,19 @@ function MessagesContent() {
                       {/* Content Info */}
                       <div className="flex-grow min-w-0 space-y-1">
                         <div className="flex justify-between items-baseline gap-2">
-                          <DmName person={chat.partner} showTitle className="flex-wrap text-xs" />
-                          <span className="text-[9.5px] text-dd-muted shrink-0 font-medium">
+                          <DmName person={chat.partner} showTitle />
+                          <span className="text-[13px] text-dd-muted shrink-0 font-medium tabular-nums">
                             {formatChatTime(chat.lastMessageTime)}
                           </span>
                         </div>
-                        <p className="text-xs text-dd-muted truncate leading-relaxed">
+                        <p
+                          className="text-[15px] text-dd-muted leading-snug [overflow-wrap:anywhere]"
+                          title={chat.lastMessage}
+                        >
                           {chat.lastSenderId === user?.id && (
-                            <span className="text-blue-400/80 mr-0.5">{text('Você:', 'You:')}</span>
+                            <span className="text-dd-text font-medium">
+                              {text('Você:', 'You:')}{' '}
+                            </span>
                           )}
                           {chat.lastMessage ||
                             text('Nenhuma mensagem enviada.', 'No message sent.')}
@@ -1074,319 +1131,273 @@ function MessagesContent() {
           </div>
 
           {/* Right Panel: Chat Active Viewport OR Empty State */}
-          <div
-            className={cn(
-              'flex-1 flex-col bg-dd-bg h-full overflow-hidden min-w-0',
-              activeChat ? 'flex' : 'hidden md:flex'
-            )}
-          >
-            {activeChat ? (
-              // Active Conversation Screen
-              <>
-                {/* Active Header */}
-                <div className="p-3 sm:p-4 border-b border-dd-border/60 bg-dd-bg flex items-center gap-3 shrink-0">
-                  {/* Mobile Back Button */}
-                  <button
-                    type="button"
-                    onClick={() => setActiveChat(null)}
-                    className="md:hidden p-2 -ml-1 hover:bg-dd-surface rounded-full text-dd-text transition-colors cursor-pointer"
-                    title="Voltar para conversas"
-                  >
-                    <ArrowLeft className="w-5 h-5" />
-                  </button>
-
-                  <AuthorAvatar
-                    username={activeChat.partner.username}
-                    avatar_url={activeChat.partner.avatar_url}
-                    avatar_config={activeChat.partner.avatar_config}
-                    size="lg"
-                  />
-                  <div className="min-w-0">
-                    <h3 className="flex min-w-0 items-center gap-1.5 text-sm">
-                      <DmName person={activeChat.partner} showTitle />
-                      <span className="truncate text-xs font-medium text-dd-muted">
-                        @{activeChat.partner.username.toLowerCase()}
-                      </span>
-                    </h3>
-                    {status?.online && <ConversationOnlineIndicator />}
-                  </div>
-                </div>
-
-                {/* Messages Body */}
-                <div
-                  ref={historyContainerRef}
-                  className="flex-grow overflow-y-auto p-4 space-y-3 bg-dd-surface/10"
-                >
-                  {historyError && (
-                    <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-                      {historyError}
-                    </p>
-                  )}
-                  {historyCursor && (
+          {!emptyInbox && (
+            <div
+              className={cn(
+                'flex-1 flex-col bg-dd-bg h-full overflow-hidden min-w-0',
+                activeChat ? 'flex' : 'hidden md:flex'
+              )}
+            >
+              {activeChat ? (
+                // Active Conversation Screen
+                <>
+                  {/* Active Header */}
+                  <div className="p-3 sm:p-4 border-b border-dd-border bg-dd-bg flex items-center gap-3 shrink-0 max-h-[32dvh] overflow-y-auto">
+                    {/* Mobile Back Button */}
                     <button
                       type="button"
-                      onClick={loadOlderMessages}
-                      disabled={loadingOlder}
-                      className="mx-auto block min-h-11 rounded-lg px-4 text-sm font-semibold text-dd-text focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50"
+                      onClick={() => setActiveChat(null)}
+                      className="md:hidden size-11 shrink-0 -ml-2 hover:bg-dd-surface rounded-full text-dd-text flex items-center justify-center"
+                      title={text('Voltar para conversas', 'Back to conversations')}
                     >
-                      {loadingOlder
-                        ? text('Carregando...', 'Loading...')
-                        : text('Carregar mensagens anteriores', 'Load older messages')}
+                      <ArrowLeft className="w-5 h-5" />
                     </button>
-                  )}
-                  {loadingMessages ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-2 text-dd-muted">
-                      <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-                      <p className="text-[10px]">
-                        {text('Buscando mensagens...', 'Searching messages...')}
-                      </p>
+
+                    <AuthorAvatar
+                      username={activeChat.partner.username}
+                      avatar_url={activeChat.partner.avatar_url}
+                      avatar_config={activeChat.partner.avatar_config}
+                      size="lg"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="flex flex-wrap min-w-0 items-center gap-x-2 text-[17px]">
+                        <DmName person={activeChat.partner} showTitle />
+                        <span className="[overflow-wrap:anywhere] text-[14px] font-medium text-dd-muted">
+                          @{activeChat.partner.username.toLowerCase()}
+                        </span>
+                      </h3>
+                      {status?.online && <ConversationOnlineIndicator />}
                     </div>
-                  ) : (
-                    <>
-                      {messages.map((msg, index) => {
-                        const isCurrentUser = msg.sender_id === user?.id;
+                  </div>
 
-                        // Parse reply prefix if any
-                        const replyPrefix = '⤷ Em resposta a @';
-                        let replyUser = '';
-                        let replyText = '';
-                        let displayContent = msg.content;
+                  {/* Messages Body */}
+                  <div ref={historyContainerRef} className={styles.history}>
+                    {historyError &&
+                      (messages.length ? (
+                        <p role="alert" className="text-[15px] text-dd-text">
+                          {text(
+                            'Não foi possível carregar mensagens anteriores. Tente novamente.',
+                            'Could not load older messages. Try again.'
+                          )}
+                        </p>
+                      ) : (
+                        <StateMessage
+                          error
+                          title={text(
+                            'Não foi possível carregar o histórico.',
+                            'Could not load the conversation.'
+                          )}
+                          description={text(
+                            'Abra esta conversa novamente para tentar de novo.',
+                            'Reopen this conversation to try again.'
+                          )}
+                        />
+                      ))}
 
-                        if (msg.content && msg.content.startsWith(replyPrefix)) {
-                          const firstLineEnd = msg.content.indexOf('\n\n');
-                          if (firstLineEnd !== -1) {
-                            const replyLine = msg.content.substring(0, firstLineEnd);
-                            displayContent = msg.content.substring(firstLineEnd + 2);
+                    {historyCursor && (
+                      <button
+                        type="button"
+                        onClick={loadOlderMessages}
+                        disabled={loadingOlder}
+                        className="mx-auto block min-h-11 rounded-full px-4 text-[15px] font-semibold text-dd-text bg-dd-surface disabled:opacity-50"
+                      >
+                        {loadingOlder
+                          ? text('Carregando...', 'Loading...')
+                          : text('Carregar mensagens anteriores', 'Load older messages')}
+                      </button>
+                    )}
+                    {loadingMessages ? (
+                      <ChatSkeleton
+                        conversation
+                        label={text('Buscando mensagens...', 'Searching messages...')}
+                      />
+                    ) : (
+                      <>
+                        {messages.map((msg) => {
+                          const isCurrentUser = msg.sender_id === user?.id;
 
-                            const match = replyLine.match(/⤷ Em resposta a @([^:]+): "([\s\S]+)"/);
-                            if (match) {
-                              replyUser = match[1];
-                              replyText = match[2];
+                          // Parse reply prefix if any
+                          const replyPrefix = '⤷ Em resposta a @';
+                          let replyUser = '';
+                          let replyText = '';
+                          let displayContent = msg.content;
+
+                          if (msg.content && msg.content.startsWith(replyPrefix)) {
+                            const firstLineEnd = msg.content.indexOf('\n\n');
+                            if (firstLineEnd !== -1) {
+                              const replyLine = msg.content.substring(0, firstLineEnd);
+                              displayContent = msg.content.substring(firstLineEnd + 2);
+
+                              const match = replyLine.match(
+                                /⤷ Em resposta a @([^:]+): "([\s\S]+)"/
+                              );
+                              if (match) {
+                                replyUser = match[1];
+                                replyText = match[2];
+                              }
                             }
                           }
-                        }
 
-                        return (
-                          <motion.div
-                            key={msg.id}
-                            initial={{ opacity: 0, x: isCurrentUser ? 12 : -12 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{
-                              delay: index * 0.03,
-                              duration: 0.2,
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                            className={`flex flex-col max-w-[85%] sm:max-w-[75%] lg:max-w-[65%] xl:max-w-[55%] space-y-1 group relative ${
-                              isCurrentUser ? 'ml-auto items-end' : 'mr-auto items-start'
-                            }`}
-                          >
-                            <div
-                              className={`flex items-center gap-2 max-w-full relative ${isCurrentUser ? 'flex-row-reverse' : 'flex-row'}`}
+                          return (
+                            <motion.div
+                              key={msg.id}
+                              initial={
+                                !reduced && msg.id === arrivingId
+                                  ? { opacity: 0.5, y: 8, x: isCurrentUser ? 4 : -4, scale: 0.97 }
+                                  : false
+                              }
+                              animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+                              transition={{ duration: reduced ? 0 : 0.2, ease }}
+                              className={styles.message}
+                              data-sent={isCurrentUser}
                             >
-                              <div
-                                className={`rounded-2xl px-4 py-2 text-xs leading-relaxed font-semibold shadow-sm max-w-full ${
-                                  isCurrentUser
-                                    ? 'bg-blue-500 text-white rounded-br-none'
-                                    : 'bg-dd-surface text-dd-text rounded-bl-none border border-dd-border/60'
-                                }`}
-                                style={
-                                  isCurrentUser && privateChat.mode !== 'default'
-                                    ? {
-                                        backgroundColor: 'var(--chat-bubble, #0083fe)',
-                                        color: 'var(--chat-bubble-text, #ffffff)',
+                              <div className={styles.row}>
+                                <div
+                                  className={styles.bubble}
+                                  style={
+                                    isCurrentUser && privateChat.mode !== 'default'
+                                      ? {
+                                          backgroundColor:
+                                            'var(--chat-bubble, var(--color-dd-text))',
+                                          color: 'var(--chat-bubble-text, var(--color-dd-bg))',
+                                        }
+                                      : undefined
+                                  }
+                                >
+                                  {msg.image_url && (
+                                    <Image
+                                      src={msg.image_url}
+                                      unoptimized={isKlipyMediaUrl(msg.image_url)}
+                                      alt={
+                                        isKlipyMediaUrl(msg.image_url)
+                                          ? 'GIF'
+                                          : text('Anexo', 'Attachment')
                                       }
-                                    : undefined
-                                }
-                              >
-                                {msg.image_url && (
-                                  <Image
-                                    src={msg.image_url}
-                                    unoptimized={isKlipyMediaUrl(msg.image_url)}
-                                    alt={
-                                      isKlipyMediaUrl(msg.image_url)
-                                        ? 'GIF'
-                                        : text('Anexo', 'Attachment')
-                                    }
-                                    width={320}
-                                    height={192}
-                                    className={`rounded-xl object-cover max-h-48 max-w-full ${msg.content ? 'mb-2' : ''}`}
-                                  />
-                                )}
-                                {replyText && (
-                                  <div className="bg-black/10 dark:bg-white/10 rounded-lg p-2 mb-1.5 border-l-2 border-blue-500/80 text-[10px] opacity-80 max-w-full truncate">
-                                    <span className="font-extrabold text-blue-400 block mb-0.5">
-                                      Em resposta a @{replyUser}
-                                    </span>
-                                    <span className="line-clamp-2">{replyText}</span>
-                                  </div>
-                                )}
-                                {displayContent && (
-                                  <p className="break-words whitespace-pre-wrap">
-                                    {displayContent}
-                                  </p>
-                                )}
-                              </div>
+                                      width={320}
+                                      height={192}
+                                      className={`rounded-xl object-cover max-h-48 max-w-full ${msg.content ? 'mb-2' : ''}`}
+                                    />
+                                  )}
+                                  {replyText && (
+                                    <div className="rounded-xl p-2 mb-1.5 border-s-2 border-current text-[15px] max-w-full">
+                                      <span className="font-bold block mb-0.5">
+                                        {text('Em resposta a', 'In reply to')} @
+                                        {replyUser === 'você' ? text('você', 'you') : replyUser}
+                                      </span>
+                                      <span className="block">{replyText}</span>
+                                    </div>
+                                  )}
+                                  {displayContent && (
+                                    <p className="break-words whitespace-pre-wrap">
+                                      {displayContent}
+                                    </p>
+                                  )}
+                                </div>
 
-                              <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-1 shrink-0 relative">
-                                {/* Reaction Button with Quick Emojis & Full Emoji Picker */}
-                                <div className="relative">
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setActiveReactionMessageId((prev) =>
-                                        prev === msg.id ? null : msg.id
-                                      );
-                                      setActiveReactionPickerMessageId(null);
-                                      setActiveMenuMessageId(null);
-                                    }}
-                                    className={`p-1.5 hover:bg-dd-surface/85 text-dd-muted hover:text-yellow-400 rounded-full transition-colors cursor-pointer ${
-                                      activeReactionMessageId === msg.id ||
-                                      activeReactionPickerMessageId === msg.id
-                                        ? 'bg-dd-surface/85 text-yellow-400'
-                                        : ''
-                                    }`}
-                                    title="Reagir com emoji"
-                                  >
-                                    <Smile className="w-3.5 h-3.5" />
-                                  </button>
+                                <div className={styles.actions}>
+                                  {/* Reaction Button with Quick Emojis & Full Emoji Picker */}
+                                  <div className="relative">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        reactionTrigger.current = e.currentTarget;
+                                        setActiveReactionMessageId((prev) =>
+                                          prev === msg.id ? null : msg.id
+                                        );
+                                        setActiveReactionPickerMessageId(null);
+                                        setActiveMenuMessageId(null);
+                                      }}
+                                      aria-expanded={
+                                        activeReactionMessageId === msg.id ||
+                                        activeReactionPickerMessageId === msg.id
+                                      }
+                                      aria-haspopup="dialog"
+                                      className={styles.tool}
+                                      title={text('Reagir com emoji', 'React with emoji')}
+                                    >
+                                      <Smile size={18} aria-hidden />
+                                    </button>
 
-                                  <AnimatePresence>
                                     {activeReactionMessageId === msg.id && (
-                                      <motion.div
-                                        ref={reactionBarRef}
-                                        initial={{ opacity: 0, scale: 0.9, y: index <= 3 ? -6 : 6 }}
-                                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                                        exit={{ opacity: 0, scale: 0.9, y: index <= 3 ? -6 : 6 }}
-                                        transition={{ duration: 0.12 }}
-                                        className={`absolute z-[100] bg-dd-surface/95 backdrop-blur-md border border-dd-border/80 rounded-full shadow-2xl p-1 flex items-center gap-0.5 ${
-                                          index <= 3 ? 'top-0 mt-7' : 'bottom-0 mb-7'
-                                        } ${isCurrentUser ? 'right-0' : 'left-0'}`}
+                                      <AnchoredPopover
+                                        anchorRef={reactionTrigger}
+                                        popoverRef={reactionBarRef}
+                                        width={414}
+                                        maxHeight={160}
+                                        label={text('Reagir com emoji', 'React with emoji')}
+                                        className={cn(styles.popover, styles.quick)}
+                                        onClose={() => setActiveReactionMessageId(null)}
                                       >
-                                        {QUICK_REACTION_EMOJIS.map((emoji) => (
+                                        {QUICK_REACTION_EMOJIS.map((emoji, index) => (
                                           <button
+                                            autoFocus={index === 0}
+                                            className={styles.tool}
                                             key={emoji}
                                             type="button"
                                             onClick={() => handleReactToMessage(msg.id, emoji)}
-                                            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/10 hover:scale-125 transition-all text-sm cursor-pointer"
                                           >
                                             {emoji}
                                           </button>
                                         ))}
-
-                                        <div className="w-[1px] h-4 bg-dd-border/60 mx-0.5" />
-
                                         <button
+                                          className={styles.tool}
                                           type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
+                                          onClick={() => {
                                             setActiveReactionPickerMessageId(msg.id);
                                             setActiveReactionMessageId(null);
                                           }}
-                                          className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/10 text-dd-muted hover:text-dd-text transition-colors cursor-pointer text-xs font-bold"
-                                          title="Mais emojis..."
+                                          title={text('Mais emojis...', 'More emojis...')}
                                         >
-                                          <Plus className="w-3.5 h-3.5" />
+                                          <Plus size={18} />
                                         </button>
-                                      </motion.div>
+                                      </AnchoredPopover>
                                     )}
-                                  </AnimatePresence>
-
-                                  {/* Full Emoji Picker Popover */}
-                                  <AnimatePresence>
                                     {activeReactionPickerMessageId === msg.id && (
-                                      <motion.div
-                                        ref={reactionPickerRef}
-                                        initial={{
-                                          opacity: 0,
-                                          scale: 0.95,
-                                          y: index <= 3 ? -10 : 10,
-                                        }}
-                                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                                        exit={{ opacity: 0, scale: 0.95, y: index <= 3 ? -10 : 10 }}
-                                        transition={{ duration: 0.15 }}
-                                        className={`absolute z-[110] w-64 bg-dd-surface/95 backdrop-blur-md border border-dd-border/80 rounded-2xl shadow-2xl p-2.5 ${
-                                          index <= 3 ? 'top-0 mt-8' : 'bottom-0 mb-8'
-                                        } ${isCurrentUser ? 'right-0' : 'left-0'}`}
-                                      >
-                                        <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-dd-border/40">
-                                          <span className="text-[11px] font-bold text-dd-muted uppercase tracking-wider">
-                                            Reagir com emoji
-                                          </span>
-                                          <button
-                                            type="button"
-                                            onClick={() => setActiveReactionPickerMessageId(null)}
-                                            className="text-dd-muted hover:text-dd-text p-0.5 rounded cursor-pointer"
-                                          >
-                                            <X className="w-3.5 h-3.5" />
-                                          </button>
-                                        </div>
-                                        <div className="max-h-48 overflow-y-auto space-y-2 pr-1 scrollbar-thin">
-                                          {EMOJI_CATEGORIES.map((cat) => (
-                                            <div key={cat.name}>
-                                              <span className="text-[10px] font-semibold text-dd-muted/80 block mb-1">
-                                                {cat.name}
-                                              </span>
-                                              <div className="grid grid-cols-6 gap-1">
-                                                {cat.emojis.map((emoji) => (
-                                                  <button
-                                                    key={emoji}
-                                                    type="button"
-                                                    onClick={() =>
-                                                      handleReactToMessage(msg.id, emoji)
-                                                    }
-                                                    className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/10 hover:scale-115 transition-all text-sm cursor-pointer"
-                                                  >
-                                                    {emoji}
-                                                  </button>
-                                                ))}
-                                              </div>
-                                            </div>
-                                          ))}
-                                        </div>
-                                      </motion.div>
+                                      <EmojiGrid
+                                        anchorRef={reactionTrigger}
+                                        panelRef={reactionPickerRef}
+                                        title={text('Reagir com emoji', 'React with emoji')}
+                                        onSelect={(emoji) => handleReactToMessage(msg.id, emoji)}
+                                        onClose={() => setActiveReactionPickerMessageId(null)}
+                                      />
                                     )}
-                                  </AnimatePresence>
-                                </div>
+                                  </div>
 
-                                <button
-                                  type="button"
-                                  onClick={(e) => handleToggleMenu(e, msg.id)}
-                                  className={`p-1.5 hover:bg-dd-surface/85 text-dd-muted hover:text-dd-text rounded-full transition-colors cursor-pointer ${
-                                    activeMenuMessageId === msg.id
-                                      ? 'bg-dd-surface/85 text-dd-text'
-                                      : ''
-                                  }`}
-                                  title="Mais opções"
-                                >
-                                  <MoreHorizontal className="w-3.5 h-3.5" />
-                                </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      menuTrigger.current = e.currentTarget;
+                                      handleToggleMenu(e, msg.id);
+                                    }}
+                                    aria-expanded={activeMenuMessageId === msg.id}
+                                    aria-haspopup="dialog"
+                                    className={styles.tool}
+                                    title={text('Mais opções', 'More options')}
+                                  >
+                                    <MoreHorizontal size={18} aria-hidden />
+                                  </button>
 
-                                <AnimatePresence>
                                   {activeMenuMessageId === msg.id && (
-                                    <motion.div
-                                      ref={messageMenuRef}
-                                      initial={{
-                                        opacity: 0,
-                                        scale: 0.95,
-                                        y: index <= 3 ? -10 : 10,
-                                      }}
-                                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                                      exit={{ opacity: 0, scale: 0.95, y: index <= 3 ? -10 : 10 }}
-                                      transition={{ duration: 0.15, ease: 'easeOut' }}
-                                      className={`absolute z-[90] min-w-[230px] bg-dd-surface/95 backdrop-blur-md border border-dd-border/80 rounded-2xl shadow-2xl p-1 flex flex-col gap-0.5 font-sans text-xs ${
-                                        index <= 3 ? 'top-0 mt-6' : 'bottom-0 mb-6'
-                                      } ${isCurrentUser ? 'right-0' : 'left-0'}`}
+                                    <AnchoredPopover
+                                      anchorRef={menuTrigger}
+                                      popoverRef={messageMenuRef}
+                                      label={text('Mais opções', 'More options')}
+                                      width={276}
+                                      maxHeight={360}
+                                      onClose={() => setActiveMenuMessageId(null)}
+                                      className={cn(styles.popover, styles.menu)}
                                     >
                                       <button
+                                        autoFocus
                                         type="button"
                                         onClick={() => {
                                           setReplyingToMessage(msg);
+                                          messageInputRef.current?.focus();
                                           setActiveMenuMessageId(null);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-dd-text hover:bg-dd-surface-hover/80 transition-colors text-left font-semibold cursor-pointer"
                                       >
-                                        <Reply className="w-3.5 h-3.5 text-dd-muted" />
+                                        <Reply className="size-4 text-dd-muted" />
                                         <span>{text('Responder', 'Reply')}</span>
                                       </button>
                                       <button
@@ -1395,10 +1406,9 @@ function MessagesContent() {
                                           setForwardingMessage(msg);
                                           setActiveMenuMessageId(null);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-dd-text hover:bg-dd-surface-hover/80 transition-colors text-left font-semibold cursor-pointer"
                                       >
-                                        <Share2 className="w-3.5 h-3.5 text-dd-muted" />
-                                        <span>Encaminhar</span>
+                                        <Share2 className="size-4 text-dd-muted" />
+                                        <span>{text('Encaminhar', 'Forward')}</span>
                                       </button>
                                       {isCurrentUser && (
                                         <button
@@ -1408,9 +1418,8 @@ function MessagesContent() {
                                             setEditContent(displayContent);
                                             setActiveMenuMessageId(null);
                                           }}
-                                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-dd-text hover:bg-dd-surface-hover/80 transition-colors text-left font-semibold cursor-pointer"
                                         >
-                                          <Pencil className="w-3.5 h-3.5 text-dd-muted" />
+                                          <Pencil className="size-4 text-dd-muted" />
                                           <span>{text('Editar mensagem', 'Edit message')}</span>
                                         </button>
                                       )}
@@ -1418,14 +1427,16 @@ function MessagesContent() {
                                         type="button"
                                         onClick={() => {
                                           navigator.clipboard.writeText(displayContent);
-                                          setToastMessage('Copiado!');
+                                          setToastMessage(text('Copiado!', 'Copied!'));
+                                          menuTrigger.current?.focus();
                                           setTimeout(() => setToastMessage(null), 2000);
                                           setActiveMenuMessageId(null);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-dd-text hover:bg-dd-surface-hover/80 transition-colors text-left font-semibold cursor-pointer"
                                       >
-                                        <Copy className="w-3.5 h-3.5 text-dd-muted" />
-                                        <span>Copiar texto de mensagem</span>
+                                        <Copy className="size-4 text-dd-muted" />
+                                        <span>
+                                          {text('Copiar texto de mensagem', 'Copy message text')}
+                                        </span>
                                       </button>
                                       <button
                                         type="button"
@@ -1433,9 +1444,8 @@ function MessagesContent() {
                                           setInfoMessage(msg);
                                           setActiveMenuMessageId(null);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-dd-text hover:bg-dd-surface-hover/80 transition-colors text-left font-semibold cursor-pointer"
                                       >
-                                        <Info className="w-3.5 h-3.5 text-dd-muted" />
+                                        <Info className="size-4 text-dd-muted" />
                                         <span>{text('Informações', 'Info')}</span>
                                       </button>
                                       <button
@@ -1453,9 +1463,9 @@ function MessagesContent() {
                                           setTimeout(() => setToastMessage(null), 2000);
                                           setActiveMenuMessageId(null);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors text-left font-semibold cursor-pointer"
+                                        className={styles.deletion}
                                       >
-                                        <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                        <Trash2 className="size-4" />
                                         <span>{text('Excluir para mim', 'Delete for me')}</span>
                                       </button>
                                       {isCurrentUser && (
@@ -1465,309 +1475,288 @@ function MessagesContent() {
                                             setDeletingMessageId(msg.id);
                                             setActiveMenuMessageId(null);
                                           }}
-                                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors text-left font-semibold cursor-pointer"
+                                          className={styles.deletion}
                                         >
-                                          <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                          <Trash2 className="size-4" />
                                           <span>
                                             {text('Excluir para todos', 'Delete for everyone')}
                                           </span>
                                         </button>
                                       )}
-                                    </motion.div>
+                                    </AnchoredPopover>
                                   )}
-                                </AnimatePresence>
-                              </div>
-                            </div>
-
-                            {/* Message Reactions Pills */}
-                            {(() => {
-                              const groupedReactions = (msg.reactions || []).reduce<
-                                Record<
-                                  string,
-                                  {
-                                    emoji: string;
-                                    count: number;
-                                    userNames: string[];
-                                    hasReacted: boolean;
-                                  }
-                                >
-                              >((acc, r) => {
-                                if (!acc[r.emoji]) {
-                                  acc[r.emoji] = {
-                                    emoji: r.emoji,
-                                    count: 0,
-                                    userNames: [],
-                                    hasReacted: false,
-                                  };
-                                }
-                                acc[r.emoji].count += 1;
-                                if (r.user?.username) {
-                                  acc[r.emoji].userNames.push(
-                                    r.user_id === user?.id
-                                      ? text('Você', 'You')
-                                      : `@${r.user.username}`
-                                  );
-                                } else if (r.user_id === user?.id) {
-                                  acc[r.emoji].userNames.push(text('Você', 'You'));
-                                }
-                                if (r.user_id === user?.id) {
-                                  acc[r.emoji].hasReacted = true;
-                                }
-                                return acc;
-                              }, {});
-
-                              const reactionList = Object.values(groupedReactions);
-                              if (reactionList.length === 0) return null;
-
-                              return (
-                                <div
-                                  className={`flex flex-wrap gap-1 mt-0.5 px-1 max-w-full z-10 ${
-                                    isCurrentUser ? 'justify-end' : 'justify-start'
-                                  }`}
-                                >
-                                  {reactionList.map((item) => {
-                                    const tooltipText =
-                                      item.userNames.length > 0
-                                        ? item.userNames.join(', ')
-                                        : text('Reação', 'Reaction');
-                                    return (
-                                      <button
-                                        key={item.emoji}
-                                        type="button"
-                                        onClick={() => handleReactToMessage(msg.id, item.emoji)}
-                                        title={tooltipText}
-                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border transition-all transform active:scale-95 cursor-pointer ${
-                                          item.hasReacted
-                                            ? 'bg-blue-500/20 border-blue-500/60 text-blue-400 font-semibold shadow-sm'
-                                            : 'bg-dd-surface/90 hover:bg-dd-surface border-dd-border/70 text-dd-text'
-                                        }`}
-                                      >
-                                        <span className="text-xs">{item.emoji}</span>
-                                        <span className="text-[10px] opacity-90">{item.count}</span>
-                                      </button>
-                                    );
-                                  })}
                                 </div>
-                              );
-                            })()}
+                              </div>
 
-                            <div className="flex items-center gap-1.5 text-[9px] text-dd-muted px-1.5 font-medium">
-                              <span>{formatMessageTime(msg.created_at)}</span>
-                              {msg.is_edited && (
-                                <span className="italic opacity-80">(editada)</span>
-                              )}
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                      {isPartnerTyping && (
-                        <TypingIndicator username={activeChat.partner.username} />
-                      )}
-                    </>
-                  )}
-                  <div ref={messagesEndRef} />
-                </div>
+                              {/* Message Reactions Pills */}
+                              {(() => {
+                                const groupedReactions = (msg.reactions || []).reduce<
+                                  Record<
+                                    string,
+                                    {
+                                      emoji: string;
+                                      count: number;
+                                      userNames: string[];
+                                      hasReacted: boolean;
+                                    }
+                                  >
+                                >((acc, r) => {
+                                  if (!acc[r.emoji]) {
+                                    acc[r.emoji] = {
+                                      emoji: r.emoji,
+                                      count: 0,
+                                      userNames: [],
+                                      hasReacted: false,
+                                    };
+                                  }
+                                  acc[r.emoji].count += 1;
+                                  if (r.user?.username) {
+                                    acc[r.emoji].userNames.push(
+                                      r.user_id === user?.id
+                                        ? text('Você', 'You')
+                                        : `@${r.user.username}`
+                                    );
+                                  } else if (r.user_id === user?.id) {
+                                    acc[r.emoji].userNames.push(text('Você', 'You'));
+                                  }
+                                  if (r.user_id === user?.id) {
+                                    acc[r.emoji].hasReacted = true;
+                                  }
+                                  return acc;
+                                }, {});
 
-                {/* Messages Input Bar */}
-                <div className="border-t border-dd-border/60 bg-dd-bg flex flex-col shrink-0">
-                  {/* Reply Preview Area */}
-                  {replyingToMessage && (
-                    <div className="flex items-center justify-between px-4 py-2.5 bg-dd-surface/60 border-b border-dd-border/40 text-xs font-semibold text-dd-muted">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <Reply className="w-3.5 h-3.5 text-blue-400" />
-                        <span>
-                          Respondendo a{' '}
-                          <strong className="text-dd-text">
-                            @
-                            {replyingToMessage.sender_id === user?.id
-                              ? 'você'
-                              : activeChat.partner.username}
-                          </strong>
-                          : &quot;
-                          {replyingToMessage.content.replace(
-                            /^⤷ Em resposta a @.+: "[\s\S]+"\n\n/,
-                            ''
-                          )}
-                          &quot;
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setReplyingToMessage(null)}
-                        className="p-1.5 hover:bg-dd-surface hover:text-dd-text rounded-md transition-colors cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  )}
+                                const reactionList = Object.values(groupedReactions);
+                                if (reactionList.length === 0) return null;
 
-                  {/* Image Preview Area */}
-                  {messageImage && (
-                    <div className="p-3 pb-0">
-                      <div className="relative inline-block">
-                        <Image
-                          src={messageImage}
-                          unoptimized={isKlipyMediaUrl(messageImage)}
-                          alt={isKlipyMediaUrl(messageImage) ? 'GIF' : text('Anexo', 'Attachment')}
-                          width={80}
-                          height={80}
-                          className="h-20 rounded-xl object-cover border border-dd-border shadow-sm"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setMessageImage('')}
-                          disabled={sending}
-                          aria-label={text('Remover anexo', 'Remove attachment')}
-                          className="absolute -top-2 -right-2 p-1 bg-dd-surface border border-dd-border rounded-full text-dd-text hover:text-red-400 transition-colors shadow-md cursor-pointer"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                                return (
+                                  <div
+                                    className={`flex flex-wrap gap-1 mt-0.5 px-1 max-w-full z-10 ${
+                                      isCurrentUser ? 'justify-end' : 'justify-start'
+                                    }`}
+                                  >
+                                    {reactionList.map((item) => {
+                                      const tooltipText =
+                                        item.userNames.length > 0
+                                          ? item.userNames.join(', ')
+                                          : text('Reação', 'Reaction');
+                                      return (
+                                        <button
+                                          key={item.emoji}
+                                          type="button"
+                                          onClick={() => handleReactToMessage(msg.id, item.emoji)}
+                                          title={tooltipText}
+                                          aria-pressed={item.hasReacted}
+                                          className={styles.reaction}
+                                        >
+                                          <span>{item.emoji}</span>
 
-                  <div className="p-2 sm:p-4">
-                    {(sendError || status?.canSend === false) && (
-                      <p role="alert" className="mb-2 px-2 text-sm text-dd-text">
-                        {sendError ||
-                          text(
-                            'As configurações desta pessoa impedem que você inicie uma conversa.',
-                            'This person’s settings prevent you from starting a conversation.'
-                          )}
-                      </p>
+                                          <span className="text-[13px] font-semibold">
+                                            {item.count}
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                );
+                              })()}
+
+                              <div className="flex items-center gap-1.5 text-[13px] text-dd-muted px-1.5 font-medium tabular-nums">
+                                <span>{formatMessageTime(msg.created_at)}</span>
+                                {msg.is_edited && <span>{text('(editada)', '(edited)')}</span>}
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                        {isPartnerTyping && (
+                          <TypingIndicator username={activeChat.partner.username} />
+                        )}
+                      </>
                     )}
-                    <form onSubmit={handleSendMessage}>
-                      <fieldset
-                        disabled={sending || status?.canSend === false}
-                        className="flex min-w-0 items-center gap-1 sm:gap-3"
-                      >
-                        <div className="relative">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleImageUpload}
-                            className="hidden"
-                            id="dm-image-upload"
-                            disabled={uploadingImage}
-                          />
-                          <label
-                            htmlFor="dm-image-upload"
-                            aria-label={text('Anexar imagem', 'Attach image')}
-                            className={`p-2 rounded-full transition-colors shrink-0 cursor-pointer flex items-center justify-center ${
-                              uploadingImage
-                                ? 'text-blue-500 animate-pulse bg-blue-500/10'
-                                : 'text-dd-muted hover:text-dd-text'
-                            }`}
-                          >
-                            <ImageIcon className="w-4.5 h-4.5" />
-                          </label>
+                    <div ref={messagesEndRef} />
+                  </div>
+
+                  {/* Messages Input Bar */}
+                  <div className="border-t border-dd-border/60 bg-dd-bg flex flex-col shrink-0">
+                    {/* Reply Preview Area */}
+                    {replyingToMessage && (
+                      <div className="flex items-center justify-between gap-2 px-4 py-2 bg-dd-surface text-[15px] text-dd-muted">
+                        <div className="flex items-center gap-2 min-w-0 max-h-24 overflow-y-auto [overflow-wrap:anywhere]">
+                          <Reply size={18} className="shrink-0 text-dd-accent" />
+
+                          <span>
+                            {text('Respondendo a', 'Replying to')}{' '}
+                            <strong className="text-dd-text">
+                              @
+                              {replyingToMessage.sender_id === user?.id
+                                ? text('você', 'you')
+                                : activeChat.partner.username}
+                            </strong>
+                            : &quot;
+                            {replyingToMessage.content.replace(
+                              /^⤷ Em resposta a @.+: "[\s\S]+"\n\n/,
+                              ''
+                            )}
+                            &quot;
+                          </span>
                         </div>
                         <button
                           type="button"
-                          ref={gifButton}
-                          onClick={() => setGifOpen(true)}
-                          disabled={uploadingImage}
-                          aria-haspopup="dialog"
-                          aria-label={text('Adicionar GIF', 'Add GIF')}
-                          title={text('Adicionar GIF', 'Add GIF')}
-                          className="rounded-full p-2 text-dd-muted hover:bg-dd-surface hover:text-dd-text"
+                          onClick={() => setReplyingToMessage(null)}
+                          className={styles.tool}
+                          aria-label={text('Cancelar resposta', 'Cancel reply')}
                         >
-                          <GifIcon className="size-5" />
+                          <X className="size-4" />
                         </button>
-                        <div className="relative" ref={emojiPickerRef}>
+                      </div>
+                    )}
+
+                    {/* Image Preview Area */}
+                    {messageImage && (
+                      <div className="p-3 pb-0">
+                        <div className="relative inline-block">
+                          <Image
+                            src={messageImage}
+                            unoptimized={isKlipyMediaUrl(messageImage)}
+                            alt={
+                              isKlipyMediaUrl(messageImage) ? 'GIF' : text('Anexo', 'Attachment')
+                            }
+                            width={80}
+                            height={80}
+                            className="h-20 rounded-xl object-cover border border-dd-border shadow-sm"
+                          />
                           <button
                             type="button"
-                            onClick={() => setEmojiPanelOpen(!emojiPanelOpen)}
-                            className={`p-2 rounded-full transition-colors shrink-0 ${
-                              emojiPanelOpen
-                                ? 'bg-blue-500/15 text-blue-400'
-                                : 'text-dd-muted hover:text-dd-text'
-                            }`}
+                            onClick={() => setMessageImage('')}
+                            disabled={sending}
+                            aria-label={text('Remover anexo', 'Remove attachment')}
+                            className={cn(styles.tool, 'absolute -top-2 -right-2 bg-dd-surface')}
                           >
-                            <Smile className="w-4.5 h-4.5" />
+                            <X className="size-4" />
                           </button>
-                          <AnimatePresence>
-                            {emojiPanelOpen && (
-                              <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 10 }}
-                                transition={{ duration: 0.2 }}
-                                className="absolute left-0 bottom-full mb-2 z-[100] w-72 rounded-xl border border-dd-border/80 bg-dd-surface/95 backdrop-blur-md p-3 shadow-2xl"
-                              >
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-dd-muted mb-2">
-                                  Emojis
-                                </p>
-                                <div className="space-y-3 max-h-52 overflow-y-auto">
-                                  {EMOJI_CATEGORIES.map((category) => (
-                                    <div key={category.name}>
-                                      <p className="text-[10px] font-bold text-blue-400 mb-1.5">
-                                        {category.name}
-                                      </p>
-                                      <div className="grid grid-cols-6 gap-1">
-                                        {category.emojis.map((emoji) => (
-                                          <button
-                                            key={`${category.name}-${emoji}`}
-                                            type="button"
-                                            onClick={() => insertEmoji(emoji)}
-                                            className="text-lg rounded-lg p-1.5 hover:bg-blue-500/10 transition-colors cursor-pointer"
-                                          >
-                                            {emoji}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
                         </div>
+                      </div>
+                    )}
 
-                        <input
-                          ref={messageInputRef}
-                          type="text"
-                          placeholder={text('Enviar uma mensagem...', 'Send a message...')}
-                          value={newMessageText}
-                          onChange={(e) => setNewMessageText(e.target.value)}
-                          className="min-w-0 flex-1 rounded-full bg-dd-surface/80 border border-transparent focus:border-blue-500/50 focus:bg-dd-bg py-2.5 px-4 text-xs font-semibold text-dd-text placeholder-dd-muted/65 focus:outline-none transition-colors"
-                        />
-
-                        <button
-                          type="submit"
-                          disabled={(!newMessageText.trim() && !messageImage) || uploadingImage}
-                          aria-label={text('Enviar mensagem', 'Send message')}
-                          style={
-                            privateChat.mode !== 'default' &&
-                            (newMessageText.trim() || messageImage)
-                              ? {
-                                  backgroundColor: 'var(--chat-accent, #3b82f6)',
-                                  color: 'var(--chat-accent-text, #ffffff)',
-                                }
-                              : undefined
-                          }
-                          className="p-2.5 bg-blue-500 text-white rounded-full transition-all shrink-0 hover:bg-blue-600 disabled:opacity-50 disabled:bg-dd-surface disabled:text-dd-muted active:scale-95 cursor-pointer"
+                    <div className="px-3 py-2 sm:p-4">
+                      {(sendError || status?.canSend === false) && (
+                        <p role="alert" className="mb-2 px-2 text-[15px] text-dd-text">
+                          {sendError ||
+                            text(
+                              'As configurações desta pessoa impedem que você inicie uma conversa.',
+                              'This person’s settings prevent you from starting a conversation.'
+                            )}
+                        </p>
+                      )}
+                      <form onSubmit={handleSendMessage} className={styles.compose}>
+                        <fieldset
+                          disabled={sending || status?.canSend === false}
+                          className={styles.controls}
                         >
-                          <Send className="w-4 h-4" />
-                        </button>
-                      </fieldset>
-                    </form>
+                          <div className="relative">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleImageUpload}
+                              className="sr-only peer"
+                              aria-label={text('Anexar imagem', 'Attach image')}
+                              id="dm-image-upload"
+                              disabled={uploadingImage}
+                            />
+                            <label
+                              htmlFor="dm-image-upload"
+                              aria-label={text('Anexar imagem', 'Attach image')}
+                              className={cn(
+                                styles.tool,
+                                'peer-focus-visible:outline-2 peer-focus-visible:outline-dd-accent'
+                              )}
+                              aria-busy={uploadingImage}
+                            >
+                              <ImageIcon className="w-4.5 h-4.5" />
+                            </label>
+                          </div>
+                          <button
+                            type="button"
+                            ref={gifButton}
+                            onClick={() => setGifOpen(true)}
+                            disabled={uploadingImage}
+                            aria-haspopup="dialog"
+                            aria-label={text('Adicionar GIF', 'Add GIF')}
+                            title={text('Adicionar GIF', 'Add GIF')}
+                            className={styles.tool}
+                          >
+                            <GifIcon className="size-5" />
+                          </button>
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => setEmojiPanelOpen(!emojiPanelOpen)}
+                              className={styles.tool}
+                              aria-label="Emojis"
+                              aria-haspopup="dialog"
+                              aria-expanded={emojiPanelOpen}
+                              ref={emojiTrigger}
+                            >
+                              <Smile className="w-4.5 h-4.5" />
+                            </button>
+                            {emojiPanelOpen && (
+                              <EmojiGrid
+                                title="Emojis"
+                                anchorRef={emojiTrigger}
+                                panelRef={emojiPickerRef}
+                                onSelect={insertEmoji}
+                                onClose={() => setEmojiPanelOpen(false)}
+                              />
+                            )}
+                          </div>
+
+                          <input
+                            ref={messageInputRef}
+                            type="text"
+                            placeholder={text('Enviar uma mensagem...', 'Send a message...')}
+                            value={newMessageText}
+                            onChange={(e) => setNewMessageText(e.target.value)}
+                            className={styles.draft}
+                            aria-label={text('Enviar uma mensagem...', 'Send a message...')}
+                          />
+
+                          <button
+                            type="submit"
+                            disabled={(!newMessageText.trim() && !messageImage) || uploadingImage}
+                            aria-label={text('Enviar mensagem', 'Send message')}
+                            style={
+                              privateChat.mode !== 'default' &&
+                              (newMessageText.trim() || messageImage)
+                                ? {
+                                    backgroundColor: 'var(--chat-accent, var(--color-dd-text))',
+                                    color: 'var(--chat-accent-text, var(--color-dd-bg))',
+                                  }
+                                : undefined
+                            }
+                            className={cn(styles.tool, styles.primary)}
+                          >
+                            <Send size={19} aria-hidden />
+                          </button>
+                        </fieldset>
+                      </form>
+                    </div>
                   </div>
+                </>
+              ) : (
+                <div className="flex flex-1 flex-col overflow-y-auto">
+                  {!loadingChats && (
+                    <StateMessage
+                      className="my-auto"
+                      title={text('Escolha uma conversa', 'Choose a conversation')}
+                      description={text(
+                        'Selecione um nome na lista para ler as mensagens.',
+                        'Select a name in the list to read your messages.'
+                      )}
+                    />
+                  )}
                 </div>
-              </>
-            ) : (
-              // Empty State Screen (Matching image 4)
-              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-5 bg-dd-bg">
-                <EmptyState type="dm" />
-                <button
-                  onClick={handleOpenNewChatModal}
-                  className="bg-blue-500 hover:bg-blue-600 text-white text-xs font-black py-2.5 px-6 rounded-full transition-all shadow-md active:scale-95 cursor-pointer"
-                >
-                  Novo chat
-                </button>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </main>
       </div>
 
@@ -1780,14 +1769,14 @@ function MessagesContent() {
           returnFocusRef={gifButton}
         >
           <header className="flex items-center justify-between">
-            <h2 id="chat-gif-title" className="text-lg font-bold">
+            <h2 id="chat-gif-title" className="text-[22px] font-extrabold">
               {text('Adicionar GIF', 'Add GIF')}
             </h2>
             <button
               type="button"
               aria-label={text('Fechar', 'Close')}
               onClick={() => setGifOpen(false)}
-              className="rounded-full p-2 hover:bg-dd-bg"
+              className={styles.tool}
             >
               <X size={18} />
             </button>
@@ -1802,7 +1791,7 @@ function MessagesContent() {
               setGifOpen(false);
             }}
           />
-          <label className="block cursor-pointer rounded-xl border border-dd-border p-3 text-center text-sm font-semibold focus-within:outline-2">
+          <label className="block cursor-pointer rounded-xl border border-dd-border p-3 text-center text-[15px] font-semibold focus-within:outline-2">
             {text('Escolher GIF do dispositivo', 'Choose GIF from device')}
             <input
               type="file"
@@ -1819,311 +1808,270 @@ function MessagesContent() {
         </PostActionDialog>
       )}
       {newChatModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setNewChatModalOpen(false)}
-          />
+        <PlatformDialog
+          titleId="new-chat-title"
+          onClose={() => setNewChatModalOpen(false)}
+          longForm
+          className={cn(styles.dialog, styles.listDialog)}
+        >
+          <div className="flex items-center justify-between px-5 pt-4">
+            <h3 id="new-chat-title">{text('Iniciar conversa', 'Start a conversation')}</h3>
+            <button
+              onClick={() => setNewChatModalOpen(false)}
+              className={styles.tool}
+              aria-label={text('Fechar', 'Close')}
+            >
+              <X className="w-4.5 h-4.5" />
+            </button>
+          </div>
 
-          <div className="relative w-full max-w-md bg-dd-surface border border-dd-border rounded-2xl shadow-2xl overflow-hidden z-10 animate-scale-up font-sans flex flex-col max-h-[80vh]">
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-dd-border">
-              <h3 className="font-extrabold text-sm text-dd-text">
-                {text('Iniciar conversa', 'Start a conversation')}
-              </h3>
-              <button
-                onClick={() => setNewChatModalOpen(false)}
-                className="p-1 text-dd-muted hover:text-dd-text rounded-md transition-colors"
-              >
-                <X className="w-4.5 h-4.5" />
-              </button>
+          {/* Search bar inside modal */}
+          <div className="p-4">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-dd-muted" />
+              <input
+                type="text"
+                placeholder={text('Pesquisar pessoas', 'Search people')}
+                value={usersSearchQuery}
+                onChange={(e) => handleSearchUsers(e.target.value)}
+                className={styles.search}
+                data-dialog-initial-focus
+                aria-label={text('Pesquisar pessoas', 'Search people')}
+              />
             </div>
+          </div>
 
-            {/* Search bar inside modal */}
-            <div className="p-4 border-b border-dd-border/50">
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-dd-muted" />
-                <input
-                  type="text"
-                  placeholder={text('Pesquisar pessoas', 'Search people')}
-                  value={usersSearchQuery}
-                  onChange={(e) => handleSearchUsers(e.target.value)}
-                  className="w-full rounded-full bg-dd-bg border border-dd-border py-2 pl-11 pr-4 text-xs font-semibold text-dd-text focus:border-blue-500/50 focus:outline-none"
-                />
+          {/* Scrollable list of users */}
+          <div className="flex-1 overflow-y-auto px-2 pb-3">
+            {loadingUsers ? (
+              <ChatSkeleton
+                label={text('Buscando desenvolvedores...', 'Searching developers...')}
+              />
+            ) : allUsers.length === 0 ? (
+              <div className="text-center py-10 text-[15px] text-dd-muted font-semibold">
+                {text('Nenhum desenvolvedor encontrado.', 'No developers found.')}
               </div>
-            </div>
+            ) : (
+              allUsers.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => handleStartConversation(item)}
+                  className={styles.contact}
+                >
+                  <AuthorAvatar
+                    username={item.username}
+                    avatar_url={item.avatar_url}
+                    avatar_config={item.avatar_config}
+                    size="md"
+                  />
+                  <div>
+                    <DmName person={item} />
+                    <p className="text-[13px] text-dd-muted font-bold">
+                      @{item.username.toLowerCase()}
+                    </p>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </PlatformDialog>
+      )}
 
-            {/* Scrollable list of users */}
-            <div className="flex-1 overflow-y-auto divide-y divide-dd-border/30 p-2">
-              {loadingUsers ? (
-                <div className="flex items-center justify-center py-10 gap-2 text-dd-muted">
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-                  <p className="text-xs">
-                    {text('Buscando desenvolvedores...', 'Searching developers...')}
-                  </p>
-                </div>
-              ) : allUsers.length === 0 ? (
-                <div className="text-center py-10 text-xs text-dd-muted font-semibold">
-                  {text('Nenhum desenvolvedor encontrado.', 'No developers found.')}
-                </div>
-              ) : (
-                allUsers.map((item) => (
+      {/* Edit Message Modal */}
+
+      {editingMessage && (
+        <PlatformDialog
+          titleId="edit-modal-title"
+          onClose={() => setEditingMessage(null)}
+          returnFocusRef={menuTrigger}
+          className={styles.dialog}
+        >
+          <h3 id="edit-modal-title" className="mb-4">
+            {text('Editar mensagem', 'Edit message')}
+          </h3>
+          <textarea
+            value={editContent}
+            onChange={(e) => setEditContent(e.target.value)}
+            className={styles.edit}
+            aria-label={text('Editar mensagem', 'Edit message')}
+            placeholder={text('Edite sua mensagem...', 'Edit your message...')}
+            data-dialog-initial-focus
+          />
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <PlatformButton variant="neutral" onClick={() => setEditingMessage(null)}>
+              {text('Cancelar', 'Cancel')}
+            </PlatformButton>
+            <PlatformButton
+              onClick={() => handleEditMessage(editingMessage.id, editContent)}
+              disabled={!editContent.trim()}
+            >
+              {text('Salvar', 'Save')}
+            </PlatformButton>
+          </div>
+        </PlatformDialog>
+      )}
+
+      {/* Delete Message Confirmation Modal */}
+
+      {deletingMessageId && (
+        <PlatformDialog
+          titleId="delete-modal-title"
+          descriptionId="delete-modal-description"
+          onClose={() => setDeletingMessageId(null)}
+          returnFocusRef={menuTrigger}
+          className={styles.dialog}
+        >
+          <h3 id="delete-modal-title" className="mb-2">
+            {text('Excluir mensagem', 'Delete message')}
+          </h3>
+          <p id="delete-modal-description" className="text-[16px] text-dd-muted mb-4">
+            {text(
+              'Tem certeza que deseja excluir esta mensagem? Esta ação não pode ser desfeita.',
+              'Are you sure you want to delete this message? This action cannot be undone.'
+            )}
+          </p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <PlatformButton
+              data-dialog-initial-focus
+              variant="neutral"
+              onClick={() => setDeletingMessageId(null)}
+            >
+              {text('Cancelar', 'Cancel')}
+            </PlatformButton>
+            <PlatformButton variant="danger" onClick={() => handleDeleteMessage(deletingMessageId)}>
+              {text('Excluir', 'Delete')}
+            </PlatformButton>
+          </div>
+        </PlatformDialog>
+      )}
+
+      {/* Forward Message Modal */}
+      {forwardingMessage && (
+        <PlatformDialog
+          titleId="forward-title"
+          onClose={() => setForwardingMessage(null)}
+          returnFocusRef={menuTrigger}
+          className={cn(styles.dialog, styles.listDialog)}
+        >
+          <div className="flex gap-2 items-center justify-between px-5 pt-4">
+            <h3 id="forward-title">{text('Encaminhar mensagem', 'Forward message')}</h3>
+
+            <button
+              onClick={() => setForwardingMessage(null)}
+              className={styles.tool}
+              aria-label={text('Fechar', 'Close')}
+              data-dialog-initial-focus
+            >
+              <X className="w-4.5 h-4.5" />
+            </button>
+          </div>
+
+          <div className="px-5 py-3 text-[15px] text-dd-muted max-h-24 overflow-y-auto">
+            &quot;{forwardingMessage.content}&quot;
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-2">
+            {chats.length <= 1 ? (
+              <div className="text-center py-8 text-[15px] text-dd-muted font-semibold">
+                {text(
+                  'Nenhuma outra conversa ativa para encaminhar.',
+                  'No other active conversation to forward to.'
+                )}
+              </div>
+            ) : (
+              chats
+                .filter((c) => c.partnerId !== activeChat?.partnerId)
+                .map((item) => (
                   <button
-                    key={item.id}
-                    onClick={() => handleStartConversation(item)}
-                    className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-dd-bg text-left transition-colors"
+                    key={item.partnerId}
+                    onClick={() => handleForwardMessage(item.partnerId)}
+                    className={styles.contact}
                   >
                     <AuthorAvatar
-                      username={item.username}
-                      avatar_url={item.avatar_url}
-                      avatar_config={item.avatar_config}
+                      username={item.partner.username}
+                      avatar_url={item.partner.avatar_url}
+                      avatar_config={item.partner.avatar_config}
                       size="md"
                     />
                     <div>
-                      <DmName person={item} className="text-xs" />
-                      <p className="text-[10px] text-dd-muted font-bold">
-                        @{item.username.toLowerCase()}
+                      <DmName person={item.partner} />
+                      <p className="text-[13px] font-bold text-dd-muted">
+                        @{item.partner.username.toLowerCase()}
                       </p>
                     </div>
                   </button>
                 ))
-              )}
-            </div>
+            )}
           </div>
-        </div>
-      )}
-
-      {/* Edit Message Modal */}
-      <AnimatePresence>
-        {editingMessage && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setEditingMessage(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-xs"
-            />
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="relative w-full max-w-md bg-dd-surface border border-dd-border rounded-2xl p-5 shadow-2xl z-10"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="edit-modal-title"
-            >
-              <h3 id="edit-modal-title" className="text-sm font-black text-dd-text mb-3">
-                {text('Editar mensagem', 'Edit message')}
-              </h3>
-              <textarea
-                value={editContent}
-                onChange={(e) => setEditContent(e.target.value)}
-                className="w-full bg-dd-bg border border-dd-border/80 focus:border-blue-500 rounded-xl p-3 text-xs font-semibold text-dd-text outline-none resize-none min-h-[100px]"
-                placeholder={text('Edite sua mensagem...', 'Edit your message...')}
-                autoFocus
-              />
-              <div className="flex justify-end gap-2.5 mt-4">
-                <button
-                  type="button"
-                  onClick={() => setEditingMessage(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-dd-muted hover:bg-dd-surface-hover hover:text-dd-text transition-colors cursor-pointer"
-                >
-                  {text('Cancelar', 'Cancel')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleEditMessage(editingMessage.id, editContent)}
-                  disabled={!editContent.trim()}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-500 hover:bg-blue-600 text-white disabled:opacity-50 transition-colors cursor-pointer"
-                >
-                  {text('Salvar', 'Save')}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Delete Message Confirmation Modal */}
-      <AnimatePresence>
-        {deletingMessageId && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDeletingMessageId(null)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-xs"
-            />
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="relative w-full max-w-sm bg-dd-surface border border-dd-border rounded-2xl p-5 shadow-2xl z-10"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="delete-modal-title"
-            >
-              <h3 id="delete-modal-title" className="text-sm font-black text-dd-text mb-2">
-                {text('Excluir mensagem', 'Delete message')}
-              </h3>
-              <p className="text-xs font-semibold text-dd-muted mb-4">
-                {text(
-                  'Tem certeza que deseja excluir esta mensagem? Esta ação não pode ser desfeita.',
-                  'Are you sure you want to delete this message? This action cannot be undone.'
-                )}
-              </p>
-              <div className="flex justify-end gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setDeletingMessageId(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-dd-muted hover:bg-dd-surface-hover hover:text-dd-text transition-colors cursor-pointer"
-                >
-                  {text('Cancelar', 'Cancel')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteMessage(deletingMessageId)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-red-500 hover:bg-red-600 text-white transition-colors cursor-pointer"
-                >
-                  {text('Excluir', 'Delete')}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Forward Message Modal */}
-      {forwardingMessage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setForwardingMessage(null)}
-          />
-
-          <div className="relative w-full max-w-sm bg-dd-surface border border-dd-border rounded-2xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[80vh]">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-dd-border">
-              <h3 className="font-extrabold text-sm text-dd-text">Encaminhar mensagem</h3>
-              <button
-                onClick={() => setForwardingMessage(null)}
-                className="p-1 text-dd-muted hover:text-dd-text rounded-md transition-colors"
-              >
-                <X className="w-4.5 h-4.5" />
-              </button>
-            </div>
-
-            <div className="p-4 bg-dd-bg/50 border-b border-dd-border text-xs text-dd-muted italic max-h-24 overflow-y-auto font-semibold">
-              &quot;{forwardingMessage.content}&quot;
-            </div>
-
-            <div className="flex-1 overflow-y-auto divide-y divide-dd-border/30 p-2">
-              {chats.length <= 1 ? (
-                <div className="text-center py-8 text-xs text-dd-muted font-semibold">
-                  {text(
-                    'Nenhuma outra conversa ativa para encaminhar.',
-                    'No other active conversation to forward to.'
-                  )}
-                </div>
-              ) : (
-                chats
-                  .filter((c) => c.partnerId !== activeChat?.partnerId)
-                  .map((item) => (
-                    <button
-                      key={item.partnerId}
-                      onClick={() => handleForwardMessage(item.partnerId)}
-                      className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-dd-bg text-left transition-colors"
-                    >
-                      <AuthorAvatar
-                        username={item.partner.username}
-                        avatar_url={item.partner.avatar_url}
-                        avatar_config={item.partner.avatar_config}
-                        size="md"
-                      />
-                      <div>
-                        <DmName person={item.partner} className="text-xs" />
-                        <p className="text-[10px] font-bold text-dd-muted">
-                          @{item.partner.username.toLowerCase()}
-                        </p>
-                      </div>
-                    </button>
-                  ))
-              )}
-            </div>
-          </div>
-        </div>
+        </PlatformDialog>
       )}
 
       {/* Message Info Modal */}
       {infoMessage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setInfoMessage(null)}
-          />
+        <PlatformDialog
+          titleId="message-info-title"
+          onClose={() => setInfoMessage(null)}
+          returnFocusRef={menuTrigger}
+          className={styles.dialog}
+        >
+          <h3 id="message-info-title" className="mb-5">
+            {text('Informações da mensagem', 'Message info')}
+          </h3>
 
-          <div className="relative w-full max-w-xs bg-dd-surface border border-dd-border rounded-2xl p-5 shadow-2xl z-10 font-sans">
-            <h3 className="text-sm font-black text-dd-text mb-4">
-              {text('Informações da mensagem', 'Message info')}
-            </h3>
-
-            <div className="space-y-3.5 text-xs">
-              <div className="flex justify-between border-b border-dd-border/40 pb-2">
-                <span className="text-dd-muted font-semibold">Enviada por:</span>
-                <span className="text-dd-text font-bold">
-                  {infoMessage.sender_id === user?.id
-                    ? text('Você', 'You')
-                    : `@${activeChat?.partner.username}`}
-                </span>
-              </div>
-
-              <div className="flex justify-between border-b border-dd-border/40 pb-2">
-                <span className="text-dd-muted font-semibold">Enviada em:</span>
-                <span className="text-dd-text font-bold">
-                  {new Date(infoMessage.created_at).toLocaleString('pt-BR')}
-                </span>
-              </div>
-
-              <div className="flex justify-between border-b border-dd-border/40 pb-2">
-                <span className="text-dd-muted font-semibold">Editada:</span>
-                <span className="text-dd-text font-bold">
-                  {infoMessage.is_edited ? text('Sim', 'Yes') : text('Não', 'No')}
-                </span>
-              </div>
-
-              <div className="flex justify-between border-b border-dd-border/40 pb-2">
-                <span className="text-dd-muted font-semibold">Tamanho:</span>
-                <span className="text-dd-text font-bold">
-                  {infoMessage.content.replace(/^⤷ Em resposta a @.+: "[\s\S]+"\n\n/, '').length}{' '}
-                  caracteres
-                </span>
-              </div>
+          <div className="space-y-3.5 text-[15px]">
+            <div className="flex flex-wrap justify-between gap-2 border-b border-dd-border/40 pb-2">
+              <span className="text-dd-muted font-semibold">{text('Enviada por', 'Sent by')}</span>
+              <span className="text-dd-text font-bold">
+                {infoMessage.sender_id === user?.id
+                  ? text('Você', 'You')
+                  : `@${activeChat?.partner.username}`}
+              </span>
             </div>
 
-            <button
-              onClick={() => setInfoMessage(null)}
-              className="mt-5 w-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold py-2 px-4 rounded-xl transition-colors cursor-pointer"
-            >
-              Fechar
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="flex flex-wrap justify-between gap-2 border-b border-dd-border/40 pb-2">
+              <span className="text-dd-muted font-semibold">{text('Enviada em', 'Sent at')}</span>
+              <span className="text-dd-text font-bold">
+                {new Date(infoMessage.created_at).toLocaleString(locale)}
+              </span>
+            </div>
 
+            <div className="flex flex-wrap justify-between gap-2 border-b border-dd-border/40 pb-2">
+              <span className="text-dd-muted font-semibold">{text('Editada', 'Edited')}</span>
+              <span className="text-dd-text font-bold">
+                {infoMessage.is_edited ? text('Sim', 'Yes') : text('Não', 'No')}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap justify-between gap-2 border-b border-dd-border/40 pb-2">
+              <span className="text-dd-muted font-semibold">{text('Tamanho', 'Length')}</span>
+              <span className="text-dd-text font-bold">
+                {infoMessage.content.replace(/^⤷ Em resposta a @.+: "[\s\S]+"\n\n/, '').length}{' '}
+                {text('caracteres', 'characters')}
+              </span>
+            </div>
+          </div>
+
+          <PlatformButton
+            data-dialog-initial-focus
+            onClick={() => setInfoMessage(null)}
+            className="mt-5 w-full"
+          >
+            {text('Fechar', 'Close')}
+          </PlatformButton>
+        </PlatformDialog>
+      )}
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
           <motion.div
             key="dm-toast"
-            initial={{ opacity: 0, y: 15, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 15, scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduced ? 0 : 6 }}
+            transition={{ duration: reduced ? 0 : 0.18, ease }}
             role="status"
-            className="fixed bottom-20 right-4 z-[200] bg-dd-surface border border-dd-border text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 md:bottom-6 md:right-6"
+            className={styles.toast}
           >
-            <span className="w-2 h-2 bg-blue-500 rounded-full animate-ping" />
             <span className="text-dd-text">{toastMessage}</span>
           </motion.div>
         )}

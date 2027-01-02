@@ -7,7 +7,11 @@ import { cn } from '@/lib/cn';
 import { AnimatedCounter } from './AnimatedCounter';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
-import { InteractionCount, postActionClassName } from '@/components/PostActionsBar';
+import {
+  usePostActionFeedback,
+  InteractionCount,
+  postActionClassName,
+} from '@/components/PostActionsBar';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 // Twitter like particles with vivid festive colors
@@ -38,6 +42,7 @@ export function LikeButton({
   appearance = 'default',
 }: LikeButtonProps) {
   const [bursting, setBursting] = useState(false);
+  const actionRef = usePostActionFeedback(appearance === 'post' && isActive);
   const { isEnglish } = useLanguage();
   const reduced = useReducedMotion();
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -76,6 +81,7 @@ export function LikeButton({
   if (appearance === 'post') {
     return (
       <button
+        ref={actionRef}
         type="button"
         onClick={handleClick}
         title={title}

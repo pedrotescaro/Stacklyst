@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useLocalizedText } from '@/i18n/useLocalizedText';
 import { Wifi, WifiOff } from 'lucide-react';
 
 type ConnectionState = 'online' | 'offline' | 'degraded' | 'restored';
 
 export default function ConnectionBanner() {
+  const { text } = useLocalizedText();
   const [connectionState, setConnectionState] = useState<ConnectionState>('online');
   const wasOfflineRef = useRef(false);
   const hideTimerRef = useRef<number | null>(null);
@@ -74,18 +76,24 @@ export default function ConnectionBanner() {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold shadow-xl backdrop-blur-xl md:bottom-5 ${
-        restored
-          ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
-          : 'border-dd-border bg-dd-surface/95 text-dd-text'
-      }`}
+      className="pointer-events-none fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] left-1/2 z-[100] flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-3xl bg-dd-text px-5 py-3 text-[15px] font-medium text-dd-bg md:bottom-5"
     >
-      {restored ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
+      {restored ? (
+        <Wifi size={20} aria-hidden className="shrink-0" />
+      ) : (
+        <WifiOff size={20} aria-hidden className="shrink-0" />
+      )}
       {restored
-        ? 'Connection restored.'
+        ? text('Conexão restabelecida.', 'Connection restored.')
         : degraded
-          ? 'Unstable connection. Trying to reconnect…'
-          : 'You’re offline. Showing previously loaded content.'}
+          ? text(
+              'Conexão instável. Tentando reconectar…',
+              'Unstable connection. Trying to reconnect…'
+            )
+          : text(
+              'Sem conexão. Mostrando o que já foi carregado.',
+              'You’re offline. Showing previously loaded content.'
+            )}
     </div>
   );
 }
